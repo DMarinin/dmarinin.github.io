@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Дмитрий Маринин — Lead UX/UI Designer / Design Lead</title>
   <link rel="canonical" href="https://dmarinin.github.io/" />
-  <meta name="description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов и 12 интерактивных прототипов." />
+  <meta name="description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов — у каждого живой интерактивный прототип." />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
 
   <!-- Google Fonts: Manrope (Cyrillic Neo-Grotesque Display), Inter, JetBrains Mono -->
@@ -231,6 +231,157 @@
       overflow: hidden;
     }
 
+    /* ===== Доступность и UX-полировка ===== */
+    :focus-visible {
+      outline: 2px solid #8AB4F8;
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 1.25rem;
+      border-radius: 999px;
+      background: #F2F5F9;
+      color: #07080B;
+      font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transform: translateY(-300%);
+      transition: transform 0.2s ease;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 2px solid #8AB4F8;
+      outline-offset: 3px;
+    }
+
+    /* Подложка полноэкранного меню: страховка, если bg-[#050608]/92 отсутствует в сборке */
+    #menuBackdrop {
+      background-color: rgba(5, 6, 8, 0.92);
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    /* Минимальная зона нажатия 44×44px */
+    .tap-target,
+    .company-filter-btn,
+    .copy-btn {
+      min-height: 44px;
+    }
+    .tap-target {
+      min-width: 44px;
+    }
+    .site-header .header-nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .section-nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    aside .section-nav-stack {
+      gap: 0;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 1.25rem;
+    }
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0 0.25rem;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--accent);
+      transition: color 0.2s ease;
+    }
+    .contact-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* Паритет клавиатурного фокуса с hover-состояниями */
+    .archive-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(138, 180, 248, 0.55);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.08), 0 24px 48px -24px rgba(0, 0, 0, 0.92);
+    }
+    .archive-card:focus-visible h4 {
+      color: #8AB4F8;
+    }
+    .archive-card:focus-visible img,
+    .archive-card:focus-visible .case-graphic-svg {
+      transform: scale(1.025);
+    }
+    .archive-card:focus-visible svg[aria-hidden="true"] {
+      color: #8AB4F8;
+    }
+    .menu-link:focus-visible span,
+    #menuOpenCvBtn:focus-visible span {
+      color: #8AB4F8;
+      transform: translateX(0.5rem);
+    }
+    .copy-btn:focus-visible,
+    .company-filter-btn:focus-visible {
+      border-color: rgba(138, 180, 248, 0.55);
+    }
+    .section-nav-btn:focus-visible {
+      outline-offset: 0;
+      border-radius: 999px;
+    }
+    #toastDot.is-error {
+      background: #F87171 !important;
+    }
+
+    /* Статический список кейсов для режима без JavaScript */
+    .nojs-case-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .nojs-case-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      line-height: 1.3;
+      text-decoration: underline;
+      text-decoration-color: rgba(138, 180, 248, 0.45);
+      text-underline-offset: 3px;
+    }
+    .nojs-case-list a:hover {
+      color: var(--accent);
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #07080B; }
     ::-webkit-scrollbar-thumb { background: rgba(242, 245, 249, 0.16); border-radius: 999px; }
@@ -289,14 +440,21 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
   <meta property="og:title" content="Дмитрий Маринин — Lead UX/UI Designer / Design Lead" />
-  <meta property="og:description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов и 12 интерактивных прототипов." />
+  <meta property="og:description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов — у каждого живой интерактивный прототип." />
   <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Дмитрий Маринин — Lead UX/UI Designer / Design Lead" />
-  <meta name="twitter:description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов и 12 интерактивных прототипов." />
+  <meta name="twitter:description" content="Портфолио Дмитрия Маринина — Lead UX/UI Designer / Design Lead. 9,5 лет в проектировании сложных B2B-, Enterprise-, FinTech- и AI/ML-систем, 4 года прямого руководства дизайн-командой (рост с 3 до 7 человек). 13 кейсов — у каждого живой интерактивный прототип." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <noscript>
+    <style>
+      .editorial-fade { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
 </head>
 <body class="selection:bg-ice/25 selection:text-snow">
+
+  <a href="#main-content" class="skip-link">Перейти к содержанию</a>
 
   <!-- ================= 0. GLOBAL FIXED PORTRAIT STAGE ================= -->
   <div class="global-portrait-backdrop" aria-hidden="true">
@@ -345,7 +503,7 @@
 
       <!-- Видео-слой (скролл-управляемый видеопортрет MP4 / WebM) -->
       <div id="portraitVideoLayer" class="portrait-video-layer">
-        <video id="portraitVideo" muted playsinline preload="auto" src="./assets/video/portrait.mp4"></video>
+        <video id="portraitVideo" muted playsinline preload="metadata" src="./assets/video/portrait.mp4"></video>
       </div>
     </div>
 
@@ -356,7 +514,7 @@
   <!-- ================= 1. MINIMALIST HEADER ================= -->
   <header id="siteHeader" class="site-header fixed top-0 inset-x-0 z-40 px-5 sm:px-8 lg:px-12 py-3.5 sm:py-4">
     <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
-      <a href="#top" class="font-display font-semibold text-xl sm:text-2xl tracking-[-0.04em] text-snow hover:text-ice transition-colors shrink-0">
+      <a href="#top" class="font-display font-semibold text-xl sm:text-2xl tracking-[-0.04em] text-snow hover:text-ice transition-colors shrink-0 tap-target inline-flex items-center">
         marinin
       </a>
 
@@ -382,7 +540,9 @@
         <button
           id="headerOpenCvBtn"
           type="button"
-          class="hidden md:inline-flex items-center justify-center gap-2 optical-pill h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
+          aria-haspopup="dialog"
+          aria-controls="cvModal"
+          class="hidden md:inline-flex items-center justify-center gap-2 optical-pill tap-target h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
         >
           <span>Резюме</span>
           <span class="font-mono text-[12px] leading-none text-ice">PDF</span>
@@ -391,9 +551,10 @@
         <button
           id="openMenuBtn"
           type="button"
+          aria-haspopup="dialog"
           aria-expanded="false"
           aria-controls="fullscreenMenu"
-          class="md:hidden optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
+          class="md:hidden optical-glass tap-target inline-flex items-center justify-center h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
         >
           Меню
         </button>
@@ -405,7 +566,7 @@
 
   <!-- Левый фиксированный точечный индикатор 5 разделов -->
   <aside class="hidden lg:flex flex-col items-center fixed left-3.5 xl:left-6 top-1/2 -translate-y-1/2 z-30 opacity-65 hover:opacity-100 transition-opacity duration-300" aria-label="Навигация по разделам">
-    <div class="flex flex-col gap-3">
+    <div class="section-nav-stack flex flex-col gap-3">
       <button type="button" data-jump-section="#top" aria-label="Интро" title="Интро" class="section-nav-btn group p-1.5 flex items-center justify-center cursor-pointer">
         <span class="w-1.5 h-1.5 rounded-full bg-snow/55 transition-all duration-300 group-hover:scale-125 group-hover:bg-snow/75"></span>
       </button>
@@ -433,7 +594,7 @@
         <button
           id="closeMenuBtn"
           type="button"
-          class="optical-glass inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
+          class="optical-glass tap-target inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
         >
           <span>Закрыть</span>
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -456,7 +617,7 @@
           <a href="#experience" class="menu-link group flex items-baseline gap-4 sm:gap-6">
             <span class="font-display font-light text-4xl sm:text-5xl tracking-[-0.03em] text-snow group-hover:text-ice group-hover:translate-x-2 transition-all">Опыт</span>
           </a>
-          <button id="menuOpenCvBtn" type="button" class="text-left group flex items-baseline gap-4 sm:gap-6 cursor-pointer">
+          <button id="menuOpenCvBtn" type="button" aria-haspopup="dialog" aria-controls="cvModal" class="text-left group flex items-baseline gap-4 sm:gap-6 cursor-pointer">
             <span class="font-display font-light text-4xl sm:text-5xl tracking-[-0.03em] text-snow group-hover:text-ice group-hover:translate-x-2 transition-all">Резюме</span>
           </button>
           <a href="#contacts" class="menu-link group flex items-baseline gap-4 sm:gap-6">
@@ -468,33 +629,38 @@
           <div class="space-y-4">
             <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Быстрый контакт</div>
             <div class="flex flex-col gap-2.5">
-              <button type="button" data-copy="@MarininD" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
+              <button type="button" data-copy="@MarininD" aria-label="Скопировать Telegram: @MarininD" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
                 <span class="text-sm text-snow">Telegram: @MarininD</span>
-                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <rect x="5" y="5" width="8" height="8" rx="1.5"/>
                   <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
                 </svg>
               </button>
-              <button type="button" data-copy="dmarinin@gmail.com" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
+              <button type="button" data-copy="dmarinin@gmail.com" aria-label="Скопировать email: dmarinin@gmail.com" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
                 <span class="text-sm text-snow">dmarinin@gmail.com</span>
-                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <rect x="5" y="5" width="8" height="8" rx="1.5"/>
                   <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
                 </svg>
               </button>
-              <button type="button" data-copy="+7 (964) 877-41-05" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
+              <button type="button" data-copy="+7 (964) 877-41-05" aria-label="Скопировать телефон: +7 (964) 877-41-05" class="copy-btn optical-pill rounded-xl px-4 py-3 flex items-center justify-between text-left hover:border-ice/45 transition-colors cursor-pointer">
                 <span class="text-sm text-snow">+7 (964) 877-41-05</span>
-                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <rect x="5" y="5" width="8" height="8" rx="1.5"/>
                   <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
                 </svg>
               </button>
             </div>
+            <div class="contact-links">
+              <a href="https://t.me/MarininD" target="_blank" rel="noopener noreferrer" class="contact-link">Telegram ↗</a>
+              <a href="mailto:dmarinin@gmail.com" class="contact-link">Email</a>
+              <a href="tel:+79648774105" class="contact-link">Позвонить</a>
+            </div>
           </div>
 
           <div class="optical-glass rounded-2xl p-5 space-y-2.5">
             <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Статус и локация</div>
-            <p class="text-xs text-snow/85 leading-relaxed">
+            <p class="text-sm text-snow/85 leading-relaxed">
               Открыт к предложениям на позиции Lead UX/UI Designer и Design Lead.
             </p>
             <div class="font-mono text-[12px] text-muted pt-1">
@@ -511,7 +677,7 @@
     </div>
   </div>
 
-  <main class="relative z-10 lg:pl-6 xl:pl-8">
+  <main id="main-content" tabindex="-1" class="relative z-10 lg:pl-6 xl:pl-8">
 
     <!-- ================= 2. HERO SECTION (РАЗДЕЛ 01: FOCUSED) ================= -->
     <section id="top" class="min-h-screen flex flex-col justify-between pt-28 pb-10 px-5 sm:px-8 lg:px-12">
@@ -524,7 +690,7 @@
             Дизайн-лидерство.<br />Сложные системы.
           </h1>
           <p class="max-w-xl text-base sm:text-lg text-snow/80 font-light leading-relaxed pt-2">
-            Дмитрий Маринин. 9,5 лет проектирую B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продукты, 4 года руковожу дизайн-командой (вырастил направление с 3 до 7 дизайнеров). В портфолио — 13 кейсов и 12 интерактивных прототипов в коде.
+            Дмитрий Маринин. 9,5 лет проектирую B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продукты, 4 года руковожу дизайн-командой (вырастил направление с 3 до 7 дизайнеров). В портфолио — 13 кейсов, у каждого — живой интерактивный прототип в коде.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-4">
@@ -568,10 +734,10 @@
             <div>
               <div class="font-display font-light text-3xl sm:text-4xl text-snow tracking-tight tnum">13</div>
               <div class="mt-1.5 font-mono text-[12px] sm:text-[12px] uppercase tracking-[0.08em] text-muted">
-                кейсов · 12 прототипов
+                кейсов
               </div>
             </div>
-            <a href="#cases" class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[12px] tracking-[0.1em] text-ice hover:text-snow transition-colors">
+            <a href="#cases" class="hidden sm:inline-flex items-center gap-1.5 tap-target font-mono text-[12px] tracking-[0.1em] text-ice hover:text-snow transition-colors">
               <span>Скролл</span>
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9"/>
@@ -593,24 +759,44 @@
             </h2>
           </div>
           <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
-            Все 13 кейсов сгруппированы по компаниям (Т1, РСХБ Интекс, X5 Retail Group, ИнфоТеКС), а 12 ключевых проектов дополнены интерактивными прототипами. Нажмите на карточку, чтобы перейти к разбору.
+            Все 13 кейсов сгруппированы по компаниям (Т1, РСХБ Интекс, X5 Retail Group, ИнфоТеКС), и у каждого — живой интерактивный прототип. Нажмите на карточку, чтобы перейти к разбору.
           </p>
         </div>
 
-        <div id="companyFilters" class="flex flex-wrap gap-2 mb-14 sm:mb-20 editorial-fade" role="tablist" aria-label="Фильтр кейсов по компаниям">
-          <button type="button" role="tab" aria-selected="true" data-company="all" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 transition-all cursor-pointer">Все кейсы (13)</button>
-          <button type="button" role="tab" aria-selected="false" data-company="proto" class="company-filter-btn optical-pill inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">
-            <span class="w-1.5 h-1.5 rounded-full bg-ice/80" aria-hidden="true"></span>
-            <span>С прототипом · 12</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-company="Т1" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">Т1 · 6</button>
-          <button type="button" role="tab" aria-selected="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
-          <button type="button" role="tab" aria-selected="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
-          <button type="button" role="tab" aria-selected="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
+        <div id="companyFilters" class="flex flex-wrap gap-2 mb-14 sm:mb-20 editorial-fade" role="group" aria-label="Фильтр кейсов по компаниям">
+          <button type="button" aria-pressed="true" data-company="all" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 transition-all cursor-pointer">Все кейсы (13)</button>
+          <button type="button" aria-pressed="false" data-company="Т1" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">Т1 · 6</button>
+          <button type="button" aria-pressed="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
+          <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
+          <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
         </div>
+
+        <p id="casesStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
         <div id="companiesContainer" class="space-y-24 sm:space-y-28">
           <!-- Рендерится динамически из JS -->
+          <noscript>
+            <div class="optical-glass rounded-2xl p-4 sm:p-6 space-y-4">
+              <p class="text-sm text-muted leading-relaxed">
+                Для интерактивной фильтрации карточек нужен JavaScript. Ниже — все 13 кейсов прямыми ссылками:
+              </p>
+              <ul class="nojs-case-list">
+                <li><a href="./cases/umbrella.html">Зонтичная система мониторинга (ЗСМ)</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/capacity.html">Сфера.Мощности — прогноз ИТ-ресурсов</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/transactions.html">Транзакционный мониторинг бизнес-сервисов</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/ai-support.html">ИИ для поддержки — управление моделями</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/watchman.html">Вочман — тепловая карта процессов</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/sputnik.html">ИИ-ассистент «Спутник» в экосистеме Т1 Сфера</a> <span class="font-mono text-xs text-muted">· Т1</span></li>
+                <li><a href="./cases/efr.html">Единое фронтальное решение (АРМ)</a> <span class="font-mono text-xs text-muted">· РСХБ Интекс</span></li>
+                <li><a href="./cases/light-front.html">Легкий Фронт — планшетный АРМ</a> <span class="font-mono text-xs text-muted">· РСХБ Интекс</span></li>
+                <li><a href="./cases/perekrestok.html">Перекрёсток — быстрая доставка (iOS &amp; Android)</a> <span class="font-mono text-xs text-muted">· X5 Retail Group</span></li>
+                <li><a href="./cases/mtsd.html">Терминал проводника МТСД</a> <span class="font-mono text-xs text-muted">· ИнфоТеКС</span></li>
+                <li><a href="./cases/vipnet-connect.html">ViPNet Connect — защищённый корпоративный мессенджер</a> <span class="font-mono text-xs text-muted">· ИнфоТеКС</span></li>
+                <li><a href="./cases/vipnet-qphone.html">ViPNet Quantum Phone — интерфейс квантового телефона</a> <span class="font-mono text-xs text-muted">· ИнфоТеКС</span></li>
+                <li><a href="./cases/vipnet.html">ViPNet Endpoint Protection — защита рабочей станции</a> <span class="font-mono text-xs text-muted">· ИнфоТеКС</span></li>
+              </ul>
+            </div>
+          </noscript>
         </div>
       </div>
     </section>
@@ -639,7 +825,7 @@
                 <div class="font-mono text-xs text-ice tracking-wider">LEADERSHIP &amp; DESIGNOPS</div>
                 <h3 class="font-display font-medium text-2xl text-snow">Управление и процессы</h3>
               </div>
-              <ul class="space-y-3 text-xs sm:text-[13px] text-snow/80 leading-relaxed">
+              <ul class="space-y-3 text-sm text-snow/80 leading-relaxed">
                 <li class="flex items-start gap-2.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-ice/75 mt-1.5 shrink-0"></span>
                   <span>4 года прямого руководства: вырастил дизайн-направление с 3 до 7 специалистов и выстроил кросс-командную синхронизацию.</span>
@@ -667,7 +853,7 @@
                 <div class="font-mono text-xs text-ice tracking-wider">UI, AI &amp; SYSTEMS</div>
                 <h3 class="font-display font-medium text-2xl text-snow">Дизайн-системы и AI UX</h3>
               </div>
-              <ul class="space-y-3 text-xs sm:text-[13px] text-snow/80 leading-relaxed">
+              <ul class="space-y-3 text-sm text-snow/80 leading-relaxed">
                 <li class="flex items-start gap-2.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-ice/75 mt-1.5 shrink-0"></span>
                   <span>Проектирую дизайн-системы (65+ компонентов, дизайн-токены) и масштабирую паттерны на 5 корпоративных систем платформы «Сфера».</span>
@@ -682,7 +868,7 @@
                 </li>
                 <li class="flex items-start gap-2.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-ice/75 mt-1.5 shrink-0"></span>
-                  <span>Собираю интерактивные HTML/CSS/JS-прототипы с AI-стеком (12 прототипов) для пилотной проверки гипотез и передачи в разработку.</span>
+                  <span>Собираю интерактивные HTML/CSS/JS-прототипы с AI-стеком (13 прототипов) для пилотной проверки гипотез и передачи в разработку.</span>
                 </li>
               </ul>
             </div>
@@ -695,7 +881,7 @@
                 <div class="font-mono text-xs text-ice tracking-wider">UX &amp; RESEARCH</div>
                 <h3 class="font-display font-medium text-2xl text-snow">Исследования и архитектура</h3>
               </div>
-              <ul class="space-y-3 text-xs sm:text-[13px] text-snow/80 leading-relaxed">
+              <ul class="space-y-3 text-sm text-snow/80 leading-relaxed">
                 <li class="flex items-start gap-2.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-ice/75 mt-1.5 shrink-0"></span>
                   <span>Провожу полевые наблюдения на рабочих местах (банковские отделения, дежурные смены СЦ, рейсы) и глубинные интервью.</span>
@@ -789,7 +975,7 @@
             <div class="md:col-span-3 font-mono text-xs text-ice tracking-wider tnum">Дек 2021 — н.в. · 5 лет</div>
             <div class="md:col-span-4">
               <div class="font-display font-medium text-xl sm:text-2xl text-snow">Т1, IT-интегратор</div>
-              <div class="font-mono text-xs text-muted mt-1">Middle → Lead UX/UI Designer (4 года лидства · 7 дизайнеров)</div>
+              <div class="font-mono text-sm text-muted mt-1">Middle → Lead UX/UI Designer (4 года лидства · 7 дизайнеров)</div>
             </div>
             <p class="md:col-span-5 text-sm text-muted leading-relaxed">
               Пришёл на позицию Middle, через год возглавил группу из 3 дизайнеров («играющий тренер»), а ещё через год расширил направление до 7 специалистов; нанял 6 дизайнеров и вырастил 2 Junior до Middle. Унифицировал 5 корпоративных систем платформы «Сфера», по внутренней оценке ускорил согласования в 1,5 раза и снизил доработки на 30%. Ключевые запуски: ЗСМ (−47% MTTR, шум 44 → 18%, SUS 76/100), консоль «ИИ для поддержки» (6 ML/RAG-модулей, SUS 81/100) и MVP ИИ-ассистента «Спутник» (−68% подготовки отчёта, SUS 82/100).
@@ -800,7 +986,7 @@
             <div class="md:col-span-3 font-mono text-xs text-muted tracking-wider tnum">Мар 2021 — Дек 2021 · 9 мес.</div>
             <div class="md:col-span-4">
               <div class="font-display font-medium text-xl sm:text-2xl text-snow">РСХБ Интекс</div>
-              <div class="font-mono text-xs text-muted mt-1">UX/UI Designer</div>
+              <div class="font-mono text-sm text-muted mt-1">UX/UI Designer</div>
             </div>
             <p class="md:col-span-5 text-sm text-muted leading-relaxed">
               Спроектировал с нуля десктопный АРМ ЕФР (полевые наблюдения, CJM, UI Kit на 65+ компонентов, −30% шагов, −42% времени приёма, SUS 46 → 84) и планшетный Android-АРМ «Легкий Фронт» на Material Design 3 для выездных менеджеров (выдача карты примерно за 7 минут в 4 шага, SUS 86/100).
@@ -811,7 +997,7 @@
             <div class="md:col-span-3 font-mono text-xs text-muted tracking-wider tnum">Авг 2020 — Фев 2021 · 6 мес.</div>
             <div class="md:col-span-4">
               <div class="font-display font-medium text-xl sm:text-2xl text-snow">X5 Retail Group</div>
-              <div class="font-mono text-xs text-muted mt-1">Product Designer (UX/UI) · «Перекрёсток» (iOS &amp; Android)</div>
+              <div class="font-mono text-sm text-muted mt-1">Product Designer (UX/UI) · «Перекрёсток» (iOS &amp; Android)</div>
             </div>
             <p class="md:col-span-5 text-sm text-muted leading-relaxed">
               Проектировал омниканальное мобильное приложение быстрой доставки (до 45 минут) для iOS и Android: 6 продуктовых направлений (онбординг, геозоны и краевые состояния остатков, каталог и «Вы уже покупали», механика замен, режим «В магазине», «Спаси Лес») и 29-страничную дизайн-систему (коммерческие метрики защищены NDA).
@@ -822,7 +1008,7 @@
             <div class="md:col-span-3 font-mono text-xs text-muted tracking-wider tnum">Июн 2017 — Авг 2020 · 3 г. 2 мес.</div>
             <div class="md:col-span-4">
               <div class="font-display font-medium text-xl sm:text-2xl text-snow">ИнфоТеКС</div>
-              <div class="font-mono text-xs text-muted mt-1">UX/UI Designer</div>
+              <div class="font-mono text-sm text-muted mt-1">UX/UI Designer</div>
             </div>
             <p class="md:col-span-5 text-sm text-muted leading-relaxed">
               100+ экранов для 5 продуктов (Web, Desktop, Mobile, Hardware UI): полевые исследования и редизайн терминала МТСД (60+ → 24 экрана, ≈ −46% времени посадки, SUS 82/100), ViPNet Connect (видимость шифрования 0 → 100%, SUS 62 → 84), настольный квантовый телефон ViPNet Quantum Phone (82% задач без помощи, ШСЮ 71/100) и ViPNet Endpoint Protection (шум в журнале 975 → 1, SUS 46 → 68+).
@@ -836,13 +1022,13 @@
             <div class="space-y-1.5">
               <div class="font-mono text-[12px] tracking-wider text-ice">Высшее образование · 2001</div>
               <div class="font-display font-medium text-lg text-snow">Пензенский государственный университет</div>
-              <div class="text-xs text-muted">Автоматизированные системы обработки информации и управления</div>
+              <div class="text-sm text-muted">Автоматизированные системы обработки информации и управления</div>
             </div>
 
             <div class="pt-5 hairline-t space-y-1.5">
               <div class="font-mono text-[12px] tracking-wider text-ice">Языки</div>
               <div class="font-display font-medium text-lg text-snow">Русский · Английский</div>
-              <div class="text-xs text-muted">Русский — родной · English — B1 (Intermediate)</div>
+              <div class="text-sm text-muted">Русский — родной · English — B1 (Intermediate)</div>
             </div>
           </div>
 
@@ -853,25 +1039,25 @@
               <div class="space-y-1">
                 <div class="font-mono text-[12px] tracking-wider text-muted">2025 · Т1</div>
                 <div class="font-display font-medium text-base text-snow">Внутренние курсы для руководителей</div>
-                <div class="text-xs text-muted">Корпоративная программа развития управленческих навыков</div>
+                <div class="text-sm text-muted">Корпоративная программа развития управленческих навыков</div>
               </div>
 
               <div class="space-y-1">
                 <div class="font-mono text-[12px] tracking-wider text-muted">2023 · Нетология</div>
                 <div class="font-display font-medium text-base text-snow">Дизайн мобильных приложений (UI)</div>
-                <div class="text-xs text-muted">Проектирование мобильных интерфейсов и паттернов</div>
+                <div class="text-sm text-muted">Проектирование мобильных интерфейсов и паттернов</div>
               </div>
 
               <div class="space-y-1">
                 <div class="font-mono text-[12px] tracking-wider text-muted">БВШД</div>
                 <div class="font-display font-medium text-base text-snow">Британская высшая школа дизайна</div>
-                <div class="text-xs text-muted">Курс по продуктовому дизайну</div>
+                <div class="text-sm text-muted">Курс по продуктовому дизайну</div>
               </div>
 
               <div class="space-y-1">
                 <div class="font-mono text-[12px] tracking-wider text-muted">Skillbox</div>
                 <div class="font-display font-medium text-base text-snow">Skillbox</div>
-                <div class="text-xs text-muted">Курс по UX-дизайну</div>
+                <div class="text-sm text-muted">Курс по UX-дизайну</div>
               </div>
             </div>
           </div>
@@ -879,30 +1065,34 @@
       </div>
     </section>
 
-    <!-- ================= 6. FOOTER / CONTACTS (РАЗДЕЛ 05: CONFIDENT LAUGH) ================= -->
-    <footer id="contacts" class="scroll-mt-20 min-h-[76vh] flex flex-col justify-between pt-24 sm:pt-32 pb-14 px-5 sm:px-8 lg:px-12 hairline-t">
-      <div class="max-w-7xl w-full mx-auto space-y-14 my-auto">
-        <div class="max-w-3xl space-y-6 editorial-fade">
-          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Прямой контакт · Москва</div>
-          <h2 class="font-display font-light text-4xl sm:text-6xl leading-[1.06] tracking-[-0.03em] text-snow">
-            Открыт к обсуждению позиций <span class="text-ice font-normal">Lead UX/UI Designer</span> и <span class="text-ice font-normal">Design Lead</span>
-          </h2>
-          <p class="text-sm text-muted">
-            Нажмите на любой контакт, чтобы скопировать его в буфер обмена.
-          </p>
-        </div>
+  </main>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl editorial-fade">
+  <!-- ================= 6. FOOTER / CONTACTS (РАЗДЕЛ 05: CONFIDENT LAUGH) ================= -->
+  <footer id="contacts" class="relative z-10 lg:pl-6 xl:pl-8 scroll-mt-20 min-h-[76vh] flex flex-col justify-between pt-24 sm:pt-32 pb-14 px-5 sm:px-8 lg:px-12 hairline-t">
+    <div class="max-w-7xl w-full mx-auto space-y-14 my-auto">
+      <div class="max-w-3xl space-y-6 editorial-fade">
+        <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Прямой контакт · Москва</div>
+        <h2 class="font-display font-light text-4xl sm:text-6xl leading-[1.06] tracking-[-0.03em] text-snow">
+          Открыт к обсуждению позиций <span class="text-ice font-normal">Lead UX/UI Designer</span> и <span class="text-ice font-normal">Design Lead</span>
+        </h2>
+        <p class="text-sm text-muted">
+          Нажмите на карточку, чтобы скопировать контакт в буфер обмена, или воспользуйтесь прямой ссылкой.
+        </p>
+      </div>
+
+      <div class="max-w-5xl space-y-5 editorial-fade">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <button
             type="button"
             data-copy="@MarininD"
+            aria-label="Скопировать Telegram: @MarininD"
             class="copy-btn group optical-glass rounded-2xl p-6 text-left flex items-center justify-between gap-4 hover:border-ice/50 transition-all cursor-pointer"
           >
             <div class="min-w-0">
               <div class="font-mono text-[12px] tracking-[0.1em] text-muted">Telegram</div>
               <div class="font-display font-medium text-xl text-snow group-hover:text-ice transition-colors truncate mt-1">@MarininD</div>
             </div>
-            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <rect x="5" y="5" width="8" height="8" rx="1.5"/>
               <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
             </svg>
@@ -911,13 +1101,14 @@
           <button
             type="button"
             data-copy="dmarinin@gmail.com"
+            aria-label="Скопировать email: dmarinin@gmail.com"
             class="copy-btn group optical-glass rounded-2xl p-6 text-left flex items-center justify-between gap-4 hover:border-ice/50 transition-all cursor-pointer"
           >
             <div class="min-w-0">
               <div class="font-mono text-[12px] tracking-[0.1em] text-muted">Email</div>
               <div class="font-display font-medium text-xl text-snow group-hover:text-ice transition-colors truncate mt-1">dmarinin@gmail.com</div>
             </div>
-            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <rect x="5" y="5" width="8" height="8" rx="1.5"/>
               <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
             </svg>
@@ -926,43 +1117,49 @@
           <button
             type="button"
             data-copy="+7 (964) 877-41-05"
+            aria-label="Скопировать телефон: +7 (964) 877-41-05"
             class="copy-btn group optical-glass rounded-2xl p-6 text-left flex items-center justify-between gap-4 hover:border-ice/50 transition-all cursor-pointer"
           >
             <div class="min-w-0">
               <div class="font-mono text-[12px] tracking-[0.1em] text-muted">Телефон</div>
               <div class="font-display font-medium text-xl text-snow group-hover:text-ice transition-colors truncate mt-1">+7 (964) 877-41-05</div>
             </div>
-            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Скопировать">
+            <svg class="w-4 h-4 text-muted group-hover:text-ice transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <rect x="5" y="5" width="8" height="8" rx="1.5"/>
               <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/>
             </svg>
           </button>
         </div>
+        <div class="contact-links">
+          <a href="https://t.me/MarininD" target="_blank" rel="noopener noreferrer" class="contact-link">Написать в Telegram ↗</a>
+          <a href="mailto:dmarinin@gmail.com" class="contact-link">Написать на email</a>
+          <a href="tel:+79648774105" class="contact-link">Позвонить: +7 (964) 877-41-05</a>
+        </div>
       </div>
+    </div>
 
-      <div class="max-w-7xl w-full mx-auto pt-12 mt-12 hairline-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[12px] tracking-[0.09em] text-muted">
-        <div>© Дмитрий Маринин · Москва</div>
-        <div>Lead UX/UI Designer · Portfolio</div>
-      </div>
-      <p class="max-w-7xl w-full mx-auto mt-5 text-xs leading-relaxed text-muted/75">
-        Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.
-      </p>
-    </footer>
-  </main>
+    <div class="max-w-7xl w-full mx-auto pt-12 mt-12 hairline-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[12px] tracking-[0.09em] text-muted">
+      <div>© Дмитрий Маринин · Москва</div>
+      <div>Lead UX/UI Designer · Portfolio</div>
+    </div>
+    <p class="max-w-7xl w-full mx-auto mt-5 text-sm leading-relaxed text-muted/75">
+      Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.
+    </p>
+  </footer>
 
   <!-- ================= 7. PRINTABLE CV SUMMARY MODAL ================= -->
   <div id="cvModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
-    <div id="cvBackdrop" class="no-print absolute inset-0 bg-obsidian/85 backdrop-blur-lg"></div>
+    <div id="cvBackdrop" class="no-print absolute inset-0 bg-obsidian/85 backdrop-blur-lg" aria-hidden="true"></div>
     <div class="relative z-10 h-full w-full flex items-center justify-center p-4 sm:p-6">
       <div id="cvPaper" class="w-full max-w-2xl max-h-[88vh] overflow-y-auto overscroll-contain rounded-2xl bg-graphite hairline-all p-6 sm:p-10 space-y-6 shadow-2xl">
         <div class="flex items-start justify-between gap-4 hairline-b pb-5">
           <div>
             <div class="font-mono text-[12px] tracking-widest text-ice">Резюме · Краткая сводка</div>
             <h3 id="cvModalTitle" class="font-display font-medium text-3xl text-snow mt-1">Дмитрий Маринин</h3>
-            <div class="font-mono text-xs text-muted mt-1">Lead UX/UI Designer / Design Lead · Москва (гибрид / удалённо) · +7 (964) 877-41-05 · dmarinin@gmail.com · @MarininD</div>
+            <div class="font-mono text-sm text-muted mt-1">Lead UX/UI Designer / Design Lead · Москва (гибрид / удалённо) · +7 (964) 877-41-05 · dmarinin@gmail.com · @MarininD</div>
           </div>
-          <button id="closeCvBtn" type="button" aria-label="Закрыть резюме" class="no-print w-9 h-9 rounded-full hairline-all flex items-center justify-center text-snow hover:border-ice hover:text-ice transition-colors cursor-pointer shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <button id="closeCvBtn" type="button" aria-label="Закрыть резюме" class="no-print tap-target w-9 h-9 rounded-full hairline-all flex items-center justify-center text-snow hover:border-ice hover:text-ice transition-colors cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12"></path>
             </svg>
           </button>
@@ -970,7 +1167,7 @@
 
         <div class="space-y-4 text-sm text-snow/90 leading-relaxed">
           <p>
-            <strong class="text-ice font-medium">Профиль:</strong> Lead UX/UI Designer / Design Lead с опытом 9,5 лет в проектировании B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продуктов и 4-летним опытом руководства командой (рост с 3 до 7 дизайнеров). В портфолио — 13 кейсов и 12 интерактивных прототипов.
+            <strong class="text-ice font-medium">Профиль:</strong> Lead UX/UI Designer / Design Lead с опытом 9,5 лет в проектировании B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продуктов и 4-летним опытом руководства командой (рост с 3 до 7 дизайнеров). В портфолио — 13 кейсов — у каждого живой интерактивный прототип.
           </p>
           <div class="space-y-2">
             <div class="font-mono text-xs tracking-wider text-ice">Опыт работы</div>
@@ -991,14 +1188,14 @@
           <a
             href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
             download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
-            class="optical-pill inline-flex items-center justify-center h-10 px-5 rounded-full font-mono text-xs leading-none tracking-wider text-snow hover:border-ice/50 hover:text-ice transition-colors"
+            class="optical-pill tap-target inline-flex items-center justify-center h-10 px-5 rounded-full font-mono text-xs leading-none tracking-wider text-snow hover:border-ice/50 hover:text-ice transition-colors"
           >
             Скачать оригинал PDF
           </a>
           <button
             id="printCvBtn"
             type="button"
-            class="inline-flex items-center justify-center h-10 px-5 rounded-full bg-snow text-obsidian hover:bg-ice font-mono text-xs leading-none tracking-wider font-medium transition-colors cursor-pointer"
+            class="tap-target inline-flex items-center justify-center h-10 px-5 rounded-full bg-snow text-obsidian hover:bg-ice font-mono text-xs leading-none tracking-wider font-medium transition-colors cursor-pointer"
           >
             Печать / Сохранить PDF
           </button>
@@ -1009,8 +1206,8 @@
 
   <!-- ================= 8. OPTICAL GLASS TOAST ================= -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="optical-glass rounded-full px-5 py-2.5 flex items-center gap-2.5 text-xs font-mono text-snow">
-      <span class="w-1.5 h-1.5 rounded-full bg-ice"></span>
+    <div class="optical-glass rounded-full px-5 py-2.5 flex items-center gap-2.5 text-sm font-mono text-snow">
+      <span id="toastDot" class="w-1.5 h-1.5 rounded-full bg-ice" aria-hidden="true"></span>
       <span id="toastText">Скопировано</span>
     </div>
   </div>
@@ -1230,7 +1427,7 @@
         name: 'Т1',
         period: 'Дек 2021 — н.в. · 5 лет',
         role: 'Middle → Lead UX/UI Designer (4 года лидства · 7 дизайнеров)',
-        metrics: '6 проектов · Единая ДС · 5 интерактивных прототипов',
+        metrics: '6 проектов · Единая ДС · 6 интерактивных прототипов',
         summary: 'Продуктовая линейка для управления ИТ-инфраструктурой и ресурсами: зонтичный мониторинг, прогнозирование мощностей, трассировка транзакций, тепловые карты процессов и ИИ-модули для поддержки и аналитики.'
       },
       {
@@ -2012,14 +2209,10 @@
       if (!companiesContainer) return;
       const visibleCompanies = companyFilter === 'all'
         ? COMPANIES_META
-        : companyFilter === 'proto'
-          ? COMPANIES_META.filter(comp => ARCHIVE_CASES.some(c => c.company === comp.name && c.hasDemo))
-          : COMPANIES_META.filter(c => c.name === companyFilter);
+        : COMPANIES_META.filter(c => c.name === companyFilter);
 
       companiesContainer.innerHTML = visibleCompanies.map((comp, blockIdx) => {
-        const cases = ARCHIVE_CASES.filter(c =>
-          c.company === comp.name && (companyFilter !== 'proto' || c.hasDemo)
-        );
+        const cases = ARCHIVE_CASES.filter(c => c.company === comp.name);
 
         return `
           <div class="${blockIdx > 0 ? 'pt-20 hairline-t' : ''} space-y-10 editorial-fade is-visible">
@@ -2051,7 +2244,7 @@
               ${cases.map(item => `
                 <a
                   href="${item.url}"
-                  aria-label="Перейти к кейсу: ${item.title}"
+                  aria-labelledby="case-title-${item.slug}"
                   class="archive-card optical-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-ice/50 cursor-pointer group"
                 >
                   <div class="space-y-3.5">
@@ -2059,8 +2252,9 @@
                     <div class="aspect-[16/10] rounded-xl bg-[#07080B] ring-1 ring-inset ring-white/[0.05] overflow-hidden relative flex items-center justify-center">
                       <img
                         src="${item.cover}"
-                        alt="${item.title}"
+                        alt=""
                         loading="lazy"
+                        decoding="async"
                         class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                       />
@@ -2087,10 +2281,10 @@
 
                     <!-- Заголовок и лаконичное описание (до 2 строк) -->
                     <div class="space-y-1.5">
-                      <h4 class="font-display font-medium text-[17px] leading-snug text-snow group-hover:text-ice transition-colors">
+                      <h4 id="case-title-${item.slug}" class="font-display font-medium text-[17px] leading-snug text-snow group-hover:text-ice transition-colors">
                         ${item.title}
                       </h4>
-                      <p class="text-xs text-muted leading-relaxed clamp-2">
+                      <p class="text-sm text-muted leading-relaxed clamp-2">
                         ${item.summary}
                       </p>
                     </div>
@@ -2119,6 +2313,16 @@
         `;
       }).join('');
 
+      const visibleCaseCount = visibleCompanies.reduce((sum, comp) => {
+        return sum + ARCHIVE_CASES.filter(c => c.company === comp.name).length;
+      }, 0);
+      const casesStatus = document.getElementById('casesStatus');
+      if (casesStatus) {
+        let statusText = `Показаны все кейсы: ${visibleCaseCount}`;
+        if (companyFilter !== 'all') statusText = `Показано кейсов (${companyFilter}): ${visibleCaseCount}`;
+        casesStatus.textContent = statusText;
+      }
+
       if (typeof scheduleGlobalMorph === 'function') {
         scheduleGlobalMorph();
       }
@@ -2129,17 +2333,17 @@
         document.querySelectorAll('.company-filter-btn').forEach(b => {
           b.classList.remove('optical-glass', 'text-ice', 'border-ice/50');
           b.classList.add('optical-pill', 'text-muted');
-          b.setAttribute('aria-selected', 'false');
+          b.setAttribute('aria-pressed', 'false');
         });
         btn.classList.remove('optical-pill', 'text-muted');
         btn.classList.add('optical-glass', 'text-ice', 'border-ice/50');
-        btn.setAttribute('aria-selected', 'true');
+        btn.setAttribute('aria-pressed', 'true');
         renderCompanySections(btn.dataset.company);
       });
     });
 
     // =========================================================================
-    // 3. БЛОКИРОВКА ФОНОВОГО СКРОЛЛА ДЛЯ МОДАЛЬНЫХ ОКОН (МЕНЮ И РЕЗЮМЕ)
+    // 3. БЛОКИРОВКА ФОНОВОГО СКРОЛЛА И УПРАВЛЕНИЕ ФОКУСОМ В ДИАЛОГАХ
     // =========================================================================
     let lockedScrollY = 0;
 
@@ -2159,6 +2363,70 @@
       }
     }
 
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const dialogBackgroundState = new Map();
+
+    function getFocusableElements(container) {
+      if (!container) return [];
+      return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+        if (el.hasAttribute('disabled') || el.getAttribute('aria-hidden') === 'true') return false;
+        return el.getClientRects().length > 0;
+      });
+    }
+
+    function isolateBackgroundForDialog(dialog) {
+      const toastNode = document.getElementById('toast');
+      Array.from(document.body.children).forEach(el => {
+        if (el === dialog || el === toastNode) return;
+        if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'LINK'].includes(el.tagName)) return;
+        if (!dialogBackgroundState.has(el)) {
+          dialogBackgroundState.set(el, el.getAttribute('aria-hidden'));
+        }
+        el.inert = true;
+        el.setAttribute('aria-hidden', 'true');
+      });
+    }
+
+    function restoreBackgroundAfterDialog() {
+      dialogBackgroundState.forEach((previousAriaHidden, el) => {
+        el.inert = false;
+        if (previousAriaHidden === null) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', previousAriaHidden);
+      });
+      dialogBackgroundState.clear();
+    }
+
+    function focusFirstInDialog(dialog) {
+      const items = getFocusableElements(dialog);
+      if (items.length) {
+        items[0].focus({ preventScroll: true });
+      } else if (dialog) {
+        dialog.setAttribute('tabindex', '-1');
+        dialog.focus({ preventScroll: true });
+      }
+    }
+
+    function trapFocusWithin(e, dialog) {
+      if (e.key !== 'Tab' || !dialog) return;
+      const items = getFocusableElements(dialog);
+      if (!items.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
     // =========================================================================
     // 4. ПОЛНОЭКРАННОЕ МЕНЮ + АВТОПОДКЛЮЧЕНИЕ ВИДЕОПОРТРЕТА
     // =========================================================================
@@ -2166,33 +2434,48 @@
     const openMenuBtn = document.getElementById('openMenuBtn');
     const menuBackdrop = document.getElementById('menuBackdrop');
     const menuPanel = document.getElementById('menuPanel');
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+    let menuHideTimer = null;
 
     function openMenu() {
       if (!fullscreenMenu) return;
+      if (menuHideTimer) {
+        clearTimeout(menuHideTimer);
+        menuHideTimer = null;
+      }
       fullscreenMenu.classList.remove('hidden');
       if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', 'true');
+      isolateBackgroundForDialog(fullscreenMenu);
       lockBackgroundScroll();
       requestAnimationFrame(() => {
         if (menuBackdrop) menuBackdrop.classList.remove('opacity-0');
         if (menuPanel) menuPanel.classList.remove('opacity-0', 'translate-y-4');
+        focusFirstInDialog(fullscreenMenu);
       });
     }
 
-    function closeMenu() {
-      if (!fullscreenMenu) return;
+    function closeMenu(options = {}) {
+      if (!fullscreenMenu || fullscreenMenu.classList.contains('hidden')) return;
+      const { restoreFocus = true } = options;
       if (menuBackdrop) menuBackdrop.classList.add('opacity-0');
       if (menuPanel) menuPanel.classList.add('opacity-0', 'translate-y-4');
       if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', 'false');
       unlockBackgroundScroll();
-      setTimeout(() => fullscreenMenu.classList.add('hidden'), 260);
+      if (menuHideTimer) clearTimeout(menuHideTimer);
+      menuHideTimer = setTimeout(() => {
+        menuHideTimer = null;
+        fullscreenMenu.classList.add('hidden');
+        if (cvModal && !cvModal.classList.contains('hidden')) return;
+        restoreBackgroundAfterDialog();
+        if (restoreFocus && openMenuBtn) openMenuBtn.focus({ preventScroll: true });
+      }, 260);
     }
 
     if (openMenuBtn) openMenuBtn.addEventListener('click', openMenu);
-    const closeMenuBtn = document.getElementById('closeMenuBtn');
-    if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
-    if (menuBackdrop) menuBackdrop.addEventListener('click', closeMenu);
+    if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => closeMenu());
+    if (menuBackdrop) menuBackdrop.addEventListener('click', () => closeMenu());
     document.querySelectorAll('.menu-link').forEach(link => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', () => closeMenu());
     });
 
     const portraitLayers = [
@@ -2242,6 +2525,11 @@
     function initDefaultVideoPortrait() {
       if (!portraitVideo || !portraitVideoLayer) return;
 
+      // Экономия трафика и уважение к настройкам доступности: без видеоскраба
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const saveData = navigator.connection && navigator.connection.saveData;
+      if (prefersReduced || saveData) return;
+
       const activateVideo = () => {
         if (!portraitVideo.duration || isNaN(portraitVideo.duration)) return;
         isVideoMode = true;
@@ -2278,39 +2566,60 @@
     // 5. МОДАЛЬНОЕ ОКНО РЕЗЮМЕ (PRINTABLE CV)
     // =========================================================================
     const cvModal = document.getElementById('cvModal');
-    function openCvModal() {
-      if (!cvModal) return;
-      cvModal.classList.remove('hidden');
-      lockBackgroundScroll();
-    }
-    function closeCvModal() {
-      if (!cvModal) return;
-      cvModal.classList.add('hidden');
-      unlockBackgroundScroll();
-    }
+    const headerOpenCvBtn = document.getElementById('headerOpenCvBtn');
+    const closeCvBtn = document.getElementById('closeCvBtn');
     const menuOpenCvBtn = document.getElementById('menuOpenCvBtn');
-    if (menuOpenCvBtn) {
-      menuOpenCvBtn.addEventListener('click', () => {
-        closeMenu();
-        setTimeout(openCvModal, 270);
+    const printCvBtn = document.getElementById('printCvBtn');
+    const cvBackdrop = document.getElementById('cvBackdrop');
+    let cvReturnFocusEl = null;
+
+    function openCvModal(returnFocusEl) {
+      if (!cvModal) return;
+      cvReturnFocusEl = returnFocusEl || document.activeElement;
+      cvModal.classList.remove('hidden');
+      isolateBackgroundForDialog(cvModal);
+      lockBackgroundScroll();
+      requestAnimationFrame(() => {
+        focusFirstInDialog(cvModal);
       });
     }
-    const headerOpenCvBtn = document.getElementById('headerOpenCvBtn');
-    if (headerOpenCvBtn) {
-      headerOpenCvBtn.addEventListener('click', openCvModal);
+
+    function closeCvModal() {
+      if (!cvModal || cvModal.classList.contains('hidden')) return;
+      cvModal.classList.add('hidden');
+      restoreBackgroundAfterDialog();
+      unlockBackgroundScroll();
+      const target = cvReturnFocusEl && document.contains(cvReturnFocusEl) && cvReturnFocusEl.getClientRects().length
+        ? cvReturnFocusEl
+        : headerOpenCvBtn;
+      if (target) target.focus({ preventScroll: true });
+      cvReturnFocusEl = null;
     }
-    const closeCvBtn = document.getElementById('closeCvBtn');
+
+    if (menuOpenCvBtn) {
+      menuOpenCvBtn.addEventListener('click', () => {
+        const returnTarget = openMenuBtn || headerOpenCvBtn;
+        closeMenu({ restoreFocus: false });
+        setTimeout(() => openCvModal(returnTarget), 270);
+      });
+    }
+    if (headerOpenCvBtn) {
+      headerOpenCvBtn.addEventListener('click', () => openCvModal(headerOpenCvBtn));
+    }
     if (closeCvBtn) closeCvBtn.addEventListener('click', closeCvModal);
-    const cvBackdrop = document.getElementById('cvBackdrop');
     if (cvBackdrop) cvBackdrop.addEventListener('click', closeCvModal);
-    const printCvBtn = document.getElementById('printCvBtn');
     if (printCvBtn) printCvBtn.addEventListener('click', () => window.print());
 
     window.addEventListener('keydown', (e) => {
+      const cvOpen = cvModal && !cvModal.classList.contains('hidden');
+      const menuOpen = fullscreenMenu && !fullscreenMenu.classList.contains('hidden');
       if (e.key === 'Escape') {
-        if (cvModal && !cvModal.classList.contains('hidden')) closeCvModal();
-        else if (fullscreenMenu && !fullscreenMenu.classList.contains('hidden')) closeMenu();
+        if (cvOpen) closeCvModal();
+        else if (menuOpen) closeMenu();
+        return;
       }
+      if (cvOpen) trapFocusWithin(e, cvModal);
+      else if (menuOpen) trapFocusWithin(e, fullscreenMenu);
     });
 
     // =========================================================================
@@ -2318,16 +2627,19 @@
     // =========================================================================
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toastText');
+    const toastDot = document.getElementById('toastDot');
     let toastTimer = null;
 
-    function showToast(message) {
+    function showToast(message, isError = false) {
       if (!toastEl || !toastText) return;
       toastText.textContent = message;
+      toastEl.setAttribute('role', isError ? 'alert' : 'status');
+      if (toastDot) toastDot.classList.toggle('is-error', isError);
       toastEl.classList.remove('opacity-0', 'translate-y-3');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastEl.classList.add('opacity-0', 'translate-y-3');
-      }, 2400);
+      }, 3600);
     }
 
     function copyTextFallback(text) {
@@ -2339,10 +2651,11 @@
       document.body.appendChild(textarea);
       textarea.select();
       try {
-        document.execCommand('copy');
+        const copied = document.execCommand('copy');
+        if (!copied) throw new Error('execCommand copy failed');
         showToast(`Скопировано: ${text}`);
       } catch (err) {
-        showToast('Не удалось скопировать');
+        showToast('Не удалось скопировать', true);
       }
       document.body.removeChild(textarea);
     }
