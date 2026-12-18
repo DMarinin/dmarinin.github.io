@@ -503,7 +503,7 @@
 
       <!-- Видео-слой (скролл-управляемый видеопортрет MP4 / WebM) -->
       <div id="portraitVideoLayer" class="portrait-video-layer">
-        <video id="portraitVideo" muted playsinline preload="metadata" src="./assets/video/portrait.mp4"></video>
+        <video id="portraitVideo" muted playsinline preload="auto" src="./assets/video/portrait.mp4"></video>
       </div>
     </div>
 
@@ -2525,10 +2525,9 @@
     function initDefaultVideoPortrait() {
       if (!portraitVideo || !portraitVideoLayer) return;
 
-      // Экономия трафика и уважение к настройкам доступности: без видеоскраба
-      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Видеоскраббинг — ключевой визуал портфолио; экономим трафик только при Data Saver
       const saveData = navigator.connection && navigator.connection.saveData;
-      if (prefersReduced || saveData) return;
+      if (saveData) return;
 
       const activateVideo = () => {
         if (!portraitVideo.duration || isNaN(portraitVideo.duration)) return;
