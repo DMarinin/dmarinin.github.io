@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЕФР АКБ — Единое фронтальное решение</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/efr-demo.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6F5;
+      color: #181D1B;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Оптическое выравнивание SVG-иконок без смещения по базовой линии */
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5D0;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9FB0A7;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-screen {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-efr-demo.css" />
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-rshb-100 selection:text-rshb-900">
+
+  <!-- Уведомления (Toast) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Быстрый переключатель экранов для демонстрации прототипа -->
+  <div class="bg-[#141A17] text-white/90 text-xs py-2 px-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 z-50">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-[2px] bg-rshb-600/30 text-rshb-200 font-medium leading-none border border-rshb-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-rshb-500 animate-pulse"></span>
+        <span>Концепт ЕФР 2.0</span>
+      </span>
+      <span class="text-white/60 hidden sm:inline">Переключение состояний АРМ:</span>
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button onclick="switchScreen('login')" id="nav-demo-login" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">01. Вход в ЕФР</button>
+      <button onclick="switchScreen('search')" id="nav-demo-search" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">02. Поиск клиента</button>
+      <button onclick="switchScreen('profile')" id="nav-demo-profile" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">03. Продуктовый профиль</button>
+      <button onclick="openCreditDemo()" id="nav-demo-credit" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">04. Детали кредита</button>
+      <button onclick="switchProfileSubScreen('payments')" id="nav-demo-payments" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">05. Платежи и переводы</button>
+      <button onclick="switchProfileSubScreen('history')" id="nav-demo-history" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">06. История операций</button>
+      <button onclick="switchScreen('tasks')" id="nav-demo-tasks" class="demo-pill h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] transition text-white/75 hover:text-white hover:bg-white/10">07. Задачи смены</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 01: АВТОРИЗАЦИЯ В ЕФР                               -->
+  <!-- ========================================================= -->
+  <section id="screen-login" class="relative flex-1 flex items-center justify-center p-4 sm:p-8 animate-screen">
+    <a href="./efr.html" class="absolute top-4 left-4 inline-flex items-center gap-1.5 h-9 px-3 rounded-[4px] bg-white border border-gray-200 text-xs font-medium text-gray-600 hover:text-gray-900 transition whitespace-nowrap">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+      К кейсу
+    </a>
+    <div class="w-full max-w-5xl bg-white rounded-[4px] shadow-card border border-gray-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+      
+      <!-- Левая колонка: форма входа -->
+      <div class="lg:col-span-5 p-6 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
+        <div>
+          <!-- Логотип АКБ -->
+          <div class="flex items-center gap-2.5 mb-10">
+            <div class="w-9 h-9 rounded-[4px] bg-rshb-600 flex items-center justify-center text-white shadow-sm shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M12 6l4-3M12 6L8 3M12 11l4-3M12 11L8 8M12 16l4-3M12 16L8 13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-bold text-gray-900 tracking-tight text-base block leading-none">АгроКапитал Банк</span>
+              <span class="text-[11px] text-gray-400 font-medium block mt-1 leading-none">ЕФР · Фронтальная система</span>
+            </div>
+          </div>
+
+          <h1 class="text-2xl sm:text-[26px] font-bold text-gray-900 tracking-tight leading-tight mb-2">
+            Авторизация —<br />Единое фронтальное<br />решение АКБ
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-500 mb-7">
+            Введите учётные данные домена для начала смены
+          </p>
+
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <!-- Переключатель домена GO / RF -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Домен</label>
+              <div class="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-[4px] border border-gray-200/80">
+                <button type="button" id="domain-go" onclick="selectDomain('GO')" class="h-8 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-white text-gray-900 shadow-sm transition">
+                  Домен GO
+                </button>
+                <button type="button" id="domain-rf" onclick="selectDomain('RF')" class="h-8 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-500 hover:text-gray-800 transition">
+                  Домен RF
+                </button>
+              </div>
+            </div>
+
+            <!-- Логин -->
+            <div>
+              <label for="loginInput" class="block text-xs font-medium text-gray-500 mb-1.5">Логин сотрудника</label>
+              <input id="loginInput" type="text" value="ivanov_aa" placeholder="Введите логин"
+                class="w-full h-10 px-3.5 text-sm bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition" required />
+            </div>
+
+            <!-- Пароль -->
+            <div>
+              <label for="passInput" class="block text-xs font-medium text-gray-500 mb-1.5">Пароль</label>
+              <div class="relative">
+                <input id="passInput" type="password" value="••••••••••••" placeholder="Введите пароль"
+                  class="w-full h-10 pl-3.5 pr-11 text-sm bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition" required />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200/50 transition" aria-label="Показать пароль">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full mt-2 h-10 pl-4 pr-3.5 bg-rshb-600 hover:bg-rshb-700 active:scale-[0.99] text-white font-semibold text-sm leading-none rounded-[4px] shadow-sm shadow-rshb-600/20 transition inline-flex items-center justify-center gap-2">
+              <span>Войти в систему</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <div class="pt-6 border-t border-gray-200/80 flex items-center justify-between text-xs text-gray-400 mt-6">
+          <span>Служба поддержки:</span>
+          <button type="button" onclick="copyText('support@agrocapital-bank.ru', 'Почта техподдержки скопирована')" class="h-7 px-1.5 -mr-1.5 inline-flex items-center justify-center leading-none rounded-[4px] text-rshb-700 hover:underline font-medium">
+            support@agrocapital-bank.ru
+          </button>
+        </div>
+      </div>
+
+      <!-- Правая колонка: агропромышленный пейзаж (поле, комбайн, трактор) -->
+      <div id="loginDropZone" class="lg:col-span-7 relative overflow-hidden flex flex-col justify-between p-8 sm:p-10 min-h-[420px] bg-stone-900">
+        <!-- Фоновая фотография: пшеничное поле и уборочная техника -->
+        <img id="loginHeroPhoto"
+          src="../assets/img/efr-demo/bg-1.webp"
+          onerror="this.src='../assets/img/efr-demo/bg-2.webp'"
+          alt="Агропромышленный комплекс — уборка урожая в поле"
+          class="absolute inset-0 w-full h-full object-cover object-center scale-[1.01] transition-transform duration-700" />
+
+        <!-- Мягкий градиентный оверлей для читаемости текста -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0E1813]/85 via-[#0E1813]/25 to-[#0E1813]/45 pointer-events-none"></div>
+
+        <!-- Верхняя строка статуса + переключатель сцены -->
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 h-8 px-3 rounded-[2px] bg-white/90 backdrop-blur-md text-xs font-semibold leading-none text-gray-800 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-rshb-500 animate-pulse"></span>
+            <span>ДО № 3501 · Санкт-Петербургский РФ</span>
+          </span>
+
+          <div class="inline-flex items-center gap-1 p-1 rounded-[4px] bg-black/35 backdrop-blur-md border border-white/15 text-[11px]">
+            <button type="button" onclick="setLoginScene('photo-agro')" id="scene-btn-1" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-white text-gray-900 font-semibold transition">
+              АПК / Поле
+            </button>
+            <button type="button" onclick="setLoginScene('photo-service')" id="scene-btn-2" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] text-white/85 hover:text-white font-medium transition">
+              Обслуживание
+            </button>
+            <label for="customLoginPhotoInput" title="Загрузить своё фото или вставить через Ctrl+V" class="cursor-pointer h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] text-white/85 hover:text-white font-medium transition">
+              + Своё фото
+            </label>
+            <input id="customLoginPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleCustomLoginPhoto(event)" />
+          </div>
+        </div>
+
+        <!-- Центральный акцентный бейдж -->
+        <div class="relative z-10 my-auto py-8 max-w-md">
+          <div class="inline-flex items-center gap-2 h-6 px-2.5 rounded-[2px] bg-rshb-600/90 backdrop-blur-md text-white text-[11px] font-semibold leading-none mb-3 shadow-sm">
+            <span>Сборка 4.18.2 · Поддержка АПК и розницы</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight drop-shadow-xs">
+            Быстрый сервис в одном окне без лишних переключений
+          </h2>
+          <p class="text-xs sm:text-sm text-white/85 mt-2 leading-relaxed">
+            Идентификация клиента, продуктовый профиль, предодобренные предложения и операции по счетам в едином рабочем пространстве.
+          </p>
+        </div>
+
+        <!-- Нижняя информационная плашка из матового стекла -->
+        <div class="relative z-10 bg-white/90 backdrop-blur-md rounded-[4px] p-4 border border-white/60 shadow-lg flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-[4px] bg-rshb-50 text-rshb-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-gray-900">Единое окно обслуживания</p>
+              <p class="text-[11px] text-gray-500">Быстрый поиск клиента, продукты и оформление заявок в 1 клик</p>
+            </div>
+          </div>
+          <span class="hidden sm:inline-flex items-center justify-center h-7 px-2.5 text-xs font-bold leading-none text-rshb-700 bg-rshb-100 rounded-[2px] shrink-0">−30% шагов</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ОБЩАЯ ШАПКА РАБОЧЕЙ ОБЛАСТИ (ДЛЯ ЭКРАНОВ 02–07)         -->
+  <!-- ========================================================= -->
+  <header id="appHeader" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Левая часть: Лого + Навигация -->
+      <div class="flex items-center gap-6">
+        <a href="./efr.html" class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-[4px] border border-gray-200 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition whitespace-nowrap">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+          К кейсу
+        </a>
+        <button onclick="switchScreen('search')" class="flex items-center gap-2.5 text-left group rounded-[4px]">
+          <div class="w-8 h-8 rounded-[4px] bg-rshb-600 group-hover:bg-rshb-700 transition flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v20M12 6l4-3M12 6L8 3M12 11l4-3M12 11L8 8M12 16l4-3M12 16L8 13" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="font-bold text-gray-900 tracking-tight text-sm sm:text-base leading-none">АгроКапитал Банк</span>
+        </button>
+
+        <div class="h-5 w-px bg-gray-200 hidden md:block"></div>
+
+        <nav class="hidden md:flex items-center gap-1">
+          <button onclick="switchScreen('search')" id="top-nav-clients" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-sm font-medium bg-rshb-50 text-rshb-700 transition">
+            Клиенты
+          </button>
+          <button onclick="showToast('Раздел «Отчёты» в разработке')" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition">
+            Отчёты
+          </button>
+          <button onclick="switchScreen('tasks')" id="top-nav-tasks" class="h-8 px-3 inline-flex items-center justify-center gap-1.5 leading-none rounded-[4px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition">
+            <span>Задачи</span>
+            <span id="headerTasksBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold leading-none bg-amber-100 text-amber-800 rounded-[2px]">3</span>
+          </button>
+          <button onclick="switchProfileSubScreen('history')" id="top-nav-history" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition">
+            История операций
+          </button>
+        </nav>
+      </div>
+
+      <!-- Правая часть: Быстрый поиск, Вход в ФОС, Профиль сотрудника -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="switchScreen('search')" class="hidden sm:inline-flex items-center justify-center gap-2 h-9 pl-3 pr-2.5 rounded-[4px] bg-gray-100 hover:bg-gray-200/70 text-gray-500 text-xs font-medium leading-none transition border border-gray-200/80">
+          <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Найти клиента</span>
+          <kbd class="inline-flex items-center justify-center h-5 px-1.5 text-[10px] leading-none bg-white rounded-[2px] border border-gray-200 text-gray-400">⌘K</kbd>
+        </button>
+
+        <button onclick="showToast('Выполняется переход в модуль ФОС...')" class="hidden lg:inline-flex items-center justify-center gap-1.5 h-9 pl-3 pr-2.5 rounded-[4px] border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold leading-none text-gray-700 transition shadow-2xs">
+          <span>Вход в ФОС</span>
+          <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <button onclick="showToast('Новых системных уведомлений нет')" class="relative w-9 h-9 inline-flex items-center justify-center rounded-[4px] text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition" aria-label="Уведомления">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rshb-500 ring-2 ring-white"></span>
+        </button>
+
+        <button onclick="switchScreen('login')" title="Сменить пользователя" class="h-9 inline-flex items-center justify-center gap-2 pl-1.5 pr-2.5 rounded-[4px] hover:bg-gray-100 transition border border-transparent hover:border-gray-200 leading-none">
+          <div class="w-6 h-6 rounded-[4px] bg-rshb-100 text-rshb-800 font-bold text-[11px] flex items-center justify-center shrink-0">
+            ИА
+          </div>
+          <span class="text-xs font-medium text-gray-700 hidden sm:inline">Иванов А.</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 02: ПОИСК КЛИЕНТА — ЕДИНАЯ БАЗА                     -->
+  <!-- ========================================================= -->
+  <main id="screen-search" class="hidden flex-1 py-8 sm:py-12 px-4 sm:px-6 animate-screen">
+    <div class="max-w-3xl mx-auto">
+      
+      <div class="mb-6">
+        <div class="flex items-center gap-2 text-xs font-medium text-rshb-700 mb-1.5">
+          <span>Единая база клиентов</span>
+          <span>·</span>
+          <span>Идентификация ФЛ</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Поиск клиента — Единая база</h1>
+      </div>
+
+      <!-- Карточка поиска -->
+      <div class="bg-white rounded-[4px] shadow-card border border-gray-200/80 p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Параметры идентификации</span>
+          <div class="inline-flex gap-1 p-1 bg-gray-100 rounded-[4px] border border-gray-200/80 self-start">
+            <button type="button" id="searchTab-doc" onclick="setSearchMode('doc')" class="h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-rshb-700 text-white shadow-xs transition">
+              По документу УЛ
+            </button>
+            <button type="button" id="searchTab-fio" onclick="setSearchMode('fio')" class="h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-600 hover:text-gray-900 transition">
+              По ФИО и дате рождения
+            </button>
+          </div>
+        </div>
+
+        <!-- Форма поиска по документу -->
+        <form id="searchFormDoc" onsubmit="executeClientSearch(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Тип документа</label>
+              <div class="relative">
+                <select id="docTypeSelect" class="w-full h-10 appearance-none px-3.5 pr-9 text-sm font-medium text-gray-800 bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition">
+                  <option value="passport">Паспорт гражданина РФ</option>
+                  <option value="foreign">Паспорт иностранного гражданина</option>
+                  <option value="birth">Свидетельство о рождении</option>
+                  <option value="residence">Вид на жительство</option>
+                </select>
+                <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="sm:col-span-6">
+              <label for="docNumberInput" class="block text-xs font-medium text-gray-500 mb-1.5">Серия и номер документа УЛ</label>
+              <input id="docNumberInput" type="text" value="1709 965627" placeholder="0000 000000"
+                class="w-full h-10 px-3.5 text-sm font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition" required />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="fillDemoDoc()" class="h-8 pl-1.5 pr-2 -ml-1.5 rounded-[4px] text-xs text-rshb-700 hover:text-rshb-800 hover:bg-rshb-50 font-medium leading-none inline-flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Подставить тестового клиента (Павельев В.В.)</span>
+            </button>
+
+            <div class="flex items-center gap-2.5 ml-auto">
+              <button type="button" onclick="resetSearchForm()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
+                Сбросить
+              </button>
+              <button type="submit" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold shadow-sm shadow-rshb-600/20 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Найти клиента</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Форма поиска по ФИО и дате рождения -->
+        <form id="searchFormFio" onsubmit="executeClientSearch(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-8">
+              <label for="fioInput" class="block text-xs font-medium text-gray-500 mb-1.5">Фамилия, имя и отчество</label>
+              <input id="fioInput" type="text" value="Павельев Владимир Владимирович" placeholder="Например: Иванов Иван Иванович"
+                class="w-full h-10 px-3.5 text-sm font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition" required />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="birthInput" class="block text-xs font-medium text-gray-500 mb-1.5">Дата рождения</label>
+              <input id="birthInput" type="text" value="18.05.1964" placeholder="ДД.ММ.ГГГГ"
+                class="w-full h-10 px-3.5 text-sm font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rshb-500/20 focus:border-rshb-600 transition" required />
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2.5">
+            <button type="button" onclick="resetSearchForm()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
+              Сбросить
+            </button>
+            <button type="submit" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold shadow-sm shadow-rshb-600/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Найти клиента</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Недавние клиенты за смену -->
+      <div class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold text-gray-900">Недавние клиенты за смену</h2>
+          <span class="text-xs text-gray-400">Быстрый переход в 1 клик</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="openClientProfile('paveliev')" class="text-left p-3.5 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition group">
+            <div class="flex items-center gap-3 mb-2">
+              <img src="../assets/img/efr-demo/avatar-pv.webp"
+                onerror="this.src='../assets/img/efr-demo/avatar-pv.svg'"
+                alt="Павельев В.В." class="w-10 h-10 rounded-[4px] object-cover ring-1 ring-gray-200 shadow-2xs shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-gray-900 truncate group-hover:text-rshb-800">Павельев В. В.</p>
+                <p class="text-[11px] text-gray-500">18.05.1964 · 1709 965627</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[10px] font-semibold leading-none">Премиум</span>
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white text-gray-600 border border-gray-200/80 text-[10px] font-medium leading-none">8 продуктов</span>
+            </div>
+          </button>
+
+          <button onclick="openClientProfile('sokolova')" class="text-left p-3.5 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition group">
+            <div class="flex items-center gap-3 mb-2">
+              <img src="../assets/img/efr-demo/avatar-se.webp"
+                onerror="this.src='../assets/img/efr-demo/avatar-se.svg'"
+                alt="Соколова Е.А." class="w-10 h-10 rounded-[4px] object-cover ring-1 ring-gray-200 shadow-2xs shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-gray-900 truncate group-hover:text-rshb-800">Соколова Е. А.</p>
+                <p class="text-[11px] text-gray-500">04.11.1988 · 4012 441890</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-blue-50 text-blue-700 text-[10px] font-semibold leading-none">Зарплатный</span>
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white text-gray-600 border border-gray-200/80 text-[10px] font-medium leading-none">4 продукта</span>
+            </div>
+          </button>
+
+          <button onclick="openClientProfile('morozov')" class="text-left p-3.5 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition group">
+            <div class="flex items-center gap-3 mb-2">
+              <img src="../assets/img/efr-demo/avatar-md.webp"
+                onerror="this.src='../assets/img/efr-demo/avatar-md.svg'"
+                alt="Морозов Д.С." class="w-10 h-10 rounded-[4px] object-cover ring-1 ring-gray-200 shadow-2xs shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-gray-900 truncate group-hover:text-rshb-800">Морозов Д. С.</p>
+                <p class="text-[11px] text-gray-500">22.02.1979 · 4519 812044</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-gray-200/80 text-gray-700 text-[10px] font-semibold leading-none">Стандарт</span>
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white text-gray-600 border border-gray-200/80 text-[10px] font-medium leading-none">3 продукта</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 03: ПРОДУКТОВЫЙ ПРОФИЛЬ КЛИЕНТА                     -->
+  <!-- ========================================================= -->
+  <main id="screen-profile" class="hidden flex-1 py-6 px-4 sm:px-6 animate-screen">
+    <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ЛЕВАЯ КОЛОНКА: КАРТОЧКА КЛИЕНТА И МЕНЮ РАЗДЕЛОВ -->
+      <aside class="lg:col-span-3 bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 sm:p-6 lg:sticky lg:top-[84px]">
+        <div class="flex items-center justify-between mb-5">
+          <button onclick="switchScreen('search')" class="h-8 pl-1.5 pr-2.5 -ml-1.5 rounded-[4px] inline-flex items-center gap-1.5 leading-none text-xs font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100/80 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>К поиску</span>
+          </button>
+          <div class="flex items-center gap-1">
+            <button onclick="openClientAnketaDrawer()" title="Полная анкета клиента" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-500 hover:text-rshb-700 hover:bg-rshb-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+            <button onclick="openClientAnketaDrawer()" title="Редактировать данные" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-500 hover:text-rshb-700 hover:bg-rshb-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center text-center pb-5 border-b border-gray-200/80">
+          <div class="relative mb-3">
+            <img id="clientAvatar" src="../assets/img/efr-demo/avatar-pv.webp"
+              onerror="this.src='../assets/img/efr-demo/avatar-pv.svg'"
+              alt="Фото клиента" class="w-20 h-20 rounded-[4px] object-cover ring-2 ring-rshb-100 shadow-sm" />
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-[2px] bg-rshb-500 border-2 border-white flex items-center justify-center text-white" title="Идентификация подтверждена">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          </div>
+
+          <h2 id="clientFullName" class="text-base font-bold text-gray-900 leading-snug mb-1">
+            Павельев Владимир Владимирович
+          </h2>
+          <p id="clientSubInfo" class="text-xs text-gray-500 leading-relaxed mb-3">
+            18.05.1964 · 600023, г. Владимир,<br />ш. Судогодское, д. 27А, кв. 51
+          </p>
+
+          <div id="clientBadges" class="flex flex-wrap items-center justify-center gap-1.5">
+            <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-gray-100 text-gray-700 text-[11px] font-medium leading-none">Резидент</span>
+            <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[11px] font-semibold leading-none">Премиум</span>
+            <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-amber-50 text-amber-800 border border-amber-200/70 text-[11px] font-medium leading-none">Надёжный</span>
+          </div>
+        </div>
+
+        <div class="py-4 border-b border-gray-200/80 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-400">Телефон 3D-SMS</span>
+            <button onclick="copyText('+7 900 536 02 27', 'Номер телефона скопирован')" class="rounded-[4px] font-semibold text-gray-800 hover:text-rshb-700 transition">
+              +7 900 536 02 27
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-400">Паспорт РФ</span>
+            <button onclick="copyText('1917 149514', 'Серия и номер паспорта скопированы')" class="rounded-[4px] font-medium text-gray-700 hover:text-rshb-700 transition">
+              1917 149514
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-400">Согласие БКИ</span>
+            <span class="text-rshb-700 font-medium">Активно</span>
+          </div>
+        </div>
+
+        <nav class="pt-4 space-y-1">
+          <button onclick="selectProfileMenu('products')" id="pmenu-products" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] bg-rshb-50 text-rshb-800 font-semibold text-xs transition">
+            <svg class="w-4 h-4 text-rshb-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>Продуктовый профиль</span>
+          </button>
+
+          <button onclick="selectProfileMenu('service')" id="pmenu-service" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Пакет услуг «Ультра»</span>
+          </button>
+
+          <button onclick="selectProfileMenu('payments')" id="pmenu-payments" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span>Платежи и переводы</span>
+          </button>
+
+          <button onclick="selectProfileMenu('history')" id="pmenu-history" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>История операций</span>
+          </button>
+
+          <button onclick="openClientAnketaDrawer()" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>Анкета и документы</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- ПРАВАЯ КОЛОНКА -->
+      <div class="lg:col-span-9 space-y-6">
+
+        <!-- ПОДЭКРАН 03A: ПРОДУКТОВЫЙ ПРОФИЛЬ -->
+        <div id="profile-sub-products" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Продуктовый профиль клиента</h1>
+              <p class="text-xs text-gray-500 mt-0.5">Данные обновлены в реальном времени · Сессия № 84920</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button onclick="showToast('Открыт кредитный калькулятор')" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-2xs transition">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span>Калькулятор</span>
+              </button>
+              <button onclick="openNewProductModal()" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Новый продукт</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ПЕРСОНАЛЬНЫЕ ПРЕДЛОЖЕНИЯ -->
+          <section class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900">Персональные предложения</h2>
+                <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-[2px] bg-rshb-100 text-rshb-800 text-xs font-bold leading-none">4</span>
+              </div>
+              <span class="text-xs text-gray-400">Одобрено по предодобренному лимиту</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+              <div onclick="openOfferModal('Потребительский кредит без обеспечения', 'до 200 000.00 ₽', 'Ставка от 14.9% · Выдача за 5 минут')"
+                class="cursor-pointer rounded-[4px] bg-gradient-to-br from-rshb-600 to-rshb-700 hover:from-rshb-500 hover:to-rshb-700 text-white p-4 shadow-sm transition group flex flex-col justify-between min-h-[136px]">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white/15 text-[10px] font-semibold leading-none backdrop-blur-xs">Одобрен кредит</span>
+                  <div class="w-8 h-8 rounded-[4px] bg-white/15 flex items-center justify-center group-hover:scale-105 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold leading-snug text-white/95">Потребительский кредит без обеспечения</p>
+                  <p class="text-base font-bold mt-1 tracking-tight">до 200 000.00 ₽</p>
+                </div>
+              </div>
+
+              <div onclick="openOfferModal('Ипотечный кредит под 7%', 'до 2 500 000.00 ₽', 'Госпрограмма · Первоначальный взнос от 20%')"
+                class="cursor-pointer rounded-[4px] bg-gradient-to-br from-rshb-600 to-rshb-700 hover:from-rshb-500 hover:to-rshb-700 text-white p-4 shadow-sm transition group flex flex-col justify-between min-h-[136px]">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white/15 text-[10px] font-semibold leading-none backdrop-blur-xs">Предварительно рассчитан</span>
+                  <div class="w-8 h-8 rounded-[4px] bg-white/15 flex items-center justify-center group-hover:scale-105 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold leading-snug text-white/95">Ипотечный кредит под 7%</p>
+                  <p class="text-base font-bold mt-1 tracking-tight">до 2 500 000.00 ₽</p>
+                </div>
+              </div>
+
+              <div onclick="openOfferModal('Предодобренная кредитная карта «СВОЯ»', 'до 300 400.00 ₽', 'До 115 дней без процентов · Бесплатный выпуск')"
+                class="cursor-pointer rounded-[4px] bg-gradient-to-br from-rshb-600 to-rshb-700 hover:from-rshb-500 hover:to-rshb-700 text-white p-4 shadow-sm transition group flex flex-col justify-between min-h-[136px]">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-white/15 text-[10px] font-semibold leading-none backdrop-blur-xs">Предодобрена</span>
+                  <div class="w-8 h-8 rounded-[4px] bg-white/15 flex items-center justify-center group-hover:scale-105 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold leading-snug text-white/95">Предодобренные кредитные карты</p>
+                  <p class="text-base font-bold mt-1 tracking-tight">до 300 400.00 ₽</p>
+                </div>
+              </div>
+
+              <div onclick="openOfferModal('Рефинансирование кредитов', 'до 1 200 000.00 ₽', 'Объединение до 5 кредитов в один платёж')"
+                class="cursor-pointer rounded-[4px] bg-white hover:bg-rshb-50/50 border border-gray-200/80 hover:border-rshb-300 p-4 shadow-2xs transition group flex flex-col justify-between min-h-[136px]">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-50 text-rshb-700 text-[10px] font-semibold leading-none">Спецпредложение</span>
+                  <div class="w-8 h-8 rounded-[4px] bg-rshb-50 text-rshb-600 flex items-center justify-center group-hover:bg-rshb-600 group-hover:text-white transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <p class="text-xs font-semibold leading-snug text-gray-800">Рефинансирование кредитов</p>
+                  <p class="text-base font-bold mt-1 text-gray-900 tracking-tight">до 1 200 000.00 ₽</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ТЕКУЩИЕ ПРОДУКТЫ КЛИЕНТА -->
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900">Текущие продукты</h2>
+                <span class="text-xs text-gray-400">· 11.06.2021 15:34</span>
+              </div>
+
+              <div class="flex items-center gap-1 bg-white p-1 rounded-[4px] border border-gray-200/80 text-xs">
+                <button onclick="filterProducts('all')" id="pfilter-all" class="h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-900 text-white font-semibold transition">Все (8)</button>
+                <button onclick="filterProducts('cards')" id="pfilter-cards" class="h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] text-gray-600 hover:text-gray-900 font-medium transition">Карты (2)</button>
+                <button onclick="filterProducts('credits')" id="pfilter-credits" class="h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] text-gray-600 hover:text-gray-900 font-medium transition">Кредиты (5)</button>
+                <button onclick="filterProducts('dbo')" id="pfilter-dbo" class="h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] text-gray-600 hover:text-gray-900 font-medium transition">ДБО (1)</button>
+              </div>
+            </div>
+
+            <!-- БЛОК 1: ДБО -->
+            <div data-product-group="dbo" class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-10 h-10 rounded-[4px] bg-rshb-50 text-rshb-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-sm font-bold text-gray-900">ДБО · Анкета дистанционного обслуживания</h3>
+                      <span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-[2px] bg-rshb-50 text-rshb-700 text-[11px] font-semibold leading-none">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rshb-500"></span>
+                        <span>Подключен</span>
+                      </span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-0.5">Мобильный банк и Интернет-банк · Синхронизировано 11.06.2021 15:34</p>
+                  </div>
+                </div>
+
+                <button onclick="showToast('Открыта анкета ДБО клиента')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-gray-700 transition shrink-0">
+                  Настроить
+                </button>
+              </div>
+            </div>
+
+            <!-- БЛОК 2: КАРТЫ (2) -->
+            <div data-product-group="cards" class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-gray-900">Карты</h3>
+                  <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-[2px] bg-gray-100 text-gray-700 text-xs font-bold leading-none">2</span>
+                </div>
+                <span class="text-xs text-gray-400">Общий остаток: <strong class="text-gray-800">184 520.40 ₽</strong></span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div onclick="showToast('Дебетовая карта «Зарплатный 5+» · Счёт 40817810...9620')" class="cursor-pointer p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-white hover:border-rshb-300 hover:shadow-soft transition flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-14 h-9 rounded-[4px] bg-gradient-to-tr from-[#184E2B] via-[#279B48] to-[#52C472] p-1.5 flex flex-col justify-between text-white shrink-0 shadow-2xs">
+                      <div class="flex justify-between items-center">
+                        <span class="w-2.5 h-2 rounded-[2px] bg-amber-300/90"></span>
+                        <span class="text-[7px] font-bold opacity-80 leading-none">МИР</span>
+                      </div>
+                      <span class="text-[8px] font-mono tracking-wider leading-none">•• 9620</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-gray-900 truncate">Дебетовая карта «Зарплатный 5+»</p>
+                      <p class="text-[11px] text-gray-500 mt-0.5">Открыта 18.02.2021 · <span class="text-rshb-700 font-medium">Активна</span></p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-bold text-gray-900">142 300.00 ₽</p>
+                    <span class="text-[10px] text-gray-400">Основная</span>
+                  </div>
+                </div>
+
+                <div onclick="showToast('Дебетовая карта «СВОЯ карта» · Счёт 40817810...4108')" class="cursor-pointer p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-white hover:border-rshb-300 hover:shadow-soft transition flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-14 h-9 rounded-[4px] bg-gradient-to-tr from-[#16221D] via-[#243B31] to-[#279B48] p-1.5 flex flex-col justify-between text-white shrink-0 shadow-2xs">
+                      <div class="flex justify-between items-center">
+                        <span class="w-2.5 h-2 rounded-[2px] bg-amber-300/90"></span>
+                        <span class="text-[7px] font-bold opacity-80 leading-none">МИР</span>
+                      </div>
+                      <span class="text-[8px] font-mono tracking-wider leading-none">•• 4108</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-gray-900 truncate">Дебетовая карта «СВОЯ карта»</p>
+                      <p class="text-[11px] text-gray-500 mt-0.5">Открыта 22.06.2021 · <span class="text-rshb-700 font-medium">Активна</span></p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-bold text-gray-900">42 220.40 ₽</p>
+                    <span class="text-[10px] text-gray-400">Кэшбэк 5%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- БЛОК 3: КРЕДИТЫ (5) -->
+            <div data-product-group="credits" class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-gray-900">Кредиты</h3>
+                  <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-[2px] bg-gray-100 text-gray-700 text-xs font-bold leading-none">5</span>
+                </div>
+                <button onclick="showToast('Показаны все 23 кредитные заявки клиента')" class="h-7 px-1.5 -mr-1.5 inline-flex items-center justify-center leading-none rounded-[4px] text-xs font-semibold text-rshb-700 hover:text-rshb-800 hover:underline">
+                  Все кредитные заявки (23) →
+                </button>
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="p-4 sm:p-5 rounded-[4px] border border-gray-200/80 bg-white hover:border-rshb-300 hover:shadow-soft transition">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                      <div class="w-11 h-11 rounded-[4px] bg-rshb-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <button onclick="openCreditDrawer('consumer1')" class="rounded-[4px] text-sm font-bold text-gray-900 hover:text-rshb-700 transition text-left">
+                            Потребительский кредит № 2135011/0111 от 27.05.21
+                          </button>
+                          <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-50 text-rshb-700 text-[11px] font-semibold leading-none">Выдан</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">
+                          Ставка <strong class="text-gray-700">15.50%</strong> · Срок <strong class="text-gray-700">60 мес.</strong> · Ближайший платёж <strong class="text-gray-800">05.07.2021 — 2 737.65 ₽</strong>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                      <button onclick="openTopUpModal()" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold transition shadow-2xs">
+                        Пополнить
+                      </button>
+                      <button onclick="openCreditDrawer('consumer1')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold transition">
+                        Подробнее
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 pt-3.5 border-t border-gray-200/80">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="text-gray-500">Остаток ссудной задолженности: <strong id="mainLoanBalanceText" class="text-gray-900 font-bold">150 000.00 ₽</strong></span>
+                      <span class="text-gray-400">Из 200 000.00 ₽ · Погашено 25%</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-100 rounded-[2px] overflow-hidden">
+                      <div id="mainLoanProgressBar" class="h-full bg-rshb-500 rounded-[2px] transition-all duration-500" style="width: 25%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div onclick="openCreditDrawer('mortgage')" class="cursor-pointer p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-white hover:border-rshb-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-[4px] bg-rshb-100 text-rshb-700 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-gray-900">Ипотечный кредит № 21453021/0143 от 06.05.21</p>
+                      <p class="text-[11px] text-gray-500 mt-0.5">11 500 000.00 ₽ · Ставка 5.50% · 360 мес.</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 self-end sm:self-center">
+                    <span class="text-xs font-bold text-gray-900">11 412 800.00 ₽</span>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div onclick="openCreditDrawer('consumer2')" class="cursor-pointer p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-white hover:border-rshb-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-[4px] bg-rshb-100 text-rshb-700 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-gray-900">Потребительский кредит № 5635011/0121 от 16.05.20</p>
+                      <p class="text-[11px] text-gray-500 mt-0.5">200 000.00 ₽ · Ставка 16.50% · 66 мес.</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 self-end sm:self-center">
+                    <span class="text-xs font-bold text-gray-900">138 450.00 ₽</span>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ПОДЭКРАН 05: ПЛАТЕЖИ И ПЕРЕВОДЫ                           -->
+        <!-- ========================================================= -->
+        <div id="profile-sub-payments" class="hidden space-y-6 animate-screen">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Платежи и переводы</h1>
+              <p class="text-xs text-gray-500 mt-0.5">Оформление расчётных операций по распоряжению клиента в окне ДО</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] bg-rshb-50 text-rshb-800 text-xs font-semibold leading-none shrink-0 self-start border border-rshb-200/70">
+              <span class="w-2 h-2 rounded-full bg-rshb-500"></span>
+              <span>СБП и внутрибанковские переводы активны</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <button type="button" onclick="selectPaymentType('own')" id="payType-own" class="p-4 rounded-[4px] border-2 border-rshb-600 bg-rshb-50/60 text-left transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-[4px] bg-rshb-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  </svg>
+                </div>
+                <span class="text-[11px] font-semibold text-rshb-700">0% комиссия</span>
+              </div>
+              <p class="text-xs font-bold text-gray-900">Между своими счетами</p>
+              <p class="text-[11px] text-gray-500 mt-0.5">Карты и вклады клиента в АКБ</p>
+            </button>
+
+            <button type="button" onclick="selectPaymentType('sbp')" id="payType-sbp" class="p-4 rounded-[4px] border border-gray-200/80 bg-white hover:border-rshb-300 text-left transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-[4px] bg-gray-100 text-gray-700 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span class="text-[11px] font-medium text-gray-500">Мгновенно · СБП</span>
+              </div>
+              <p class="text-xs font-bold text-gray-900">По номеру телефона</p>
+              <p class="text-[11px] text-gray-500 mt-0.5">В любой банк России по СБП</p>
+            </button>
+
+            <button type="button" onclick="selectPaymentType('requisites')" id="payType-requisites" class="p-4 rounded-[4px] border border-gray-200/80 bg-white hover:border-rshb-300 text-left transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="w-9 h-9 rounded-[4px] bg-gray-100 text-gray-700 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <span class="text-[11px] font-medium text-gray-500">ФЛ / ЮЛ / Бюджет</span>
+              </div>
+              <p class="text-xs font-bold text-gray-900">По реквизитам счёта</p>
+              <p class="text-[11px] text-gray-500 mt-0.5">БИК, расчётный счёт, ИНН</p>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <form onsubmit="submitPaymentOperation(event)" class="xl:col-span-8 bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-6 space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-medium text-gray-500 mb-1.5">Счёт / карта списания</label>
+                  <div class="relative">
+                    <select id="paySourceAccount" class="w-full h-10 appearance-none px-3.5 pr-9 rounded-[4px] bg-gray-50 border border-gray-200 font-semibold text-gray-800 focus:bg-white focus:border-rshb-600 focus:outline-none">
+                      <option value="Зарплатный 5+ •• 9620">Карта «Зарплатный 5+» •• 9620 (142 300.00 ₽)</option>
+                      <option value="СВОЯ карта •• 4108">Карта «СВОЯ карта» •• 4108 (42 220.40 ₽)</option>
+                    </select>
+                    <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div id="payTargetOwnWrap">
+                  <label class="block font-medium text-gray-500 mb-1.5">Счёт / карта зачисления</label>
+                  <div class="relative">
+                    <select id="payTargetOwn" class="w-full h-10 appearance-none px-3.5 pr-9 rounded-[4px] bg-gray-50 border border-gray-200 font-semibold text-gray-800 focus:bg-white focus:border-rshb-600 focus:outline-none">
+                      <option value="СВОЯ карта •• 4108">Карта «СВОЯ карта» •• 4108 (42 220.40 ₽)</option>
+                      <option value="Кредитный счёт 2135011/0111">Погашение кредита 2135011/0111</option>
+                    </select>
+                    <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div id="payTargetSbpWrap" class="hidden">
+                  <label class="block font-medium text-gray-500 mb-1.5">Телефон и банк получателя</label>
+                  <div class="flex gap-2">
+                    <input id="paySbpPhone" type="text" value="+7 (921) 418-90-12" class="w-1/2 h-10 px-3 rounded-[4px] bg-gray-50 border border-gray-200 font-semibold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+                    <div class="relative w-1/2">
+                      <select id="paySbpBank" class="w-full h-10 appearance-none px-3 pr-8 rounded-[4px] bg-gray-50 border border-gray-200 font-medium text-gray-800">
+                        <option>Сбербанк</option>
+                        <option>Т-Банк</option>
+                        <option>ВТБ</option>
+                        <option>Альфа-Банк</option>
+                      </select>
+                      <svg class="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="payTargetReqWrap" class="hidden">
+                  <label class="block font-medium text-gray-500 mb-1.5">Счёт получателя (20 цифр) и БИК</label>
+                  <input id="payReqAccount" type="text" value="40817810500004829104 · БИК 044525111" class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 font-mono font-semibold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="payAmountInput" class="block font-medium text-gray-500 mb-1.5">Сумма перевода (₽)</label>
+                  <input id="payAmountInput" type="number" min="10" step="0.01" value="15000" required
+                    class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-base font-bold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+                  <div class="flex items-center gap-1.5 mt-2">
+                    <button type="button" onclick="document.getElementById('payAmountInput').value='5000'" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">5 000 ₽</button>
+                    <button type="button" onclick="document.getElementById('payAmountInput').value='15000'" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">15 000 ₽</button>
+                    <button type="button" onclick="document.getElementById('payAmountInput').value='50000'" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">50 000 ₽</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="payCommentInput" class="block font-medium text-gray-500 mb-1.5">Назначение платежа / сообщение</label>
+                  <input id="payCommentInput" type="text" value="Перевод собственных средств" placeholder="Необязательно"
+                    class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-gray-800 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-gray-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-gray-500">
+                  Комиссия банка: <strong class="text-rshb-700">0.00 ₽</strong> · Подтверждение: <strong class="text-gray-800">ПЭП по СМС</strong>
+                </div>
+                <button type="submit" class="h-9 pl-4 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white font-semibold shadow-sm transition">
+                  <span>Выполнить перевод</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="xl:col-span-4 bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 space-y-3">
+              <h3 class="text-sm font-bold text-gray-900">Регулярные шаблоны клиента</h3>
+              <p class="text-xs text-gray-400">Нажмите, чтобы подставить в форму</p>
+
+              <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="applyPaymentTemplate('sbp', '+7 (921) 418-90-12', '15000', 'Перевод супруге (Павельева М.И.)')" class="w-full text-left p-3 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">Павельева М. И. (Сбербанк)</span>
+                    <span class="text-xs font-bold text-rshb-700">15 000 ₽</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">+7 (921) 418-90-12 · СБП</p>
+                </button>
+
+                <button type="button" onclick="applyPaymentTemplate('requisites', '40702810400000019283 · БИК 044525225', '6420', 'Оплата ЖКУ ЕИРЦ г. Владимир')" class="w-full text-left p-3 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">ЕИРЦ Владимирская обл.</span>
+                    <span class="text-xs font-bold text-gray-800">6 420 ₽</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">Коммунальные услуги · ЛС 849102</p>
+                </button>
+
+                <button type="button" onclick="applyPaymentTemplate('own', '', '2737.65', 'Погашение кредита 2135011/0111')" class="w-full text-left p-3 rounded-[4px] border border-gray-200/80 bg-gray-50/70 hover:bg-rshb-50/60 hover:border-rshb-300 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900">Погашение кредита 2135011/0111</span>
+                    <span class="text-xs font-bold text-gray-800">2 737.65 ₽</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">Между своими счетами · 0%</p>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ПОДЭКРАН 06: ИСТОРИЯ ОПЕРАЦИЙ КЛИЕНТА                     -->
+        <!-- ========================================================= -->
+        <div id="profile-sub-history" class="hidden space-y-6 animate-screen">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 tracking-tight">История операций клиента</h1>
+              <p class="text-xs text-gray-500 mt-0.5">Единая лента транзакций по картам, счетам и кредитным договорам</p>
+            </div>
+            <button onclick="showToast('Выписка за период сформирована в формате PDF')" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-2xs transition self-start">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Выгрузить выписку</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap text-xs">
+              <button onclick="filterHistory('all')" id="hfilter-all" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] bg-gray-900 text-white font-semibold transition">Все операции</button>
+              <button onclick="filterHistory('in')" id="hfilter-in" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-gray-600 hover:bg-gray-100 font-medium transition">Поступления</button>
+              <button onclick="filterHistory('out')" id="hfilter-out" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-gray-600 hover:bg-gray-100 font-medium transition">Списания и переводы</button>
+              <button onclick="filterHistory('loan')" id="hfilter-loan" class="h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-gray-600 hover:bg-gray-100 font-medium transition">Кредиты</button>
+            </div>
+
+            <div class="relative w-full md:w-72">
+              <input id="historySearchInput" oninput="renderHistoryTable()" type="text" placeholder="Поиск по назначению или сумме..."
+                class="w-full h-9 pl-9 pr-3.5 text-xs bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:border-rshb-600 focus:outline-none" />
+              <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50/90 text-gray-500 border-b border-gray-200/80">
+                  <tr>
+                    <th class="py-3.5 px-5 font-semibold">Дата и время</th>
+                    <th class="py-3.5 px-5 font-semibold">Операция / Контрагент</th>
+                    <th class="py-3.5 px-5 font-semibold">Продукт</th>
+                    <th class="py-3.5 px-5 font-semibold">Статус</th>
+                    <th class="py-3.5 px-5 font-semibold text-right">Сумма</th>
+                    <th class="py-3.5 px-5 font-semibold text-right">Чек</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-gray-200/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 07: ЗАДАЧИ И СВОДКА СМЕНЫ СОТРУДНИКА                -->
+  <!-- ========================================================= -->
+  <main id="screen-tasks" class="hidden flex-1 py-6 sm:py-8 px-4 sm:px-6 animate-screen">
+    <div class="max-w-[1440px] mx-auto space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-medium text-rshb-700 mb-1">
+            <span>ДО № 3501 · Операционный зал</span>
+            <span>·</span>
+            <span>Сотрудник: Иванов А. А.</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Задачи и обращения смены</h1>
+        </div>
+
+        <button onclick="switchScreen('search')" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold shadow-sm transition self-start">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Принять нового клиента</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-[4px] p-5 shadow-soft border border-gray-200/80">
+          <span class="text-xs font-medium text-gray-400">Обслужено за смену</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-2xl font-bold text-gray-900">14 клиентов</span>
+            <span class="inline-flex items-center h-5 px-2 text-xs font-semibold leading-none text-rshb-700 bg-rshb-50 rounded-[2px]">+3 к плану</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-[4px] p-5 shadow-soft border border-gray-200/80">
+          <span class="text-xs font-medium text-gray-400">Среднее время обслуживания</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-2xl font-bold text-gray-900">4 мин 18 с</span>
+            <span class="inline-flex items-center h-5 px-2 text-xs font-semibold leading-none text-rshb-700 bg-rshb-50 rounded-[2px]">−30% шагов</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-[4px] p-5 shadow-soft border border-gray-200/80">
+          <span class="text-xs font-medium text-gray-400">Оформлено продуктов</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-2xl font-bold text-gray-900">6 заявок</span>
+            <span class="text-xs font-medium text-gray-500">4 выданы</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-[4px] p-5 shadow-soft border border-gray-200/80">
+          <span class="text-xs font-medium text-gray-400">Активные задачи в очереди</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="tasksCounterBig" class="text-2xl font-bold text-gray-900">3 задачи</span>
+            <span class="inline-flex items-center h-5 px-2 text-xs font-semibold leading-none text-amber-700 bg-amber-50 rounded-[2px]">1 срочная</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-gray-900">Очередь задач по клиентам</h2>
+          <span class="text-xs text-gray-400">Нажмите на задачу, чтобы открыть профиль клиента</span>
+        </div>
+
+        <div id="tasksListContainer" class="space-y-3">
+          <div id="task-card-1" class="p-4 rounded-[4px] border border-amber-300/80 bg-amber-50/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <span class="mt-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-gray-900">Подписание ПЭП по предодобренному кредиту (до 200 000 ₽)</span>
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-amber-100 text-amber-800 text-[10px] font-semibold leading-none">Срочно · до 15:00</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Клиент: <strong class="text-gray-800">Павельев Владимир Владимирович</strong> · Премиум · Ожидает подтверждения в офисе</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <button onclick="openClientProfile('paveliev')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold transition">
+                В профиль клиента
+              </button>
+              <button onclick="completeTask('task-card-1')" class="h-9 px-3 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition">
+                Завершить
+              </button>
+            </div>
+          </div>
+
+          <div id="task-card-2" class="p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <span class="mt-1.5 w-2.5 h-2.5 rounded-full bg-rshb-500 shrink-0"></span>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-gray-900">Обновление паспортных данных и согласия БКИ</span>
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[10px] font-semibold leading-none">Плановая</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Клиент: <strong class="text-gray-800">Соколова Елена Александровна</strong> · Зарплатный проект</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <button onclick="openClientProfile('sokolova')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 text-xs font-semibold transition">
+                В профиль клиента
+              </button>
+              <button onclick="completeTask('task-card-2')" class="h-9 px-3 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition">
+                Завершить
+              </button>
+            </div>
+          </div>
+
+          <div id="task-card-3" class="p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <span class="mt-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-gray-900">Выдача перевыпущенной дебетовой карты «СВОЯ карта»</span>
+                  <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-blue-50 text-blue-700 text-[10px] font-semibold leading-none">Карта в ДО</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Клиент: <strong class="text-gray-800">Морозов Дмитрий Сергеевич</strong> · Конверт № 0492 в сейфе ДО</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <button onclick="openClientProfile('morozov')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 text-xs font-semibold transition">
+                В профиль клиента
+              </button>
+              <button onclick="completeTask('task-card-3')" class="h-9 px-3 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition">
+                Завершить
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 04: ВЫДВИЖНАЯ ШТОРКА ДЕТАЛЕЙ КРЕДИТА                -->
+  <!-- ========================================================= -->
+  <div id="creditDrawerBackdrop" onclick="closeCreditDrawer()" class="hidden fixed inset-0 bg-gray-900/35 backdrop-blur-xs z-40 transition-opacity"></div>
+
+  <aside id="creditDrawer" class="hidden fixed top-0 right-0 h-full w-full max-w-2xl bg-white rounded-none shadow-drawer z-50 flex flex-col border-l border-gray-200 animate-screen">
+    <div class="px-6 py-5 border-b border-gray-200/80 flex items-start justify-between gap-4 bg-white">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-[4px] bg-rshb-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="drawerLoanTitle" class="text-lg font-bold text-gray-900">Потребительский кредит</h2>
+            <span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-[2px] bg-rshb-50 text-rshb-700 text-xs font-semibold leading-none">
+              <span class="w-1.5 h-1.5 rounded-full bg-rshb-500"></span>
+              <span>Выдан</span>
+            </span>
+          </div>
+          <p id="drawerLoanSubtitle" class="text-xs text-gray-500 mt-0.5">Договор № 2135011/0111 от 27.05.21 · 15.50% · 60 мес.</p>
+        </div>
+      </div>
+
+      <button onclick="closeCreditDrawer()" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition shrink-0" aria-label="Закрыть панель">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-6 pt-2 border-b border-gray-200/80 flex items-center gap-2 overflow-x-auto no-scrollbar bg-gray-50/50">
+      <button onclick="switchDrawerTab('info')" id="dtab-info" class="h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-bold text-rshb-700 border-b-2 border-rshb-600 whitespace-nowrap transition">
+        Информация
+      </button>
+      <button onclick="switchDrawerTab('schedule')" id="dtab-schedule" class="h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium text-gray-500 hover:text-gray-800 border-b-2 border-transparent whitespace-nowrap transition">
+        График платежей
+      </button>
+      <button onclick="switchDrawerTab('insurance')" id="dtab-insurance" class="h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium text-gray-500 hover:text-gray-800 border-b-2 border-transparent whitespace-nowrap transition">
+        Страхование
+      </button>
+      <button onclick="switchDrawerTab('collateral')" id="dtab-collateral" class="h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium text-gray-500 hover:text-gray-800 border-b-2 border-transparent whitespace-nowrap transition">
+        Залоги
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="p-4 rounded-[4px] bg-rshb-50/80 border border-rshb-200/80">
+          <span class="text-xs font-medium text-rshb-800/80 block mb-1">Остаток задолженности</span>
+          <span id="drawerBalanceValue" class="text-xl font-bold text-gray-900 tracking-tight">150 000.00 ₽</span>
+        </div>
+        <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80">
+          <span class="text-xs font-medium text-gray-500 block mb-1">Очередной платёж</span>
+          <span id="drawerNextPaymentValue" class="text-xl font-bold text-gray-900 tracking-tight">2 737.65 ₽</span>
+          <span class="text-[11px] text-gray-500 block mt-0.5">Списание 05.07.2021</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openTopUpModal()" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white text-xs font-semibold shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Пополнить счёт</span>
+        </button>
+
+        <button onclick="showToast('Заявление на частичное досрочное погашение сформировано')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold transition">
+          Досрочное погашение
+        </button>
+
+        <button onclick="showToast('Справка об остатке ссудной задолженности отправлена на печать')" class="h-9 px-3.5 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold transition ml-auto">
+          Справка PDF
+        </button>
+      </div>
+
+      <div id="drawerPanel-info" class="space-y-6">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Информация по заявке и договору</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 p-4 rounded-[4px] bg-gray-50/70 border border-gray-200/80 text-xs">
+            <div>
+              <span class="text-gray-400 block mb-0.5">Номер договора</span>
+              <span id="dFieldContract" class="font-semibold text-gray-900">2135011/0111 от 27.05.21</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Счёт для погашения</span>
+              <button onclick="copyText('4081790856354324234234', 'Номер счёта скопирован')" class="rounded-[4px] font-mono font-semibold text-gray-900 hover:text-rshb-700 transition">
+                408 17 908 56354324234234
+              </button>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Срок кредита</span>
+              <span id="dFieldTerm" class="font-semibold text-gray-900">60 мес.</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Процентная ставка</span>
+              <span id="dFieldRate" class="font-semibold text-gray-900">15.50% годовых</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Канал оформления</span>
+              <span class="font-semibold text-gray-900">ДО (Отделение банка)</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Региональный филиал / Точка</span>
+              <span class="font-semibold text-gray-900">Санкт-Петербургский РФ · 3501</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Параметры кредитного продукта</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 p-4 rounded-[4px] bg-gray-50/70 border border-gray-200/80 text-xs">
+            <div>
+              <span class="text-gray-400 block mb-0.5">Продуктовая группа</span>
+              <span class="font-semibold text-gray-900">ПенсияКред+</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Продукт</span>
+              <span class="font-semibold text-gray-900">Потребительский кредит без обеспечения</span>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="text-gray-400 block mb-0.5">Цель кредитования</span>
+              <span class="font-semibold text-gray-900">Кредит, предоставленный на неотложные нужды</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="drawerPanel-schedule" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Ближайшие платежи по графику</h3>
+          <span class="text-xs text-rshb-700 font-semibold">Без просрочек</span>
+        </div>
+
+        <div class="border border-gray-200/80 rounded-[4px] overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 border-b border-gray-200/80">
+              <tr>
+                <th class="py-2.5 px-3.5 font-semibold">Дата</th>
+                <th class="py-2.5 px-3.5 font-semibold">Платёж</th>
+                <th class="py-2.5 px-3.5 font-semibold">Основной долг</th>
+                <th class="py-2.5 px-3.5 font-semibold">Статус</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200/70">
+              <tr class="bg-rshb-50/40">
+                <td class="py-3 px-3.5 font-semibold text-gray-900">05.07.2021</td>
+                <td class="py-3 px-3.5 font-bold text-gray-900">2 737.65 ₽</td>
+                <td class="py-3 px-3.5 text-gray-600">1 812.40 ₽</td>
+                <td class="py-3 px-3.5"><span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-amber-100 text-amber-800 text-[10px] font-semibold leading-none">Ожидается</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-medium text-gray-700">05.08.2021</td>
+                <td class="py-3 px-3.5 font-semibold text-gray-900">2 737.65 ₽</td>
+                <td class="py-3 px-3.5 text-gray-600">1 835.80 ₽</td>
+                <td class="py-3 px-3.5"><span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-gray-100 text-gray-600 text-[10px] font-medium leading-none">По графику</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3.5 font-medium text-gray-700">05.06.2021</td>
+                <td class="py-3 px-3.5 font-semibold text-gray-900">2 737.65 ₽</td>
+                <td class="py-3 px-3.5 text-gray-600">1 789.10 ₽</td>
+                <td class="py-3 px-3.5"><span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[10px] font-semibold leading-none">Оплачен</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="drawerPanel-insurance" class="hidden">
+        <div class="p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-900">Полис «Защита заёмщика» · АКБ-Страхование</span>
+            <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[10px] font-semibold leading-none">Действует</span>
+          </div>
+          <p class="text-gray-500">Договор № СТР-2135011/0111 · Срок действия до 27.05.2026</p>
+          <p class="text-gray-600 pt-1">Страховая сумма: <strong>200 000.00 ₽</strong></p>
+        </div>
+      </div>
+
+      <div id="drawerPanel-collateral" class="hidden">
+        <div class="p-6 rounded-[4px] border border-dashed border-gray-300 text-center text-xs text-gray-500">
+          Кредит предоставлен без залогового обеспечения и поручителей.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- ШТОРКА ПОЛНОЙ АНКЕТЫ КЛИЕНТА                              -->
+  <!-- ========================================================= -->
+  <div id="anketaDrawerBackdrop" onclick="closeClientAnketaDrawer()" class="hidden fixed inset-0 bg-gray-900/35 backdrop-blur-xs z-40"></div>
+  <aside id="anketaDrawer" class="hidden fixed top-0 right-0 h-full w-full max-w-2xl bg-white rounded-none shadow-drawer z-50 flex flex-col border-l border-gray-200 animate-screen">
+    <div class="px-6 py-5 border-b border-gray-200/80 flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900">Анкета и реквизиты клиента</h2>
+        <p class="text-xs text-gray-500">Павельев Владимир Владимирович · ID клиента 9048122</p>
+      </div>
+      <button onclick="closeClientAnketaDrawer()" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition shrink-0" aria-label="Закрыть анкету">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-6 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80 space-y-2">
+          <h3 class="font-bold text-gray-900 text-sm">Документы</h3>
+          <p class="text-gray-500">Паспорт гражданина РФ</p>
+          <p class="font-semibold text-gray-900">1917 149514 · Код 350-003</p>
+          <p class="text-gray-500">Выдан УМВД России по Вологодской области от 01.09.2018</p>
+        </div>
+
+        <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80 space-y-2">
+          <h3 class="font-bold text-gray-900 text-sm">Контакты</h3>
+          <p class="text-gray-500">Телефон для 3D-SMS и оповещений</p>
+          <p class="font-semibold text-gray-900">+7 900 536 02 27 <span class="text-rshb-700 font-semibold ml-1">Подтверждён</span></p>
+        </div>
+
+        <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80 space-y-2">
+          <h3 class="font-bold text-gray-900 text-sm">Адреса</h3>
+          <p class="text-gray-500">Регистрация и фактическое проживание (совпадают):</p>
+          <p class="font-semibold text-gray-900">162107, Россия, Вологодская обл., Сокольский р-н, г. Кадников, ул. Горького, д. 24, кв. 2</p>
+        </div>
+
+        <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80 space-y-2">
+          <h3 class="font-bold text-gray-900 text-sm">Дополнительные сведения</h3>
+          <p class="text-gray-600">Согласие БКИ: <strong>с 17.02.2020 по 17.02.2025</strong></p>
+          <p class="text-gray-600">Признак ИПДЛ / ПДЛ: <strong>Нет</strong></p>
+          <p class="text-gray-600">FATCA/CRS-статус: <strong>Не резидент США</strong></p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ СЧЁТА ПОГАШЕНИЯ КРЕДИТА        -->
+  <!-- ========================================================= -->
+  <div id="topUpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-[4px] max-w-md w-full p-6 shadow-card border border-gray-200/80 animate-screen">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-gray-900">Пополнение счёта погашения</h3>
+        <button onclick="closeTopUpModal()" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition" aria-label="Закрыть">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitTopUp(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-medium text-gray-500 mb-1.5">Счёт списания</label>
+          <div class="relative">
+            <select class="w-full h-10 appearance-none px-3.5 pr-9 rounded-[4px] bg-gray-50 border border-gray-200 font-medium text-gray-800 focus:bg-white focus:border-rshb-600 focus:outline-none">
+              <option>Карта «Зарплатный 5+» •• 9620 (142 300.00 ₽)</option>
+              <option>Карта «СВОЯ карта» •• 4108 (42 220.40 ₽)</option>
+              <option>Внесение наличных через кассу ДО</option>
+            </select>
+            <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <label for="topUpAmountInput" class="block font-medium text-gray-500 mb-1.5">Сумма пополнения (₽)</label>
+          <input id="topUpAmountInput" type="number" step="0.01" min="100" max="150000" value="2737.65"
+            class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-sm font-bold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" required />
+          <div class="flex items-center gap-2 mt-2">
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value='2737.65'" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-rshb-50 hover:bg-rshb-100 text-rshb-700 font-semibold transition">Ежемесячный: 2 737.65 ₽</button>
+            <button type="button" onclick="document.getElementById('topUpAmountInput').value='10000'" class="h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">10 000 ₽</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeTopUpModal()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 font-semibold text-gray-600 hover:bg-gray-50 transition">Отмена</button>
+          <button type="submit" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white font-semibold shadow-xs transition">Провести операцию</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ОФОРМЛЕНИЕ НОВОГО ПРОДУКТА / ОФФЕРА       -->
+  <!-- ========================================================= -->
+  <div id="offerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-[4px] max-w-md w-full p-6 shadow-card border border-gray-200/80 animate-screen">
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[11px] font-semibold leading-none">Предодобренное предложение</span>
+        <button onclick="closeOfferModal()" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition" aria-label="Закрыть">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <h3 id="offerModalTitle" class="text-lg font-bold text-gray-900 mb-1">Потребительский кредит</h3>
+      <p id="offerModalLimit" class="text-xl font-bold text-rshb-700 mb-2">до 200 000.00 ₽</p>
+      <p id="offerModalDesc" class="text-xs text-gray-500 mb-5">Ставка от 14.9% · Выдача за 5 минут</p>
+
+      <div class="p-3.5 rounded-[4px] bg-gray-50 border border-gray-200/80 text-xs text-gray-600 mb-5 space-y-1">
+        <p>• Документы клиента проверены автоматически</p>
+        <p>• Подписание ПЭП по СМС на номер <strong>+7 900 536 02 27</strong></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 text-xs">
+        <button onclick="closeOfferModal()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 font-semibold text-gray-600 hover:bg-gray-50 transition">Закрыть</button>
+        <button onclick="confirmOfferCreation()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-white font-semibold shadow-xs transition">Оформить заявку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ЛОГИКА ИНТЕРАКТИВНОГО ПРОТОТИПА                           -->
+  <!-- ========================================================= -->
+  <script>
+    let currentScreen = 'login';
+    let currentProfileSub = 'products';
+    let currentPaymentType = 'own';
+    let currentHistoryFilter = 'all';
+    let activeTasksCount = 3;
+    let mainLoanBalance = 150000.00;
+    const mainLoanInitial = 200000.00;
+
+    const OPERATIONS_HISTORY = [
+      { id: 'OP-94821', date: '11.06.2021 14:22', title: 'Зачисление заработной платы (АО «Владимирский Хлебокомбинат»)', product: 'Зарплатный 5+ •• 9620', type: 'in', amount: '+ 84 500.00 ₽', status: 'Исполнено' },
+      { id: 'OP-94790', date: '05.06.2021 10:05', title: 'Плановое погашение кредита № 2135011/0111', product: 'Кредит 2135011/0111', type: 'loan', amount: '− 2 737.65 ₽', status: 'Исполнено' },
+      { id: 'OP-94612', date: '02.06.2021 18:41', title: 'Перевод по СБП · Павельева М. И. (Сбербанк)', product: 'Зарплатный 5+ •• 9620', type: 'out', amount: '− 15 000.00 ₽', status: 'Исполнено' },
+      { id: 'OP-94503', date: '28.05.2021 12:15', title: 'Оплата ЖКУ · ЕИРЦ Владимирская обл.', product: 'СВОЯ карта •• 4108', type: 'out', amount: '− 6 420.00 ₽', status: 'Исполнено' },
+      { id: 'OP-94388', date: '27.05.2021 16:08', title: 'Выдача кредитных средств по договору № 2135011/0111', product: 'Кредит 2135011/0111', type: 'in', amount: '+ 200 000.00 ₽', status: 'Исполнено' },
+    ];
+
+    const CLIENTS = {
+      paveliev: {
+        name: 'Павельев Владимир Владимирович',
+        sub: '18.05.1964 · 600023, г. Владимир,<br />ш. Судогодское, д. 27А, кв. 51',
+        avatar: '../assets/img/efr-demo/avatar-pv.webp',
+        badges: ['Резидент', 'Премиум', 'Надёжный']
+      },
+      sokolova: {
+        name: 'Соколова Елена Александровна',
+        sub: '04.11.1988 · 197101, г. Санкт-Петербург,<br />Каменноостровский пр., д. 42, кв. 14',
+        avatar: '../assets/img/efr-demo/avatar-se.webp',
+        badges: ['Резидент', 'Зарплатный клиент']
+      },
+      morozov: {
+        name: 'Морозов Дмитрий Сергеевич',
+        sub: '22.02.1979 · 125047, г. Москва,<br />ул. 1-я Тверская-Ямская, д. 11, кв. 19',
+        avatar: '../assets/img/efr-demo/avatar-md.webp',
+        badges: ['Резидент', 'Стандарт']
+      }
+    };
+
+    const LOANS = {
+      consumer1: {
+        title: 'Потребительский кредит',
+        subtitle: 'Договор № 2135011/0111 от 27.05.21 · 15.50% · 60 мес.',
+        contract: '2135011/0111 от 27.05.21',
+        term: '60 мес.',
+        rate: '15.50% годовых',
+        payment: '2 737.65 ₽',
+        isMain: true
+      },
+      mortgage: {
+        title: 'Ипотечный кредит',
+        subtitle: 'Договор № 21453021/0143 от 06.05.21 · 5.50% · 360 мес.',
+        contract: '21453021/0143 от 06.05.21',
+        term: '360 мес.',
+        rate: '5.50% годовых',
+        balance: '11 412 800.00 ₽',
+        payment: '65 290.10 ₽',
+        isMain: false
+      },
+      consumer2: {
+        title: 'Потребительский кредит',
+        subtitle: 'Договор № 5635011/0121 от 16.05.20 · 16.50% · 66 мес.',
+        contract: '5635011/0121 от 16.05.20',
+        term: '66 мес.',
+        rate: '16.50% годовых',
+        balance: '138 450.00 ₽',
+        payment: '4 610.00 ₽',
+        isMain: false
+      }
+    };
+
+    function formatRub(val) {
+      return val.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function copyText(text, successMsg) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Скопировано в буфер обмена');
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-[4px] shadow-lg border border-white/15 animate-screen transition-opacity duration-300';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-rshb-500 shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function updateDemoPills(activeKey) {
+      document.querySelectorAll('.demo-pill').forEach(btn => {
+        btn.classList.remove('bg-rshb-600', 'text-white', 'font-semibold');
+        btn.classList.add('text-white/75', 'rounded-[2px]');
+      });
+      const activeBtn = document.getElementById(`nav-demo-${activeKey}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-rshb-600', 'text-white', 'font-semibold', 'rounded-[2px]');
+        activeBtn.classList.remove('text-white/75');
+      }
+    }
+
+    function switchScreen(screen) {
+      currentScreen = screen;
+      const loginEl = document.getElementById('screen-login');
+      const searchEl = document.getElementById('screen-search');
+      const profileEl = document.getElementById('screen-profile');
+      const tasksEl = document.getElementById('screen-tasks');
+      const headerEl = document.getElementById('appHeader');
+
+      loginEl.classList.add('hidden');
+      searchEl.classList.add('hidden');
+      profileEl.classList.add('hidden');
+      tasksEl.classList.add('hidden');
+
+      if (screen === 'login') {
+        headerEl.classList.add('hidden');
+        loginEl.classList.remove('hidden');
+      } else {
+        headerEl.classList.remove('hidden');
+        if (screen === 'search') searchEl.classList.remove('hidden');
+        if (screen === 'profile') profileEl.classList.remove('hidden');
+        if (screen === 'tasks') tasksEl.classList.remove('hidden');
+      }
+
+      updateTopNavHighlight(screen);
+      updateDemoPills(screen === 'profile' && currentProfileSub !== 'products' ? currentProfileSub : screen);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchProfileSubScreen(sub) {
+      if (currentScreen !== 'profile') {
+        switchScreen('profile');
+      }
+      selectProfileMenu(sub);
+    }
+
+    function updateTopNavHighlight(screen) {
+      const clientsBtn = document.getElementById('top-nav-clients');
+      const tasksBtn = document.getElementById('top-nav-tasks');
+      const historyBtn = document.getElementById('top-nav-history');
+
+      [clientsBtn, tasksBtn, historyBtn].forEach(b => {
+        if (!b) return;
+        b.classList.remove('bg-rshb-50', 'text-rshb-700');
+        b.classList.add('text-gray-600');
+      });
+
+      if (screen === 'tasks' && tasksBtn) {
+        tasksBtn.classList.add('bg-rshb-50', 'text-rshb-700');
+        tasksBtn.classList.remove('text-gray-600');
+      } else if (screen === 'profile' && currentProfileSub === 'history' && historyBtn) {
+        historyBtn.classList.add('bg-rshb-50', 'text-rshb-700');
+        historyBtn.classList.remove('text-gray-600');
+      } else if (clientsBtn) {
+        clientsBtn.classList.add('bg-rshb-50', 'text-rshb-700');
+        clientsBtn.classList.remove('text-gray-600');
+      }
+    }
+
+    function selectDomain(domain) {
+      const goBtn = document.getElementById('domain-go');
+      const rfBtn = document.getElementById('domain-rf');
+      if (domain === 'GO') {
+        goBtn.className = 'h-8 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-white text-gray-900 shadow-sm transition';
+        rfBtn.className = 'h-8 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-500 hover:text-gray-800 transition';
+      } else {
+        rfBtn.className = 'h-8 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-white text-gray-900 shadow-sm transition';
+        goBtn.className = 'h-8 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-500 hover:text-gray-800 transition';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('passInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function setLoginScene(scene) {
+      const photoEl = document.getElementById('loginHeroPhoto');
+      const scenes = {
+        'photo-agro': {
+          btn: 'scene-btn-1',
+          url: '../assets/img/efr-demo/bg-1.webp'
+        },
+        'photo-service': {
+          btn: 'scene-btn-2',
+          url: '../assets/img/efr-demo/bg-3.webp'
+        }
+      };
+
+      ['scene-btn-1', 'scene-btn-2'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = 'h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] text-white/85 hover:text-white font-medium transition';
+      });
+
+      const current = scenes[scene];
+      if (current && photoEl) {
+        photoEl.src = current.url;
+        const activeBtn = document.getElementById(current.btn);
+        if (activeBtn) {
+          activeBtn.className = 'h-7 px-2.5 inline-flex items-center justify-center leading-none rounded-[2px] bg-white text-gray-900 font-semibold transition';
+        }
+      }
+    }
+
+    function handleCustomLoginPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const photoEl = document.getElementById('loginHeroPhoto');
+        if (photoEl && ev.target?.result) {
+          photoEl.src = ev.target.result;
+          showToast('Изображение установлено на экран входа');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.addEventListener('paste', (e) => {
+      if (currentScreen !== 'login') return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const photoEl = document.getElementById('loginHeroPhoto');
+            if (photoEl && ev.target?.result) {
+              photoEl.src = ev.target.result;
+              showToast('Картинка из буфера вставлена на экран входа');
+            }
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      showToast('Авторизация успешна · Смена открыта');
+      switchScreen('search');
+    }
+
+    function setSearchMode(mode) {
+      const docTab = document.getElementById('searchTab-doc');
+      const fioTab = document.getElementById('searchTab-fio');
+      const docForm = document.getElementById('searchFormDoc');
+      const fioForm = document.getElementById('searchFormFio');
+
+      if (mode === 'doc') {
+        docTab.className = 'h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-rshb-700 text-white shadow-xs transition';
+        fioTab.className = 'h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-600 hover:text-gray-900 transition';
+        docForm.classList.remove('hidden');
+        fioForm.classList.add('hidden');
+      } else {
+        fioTab.className = 'h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-semibold rounded-[2px] bg-rshb-700 text-white shadow-xs transition';
+        docTab.className = 'h-8 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium rounded-[2px] text-gray-600 hover:text-gray-900 transition';
+        fioForm.classList.remove('hidden');
+        docForm.classList.add('hidden');
+      }
+    }
+
+    function fillDemoDoc() {
+      document.getElementById('docNumberInput').value = '1709 965627';
+      showToast('Подставлены данные Павельева В.В.');
+    }
+
+    function resetSearchForm() {
+      document.getElementById('docNumberInput').value = '';
+      document.getElementById('fioInput').value = '';
+      document.getElementById('birthInput').value = '';
+    }
+
+    function executeClientSearch(e) {
+      e.preventDefault();
+      openClientProfile('paveliev');
+    }
+
+    function openClientProfile(clientKey) {
+      const c = CLIENTS[clientKey] || CLIENTS.paveliev;
+      document.getElementById('clientFullName').textContent = c.name;
+      document.getElementById('clientSubInfo').innerHTML = c.sub;
+      document.getElementById('clientAvatar').src = c.avatar;
+      document.getElementById('clientBadges').innerHTML = c.badges.map((b, i) => {
+        const cls = i === 1
+          ? 'inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[11px] font-semibold leading-none'
+          : 'inline-flex items-center h-5 px-2 rounded-[2px] bg-gray-100 text-gray-700 text-[11px] font-medium leading-none';
+        return `<span class="${cls}">${b}</span>`;
+      }).join('');
+
+      switchScreen('profile');
+      showToast(`Открыт профиль: ${c.name}`);
+    }
+
+    function filterProducts(group) {
+      ['all', 'cards', 'credits', 'dbo'].forEach(k => {
+        const btn = document.getElementById(`pfilter-${k}`);
+        if (k === group) {
+          btn.className = 'h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] bg-gray-900 text-white font-semibold transition';
+        } else {
+          btn.className = 'h-7 px-3 inline-flex items-center justify-center leading-none rounded-[2px] text-gray-600 hover:text-gray-900 font-medium transition';
+        }
+      });
+
+      document.querySelectorAll('[data-product-group]').forEach(el => {
+        if (group === 'all' || el.getAttribute('data-product-group') === group) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectProfileMenu(key) {
+      currentProfileSub = key;
+      ['products', 'service', 'payments', 'history'].forEach(k => {
+        const btn = document.getElementById(`pmenu-${k}`);
+        if (k === key) {
+          btn.className = 'w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] bg-rshb-50 text-rshb-800 font-semibold text-xs transition';
+        } else {
+          btn.className = 'w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition';
+        }
+      });
+
+      const subProducts = document.getElementById('profile-sub-products');
+      const subPayments = document.getElementById('profile-sub-payments');
+      const subHistory = document.getElementById('profile-sub-history');
+
+      subProducts.classList.add('hidden');
+      subPayments.classList.add('hidden');
+      subHistory.classList.add('hidden');
+
+      if (key === 'payments') {
+        subPayments.classList.remove('hidden');
+        updateDemoPills('payments');
+      } else if (key === 'history') {
+        subHistory.classList.remove('hidden');
+        renderHistoryTable();
+        updateDemoPills('history');
+      } else {
+        subProducts.classList.remove('hidden');
+        updateDemoPills('profile');
+        if (key === 'service') {
+          showToast('Пакет услуг «Ультра» активен · Обслуживание 0 ₽/мес');
+        }
+      }
+      updateTopNavHighlight('profile');
+    }
+
+    function selectPaymentType(type) {
+      currentPaymentType = type;
+      ['own', 'sbp', 'requisites'].forEach(t => {
+        const card = document.getElementById(`payType-${t}`);
+        if (t === type) {
+          card.className = 'p-4 rounded-[4px] border-2 border-rshb-600 bg-rshb-50/60 text-left transition';
+        } else {
+          card.className = 'p-4 rounded-[4px] border border-gray-200/80 bg-white hover:border-rshb-300 text-left transition';
+        }
+      });
+
+      document.getElementById('payTargetOwnWrap').classList.toggle('hidden', type !== 'own');
+      document.getElementById('payTargetSbpWrap').classList.toggle('hidden', type !== 'sbp');
+      document.getElementById('payTargetReqWrap').classList.toggle('hidden', type !== 'requisites');
+    }
+
+    function applyPaymentTemplate(type, targetVal, amount, comment) {
+      selectPaymentType(type);
+      if (type === 'sbp') document.getElementById('paySbpPhone').value = targetVal;
+      if (type === 'requisites') document.getElementById('payReqAccount').value = targetVal;
+      document.getElementById('payAmountInput').value = amount;
+      document.getElementById('payCommentInput').value = comment;
+      showToast('Шаблон подставлен в форму перевода');
+    }
+
+    function submitPaymentOperation(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('payAmountInput').value) || 0;
+      if (amount <= 0) return;
+
+      const source = document.getElementById('paySourceAccount').value;
+      const comment = document.getElementById('payCommentInput').value || 'Перевод средств';
+      let targetLabel = '';
+
+      if (currentPaymentType === 'own') {
+        targetLabel = document.getElementById('payTargetOwn').value;
+      } else if (currentPaymentType === 'sbp') {
+        targetLabel = `${document.getElementById('paySbpPhone').value} (${document.getElementById('paySbpBank').value})`;
+      } else {
+        targetLabel = document.getElementById('payReqAccount').value;
+      }
+
+      OPERATIONS_HISTORY.unshift({
+        id: 'OP-' + Math.floor(95000 + Math.random() * 4000),
+        date: 'Сегодня, сейчас',
+        title: `${comment} → ${targetLabel}`,
+        product: source,
+        type: 'out',
+        amount: '− ' + formatRub(amount),
+        status: 'Исполнено'
+      });
+
+      showToast(`Перевод на сумму ${formatRub(amount)} успешно проведён`);
+      selectProfileMenu('history');
+    }
+
+    function filterHistory(type) {
+      currentHistoryFilter = type;
+      ['all', 'in', 'out', 'loan'].forEach(t => {
+        const btn = document.getElementById(`hfilter-${t}`);
+        if (t === type) {
+          btn.className = 'h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] bg-gray-900 text-white font-semibold transition';
+        } else {
+          btn.className = 'h-8 px-3 inline-flex items-center justify-center leading-none rounded-[4px] text-gray-600 hover:bg-gray-100 font-medium transition';
+        }
+      });
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      if (!tbody) return;
+      const query = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = OPERATIONS_HISTORY.filter(op => {
+        const matchType = currentHistoryFilter === 'all' || op.type === currentHistoryFilter;
+        const matchQuery = !query || op.title.toLowerCase().includes(query) || op.amount.toLowerCase().includes(query) || op.product.toLowerCase().includes(query);
+        return matchType && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">Операции по заданным фильтрам не найдены</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(op => {
+        const amountCls = op.type === 'in' ? 'text-rshb-700 font-bold' : 'text-gray-900 font-bold';
+        return `
+          <tr class="hover:bg-gray-50/80 transition">
+            <td class="py-3.5 px-5 text-gray-500 whitespace-nowrap">${op.date}</td>
+            <td class="py-3.5 px-5 font-semibold text-gray-900">${op.title}</td>
+            <td class="py-3.5 px-5 text-gray-600 whitespace-nowrap">${op.product}</td>
+            <td class="py-3.5 px-5 whitespace-nowrap">
+              <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-50 text-rshb-700 text-[10px] font-semibold leading-none">${op.status}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap ${amountCls}">${op.amount}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button onclick="showToast('Квитанция ${op.id} отправлена на печать')" class="h-7 px-2 inline-flex items-center justify-center leading-none rounded-[4px] text-rshb-700 hover:bg-rshb-50 hover:underline font-medium transition">PDF</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function completeTask(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.style.opacity = '0.45';
+        card.style.pointerEvents = 'none';
+      }
+      activeTasksCount = Math.max(0, activeTasksCount - 1);
+      document.getElementById('headerTasksBadge').textContent = activeTasksCount;
+      document.getElementById('tasksCounterBig').textContent = `${activeTasksCount} задач`;
+      showToast('Задача отмечена как выполненная');
+    }
+
+    function openCreditDemo() {
+      if (currentScreen !== 'profile') {
+        openClientProfile('paveliev');
+      }
+      openCreditDrawer('consumer1');
+      updateDemoPills('credit');
+    }
+
+    function openCreditDrawer(loanKey) {
+      const loan = LOANS[loanKey] || LOANS.consumer1;
+      document.getElementById('drawerLoanTitle').textContent = loan.title;
+      document.getElementById('drawerLoanSubtitle').textContent = loan.subtitle;
+      document.getElementById('dFieldContract').textContent = loan.contract;
+      document.getElementById('dFieldTerm').textContent = loan.term;
+      document.getElementById('dFieldRate').textContent = loan.rate;
+      document.getElementById('drawerNextPaymentValue').textContent = loan.payment;
+
+      if (loan.isMain) {
+        document.getElementById('drawerBalanceValue').textContent = formatRub(mainLoanBalance);
+      } else {
+        document.getElementById('drawerBalanceValue').textContent = loan.balance;
+      }
+
+      switchDrawerTab('info');
+      document.getElementById('creditDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('creditDrawer').classList.remove('hidden');
+    }
+
+    function closeCreditDrawer() {
+      document.getElementById('creditDrawerBackdrop').classList.add('hidden');
+      document.getElementById('creditDrawer').classList.add('hidden');
+      updateDemoPills(currentScreen);
+    }
+
+    function switchDrawerTab(tab) {
+      ['info', 'schedule', 'insurance', 'collateral'].forEach(t => {
+        const btn = document.getElementById(`dtab-${t}`);
+        const panel = document.getElementById(`drawerPanel-${t}`);
+        if (t === tab) {
+          btn.className = 'h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-bold text-rshb-700 border-b-2 border-rshb-600 whitespace-nowrap transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'h-10 px-3.5 inline-flex items-center justify-center leading-none text-xs font-medium text-gray-500 hover:text-gray-800 border-b-2 border-transparent whitespace-nowrap transition';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function openClientAnketaDrawer() {
+      document.getElementById('anketaDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('anketaDrawer').classList.remove('hidden');
+    }
+
+    function closeClientAnketaDrawer() {
+      document.getElementById('anketaDrawerBackdrop').classList.add('hidden');
+      document.getElementById('anketaDrawer').classList.add('hidden');
+    }
+
+    function openTopUpModal() {
+      document.getElementById('topUpModal').classList.remove('hidden');
+    }
+
+    function closeTopUpModal() {
+      document.getElementById('topUpModal').classList.add('hidden');
+    }
+
+    function submitTopUp(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('topUpAmountInput').value) || 0;
+      if (amount <= 0) return;
+
+      mainLoanBalance = Math.max(0, mainLoanBalance - amount);
+      const formatted = formatRub(mainLoanBalance);
+      document.getElementById('mainLoanBalanceText').textContent = formatted;
+      document.getElementById('drawerBalanceValue').textContent = formatted;
+
+      const paidPercent = Math.min(100, Math.round(((mainLoanInitial - mainLoanBalance) / mainLoanInitial) * 100));
+      document.getElementById('mainLoanProgressBar').style.width = `${paidPercent}%`;
+
+      closeTopUpModal();
+      showToast(`Счёт пополнен на ${formatRub(amount)}. Остаток обновлён.`);
+    }
+
+    function openOfferModal(title, limit, desc) {
+      document.getElementById('offerModalTitle').textContent = title;
+      document.getElementById('offerModalLimit').textContent = limit;
+      document.getElementById('offerModalDesc').textContent = desc;
+      document.getElementById('offerModal').classList.remove('hidden');
+    }
+
+    function openNewProductModal() {
+      openOfferModal('Подбор нового продукта клиенту', 'Индивидуальный расчёт', 'Доступны вклады, накопительные счета, дебетовые карты и кредиты');
+    }
+
+    function closeOfferModal() {
+      document.getElementById('offerModal').classList.add('hidden');
+    }
+
+    function confirmOfferCreation() {
+      closeOfferModal();
+      showToast('Заявка создана и отправлена на подписание клиенту');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCreditDrawer();
+        closeClientAnketaDrawer();
+        closeTopUpModal();
+        closeOfferModal();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        switchScreen('search');
+      }
+    });
+
+    // Инициализация: стартуем с экрана 01 (Вход в ЕФР) с агро-сценой
+    switchScreen('login');
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Единое фронтальное решение (ЕФР)" data-demo-summary="7 экранов АРМ · Продуктовый профиль · Платежи и история операций" data-case-url="./efr.html"></script>
+</body>
+</html>

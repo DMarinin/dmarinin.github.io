@@ -1,0 +1,2430 @@
+﻿<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Перекрёсток — Быстрая доставка (iOS & Android) · Интерактивный прототип</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/perekrestok-demo.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #07080B;
+      color: #F4F6FA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Оверлей 8pt / 16px сетки внутри смартфона */
+    .grid-8pt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      background-image:
+        linear-gradient(to right, rgba(138, 180, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(138, 180, 248, 0.14) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+    .grid-8pt-overlay::before,
+    .grid-8pt-overlay::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      background: rgba(239, 68, 68, 0.11);
+    }
+    .grid-8pt-overlay::before { left: 0; border-right: 1px dashed rgba(239, 68, 68, 0.45); }
+    .grid-8pt-overlay::after { right: 0; border-left: 1px dashed rgba(239, 68, 68, 0.45); }
+
+    /* Режим «Для рецензента»: по умолчанию скрыт — на первом экране остаются сценарии и телефон */
+    .demo-main.reviewer-collapsed .reviewer-only { display: none !important; }
+    @media (min-width: 1024px) {
+      .demo-main.reviewer-collapsed { grid-template-columns: 272px minmax(0, 1fr); }
+      .demo-main.reviewer-collapsed > .phone-col { grid-column: 2; }
+    }
+
+    /* Корпус устройства iOS / Android */
+    .device-ios {
+      border-radius: 46px;
+      border: 9px solid #171A21;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    .device-android {
+      border-radius: 34px;
+      border: 8px solid #1A1D24;
+      font-family: 'Roboto', 'Inter', sans-serif;
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Анимации шторок и алертов */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(26px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .anim-fade { animation: fadeIn 0.15s ease; }
+    .anim-slide { animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .anim-pop { animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-perekrestok-demo.css?v=20261218-3" />
+</head>
+<body class="min-h-screen bg-obsidian text-snow selection:bg-ice/25">
+
+  <!-- ================= ШАПКА ================= -->
+  <header class="sticky top-0 z-50 h-16 bg-obsidian/95 border-b border-white/[0.08]">
+    <div class="max-w-7xl h-full mx-auto px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-3">
+      <!-- Слева: возврат к кейсу -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <a href="./perekrestok.html" class="inline-flex items-center gap-1.5 h-9 pl-3 pr-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-snow transition whitespace-nowrap">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+          <span>К кейсу</span>
+        </a>
+        <a href="../index.html#cases" class="hidden sm:inline-flex items-center h-9 px-3.5 rounded-full text-xs text-muted hover:text-snow transition whitespace-nowrap">
+          Все проекты
+        </a>
+      </div>
+
+      <!-- Центр: платформа и сетка 8 pt -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08]" role="tablist" aria-label="Платформа">
+          <button type="button" id="btnIos" onclick="setPlatform('ios')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
+            <span>iOS</span>
+          </button>
+          <button type="button" id="btnAndroid" onclick="setPlatform('android')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.07 10.75 2.5 13.1 2.25 15.85h19.5c-.25-2.75-1.82-5.1-4.15-6.37zM8.5 13.5a1 1 0 110-2 1 1 0 010 2zm7 0a1 1 0 110-2 1 1 0 010 2z"/></svg>
+            <span>Android</span>
+          </button>
+        </div>
+
+        <button type="button" id="btnGrid" onclick="toggleGridOverlay()" class="hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-medium transition cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M6 2v12M10 2v12M2 6h12M2 10h12"/></svg>
+          <span>Сетка 8 pt</span>
+        </button>
+      </div>
+
+      <!-- Справа: текущий экран и сброс -->
+      <div class="flex items-center gap-2">
+        <span id="headerScenarioBadge" class="hidden xl:inline-flex items-center h-9 px-3.5 rounded-full text-xs text-muted whitespace-nowrap"></span>
+        <button type="button" onclick="resetDemo()" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.1] text-xs text-muted hover:text-snow transition cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Сброс</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= РАБОЧАЯ ОБЛАСТЬ: СЦЕНАРИИ / ТЕЛЕФОН / ИНСПЕКТОР ================= -->
+  <main id="demoMain" class="demo-main reviewer-collapsed max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-5 pb-6 lg:pb-0 grid grid-cols-1 lg:grid-cols-[272px_minmax(360px,392px)] xl:grid-cols-[272px_minmax(360px,392px)_minmax(0,1fr)] gap-5 items-start">
+
+    <!-- ЛЕВАЯ КОЛОНКА: СЦЕНАРИИ И КРАЕВЫЕ СОСТОЯНИЯ -->
+    <aside class="space-y-4 order-2 lg:order-1">
+      <section class="rounded-2xl bg-white/[0.025] border border-white/[0.07] p-4 space-y-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-mono text-[12px] uppercase tracking-[0.1em] text-ice">Сценарии</h2>
+          <span class="text-[12px] text-muted">6 путей</span>
+        </div>
+        <div id="scenarioList" class="space-y-1"></div>
+      </section>
+
+      <button type="button" id="btnReviewer" onclick="toggleReviewer()" aria-expanded="false" aria-controls="reviewerAside" class="w-full flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] hover:bg-white/[0.05] px-4 py-3 text-left transition cursor-pointer">
+        <span class="min-w-0">
+          <span class="block text-xs font-medium text-snow">Для рецензента</span>
+          <span class="block text-[12px] text-muted/85 mt-0.5 leading-snug">Краевые состояния, UX-инспектор, анатомия карточки</span>
+        </span>
+        <span id="btnReviewerIcon" class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/[0.05] text-ice text-sm leading-none" aria-hidden="true">+</span>
+      </button>
+
+      <section class="reviewer-only rounded-2xl bg-white/[0.025] border border-white/[0.07] p-4 space-y-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-mono text-[12px] uppercase tracking-[0.1em] text-ice">Краевые состояния</h2>
+          <span class="text-[12px] text-muted">6 переключателей</span>
+        </div>
+        <div id="edgeToggles" class="grid grid-cols-1 gap-1.5"></div>
+      </section>
+    </aside>
+
+    <!-- ЦЕНТР: СМАРТФОН -->
+    <section class="phone-col flex justify-center order-1 lg:order-2 lg:sticky lg:top-[84px]">
+      <div id="phoneFrame" class="w-[375px] max-w-full h-[780px] max-h-[calc(100vh-108px)] bg-white text-pk-text flex flex-col overflow-hidden relative device-ios transition-all duration-200">
+        <!-- 8pt Grid Overlay (hidden by default) -->
+        <div id="gridOverlay" class="grid-8pt-overlay hidden"></div>
+
+        <!-- Status Bar -->
+        <div id="phoneStatusBar" class="shrink-0 bg-white z-20 relative"></div>
+
+        <!-- Scrollable App Viewport -->
+        <div id="appViewport" class="flex-1 overflow-y-auto overflow-x-hidden bg-pk-canvas no-scrollbar relative flex flex-col"></div>
+
+        <!-- Bottom Tab Bar (hidden on onboarding/checkout) -->
+        <nav id="appTabbar" class="shrink-0 bg-white border-t border-pk-border z-20" aria-label="Навигация приложения"></nav>
+
+        <!-- System Home Indicator / Android Nav -->
+        <div id="phoneHomeBar" class="shrink-0 bg-white z-20"></div>
+
+        <!-- Bottom Sheets Container -->
+        <div id="sheetContainer"></div>
+
+        <!-- Native System Alerts Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Toast Container -->
+        <div id="toastContainer"></div>
+      </div>
+    </section>
+
+    <!-- ПРАВАЯ КОЛОНКА: UX-ИНСПЕКТОР И АНАТОМИЯ КАРТОЧКИ -->
+    <aside id="reviewerAside" class="reviewer-only space-y-4 order-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start xl:col-span-1 xl:block xl:space-y-4">
+      <section class="rounded-2xl bg-white/[0.025] border border-white/[0.07] p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-mono text-[12px] uppercase tracking-[0.1em] text-ice">UX-инспектор экрана</h2>
+          <span id="inspectorScreenTag" class="text-[12px] px-2.5 py-1 rounded-full bg-white/[0.06] text-snow/85 whitespace-nowrap"></span>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="inspectorTitle" class="font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-snow"></h3>
+          <p id="inspectorGoal" class="text-xs text-ice/90 font-medium leading-relaxed"></p>
+        </div>
+        <p id="inspectorBody" class="text-[12.5px] leading-relaxed text-muted"></p>
+
+        <div class="pt-3.5 border-t border-white/[0.07] space-y-2.5">
+          <div class="font-mono text-[12px] uppercase tracking-[0.1em] text-muted">Спецификация экрана</div>
+          <div id="inspectorSpecs" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white/[0.025] border border-white/[0.07] p-5 space-y-3.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-mono text-[12px] uppercase tracking-[0.1em] text-ice">Анатомия карточки товара</h2>
+          <span class="text-[12px] text-muted">Промо-механики</span>
+        </div>
+        <p class="text-xs text-muted leading-relaxed">
+          Цветовое кодирование разводит скидки, кешбэк, баллы и свежесть, чтобы плотная сетка из двух колонок оставалась читаемой даже при длинных ценах.
+        </p>
+
+        <!-- Badge Hierarchy -->
+        <div class="flex flex-wrap gap-1.5">
+          <span class="inline-flex items-center h-5 px-2 rounded-md bg-pk-yellow text-pk-text text-[10.5px] font-bold">−26%</span>
+          <span class="inline-flex items-center h-5 px-2 rounded-md bg-[#D1D5DB] text-pk-text text-[10.5px] font-semibold">Самовывоз</span>
+          <span class="inline-flex items-center h-5 px-2 rounded-md bg-pk-blue text-white text-[10.5px] font-bold">12%</span>
+          <span class="inline-flex items-center h-5 px-2 rounded-md bg-pk-purple text-white text-[10.5px] font-bold">+120</span>
+          <span class="inline-flex items-center h-5 px-2.5 rounded-full bg-pk-berry text-white text-[10.5px] font-bold">Осталось мало</span>
+          <span class="inline-flex items-center h-5 px-2 rounded-md bg-pk-red text-white text-[10.5px] font-bold">3 по цене 2-х</span>
+          <span class="inline-flex items-center gap-1 h-5 px-2 rounded-md bg-pk-greenSoft text-pk-greenDark text-[10.5px] font-semibold">+16 дней</span>
+        </div>
+
+        <!-- Quick States Reference -->
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.07] text-[12px]">
+          <div class="rounded-xl bg-white/[0.025] border border-white/[0.06] p-2.5">
+            <div class="font-mono text-[11px] text-ice mb-1.5">Штучный</div>
+            <div class="text-muted leading-relaxed">Кнопка 32 px → степпер <span class="text-snow whitespace-nowrap tnum">− 1 шт +</span></div>
+          </div>
+          <div class="rounded-xl bg-white/[0.025] border border-white/[0.06] p-2.5">
+            <div class="font-mono text-[11px] text-ice mb-1.5">Весовой</div>
+            <div class="text-muted leading-relaxed">Шаг 300 г → степпер <span class="text-snow whitespace-nowrap tnum">− 900 г +</span></div>
+          </div>
+          <div class="rounded-xl bg-white/[0.025] border border-white/[0.06] p-2.5">
+            <div class="font-mono text-[11px] text-ice mb-1.5">Нет остатка</div>
+            <div class="text-muted leading-relaxed">Заглушка и кнопка <span class="text-snow">«Найти замену»</span></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ДАННЫЕ: ТОВАРЫ, АДРЕСА, СЦЕНАРИИ, UX-ИНСПЕКТОР
+    // =========================================================================
+    const ADDRESSES = [
+      { id: 'pokrovsky', title: 'Покровский бульвар, 4/17', store: 'Перекрёсток на Покровке', status: 'delivery_ok', subtitle: 'Доставка до 45 мин', pin: { x: 184, y: 126 } },
+      { id: 'andropova', title: 'Пр-т Андропова, 22', store: 'Перекрёсток на Андропова', status: 'delivery_ok', subtitle: 'Доставка до 45 мин', pin: { x: 248, y: 162 } },
+      { id: 'shabolovka', title: 'Улица Шаболовка, д. 10к1', store: 'Перекрёсток Шаболовка', status: 'no_delivery', subtitle: 'Доставки нет · Самовывоз', pin: { x: 122, y: 170 } },
+      { id: 'mira', title: 'Проспект Мира, д. 33, к. 1', store: 'Перекрёсток Проспект Мира', status: 'no_stock', subtitle: 'Нет цен и остатков', pin: { x: 266, y: 82 } }
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'danone-5',
+        name: 'Творог Danone мягкий обезжиренный 5%',
+        category: 'Творог, сырки',
+        brand: 'Danone',
+        country: 'Россия',
+        fat: '5%',
+        weight: '170 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 73.90,
+        oldPrice: 84.90,
+        rating: 4.5,
+        reviews: 124,
+        fresh: '+16 дн',
+        badges: [{ cls: 'bg-pk-yellow text-pk-text', text: '−12%' }, { cls: 'bg-pk-berry text-white rounded-full px-2', text: 'Осталось мало' }],
+        points: '+100 баллов за 3 шт',
+        cashback: '12% кешбэк',
+        inStock: true,
+        boughtOnline: true,
+        boughtOffline: true,
+        desc: 'Натуральный мягкий творог 5% нежной кремовой текстуры. Идеален для завтраков и перекусов.',
+        comp: 'Творог обезжиренный, сливки нормализованные, закваска молочнокислых культур.',
+        svg: 'danone5'
+      },
+      {
+        id: 'zelenaya-grain',
+        name: 'Творог Зелёная Линия зернёный 5%',
+        category: 'Творог, сырки',
+        brand: 'Зелёная линия',
+        country: 'Россия',
+        fat: '5%',
+        weight: '180 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 69.90,
+        oldPrice: 82.90,
+        rating: 4.8,
+        reviews: 98,
+        fresh: '+14 дн',
+        badges: [{ cls: 'bg-pk-yellow text-pk-text', text: '−16%' }],
+        points: '+80 баллов',
+        cashback: '10% кешбэк',
+        inStock: true,
+        boughtOnline: true,
+        boughtOffline: false,
+        desc: 'Фермерский зернёный творог собственной торговой марки с чистым составом.',
+        comp: 'Молоко цельное, молоко обезжиренное, сливки, закваска.',
+        svg: 'zelenaya'
+      },
+      {
+        id: 'prostokvashino-curd',
+        name: 'Творожное зерно Простоквашино 5%',
+        category: 'Творог, сырки',
+        brand: 'Простоквашино',
+        country: 'Россия',
+        fat: '5%',
+        weight: '130 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 61.90,
+        oldPrice: 74.90,
+        rating: 4.7,
+        reviews: 210,
+        fresh: '+15 дн',
+        badges: [{ cls: 'bg-pk-red text-white', text: '3 по цене 2-х' }],
+        points: '+120 баллов',
+        cashback: '5% кешбэк',
+        inStock: true,
+        boughtOnline: true,
+        boughtOffline: true,
+        desc: 'Крупное нежное творожное зерно в свежих сливках.',
+        comp: 'Творожное зерно, сливки, соль пищевая.',
+        svg: 'prostokvashino'
+      },
+      {
+        id: 'cream-cheese-oos',
+        name: 'Сыр творожный сливочный 60%, 140\u00A0г',
+        category: 'Творог, сырки',
+        brand: 'Зелёная линия',
+        country: 'Россия',
+        fat: '60%',
+        weight: '140 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 119.90,
+        oldPrice: 139.90,
+        rating: 4.9,
+        reviews: 86,
+        fresh: '+20 дн',
+        badges: [{ cls: 'bg-pk-yellow text-pk-text', text: '−14%' }],
+        points: '+90 баллов',
+        cashback: '10% кешбэк',
+        inStock: false, // Out-of-stock for "Найти замену"
+        boughtOnline: true,
+        boughtOffline: false,
+        desc: 'Нежный сливочный творожный сыр для тостов и роллов.',
+        comp: 'Творог, сливки, соль, стабилизатор камедь рожкового дерева.',
+        svg: 'cheese'
+      },
+      {
+        id: 'bananas',
+        name: 'Бананы спелые отборные, весовые',
+        category: 'Овощи и фрукты',
+        brand: 'Зелёная линия',
+        country: 'Эквадор',
+        fat: '—',
+        weight: '300 г',
+        unit: 'г',
+        step: 300,
+        isWeight: true,
+        price: 38.97, // за 300 г (129.90 ₽/кг)
+        pricePerKg: 129.90,
+        oldPrice: 45.00,
+        rating: 4.8,
+        reviews: 342,
+        fresh: '+5 дн',
+        badges: [{ cls: 'bg-pk-blue text-white', text: '12%' }],
+        points: '+40 баллов',
+        cashback: '12% кешбэк',
+        inStock: true,
+        boughtOnline: true,
+        boughtOffline: true,
+        desc: 'Сладкие спелые бананы из Эквадора. Весовой товар с шагом 300 г.',
+        comp: 'Бананы свежие.',
+        svg: 'banana'
+      },
+      {
+        id: 'ciabatta',
+        name: 'Чиабатта с оливками, своя пекарня',
+        category: 'Наша пекарня',
+        brand: 'Своя пекарня',
+        country: 'Россия',
+        fat: '2%',
+        weight: '180 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 42.90,
+        oldPrice: null,
+        rating: 4.9,
+        reviews: 175,
+        fresh: 'Сегодня',
+        badges: [{ cls: 'bg-pk-purple text-white', text: '+40' }],
+        points: '+40 баллов',
+        cashback: '5% кешбэк',
+        inStock: true,
+        boughtOnline: false,
+        boughtOffline: true,
+        desc: 'Хрустящая итальянская чиабатта с зелёными оливками, выпекается каждый час.',
+        comp: 'Мука пшеничная в/с, вода, оливки, оливковое масло, дрожжи.',
+        svg: 'ciabatta'
+      },
+      {
+        id: 'avocado',
+        name: 'Авокадо Хасс спелое, 2 шт',
+        category: 'Овощи и фрукты',
+        brand: 'Зелёная линия',
+        country: 'Перу',
+        fat: '15%',
+        weight: '320 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 189.90,
+        oldPrice: 229.90,
+        rating: 4.6,
+        reviews: 154,
+        fresh: '+7 дн',
+        badges: [{ cls: 'bg-pk-red text-white', text: '−17%' }],
+        points: '+120 баллов',
+        cashback: '12% кешбэк',
+        inStock: true,
+        boughtOnline: true,
+        boughtOffline: true,
+        desc: 'Спелое авокадо Хасс с мягкой маслянистой мякотью.',
+        comp: 'Авокадо свежее сорт Хасс.',
+        svg: 'avocado'
+      },
+      {
+        id: 'danone-0',
+        name: 'Творог Danone мягкий 0% лёгкий',
+        category: 'Творог, сырки',
+        brand: 'Danone',
+        country: 'Россия',
+        fat: '0%',
+        weight: '170 г',
+        unit: 'шт',
+        step: 1,
+        isWeight: false,
+        price: 68.90,
+        oldPrice: 79.90,
+        rating: 4.6,
+        reviews: 89,
+        fresh: '+16 дн',
+        badges: [{ cls: 'bg-pk-yellow text-pk-text', text: '−14%' }],
+        points: '+70 баллов',
+        cashback: '12% кешбэк',
+        inStock: true,
+        boughtOnline: false,
+        boughtOffline: true,
+        desc: 'Обезжиренный мягкий творог 0% с высоким содержанием белка.',
+        comp: 'Творог обезжиренный, закваска.',
+        svg: 'danone0'
+      }
+    ];
+
+    const SCENARIOS = [
+      { id: 'onboarding', num: '01', title: 'Онбординг и первый вход', sub: '4 сторис → SMS → Карта клуба' },
+      { id: 'address', num: '02', title: 'Выбор адреса и геозоны', sub: 'Карта, доставка/самовывоз, 4 edge-cases' },
+      { id: 'catalog', num: '03', title: 'Каталог, Фильтры и «Вы уже покупали»', sub: 'Омниканал, пекарня, фильтры, PDP' },
+      { id: 'cart', num: '04', title: 'Корзина, «Найти замену» и Оформление', sub: 'Замена в 1 тап, чекаут и алерты' },
+      { id: 'instore', num: '05', title: 'Режим «В магазине», Сканер и «Цели»', sub: 'Карта/QR, сканер, кешбэк, чек' },
+      { id: 'profile', num: '06', title: 'Профиль и «Спаси Лес»', sub: 'Ветвление e-mail и электронные чеки' }
+    ];
+
+    const UX_INSPECTOR = {
+      onboarding: {
+        tag: 'Онбординг',
+        title: 'Пошаговый онбординг и выпуск карты клуба',
+        goal: 'Цель — довести нового пользователя до первого заказа без лишних шагов',
+        body: 'Четыре сторис объясняют ценность доставки за 45 минут и карты клуба. Вход по телефону с подстановкой SMS-кода и мгновенный выпуск виртуальной карты снижают отвал на первом входе.',
+        specs: [['Поля', '16 px'], ['Сторис', '4 экрана'], ['Код из SMS', '4 цифры'], ['Кнопка', '48 px']]
+      },
+      address: {
+        tag: 'Адрес и геозоны',
+        title: 'Привязка к адресу и обход тупиков геозон',
+        goal: 'Цель — показать актуальные цены и остатки до сборки корзины',
+        body: 'Витрина привязана к ближайшему даркстору. Если по адресу нет доставки или в магазине нет остатков, интерфейс не блокирует пользователя, а сразу предлагает самовывоз или другой магазин.',
+        specs: [['Карта', '224 px'], ['Состояния', '4 сценария'], ['Поиск', 'живой'], ['Зона нажатия', 'от 44 px']]
+      },
+      home: {
+        tag: 'Главная',
+        title: 'Омниканальная главная и быстрый повтор заказа',
+        goal: 'Цель — сократить путь к привычной продуктовой корзине до двух нажатий',
+        body: 'На главной собраны статус адреса, промо самовывоза, подборки «Зелёная линия» и «Чёрные скидки», а также вход в «Вы уже покупали», где объединены онлайн-заказы и покупки в магазинах.',
+        specs: [['Поля', '16 px'], ['Блоки', 'через 20 px'], ['Сетка', '2 колонки'], ['Нижний отступ', 'под таббар']]
+      },
+      catalog: {
+        tag: 'Каталог и фильтры',
+        title: 'Плотная сетка из двух колонок и живые фильтры',
+        goal: 'Цель — сохранить читаемость при скидках, кешбэке и длинных ценах',
+        body: 'Карточки выровнены по высоте. Стресс-тест «900 000 ₽» сжимает цену без переноса кнопки корзины. Вкладка «Вы уже покупали» разделяет онлайн- и офлайн-историю.',
+        specs: [['Отступ сетки', '10 px'], ['Фото', '104 px'], ['Стресс-тест', '900 000 ₽'], ['Бейджи', 'до 2 сверху']]
+      },
+      pdp: {
+        tag: 'Карточка товара',
+        title: 'Карточка товара для экспресс-доставки',
+        goal: 'Цель — показать свежесть, состав и выгоду на одном экране',
+        body: 'Доставка за 45 минут, запас свежести, баллы и кешбэк вынесены выше сгиба. Описание, характеристики и состав аккуратно скрыты в аккордеонах.',
+        specs: [['Панель покупки', '68 px'], ['Аккордеоны', '3 секции'], ['Шрифт', 'Manrope'], ['Контраст', 'высокий']]
+      },
+      cart: {
+        tag: 'Корзина и замена',
+        title: 'Сценарий «Найти замену» и весовые товары',
+        goal: 'Цель — не потерять заказ, когда нужная позиция закончилась',
+        body: 'Отсутствующий творожный сыр не ломает оформление: по кнопке «Найти замену» открывается шторка с тремя аналогами и заменой в одно касание. Весовые бананы добавляются с шагом 300 г.',
+        specs: [['Шаг весовых', '300 г'], ['Замена', 'в 1 тап'], ['Прогресс', 'до бесплатной'], ['Кнопка', 'внизу экрана']]
+      },
+      checkout: {
+        tag: 'Оформление',
+        title: 'Оформление доставки и системные диалоги',
+        goal: 'Цель — прозрачный выбор слота, правил замены и оплаты',
+        body: 'Пользователь выбирает слот до 45 минут, правило замены при сборке и способ оплаты: Apple Pay на iOS или Google Pay на Android. Нехватка средств показывает системный алерт в стиле платформы.',
+        specs: [['Слоты', '3 интервала'], ['Оплата', 'Apple / Google Pay'], ['Алерты', 'iOS и Android'], ['Баллы', 'пересчёт на лету']]
+      },
+      instore: {
+        tag: 'В магазине',
+        title: 'Офлайн-режим: карта, QR, сканер и цели',
+        goal: 'Цель — удерживать пользователя у полки и растить вовлечённость',
+        body: 'Два состояния: «Ещё нет карты?» и активная карта с QR-кодом и автояркостью. Сканер ведёт прямо в карточку товара, «Цели» начисляют баллы в реальном времени, а чек можно оценить прямо в приложении.',
+        specs: [['Состояния', 'карта / пусто'], ['QR', 'автояркость'], ['Цели', 'живой баланс'], ['Оценка', '5 звёзд']]
+      },
+      profile: {
+        tag: 'Профиль',
+        title: 'Профиль и ветвление программы «Спаси Лес»',
+        goal: 'Цель — перевести на электронные чеки без тупика при пустом e-mail',
+        body: 'Если в профиле указан e-mail, участие в «Спаси Лес» сразу включает электронные чеки. Если почты нет, переключатель блокируется с подсказкой, а после ввода почты чеки включаются автоматически.',
+        specs: [['Ветки', '2 сценария'], ['День рождения', '12 дек 1993'], ['Кошелёк', 'iOS / Android'], ['Отклик', 'тост']]
+      }
+    };
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    function createInitialState() {
+      return {
+        platform: 'ios', // 'ios' | 'android'
+        showGrid: false,
+        reviewerOpen: false,
+        tab: 'home', // 'home' | 'instore' | 'catalog' | 'cart' | 'profile'
+        screen: 'home', // 'onboarding' | 'address' | 'home' | 'catalog' | 'pdp' | 'cart' | 'checkout' | 'order_status' | 'instore' | 'profile' | 'settings' | 'edit_email'
+        // Онбординг
+        obStep: 0, // 0: stories, 1: phone, 2: sms, 3: card
+        obSlide: 0,
+        obPhone: '+7 (987) 654-32-10',
+        obSms: '',
+        // Гео и адрес
+        addressId: 'pokrovsky',
+        addressTab: 'delivery', // 'delivery' | 'pickup'
+        addressQuery: '',
+        edgeNoAddress: false,
+        edgeNoDelivery: false,
+        edgeNoStock: false,
+        edgeStressPrice: false,
+        edgeNoEmail: false,
+        edgeNoCard: false,
+        // Каталог и фильтры
+        catalogTab: 'Все',
+        searchQuery: '',
+        filterSort: 'popular',
+        filterBrand: 'Все',
+        filterOnlyDiscount: false,
+        pdpId: 'danone-5',
+        pdpOpenAcc: 'desc',
+        // Корзина и чекаут
+        cart: [
+          { id: 'danone-5', qty: 1 },
+          { id: 'bananas', qty: 3 }, // 3 * 300 г = 900 г
+          { id: 'cream-cheese-oos', qty: 1, outOfStock: true }
+        ],
+        checkoutSlot: 'fast',
+        checkoutReplacePref: 'call',
+        checkoutPay: 'wallet',
+        checkoutUsePoints: false,
+        // В магазине
+        pointsBalance: 12490,
+        cashbackTier: 2,
+        goalsTab: 'active',
+        goals: [
+          { id: 'g1', title: 'Купить кофе с собой', cur: 4, max: 5, unit: 'раз', reward: 250, claimed: false },
+          { id: 'g2', title: 'Свежие фрукты и овощи', cur: 2100, max: 3000, unit: '₽', reward: 300, claimed: false }
+        ],
+        receiptRating: 0,
+        receiptComment: '',
+        // Профиль и Спаси Лес
+        email: 'veniamin@mail.ru',
+        eReceipts: false,
+        autoBrightness: true,
+        pushNotif: true,
+        // Модалки
+        sheet: null, // 'filters' | 'no_address' | 'replace' | 'qr' | 'scanner' | 'cashback' | 'goals' | 'history' | 'receipt' | 'rate' | 'forest'
+        alert: null, // 'no_funds' | 'cancel_order' | 'feedback'
+        toast: null
+      };
+    }
+
+    let state = createInitialState();
+    let toastTimer = null;
+
+    // =========================================================================
+    // 3. ФОТО ПРОДУКТОВ (ЛОКАЛЬНЫЕ WEBP, БЕЗ ВНЕШНИХ ЗАПРОСОВ)
+    // =========================================================================
+    const PRODUCT_IMG = {
+      danone5: 'danone-5.webp',
+      zelenaya: 'zelenaya-grain.webp',
+      prostokvashino: 'prostokvashino-curd.webp',
+      cheese: 'cream-cheese.webp',
+      banana: 'bananas.webp',
+      ciabatta: 'ciabatta.webp',
+      avocado: 'avocado.webp'
+    };
+    function productImg(type, size = 72, extraClass = '') {
+      const file = PRODUCT_IMG[type] || PRODUCT_IMG.danone5;
+      return `<img src="../assets/img/perekrestok/products/${file}?v=20261217" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" draggable="false" class="object-contain shrink-0 ${extraClass}" style="width:${size}px;height:${size}px" />`;
+    }
+
+    // =========================================================================
+    // 4. ХЕЛПЕРЫ
+    // =========================================================================
+    function getActiveAddress() {
+      return ADDRESSES.find(a => a.id === state.addressId) || ADDRESSES[0];
+    }
+
+    function getEffectiveGeoStatus() {
+      if (state.edgeNoAddress) return 'no_address';
+      if (state.edgeNoStock) return 'no_stock';
+      if (state.edgeNoDelivery) return 'no_delivery';
+      return getActiveAddress().status;
+    }
+
+    function formatPriceHtml(val, oldVal = null) {
+      if (getEffectiveGeoStatus() === 'no_stock') {
+        return `<div class="text-[11px] font-medium text-pk-muted">Нет данных</div>`;
+      }
+      const actual = state.edgeStressPrice ? 900000.00 : val;
+      const [rub, kop] = actual.toFixed(2).split('.');
+      const rubFmt = rub.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      const sizeCls = state.edgeStressPrice ? 'text-[12.5px]' : 'text-[15px]';
+      return `
+        <div class="min-w-0">
+          ${oldVal && !state.edgeStressPrice ? `<div class="text-[11px] text-[#9AA0AC] line-through leading-none mb-1 tnum">${oldVal.toFixed(2).replace('.', ',')} ₽</div>` : ''}
+          <div class="${sizeCls} font-display font-extrabold text-pk-text leading-none whitespace-nowrap tnum">${rubFmt}<span class="text-[0.72em] font-bold ml-0.5">${kop} ₽</span></div>
+        </div>
+      `;
+    }
+
+    function btnPrimaryCls() {
+      return state.platform === 'android'
+        ? 'w-full h-12 rounded-full bg-pk-green hover:bg-[#3A9C23] text-white text-[14px] font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed'
+        : 'w-full h-12 rounded-2xl bg-pk-green hover:bg-[#3A9C23] text-white text-[14px] font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed';
+    }
+
+    function cardRadiusCls() {
+      return state.platform === 'android' ? 'rounded-[20px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)]' : 'rounded-[20px] bg-white';
+    }
+
+    function getCartItem(id) { return state.cart.find(i => i.id === id); }
+    function getCartCount() { return state.cart.reduce((s, i) => s + (i.outOfStock ? 0 : i.qty), 0); }
+    function getCartSum() {
+      return state.cart.reduce((s, i) => {
+        if (i.outOfStock) return s;
+        const p = PRODUCTS.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      renderToast();
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { state.toast = null; renderToast(); }, 2500);
+    }
+
+    // =========================================================================
+    // 5. ДЕЙСТВИЯ И ПЕРЕКЛЮЧАТЕЛИ
+    // =========================================================================
+    function setPlatform(p) { state.platform = p; renderAll(); }
+    function toggleGridOverlay() { state.showGrid = !state.showGrid; renderAll(); }
+    function toggleReviewer() {
+      state.reviewerOpen = !state.reviewerOpen;
+      applyReviewerState();
+    }
+    function applyReviewerState() {
+      const main = document.getElementById('demoMain');
+      const btn = document.getElementById('btnReviewer');
+      const icon = document.getElementById('btnReviewerIcon');
+      if (!main) return;
+      const open = !!state.reviewerOpen;
+      main.classList.toggle('reviewer-collapsed', !open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (icon) icon.textContent = open ? '−' : '+';
+    }
+    function resetDemo() {
+      const p = state.platform;
+      const g = state.showGrid;
+      state = createInitialState();
+      state.platform = p;
+      state.showGrid = g;
+      showToast('Состояние прототипа сброшено');
+      renderAll();
+    }
+
+    function jumpScenario(id) {
+      state.sheet = null;
+      state.alert = null;
+      if (id === 'onboarding') {
+        state.screen = 'onboarding';
+        state.obStep = 0;
+        state.obSlide = 0;
+      } else if (id === 'address') {
+        state.screen = 'address';
+      } else if (id === 'catalog') {
+        state.tab = 'catalog';
+        state.screen = 'catalog';
+      } else if (id === 'cart') {
+        state.tab = 'cart';
+        state.screen = 'cart';
+      } else if (id === 'instore') {
+        state.tab = 'instore';
+        state.screen = 'instore';
+      } else if (id === 'profile') {
+        state.tab = 'profile';
+        state.screen = 'profile';
+      }
+      renderAll();
+    }
+
+    function toggleEdge(key) {
+      if (key === 'edgeNoAddress') {
+        state.edgeNoAddress = !state.edgeNoAddress;
+        if (state.edgeNoAddress) { state.edgeNoDelivery = false; state.edgeNoStock = false; }
+      } else if (key === 'edgeNoDelivery') {
+        state.edgeNoDelivery = !state.edgeNoDelivery;
+        if (state.edgeNoDelivery) { state.edgeNoAddress = false; state.edgeNoStock = false; state.screen = 'address'; }
+      } else if (key === 'edgeNoStock') {
+        state.edgeNoStock = !state.edgeNoStock;
+        if (state.edgeNoStock) { state.edgeNoAddress = false; state.edgeNoDelivery = false; state.addressTab = 'pickup'; state.screen = 'address'; }
+      } else if (key === 'edgeStressPrice') {
+        state.edgeStressPrice = !state.edgeStressPrice;
+        if (state.edgeStressPrice && state.screen !== 'catalog' && state.screen !== 'home') {
+          state.tab = 'catalog'; state.screen = 'catalog';
+        }
+      } else if (key === 'edgeNoEmail') {
+        state.edgeNoEmail = !state.edgeNoEmail;
+        if (state.edgeNoEmail) { state.email = ''; state.eReceipts = false; }
+        else { state.email = 'veniamin@mail.ru'; }
+      } else if (key === 'edgeNoCard') {
+        state.edgeNoCard = !state.edgeNoCard;
+        state.tab = 'instore'; state.screen = 'instore';
+      }
+      renderAll();
+    }
+
+    function selectTab(t) {
+      state.tab = t;
+      state.screen = t;
+      state.sheet = null;
+      state.alert = null;
+      renderAll();
+    }
+
+    function addToCart(id) {
+      const geo = getEffectiveGeoStatus();
+      if (geo === 'no_address') {
+        state.sheet = 'no_address';
+        renderSheet();
+        return;
+      }
+      if (geo === 'no_delivery' || geo === 'no_stock') {
+        showToast('Для заказа выберите доступный адрес или магазин');
+        return;
+      }
+      const item = getCartItem(id);
+      if (item) item.qty += 1;
+      else state.cart.push({ id, qty: 1 });
+      renderAll();
+    }
+
+    function updateQty(id, delta) {
+      const idx = state.cart.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      renderAll();
+    }
+
+    function applyReplacement(newId) {
+      const idx = state.cart.findIndex(i => i.outOfStock);
+      const prod = PRODUCTS.find(p => p.id === newId);
+      if (idx !== -1) {
+        const existing = state.cart.find(i => i.id === newId && !i.outOfStock);
+        if (existing) { existing.qty += 1; state.cart.splice(idx, 1); }
+        else state.cart[idx] = { id: newId, qty: 1 };
+      } else {
+        state.cart.push({ id: newId, qty: 1 });
+      }
+      state.sheet = null;
+      showToast(`Заменено на «${prod.name.slice(0, 24)}...»`);
+      renderAll();
+    }
+
+    function progressGoal(goalId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g || g.claimed) return;
+      if (g.cur < g.max) {
+        g.cur = g.unit === '₽' ? Math.min(g.max, g.cur + 900) : g.cur + 1;
+      } else {
+        g.claimed = true;
+        state.pointsBalance += g.reward;
+        showToast(`Начислено +${g.reward} баллов на карту клуба`);
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. РЕНДЕР ЭКРАНОВ ВНУТРИ СМАРТФОНА
+    // =========================================================================
+    function renderTopBar(title = null, backJs = null, rightHtml = '') {
+      const addr = getActiveAddress();
+      const geo = getEffectiveGeoStatus();
+      if (title) {
+        return `
+          <div class="sticky top-0 z-15 bg-pk-canvas px-4 h-14 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="${backJs}" class="inline-flex items-center gap-2.5 min-w-0 text-pk-text cursor-pointer">
+              <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </span>
+              <span class="font-display text-[17px] font-bold truncate">${title}</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">${rightHtml}</div>
+          </div>
+        `;
+      }
+      const isOk = geo === 'delivery_ok';
+      const label = geo === 'no_address' ? 'Выберите адрес доставки' : addr.title;
+      const sub = geo === 'no_address' ? 'Укажите адрес для заказа'
+        : geo === 'no_delivery' ? 'Доставки нет · Самовывоз'
+        : geo === 'no_stock' ? 'Нет цен и остатков'
+        : 'Доставка до 45 мин';
+      return `
+        <div class="sticky top-0 z-15 bg-pk-canvas px-4 pt-2 pb-2 flex items-center justify-between gap-2 shrink-0">
+          <button type="button" onclick="state.screen='address';renderAll();" class="flex items-center gap-1.5 min-w-0 text-left cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-display text-[18px] font-bold text-pk-text truncate max-w-[230px]">${label} <span class="text-pk-muted">›</span></div>
+              <div class="text-[11px] font-medium ${isOk ? 'text-pk-greenDark' : 'text-[#B45309]'}">${sub}</div>
+            </div>
+          </button>
+          <button type="button" onclick="state.tab='catalog';state.screen='catalog';renderAll();" class="w-10 h-10 rounded-full bg-white shadow-sm text-pk-text flex items-center justify-center shrink-0 cursor-pointer" aria-label="Поиск">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderProductCard(p) {
+      const ci = getCartItem(p.id);
+      const isOut = !p.inStock;
+      const qtyTxt = ci ? (p.isWeight ? `${ci.qty * p.step} г` : `${ci.qty} шт`) : '';
+      return `
+        <article class="flex flex-col justify-between h-full bg-white p-2.5 ${cardRadiusCls()} ${isOut ? 'opacity-75' : ''}">
+          <div>
+            <!-- Dedicated 104px image box -->
+            <div onclick="state.pdpId='${p.id}';state.screen='pdp';renderAll();" class="h-[112px] relative flex items-center justify-center bg-white rounded-xl mb-2 p-2 cursor-pointer">
+              <div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1 max-w-[96px]">
+                ${p.badges.slice(0, 2).map(b => `<span class="inline-flex items-center h-[18px] px-1.5 rounded-[5px] text-[9.5px] font-bold leading-none ${b.cls}">${b.text}</span>`).join('')}
+              </div>
+              <span class="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 h-[18px] px-1.5 rounded-[5px] bg-pk-greenSoft text-pk-greenDark text-[9.5px] font-semibold">
+                ${p.fresh}
+              </span>
+              <div class="${isOut ? 'grayscale opacity-45' : ''}">${productImg(p.svg, 68, 'rounded-xl')}</div>
+            </div>
+
+            <!-- Rating -->
+            <div class="flex items-center gap-1 text-[11px] text-pk-muted mb-1 tnum">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span class="font-semibold text-pk-text">${p.rating.toFixed(1)}</span>
+              <span>(${p.reviews})</span>
+            </div>
+
+            <!-- Title -->
+            <div onclick="state.pdpId='${p.id}';state.screen='pdp';renderAll();" class="text-[12.5px] leading-[16px] font-medium text-pk-text line-clamp-2 min-h-[32px] cursor-pointer">
+              ${p.name}
+            </div>
+          </div>
+
+          <!-- Bottom Price & CTA -->
+          <div class="mt-2.5">
+            ${isOut ? `
+              <div class="text-[11px] font-semibold text-pk-muted mb-1.5">Нет в наличии</div>
+              <button type="button" onclick="state.sheet='replace';renderSheet();" class="w-full h-8 rounded-xl border border-pk-green text-pk-greenDark bg-pk-greenSoft/60 text-[11.5px] font-semibold cursor-pointer">Найти замену</button>
+            ` : ci ? `
+              <div class="mb-1.5">${formatPriceHtml(p.price, p.oldPrice)}</div>
+              <div class="w-full h-10 ${state.platform === 'android' ? 'rounded-full' : 'rounded-xl'} bg-[#EEF0F3] flex items-center justify-between p-1 text-[12.5px] font-bold text-pk-text">
+                <button type="button" onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center cursor-pointer" aria-label="${ci.qty === 1 ? 'Удалить из корзины' : 'Уменьшить количество'}">
+                  ${ci.qty === 1
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'}
+                </button>
+                <span class="tnum">${qtyTxt}</span>
+                <button type="button" onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center cursor-pointer" aria-label="Увеличить количество">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+            ` : `
+              <div class="flex items-end justify-between gap-2">
+                ${formatPriceHtml(p.price, p.oldPrice)}
+                <button type="button" onclick="addToCart('${p.id}')" class="w-10 h-10 rounded-xl bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center shrink-0 cursor-pointer" aria-label="В корзину">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </button>
+              </div>
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    // Иллюстрации сторис онбординга: инлайн-SVG под подписи слайдов, без внешних запросов
+    const ONBOARDING_ART = [
+      `
+<svg viewBox="0 0 320 200" class="w-full h-auto block" role="img" aria-label="Бумажный пакет с продуктами и смартфон с маршрутом доставки, таймер 45 минут">
+  <title>Доставка продуктов за 45 минут</title>
+  
+  <circle cx="160" cy="102" r="94" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="160" cy="102" r="74" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <path d="M46 47V57M41 52H51" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M292 155V165M287 160H297" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M38 134V142M34 138H42" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="58" cy="96" r="4" fill="rgba(255,255,255,0.55)"/>
+  <circle cx="282" cy="90" r="3" fill="rgba(255,255,255,0.5)"/>
+
+  <!-- тень -->
+  <ellipse cx="142" cy="181" rx="66" ry="7" fill="rgba(12,52,20,0.24)"/>
+  <ellipse cx="246" cy="173" rx="40" ry="6" fill="rgba(12,52,20,0.20)"/>
+
+  <!-- смартфон с картой и маршрутом -->
+  <rect x="212" y="40" width="72" height="128" rx="16" fill="#FFFFFF"/>
+  <rect x="217" y="45" width="62" height="118" rx="11" fill="#EAF7E7"/>
+  <rect x="236" y="47" width="24" height="4" rx="2" fill="#FFFFFF"/>
+  <!-- кварталы и дороги -->
+  <rect x="220" y="56" width="22" height="20" rx="4" fill="#CFEBC5"/>
+  <rect x="254" y="116" width="22" height="26" rx="4" fill="#CFEBC5"/>
+  <rect x="220" y="110" width="18" height="18" rx="4" fill="#D9F0D0"/>
+  <path d="M217 86H279M248 52V162M217 140H279" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- маршрут -->
+  <path d="M226 156C228 132 240 130 244 112C246 102 248 96 251 92" fill="none" stroke="#43B02A" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.5 7.5"/>
+  <!-- точка «дом» -->
+  <rect x="222" y="148" width="12" height="12" rx="3" fill="#FFFFFF" stroke="#43B02A" stroke-width="2"/>
+  <!-- пин магазина -->
+  <path d="M252 74C242 74 236 82 236 90C236 101 252 112 252 112C252 112 268 101 268 90C268 82 262 74 252 74Z" fill="#C2185B"/>
+  <circle cx="252" cy="90" r="5.5" fill="#FFFFFF"/>
+
+  <!-- пакет: продукты -->
+  <g>
+    <!-- багет -->
+    <g transform="rotate(-24 130 62)">
+      <rect x="94" y="48" width="76" height="25" rx="12.5" fill="#E9B96E"/>
+      <path d="M108 55L116 66M124 54L132 65M140 53L148 64M154 54L160 62" stroke="#C98F3F" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- молоко -->
+    <path d="M146 56L161 40L176 56Z" fill="#FFFFFF"/>
+    <rect x="146" y="54" width="30" height="48" fill="#FFFFFF"/>
+    <rect x="146" y="68" width="30" height="13" fill="#43B02A"/>
+    <rect x="151" y="88" width="20" height="4" rx="2" fill="#8FC0F7"/>
+    <!-- яблоко -->
+    <circle cx="112" cy="84" r="17" fill="#EF5350"/>
+    <ellipse cx="106" cy="78" rx="5" ry="3" fill="rgba(255,255,255,0.4)" transform="rotate(-30 106 78)"/>
+    <path d="M113 67Q115 59 120 57" fill="none" stroke="#7A4A1E" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="124" cy="60" rx="9" ry="4.5" fill="#43B02A" transform="rotate(-28 124 60)"/>
+    <!-- зелень -->
+    <path d="M177 72L187 48M185 74L197 54" stroke="#2E9D3A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M184 74L198 58" stroke="#7ED957" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <!-- ручки пакета -->
+  <path d="M122 86C122 66 150 66 150 86" fill="none" stroke="#E2CDA4" stroke-width="5" stroke-linecap="round"/>
+  <!-- пакет -->
+  <path d="M92 90H192L183 167Q182 174 175 174H109Q102 174 101 167Z" fill="#FFF8E7"/>
+  <rect x="90" y="80" width="104" height="19" rx="7" fill="#F3E3C3"/>
+  <!-- эмблема-лист -->
+  <circle cx="142" cy="134" r="16" fill="#43B02A"/>
+  <path d="M135 140C134 130 141 125 150 126C150 135 144 141 135 140Z" fill="#FFFFFF"/>
+  <path d="M135 140C139 135 144 131 150 126" fill="none" stroke="#43B02A" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- таймер -->
+  <rect x="180" y="24" width="98" height="36" rx="18" fill="#1B4D22" opacity="0.28"/>
+  <rect x="178" y="22" width="98" height="36" rx="18" fill="#FFD43B"/>
+  <circle cx="197" cy="40" r="9" fill="#FFFFFF"/>
+  <path d="M197 35.5V40L200.5 42.5" fill="none" stroke="#1F2A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="211" y="45.5" font-family="Manrope, Inter, sans-serif" font-size="15.5" font-weight="800" fill="#1F2A1A">45 мин</text>
+</svg>`,
+      `
+<svg viewBox="0 0 320 200" class="w-full h-auto block" role="img" aria-label="Смартфон с QR-кодом клуба и ценник со скидкой на полке">
+  <title>QR-код клуба на смартфоне и проверка цены у полки</title>
+  
+  <circle cx="160" cy="102" r="94" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="160" cy="102" r="74" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <path d="M46 41V51M41 46H51" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M292 163V173M287 168H297" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M40 146V154M36 150H44" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="66" cy="108" r="4" fill="rgba(255,255,255,0.55)"/>
+  <circle cx="280" cy="54" r="3" fill="rgba(255,255,255,0.5)"/>
+
+  <!-- тень -->
+  <ellipse cx="150" cy="181" rx="62" ry="7" fill="rgba(12,52,20,0.24)"/>
+  <ellipse cx="264" cy="152" rx="44" ry="6" fill="rgba(12,52,20,0.18)"/>
+
+  <!-- солнце: автояркость -->
+  <g stroke="#FFD43B" stroke-width="3.2" stroke-linecap="round">
+    <path d="M232 20V26M232 54V60M214 40H220M244 40H250M219 27L223 31M241 49L245 53M245 27L241 31M223 49L219 53"/>
+  </g>
+  <circle cx="232" cy="40" r="11" fill="#FFD43B"/>
+
+  <!-- смартфон с QR -->
+  <rect x="86" y="24" width="118" height="154" rx="23" fill="#FFFFFF"/>
+  <rect x="94" y="32" width="102" height="138" rx="16" fill="#F4FBF2"/>
+  <rect x="128" y="36" width="34" height="5" rx="2.5" fill="#FFFFFF"/>
+  <!-- шапка карты -->
+  <circle cx="110" cy="53" r="7.5" fill="#43B02A"/>
+  <path d="M106.5 56C106 51 110 48.5 115 49C115 53.5 112 56.8 106.5 56Z" fill="#FFFFFF"/>
+  <text x="122" y="51.5" font-family="Inter, sans-serif" font-size="6.6" font-weight="700" fill="#43B02A" letter-spacing="1.1">КЛУБ</text>
+  <text x="121.5" y="63.5" font-family="Manrope, Inter, sans-serif" font-size="11" font-weight="800" fill="#267A2A">Перекрёсток</text>
+  <!-- QR-карточка -->
+  <rect x="108" y="70" width="74" height="72" rx="12" fill="#FFFFFF" stroke="#DDEFD8" stroke-width="1.5"/>
+  <g fill="#1F2A1A"><rect x="125" y="73" width="3" height="3" rx="0.7"/><rect x="128" y="73" width="3" height="3" rx="0.7"/><rect x="131" y="73" width="3" height="3" rx="0.7"/><rect x="134" y="73" width="3" height="3" rx="0.7"/><rect x="137" y="73" width="3" height="3" rx="0.7"/><rect x="143" y="73" width="3" height="3" rx="0.7"/><rect x="152" y="73" width="3" height="3" rx="0.7"/><rect x="158" y="73" width="3" height="3" rx="0.7"/><rect x="161" y="73" width="3" height="3" rx="0.7"/><rect x="164" y="73" width="3" height="3" rx="0.7"/><rect x="167" y="73" width="3" height="3" rx="0.7"/><rect x="170" y="73" width="3" height="3" rx="0.7"/><rect x="173" y="73" width="3" height="3" rx="0.7"/><rect x="125" y="76" width="3" height="3" rx="0.7"/><rect x="137" y="76" width="3" height="3" rx="0.7"/><rect x="161" y="76" width="3" height="3" rx="0.7"/><rect x="173" y="76" width="3" height="3" rx="0.7"/><rect x="125" y="79" width="3" height="3" rx="0.7"/><rect x="131" y="79" width="3" height="3" rx="0.7"/><rect x="137" y="79" width="3" height="3" rx="0.7"/><rect x="140" y="79" width="3" height="3" rx="0.7"/><rect x="149" y="79" width="3" height="3" rx="0.7"/><rect x="158" y="79" width="3" height="3" rx="0.7"/><rect x="161" y="79" width="3" height="3" rx="0.7"/><rect x="167" y="79" width="3" height="3" rx="0.7"/><rect x="173" y="79" width="3" height="3" rx="0.7"/><rect x="125" y="82" width="3" height="3" rx="0.7"/><rect x="137" y="82" width="3" height="3" rx="0.7"/><rect x="140" y="82" width="3" height="3" rx="0.7"/><rect x="143" y="82" width="3" height="3" rx="0.7"/><rect x="152" y="82" width="3" height="3" rx="0.7"/><rect x="155" y="82" width="3" height="3" rx="0.7"/><rect x="161" y="82" width="3" height="3" rx="0.7"/><rect x="173" y="82" width="3" height="3" rx="0.7"/><rect x="125" y="85" width="3" height="3" rx="0.7"/><rect x="128" y="85" width="3" height="3" rx="0.7"/><rect x="131" y="85" width="3" height="3" rx="0.7"/><rect x="134" y="85" width="3" height="3" rx="0.7"/><rect x="137" y="85" width="3" height="3" rx="0.7"/><rect x="152" y="85" width="3" height="3" rx="0.7"/><rect x="155" y="85" width="3" height="3" rx="0.7"/><rect x="158" y="85" width="3" height="3" rx="0.7"/><rect x="161" y="85" width="3" height="3" rx="0.7"/><rect x="164" y="85" width="3" height="3" rx="0.7"/><rect x="167" y="85" width="3" height="3" rx="0.7"/><rect x="170" y="85" width="3" height="3" rx="0.7"/><rect x="173" y="85" width="3" height="3" rx="0.7"/><rect x="128" y="88" width="3" height="3" rx="0.7"/><rect x="134" y="88" width="3" height="3" rx="0.7"/><rect x="143" y="88" width="3" height="3" rx="0.7"/><rect x="149" y="88" width="3" height="3" rx="0.7"/><rect x="155" y="88" width="3" height="3" rx="0.7"/><rect x="161" y="88" width="3" height="3" rx="0.7"/><rect x="167" y="88" width="3" height="3" rx="0.7"/><rect x="125" y="91" width="3" height="3" rx="0.7"/><rect x="137" y="91" width="3" height="3" rx="0.7"/><rect x="140" y="91" width="3" height="3" rx="0.7"/><rect x="143" y="91" width="3" height="3" rx="0.7"/><rect x="155" y="91" width="3" height="3" rx="0.7"/><rect x="158" y="91" width="3" height="3" rx="0.7"/><rect x="170" y="91" width="3" height="3" rx="0.7"/><rect x="173" y="91" width="3" height="3" rx="0.7"/><rect x="134" y="94" width="3" height="3" rx="0.7"/><rect x="137" y="94" width="3" height="3" rx="0.7"/><rect x="149" y="94" width="3" height="3" rx="0.7"/><rect x="152" y="94" width="3" height="3" rx="0.7"/><rect x="155" y="94" width="3" height="3" rx="0.7"/><rect x="167" y="94" width="3" height="3" rx="0.7"/><rect x="170" y="94" width="3" height="3" rx="0.7"/><rect x="125" y="97" width="3" height="3" rx="0.7"/><rect x="131" y="97" width="3" height="3" rx="0.7"/><rect x="137" y="97" width="3" height="3" rx="0.7"/><rect x="143" y="97" width="3" height="3" rx="0.7"/><rect x="149" y="97" width="3" height="3" rx="0.7"/><rect x="158" y="97" width="3" height="3" rx="0.7"/><rect x="164" y="97" width="3" height="3" rx="0.7"/><rect x="170" y="97" width="3" height="3" rx="0.7"/><rect x="128" y="100" width="3" height="3" rx="0.7"/><rect x="131" y="100" width="3" height="3" rx="0.7"/><rect x="134" y="100" width="3" height="3" rx="0.7"/><rect x="137" y="100" width="3" height="3" rx="0.7"/><rect x="140" y="100" width="3" height="3" rx="0.7"/><rect x="161" y="100" width="3" height="3" rx="0.7"/><rect x="164" y="100" width="3" height="3" rx="0.7"/><rect x="167" y="100" width="3" height="3" rx="0.7"/><rect x="170" y="100" width="3" height="3" rx="0.7"/><rect x="173" y="100" width="3" height="3" rx="0.7"/><rect x="128" y="103" width="3" height="3" rx="0.7"/><rect x="137" y="103" width="3" height="3" rx="0.7"/><rect x="140" y="103" width="3" height="3" rx="0.7"/><rect x="149" y="103" width="3" height="3" rx="0.7"/><rect x="152" y="103" width="3" height="3" rx="0.7"/><rect x="161" y="103" width="3" height="3" rx="0.7"/><rect x="170" y="103" width="3" height="3" rx="0.7"/><rect x="173" y="103" width="3" height="3" rx="0.7"/><rect x="125" y="106" width="3" height="3" rx="0.7"/><rect x="128" y="106" width="3" height="3" rx="0.7"/><rect x="134" y="106" width="3" height="3" rx="0.7"/><rect x="143" y="106" width="3" height="3" rx="0.7"/><rect x="152" y="106" width="3" height="3" rx="0.7"/><rect x="158" y="106" width="3" height="3" rx="0.7"/><rect x="161" y="106" width="3" height="3" rx="0.7"/><rect x="167" y="106" width="3" height="3" rx="0.7"/><rect x="125" y="109" width="3" height="3" rx="0.7"/><rect x="128" y="109" width="3" height="3" rx="0.7"/><rect x="131" y="109" width="3" height="3" rx="0.7"/><rect x="134" y="109" width="3" height="3" rx="0.7"/><rect x="137" y="109" width="3" height="3" rx="0.7"/><rect x="125" y="112" width="3" height="3" rx="0.7"/><rect x="137" y="112" width="3" height="3" rx="0.7"/><rect x="140" y="112" width="3" height="3" rx="0.7"/><rect x="149" y="112" width="3" height="3" rx="0.7"/><rect x="158" y="112" width="3" height="3" rx="0.7"/><rect x="164" y="112" width="3" height="3" rx="0.7"/><rect x="167" y="112" width="3" height="3" rx="0.7"/><rect x="173" y="112" width="3" height="3" rx="0.7"/><rect x="125" y="115" width="3" height="3" rx="0.7"/><rect x="131" y="115" width="3" height="3" rx="0.7"/><rect x="137" y="115" width="3" height="3" rx="0.7"/><rect x="140" y="115" width="3" height="3" rx="0.7"/><rect x="143" y="115" width="3" height="3" rx="0.7"/><rect x="152" y="115" width="3" height="3" rx="0.7"/><rect x="155" y="115" width="3" height="3" rx="0.7"/><rect x="164" y="115" width="3" height="3" rx="0.7"/><rect x="173" y="115" width="3" height="3" rx="0.7"/><rect x="125" y="118" width="3" height="3" rx="0.7"/><rect x="137" y="118" width="3" height="3" rx="0.7"/><rect x="152" y="118" width="3" height="3" rx="0.7"/><rect x="155" y="118" width="3" height="3" rx="0.7"/><rect x="158" y="118" width="3" height="3" rx="0.7"/><rect x="161" y="118" width="3" height="3" rx="0.7"/><rect x="164" y="118" width="3" height="3" rx="0.7"/><rect x="125" y="121" width="3" height="3" rx="0.7"/><rect x="128" y="121" width="3" height="3" rx="0.7"/><rect x="131" y="121" width="3" height="3" rx="0.7"/><rect x="134" y="121" width="3" height="3" rx="0.7"/><rect x="137" y="121" width="3" height="3" rx="0.7"/><rect x="143" y="121" width="3" height="3" rx="0.7"/><rect x="149" y="121" width="3" height="3" rx="0.7"/><rect x="155" y="121" width="3" height="3" rx="0.7"/><rect x="161" y="121" width="3" height="3" rx="0.7"/><rect x="167" y="121" width="3" height="3" rx="0.7"/></g>
+  <!-- рамка сканера -->
+  <g fill="none" stroke="#43B02A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 78V66H114"/>
+    <path d="M190 78V66H176"/>
+    <path d="M100 130V142H114"/>
+    <path d="M190 130V142H176"/>
+  </g>
+  <text x="145" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#7E8594">Покажите на кассе</text>
+
+  <!-- ценник на полке -->
+  <g transform="rotate(8 264 104)">
+    <rect x="220" y="76" width="92" height="66" rx="11" fill="rgba(12,52,20,0.18)"/>
+    <rect x="218" y="72" width="92" height="66" rx="11" fill="#FFFFFF"/>
+    <circle cx="230" cy="84" r="4.5" fill="#EAF7E7" stroke="#D6EAD0" stroke-width="1.5"/>
+    <rect x="238" y="76" width="56" height="22" rx="7" fill="#FFD43B"/>
+    <text x="266" y="91.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="13" font-weight="800" fill="#1F2A1A">−26%</text>
+    <text x="244" y="116" font-family="Manrope, Inter, sans-serif" font-size="15" font-weight="800" fill="#1D2129">73,90 ₽</text>
+    <g fill="#1F2A1A">
+      <rect x="246" y="123" width="2" height="10"/><rect x="250" y="123" width="4" height="10"/><rect x="256" y="123" width="2" height="10"/><rect x="260" y="123" width="3" height="10"/><rect x="265" y="123" width="5" height="10"/><rect x="272" y="123" width="2" height="10"/><rect x="276" y="123" width="4" height="10"/><rect x="282" y="123" width="2" height="10"/><rect x="286" y="123" width="5" height="10"/><rect x="293" y="123" width="2" height="10"/><rect x="297" y="123" width="3" height="10"/>
+    </g>
+  </g>
+</svg>`,
+      `
+<svg viewBox="0 0 320 200" class="w-full h-auto block" role="img" aria-label="Молоко, яблоко и хлеб на полке с отметками о проверке срока и заменой">
+  <title>Свежие продукты с проверенными сроками и заменой</title>
+  
+  <circle cx="160" cy="102" r="94" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="160" cy="102" r="74" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <path d="M44 74V82M40 78H48" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M296 99V109M291 104H301" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M36 159V165M33 162H39" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="284" cy="150" r="4" fill="rgba(255,255,255,0.55)"/>
+  <circle cx="64" cy="64" r="3" fill="rgba(255,255,255,0.5)"/>
+
+  <!-- тень и полка -->
+  <ellipse cx="160" cy="172" rx="108" ry="8" fill="rgba(12,52,20,0.22)"/>
+  <rect x="42" y="150" width="236" height="11" rx="5.5" fill="rgba(255,255,255,0.9)"/>
+
+  <!-- молоко -->
+  <path d="M74 78L94 58L114 78Z" fill="#FFFFFF"/>
+  <rect x="93" y="51" width="9" height="9" rx="2" fill="#43B02A"/>
+  <rect x="74" y="76" width="40" height="75" rx="3" fill="#FFFFFF"/>
+  <rect x="74" y="122" width="40" height="9" fill="#43B02A"/>
+  <rect x="81" y="96" width="26" height="19" rx="4" fill="#DCEBFF"/>
+  <text x="94" y="109.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="9.5" font-weight="800" fill="#3B82F6">3,2%</text>
+
+  <!-- яблоко -->
+  <circle cx="146" cy="122" r="27" fill="#EF5350"/>
+  <ellipse cx="137" cy="112" rx="8" ry="5" fill="rgba(255,255,255,0.38)" transform="rotate(-30 137 112)"/>
+  <path d="M147 96Q149 87 155 85" fill="none" stroke="#7A4A1E" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="160" cy="88" rx="11" ry="5.5" fill="#43B02A" transform="rotate(-26 160 88)"/>
+
+  <!-- хлеб -->
+  <path d="M186 150V122Q186 90 222 90Q258 90 258 122V150Z" fill="#E9B96E"/>
+  <path d="M204 105L198 122M222 101L216 118M240 105L234 122" fill="none" stroke="#C98F3F" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="186" y="142" width="72" height="8" rx="3" fill="#D9A257"/>
+
+  <!-- отметки о проверке -->
+  <g>
+    <circle cx="118" cy="70" r="11" fill="#FFFFFF"/>
+    <path d="M113 70.5L116.5 74L123.5 66.5" fill="none" stroke="#43B02A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="172" cy="92" r="11" fill="#FFFFFF"/>
+    <path d="M167 92.5L170.5 96L177.5 88.5" fill="none" stroke="#43B02A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="258" cy="98" r="11" fill="#FFFFFF"/>
+    <path d="M253 98.5L256.5 102L263.5 94.5" fill="none" stroke="#43B02A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- подписи -->
+  <rect x="38" y="22" width="130" height="30" rx="15" fill="#FFFFFF"/>
+  <circle cx="54" cy="37" r="5" fill="#43B02A"/>
+  <text x="65" y="41" font-family="Manrope, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1E6B27">Срок проверен</text>
+
+  <rect x="204" y="22" width="88" height="30" rx="15" fill="#FFFFFF"/>
+  <g fill="none" stroke="#1D2129" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M213 32H222M219 29L222 32L219 35"/>
+    <path d="M231 42H222M225 39L222 42L225 45"/>
+  </g>
+  <text x="238" y="41" font-family="Manrope, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1D2129">Замена</text>
+</svg>`,
+      `
+<svg viewBox="0 0 320 200" class="w-full h-auto block" role="img" aria-label="Карта клуба с кешбэком 5%, купон на скидку, монеты и цель с прогресс-баром">
+  <title>Кешбэк 5%, купон и личная цель</title>
+  
+  <circle cx="160" cy="102" r="94" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="160" cy="102" r="74" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <path d="M292 29V39M287 34H297" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M152 26V34M148 30H156" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><path d="M34 66V74M30 70H38" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="284" cy="108" r="4" fill="rgba(255,255,255,0.55)"/>
+
+  <!-- карта клуба -->
+  <g transform="rotate(-7 150 102)">
+    <rect x="56" y="62" width="162" height="104" rx="16" fill="rgba(12,52,20,0.20)"/>
+    <rect x="54" y="56" width="162" height="104" rx="16" fill="#FFFFFF"/>
+    <circle cx="76" cy="80" r="11" fill="#43B02A"/>
+    <path d="M71 84C70 77 75 74 82 75C82 81 78 85 71 84Z" fill="#FFFFFF"/>
+    <text x="93" y="83.5" font-family="Manrope, Inter, sans-serif" font-size="10.5" font-weight="800" fill="#267A2A">Клуб Перекрёсток</text>
+    <path d="M164 78C168 78 170 80 172 82M164 84C170 86 176 90 180 95" fill="none" stroke="#CDEBC4" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="72" y="130" font-family="Manrope, Inter, sans-serif" font-size="34" font-weight="800" fill="#1E6B27">5%</text>
+    <text x="126" y="127" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="700" fill="#43B02A">кешбэк</text>
+    <text x="72" y="148" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#9AA1AE" letter-spacing="2">•••• 7654</text>
+  </g>
+
+  <!-- купон -->
+  <g transform="rotate(10 266 60)">
+    <rect x="222" y="40" width="92" height="50" rx="9" fill="rgba(12,52,20,0.18)"/>
+    <rect x="220" y="35" width="92" height="50" rx="9" fill="#FFD43B"/>
+    <path d="M263 41V79" stroke="rgba(0,0,0,0.3)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+    <text x="241.5" y="65.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="13" font-weight="800" fill="#1F2A1A">−15%</text>
+    <text x="285" y="63.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="9.5" font-weight="800" fill="#1F2A1A">купон</text>
+  </g>
+
+  <!-- монеты -->
+  <g>
+    <ellipse cx="58" cy="176" rx="32" ry="7" fill="rgba(12,52,20,0.18)"/>
+    <rect x="32" y="150" width="48" height="14" rx="6" fill="#F2B705"/>
+    <ellipse cx="56" cy="150" rx="24" ry="9" fill="#FFD43B"/>
+    <rect x="32" y="136" width="48" height="14" rx="6" fill="#F2B705"/>
+    <ellipse cx="56" cy="136" rx="24" ry="9" fill="#FFE066"/>
+    <rect x="32" y="122" width="48" height="14" rx="6" fill="#F2B705"/>
+    <ellipse cx="56" cy="122" rx="24" ry="9" fill="#FFD43B"/>
+    <text x="56" y="126.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#7A5400">₽</text>
+  </g>
+
+  <!-- цель с прогресс-баром -->
+  <g>
+    <rect x="196" y="140" width="112" height="48" rx="13" fill="rgba(12,52,20,0.18)"/>
+    <rect x="194" y="136" width="112" height="48" rx="13" fill="#FFFFFF"/>
+    <circle cx="210" cy="154" r="6" fill="none" stroke="#43B02A" stroke-width="2.4"/>
+    <circle cx="210" cy="154" r="2.2" fill="#43B02A"/>
+    <text x="222" y="158" font-family="Manrope, Inter, sans-serif" font-size="11.5" font-weight="800" fill="#1D2129">Цель 4 из 5</text>
+    <rect x="208" y="166" width="84" height="8" rx="4" fill="#EAF7E7"/>
+    <rect x="208" y="166" width="67" height="8" rx="4" fill="#43B02A"/>
+  </g>
+</svg>`
+    ];
+
+    // Иллюстрация шторки «Спаси Лес»: чек → письмо, росток, лес
+    const SPASI_LES_ART = `
+<svg viewBox="0 0 320 156" class="w-full h-auto block" role="img" aria-label="Бумажный чек с запрещающим знаком, стрелка к письму с листом и галочкой, молодое дерево на фоне леса">
+  <title>Электронный чек вместо бумажного сохраняет деревья</title>
+  <ellipse cx="160" cy="86" rx="148" ry="68" fill="rgba(255,255,255,0.08)"/>
+  <!-- солнце -->
+  <circle cx="272" cy="30" r="20" fill="rgba(255,212,59,0.22)"/>
+  <g stroke="#FFD43B" stroke-width="2.6" stroke-linecap="round">
+    <path d="M272 2V7M272 53V58M244 30H249M295 30H300M252 10L255.5 13.5M288.5 46.5L292 50M292 10L288.5 13.5M255.5 46.5L252 50"/>
+  </g>
+  <circle cx="272" cy="30" r="11.5" fill="#FFD43B"/>
+  <!-- птицы -->
+  <path d="M196 28l5-4 5 4M215 38l4-3 4 3" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- искры -->
+  <path d="M30 42V52M25 47H35M304 78V86M300 82H308M126 22V30M122 26H130" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="40" cy="96" r="3.5" fill="rgba(255,255,255,0.5)"/>
+  <circle cx="150" cy="36" r="2.5" fill="rgba(255,255,255,0.45)"/>
+
+  <!-- дальний лес (силуэты) -->
+  <g fill="#0E381B" opacity="0.42">
+    <path d="M18 128L34 78L50 128ZM26 106L34 70L42 106Z"/>
+    <path d="M200 128L214 88L228 128ZM207 110L214 82L221 110Z"/>
+    <path d="M238 128L250 94L262 128Z"/>
+    <path d="M296 128L308 92L320 128Z"/>
+  </g>
+  <g fill="#7FD96B" opacity="0.28">
+    <path d="M58 126L70 92L82 126Z"/>
+    <path d="M222 126L232 100L242 126Z"/>
+  </g>
+
+  <!-- холмы и земля -->
+  <path d="M0 132Q60 120 120 127T240 123T320 128V156H0Z" fill="#164A22" opacity="0.6"/>
+  <path d="M0 146Q90 134 170 141T320 137V156H0Z" fill="#0F3A1C" opacity="0.55"/>
+
+  <!-- бумажный чек -->
+  <g transform="rotate(-7 76 86)">
+    <path d="M55 41a6 6 0 016-6h34a6 6 0 016 6v86l-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4V41Z" fill="rgba(10,40,16,0.28)" transform="translate(3 4)"/>
+    <path d="M52 38a6 6 0 016-6h36a6 6 0 016 6v86l-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4-5.75 4-5.75-4V38Z" fill="#FFFFFF"/>
+    <rect x="60" y="42" width="24" height="5" rx="2.5" fill="#B9C2CF"/>
+    <rect x="60" y="54" width="32" height="4" rx="2" fill="#D9DFE8"/>
+    <rect x="60" y="62" width="22" height="4" rx="2" fill="#D9DFE8"/>
+    <rect x="60" y="70" width="28" height="4" rx="2" fill="#D9DFE8"/>
+    <rect x="60" y="78" width="18" height="4" rx="2" fill="#D9DFE8"/>
+    <path d="M60 89H90" stroke="#D9DFE8" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+    <rect x="60" y="96" width="14" height="5" rx="2.5" fill="#43B02A"/>
+    <rect x="82" y="96" width="8" height="5" rx="2.5" fill="#43B02A"/>
+    <!-- запрещающий знак -->
+    <circle cx="97" cy="112" r="12.5" fill="#E5484D" stroke="#FFFFFF" stroke-width="2.6"/>
+    <path d="M92.5 116.5L101.5 107.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- пунктирная стрелка к письму -->
+  <path d="M116 92C124 85 132 82 140 84" fill="none" stroke="#FFD43B" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.5 7"/>
+  <path d="M136 78L144 84.5L135.5 91" fill="none" stroke="#FFD43B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- письмо с листом -->
+  <g transform="rotate(5 198 86)">
+    <!-- лист, выглядывающий из конверта -->
+    <path d="M198 68C180 58 180 38 206 28C210 48 208 62 198 68Z" fill="#8FE07A"/>
+    <path d="M198 68C194 55 191 45 188 37" fill="none" stroke="#2E8B35" stroke-width="2" stroke-linecap="round"/>
+    <!-- конверт -->
+    <rect x="155" y="63" width="92" height="62" rx="10" fill="rgba(10,40,16,0.28)" transform="translate(3 4)"/>
+    <rect x="152" y="60" width="92" height="62" rx="10" fill="#FFFFFF"/>
+    <path d="M156 64L198 94L240 64" fill="none" stroke="#D9EBD4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M155 118L184 95M241 118L212 95" fill="none" stroke="#E4F0E0" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="177" y="101" width="42" height="16" rx="8" fill="#EAF7E7"/>
+    <text x="198" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.6" font-weight="700" fill="#267A2A">e-mail</text>
+    <!-- галочка -->
+    <circle cx="243" cy="119" r="12" fill="#43B02A" stroke="#FFFFFF" stroke-width="2.6"/>
+    <path d="M237.5 119.5l4 4 7-7.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- росток -->
+  <g>
+    <ellipse cx="282" cy="142" rx="17" ry="4.5" fill="rgba(10,40,16,0.32)"/>
+    <rect x="279.5" y="118" width="5" height="24" rx="2.5" fill="#9A6B3A"/>
+    <circle cx="282" cy="110" r="11" fill="#8FE07A"/>
+    <circle cx="271" cy="118" r="8" fill="#6FD05A"/>
+    <circle cx="293" cy="118" r="8" fill="#6FD05A"/>
+    <path d="M277 106a6 6 0 015-4" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>`;
+
+    // 1. ОНБОРДИНГ
+    function renderOnboardingScreen() {
+      const slides = [
+        { title: 'Быстрая доставка до 45 минут', desc: 'Привезём свежие продукты, выпечку и готовые блюда прямо из ближайшего Перекрёстка.', badge: 'Экспресс-доставка' },
+        { title: 'Карта клуба и сканер в магазине', desc: 'Показывайте QR-код на кассе с автояркостью и проверяйте актуальные цены прямо у полки.', badge: 'В магазине' },
+        { title: 'Гарантия свежести продуктов', desc: 'Сборщики проверяют сроки годности каждого товара и согласуют замену, если позиция закончилась.', badge: 'Контроль качества' },
+        { title: 'Кешбэк, купоны и личные цели', desc: 'Выполняйте простые цели, получайте повышенный кешбэк до 5% и экономьте с купонами.', badge: 'Клуб Перекрёсток' }
+      ];
+
+      if (state.obStep === 0) {
+        const s = slides[state.obSlide];
+        return `
+          <div class="flex-1 bg-gradient-to-b from-[#1E6B27] to-[#43B02A] text-white p-4 flex flex-col justify-between">
+            <div>
+              <div class="grid grid-cols-4 gap-1.5 mb-3">
+                ${slides.map((_, i) => `<div class="h-1 rounded-full ${i <= state.obSlide ? 'bg-white' : 'bg-white/30'}"></div>`).join('')}
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-[11px] font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">${s.badge}</span>
+                <button type="button" onclick="state.obStep=1;renderAll();" class="text-xs font-medium text-white/85 hover:text-white cursor-pointer">Пропустить</button>
+              </div>
+            </div>
+
+            <div class="my-auto py-3 text-center space-y-4">
+              <div class="w-full max-w-[300px] mx-auto px-1 anim-fade" aria-live="polite">
+                ${ONBOARDING_ART[state.obSlide]}
+              </div>
+              <div class="space-y-2.5 px-2">
+                <h1 class="font-display text-[22px] font-extrabold leading-tight">${s.title}</h1>
+                <p class="text-[13px] leading-relaxed text-white/90">${s.desc}</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pb-4">
+              <button type="button" onclick="if(state.obSlide<3){state.obSlide++;renderAll();}else{state.obStep=1;renderAll();}" class="w-full h-12 ${state.platform === 'android' ? 'rounded-full' : 'rounded-[14px]'} bg-white text-pk-greenDark font-semibold text-sm cursor-pointer">
+                ${state.obSlide < 3 ? 'Далее' : 'Начать покупки'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.obStep === 1) {
+        return `
+          <div class="flex-1 bg-white p-4 flex flex-col justify-between">
+            <div class="space-y-5 pt-4">
+              <button type="button" onclick="state.obStep=0;renderAll();" class="text-pk-muted text-xs font-medium cursor-pointer">← Назад к сторис</button>
+              <div>
+                <h1 class="font-display text-xl font-extrabold text-pk-text">Вход по номеру телефона</h1>
+                <p class="text-xs text-pk-muted mt-1.5 leading-relaxed">Найдём вашу карту Клуба Перекрёсток и историю покупок в магазинах.</p>
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[11px] font-semibold text-pk-muted uppercase">Телефон</label>
+                <input type="tel" value="${state.obPhone}" oninput="state.obPhone=this.value" class="w-full h-12 px-3.5 rounded-xl border border-pk-green bg-[#F8F9FB] text-[15px] font-semibold text-pk-text outline-none tnum" />
+                <button type="button" onclick="state.obPhone='+7 (987) 654-32-10';renderViewport();" class="text-[11.5px] font-semibold text-pk-green cursor-pointer">Заполнить демо-номер</button>
+              </div>
+            </div>
+            <div class="pb-4 space-y-2">
+              <button type="button" onclick="state.obStep=2;state.obSms='';renderAll();" class="${btnPrimaryCls()}">Получить код</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.obStep === 2) {
+        const digits = (state.obSms + '    ').slice(0, 4).split('');
+        return `
+          <div class="flex-1 bg-white p-4 flex flex-col justify-between">
+            <div class="space-y-5 pt-4">
+              <button type="button" onclick="state.obStep=1;renderAll();" class="text-pk-muted text-xs font-medium cursor-pointer">← Изменить номер</button>
+              <div>
+                <h1 class="font-display text-xl font-extrabold text-pk-text">Введите код из SMS</h1>
+                <p class="text-xs text-pk-muted mt-1.5">Отправили на <strong class="text-pk-text tnum">${state.obPhone}</strong></p>
+              </div>
+              <div class="grid grid-cols-4 gap-2.5">
+                ${digits.map(d => `<div class="h-14 rounded-xl border-2 ${d.trim() ? 'border-pk-green bg-pk-greenSoft/40' : 'border-pk-border bg-[#F8F9FB]'} flex items-center justify-center font-display text-xl font-bold text-pk-text tnum">${d}</div>`).join('')}
+              </div>
+              <button type="button" onclick="state.obSms='4829';renderViewport();" class="w-full h-10 rounded-xl bg-pk-greenSoft text-pk-greenDark text-xs font-semibold cursor-pointer">Подставить код из SMS: 4829</button>
+              <div class="text-center text-[11.5px] text-pk-muted tnum">Отправить повторно через 00:42</div>
+            </div>
+            <div class="pb-4">
+              <button type="button" ${state.obSms.length < 4 ? 'disabled' : ''} onclick="state.obStep=3;renderAll();" class="${btnPrimaryCls()}">Подтвердить</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 bg-white p-4 flex flex-col justify-between">
+          <div class="space-y-4 pt-4">
+            <h1 class="font-display text-xl font-extrabold text-pk-text">Карта Клуба Перекрёсток</h1>
+            <p class="text-xs text-pk-muted leading-relaxed">Копите баллы и получайте персональный кешбэк в приложении и на кассе.</p>
+            <button type="button" onclick="state.edgeNoCard=false;state.screen='address';showToast('Виртуальная карта выпущена');renderAll();" class="w-full p-4 rounded-2xl bg-pk-greenSoft border border-pk-green/30 text-left space-y-1 cursor-pointer">
+              <div class="text-sm font-bold text-pk-greenDark">Выпустить новую виртуальную карту</div>
+              <div class="text-xs text-pk-greenDark/80">Бесплатно · мгновенная активация</div>
+            </button>
+            <button type="button" onclick="state.edgeNoCard=false;state.screen='address';showToast('Карта *7654 привязана');renderAll();" class="w-full p-4 rounded-2xl bg-white border border-pk-border text-left space-y-1 cursor-pointer">
+              <div class="text-sm font-bold text-pk-text">Привязать существующую карту</div>
+              <div class="text-xs text-pk-muted">По номеру пластиковой карты</div>
+            </button>
+          </div>
+          <div class="pb-4">
+            <button type="button" onclick="state.screen='home';state.tab='home';renderAll();" class="w-full h-10 text-xs font-semibold text-pk-muted cursor-pointer">Позже</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. ВЫБОР АДРЕСА И САМОВЫВОЗА
+    function renderAddressScreen() {
+      const geo = getEffectiveGeoStatus();
+      const isPickup = state.addressTab === 'pickup';
+      const filteredAddr = ADDRESSES.filter(a => !state.addressQuery.trim() || a.title.toLowerCase().includes(state.addressQuery.toLowerCase()));
+
+      return `
+        ${renderTopBar('Адрес и самовывоз', "state.screen=state.tab;renderAll();")}
+        <div class="flex-1 flex flex-col bg-pk-canvas pb-20">
+          <!-- Interactive SVG Map -->
+          <div class="h-[224px] relative bg-[#EDF0F3] shrink-0 overflow-hidden rounded-b-[24px]">
+            <svg width="100%" height="100%" viewBox="0 0 375 224" fill="none">
+              <rect width="375" height="224" fill="#EDF0F3"/>
+              <path d="M-10 56 L385 88 M-10 156 L385 130 M100 -10 L130 234 M245 -10 L225 234" stroke="#FFFFFF" stroke-width="10"/>
+              <path d="M72 168 C90 76 162 42 236 56 C295 68 312 134 286 184 C252 214 130 210 72 168 Z" fill="#43B02A" fill-opacity="${geo === 'delivery_ok' ? '0.2' : '0.08'}" stroke="#43B02A" stroke-width="2" stroke-dasharray="${geo === 'delivery_ok' ? '0' : '5 4'}"/>
+              ${ADDRESSES.map(a => `
+                <g onclick="state.addressId='${a.id}';state.edgeNoAddress=false;state.edgeNoDelivery=(('${a.status}')==='no_delivery');state.edgeNoStock=(('${a.status}')==='no_stock');renderAll();" style="cursor:pointer;">
+                  <circle cx="${a.pin.x}" cy="${a.pin.y}" r="${state.addressId === a.id ? 11 : 7}" fill="${a.status === 'delivery_ok' ? '#43B02A' : '#1D2129'}"/>
+                  <circle cx="${a.pin.x}" cy="${a.pin.y}" r="${state.addressId === a.id ? 4 : 2.5}" fill="#FFFFFF"/>
+                </g>
+              `).join('')}
+            </svg>
+            <div class="absolute bottom-2.5 left-3 bg-white/95 px-2.5 py-1 rounded-full text-[11px] font-semibold text-pk-text shadow-sm">
+              ${isPickup ? 'Нажмите на пин магазина' : 'Зелёная зона · доставка 45 мин'}
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3.5">
+            <!-- Segmented Control -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="state.addressTab='delivery';renderAll();" class="h-[68px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer ${!isPickup ? 'bg-[#2B2F36] text-white' : 'bg-[#EEF0F3] text-pk-muted'}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M5.5 17.5 9 10h6l3.5 7.5M9 10l2-4h3"/></svg>
+                Стандарт
+              </button>
+              <button type="button" onclick="state.addressTab='delivery';renderAll();" class="h-[68px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer bg-[#EEF0F3] text-pk-muted">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg>
+                Приоритет
+              </button>
+              <button type="button" onclick="state.addressTab='pickup';renderAll();" class="h-[68px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[12px] font-bold transition cursor-pointer ${isPickup ? 'bg-[#2B2F36] text-white' : 'bg-[#EEF0F3] text-pk-muted'}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 21V11M19 21V11M9 21v-6h6v6"/></svg>
+                Магазины
+              </button>
+            </div>
+
+            <!-- Edge-case Banners -->
+            ${geo === 'delivery_ok' ? `
+              <div class="rounded-xl bg-pk-greenSoft px-3 py-2.5 text-xs font-semibold text-pk-greenDark flex items-center justify-between">
+                <span>Доставка за 45 минут доступна</span>
+                <span>✓</span>
+              </div>
+            ` : geo === 'no_delivery' ? `
+              <div class="rounded-xl bg-[#FFF6DC] p-3 text-xs text-[#7A5400] space-y-2">
+                <div>По этому адресу экспресс-доставка пока не работает. Вы можете оформить самовывоз из ближайшего магазина.</div>
+                <button type="button" onclick="state.addressTab='pickup';renderAll();" class="font-bold text-pk-greenDark cursor-pointer">Перейти к самовывозу →</button>
+              </div>
+            ` : geo === 'no_stock' ? `
+              <div class="rounded-xl bg-[#FFF6DC] p-3 text-xs text-[#7A5400]">
+                Информация о ценах и остатках для этого магазина временно недоступна. Выберите другой магазин.
+              </div>
+            ` : `
+              <div class="rounded-xl bg-[#FFF6DC] p-3 text-xs text-[#7A5400]">
+                Укажите адрес доставки или выберите магазин на карте.
+              </div>
+            `}
+
+            <!-- Search Autocomplete -->
+            <input type="text" value="${state.addressQuery}" oninput="state.addressQuery=this.value;renderViewport();" placeholder="Поиск улицы или магазина..." class="w-full h-10 px-3 rounded-xl border border-pk-border bg-pk-canvas text-xs outline-none focus:border-pk-green" />
+
+            <!-- Suggestions -->
+            <div class="space-y-2">
+              ${filteredAddr.map(a => `
+                <button type="button" onclick="state.addressId='${a.id}';state.edgeNoAddress=false;state.edgeNoDelivery=(('${a.status}')==='no_delivery');state.edgeNoStock=(('${a.status}')==='no_stock');renderAll();" class="w-full p-3 rounded-xl border text-left transition cursor-pointer ${state.addressId === a.id && !state.edgeNoAddress ? 'border-pk-green bg-pk-greenSoft/40' : 'border-pk-border bg-white'}">
+                  <div class="text-xs font-semibold text-pk-text">${a.title}</div>
+                  <div class="text-[11px] mt-0.5 ${a.status === 'delivery_ok' ? 'text-pk-greenDark' : 'text-[#B45309]'}">${a.subtitle}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <button type="button" onclick="state.screen=state.tab;renderAll();" class="${btnPrimaryCls()}">
+              ${geo === 'no_stock' ? 'Выбрать другой магазин' : isPickup ? 'Заберу здесь' : 'Выбрать этот адрес'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. ГЛАВНАЯ
+    function renderHomeScreen() {
+      const hits = PRODUCTS.slice(0, 4);
+      const tiles = [
+        { label: 'История покупок', act: "state.tab='catalog';state.screen='catalog';state.catalogTab='Вы уже покупали';renderAll();", icon: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>' },
+        { label: 'Оценка товаров', act: "state.sheet='rate';renderSheet();", icon: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>' },
+        { label: 'Моя выгода', act: "state.screen='profile';state.tab='profile';renderAll();", icon: '<path d="M19 5 5 19M6.5 6.5h.01M17.5 17.5h.01"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>' },
+        { label: 'Мой магазин', act: "state.screen='address';state.addressTab='pickup';renderAll();", icon: '<path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 21V11M19 21V11M9 21v-6h6v6"/>' }
+      ];
+      return `
+        ${renderTopBar()}
+        <div class="p-4 pb-24 space-y-5">
+          <!-- Кешбэк-карта с QR -->
+          <div class="rounded-[22px] bg-gradient-to-br from-[#1D7A2F] via-[#2E9432] to-[#43B02A] p-4 text-white">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1.5">
+                <div class="font-display text-[15px] font-extrabold tracking-tight">Клуб · кешбэк</div>
+                <div class="font-display text-[28px] font-extrabold leading-none tnum">${state.pointsBalance} <span class="text-[18px]">баллов</span></div>
+                <div class="text-[11.5px] opacity-90">≈ ${Math.round(state.pointsBalance / 10)} ₽ на следующий заказ</div>
+              </div>
+              <button type="button" onclick="state.sheet='qr';renderSheet();" class="w-[92px] h-[92px] rounded-2xl bg-white p-1.5 shrink-0 cursor-pointer" aria-label="Показать QR-код карты">
+                <svg viewBox="0 0 10 10" class="w-full h-full" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="#1D2129" d="M0 0h3v3H0zM1 1v1h1V1zM7 0h3v3H7zM8 1v1h1V1zM0 7h3v3H0zM1 8v1h1V8zM4 0h1v1H4zM5 1h1v1H5zM4 2h1v1H4zM6 4h1v1H6zM4 4h1v1H4zM5 5h1v1H5zM7 4h1v1H7zM9 5h1v1H9zM4 6h1v1H4zM6 7h1v1H6zM8 7h1v1H8zM4 8h1v1H4zM5 9h1v1H5zM7 9h1v1H7zM9 8h1v1H9z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3.5">
+              <div class="rounded-xl bg-white/15 px-3 py-2"><div class="text-[10.5px] opacity-85">Кешбэк</div><div class="text-[14px] font-bold">9%</div></div>
+              <div class="rounded-xl bg-white/15 px-3 py-2"><div class="text-[10.5px] opacity-85">Любимые категории</div><div class="text-[14px] font-bold">5 до 16%</div></div>
+            </div>
+          </div>
+
+          <!-- Акция -->
+          <div class="rounded-[22px] bg-[#EAF6E4] p-4 flex items-center gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="text-[11.5px] font-semibold text-pk-greenDark">От 300 ₽</div>
+              <div class="font-display text-[15px] font-bold text-pk-text leading-snug">Баллы за готовую еду</div>
+              <button type="button" onclick="state.tab='catalog';state.screen='catalog';state.catalogTab='Все';renderAll();" class="mt-2 h-9 px-4 rounded-full bg-pk-green text-white text-[12.5px] font-bold cursor-pointer">Активировать</button>
+            </div>
+            <span class="w-20 h-20 rounded-2xl bg-white shrink-0 flex items-center justify-center text-[34px]" aria-hidden="true">🍝</span>
+          </div>
+
+          <!-- Быстрые плитки -->
+          <div class="grid grid-cols-4 gap-2">
+            ${tiles.map(tl => `
+              <button type="button" onclick="${tl.act}" class="bg-white rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="w-11 h-11 rounded-2xl bg-pk-greenSoft text-pk-green flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tl.icon}</svg>
+                </span>
+                <span class="text-[11px] font-semibold text-pk-text text-center leading-tight">${tl.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Хиты продаж -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-[19px] font-extrabold text-pk-text">Хиты продаж</h2>
+              <button type="button" onclick="selectTab('catalog')" class="inline-flex items-center gap-0.5 text-[13px] font-semibold text-pk-muted cursor-pointer">Больше <span aria-hidden="true">›</span></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${hits.map(renderProductCard).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. КАТАЛОГ
+    function getFilteredProducts() {
+      let list = PRODUCTS.filter(p => {
+        if (state.catalogTab !== 'Все' && state.catalogTab !== 'Вы уже покупали' && p.category !== state.catalogTab) return false;
+        if (state.filterBrand !== 'Все' && p.brand !== state.filterBrand) return false;
+        if (state.filterOnlyDiscount && !p.oldPrice) return false;
+        if (state.searchQuery.trim() && !p.name.toLowerCase().includes(state.searchQuery.toLowerCase())) return false;
+        return true;
+      });
+      if (state.filterSort === 'cheap') list.sort((a, b) => a.price - b.price);
+      if (state.filterSort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      return list;
+    }
+
+    function renderCatalogScreen() {
+      const tabs = ['Все', 'Творог, сырки', 'Наша пекарня', 'Овощи и фрукты', 'Вы уже покупали'];
+      const activeFilters = (state.filterBrand !== 'Все' ? 1 : 0) + (state.filterOnlyDiscount ? 1 : 0);
+      const filterBtn = `
+        <button type="button" onclick="state.sheet='filters';renderSheet();" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-pk-canvas text-pk-text text-xs font-semibold cursor-pointer">
+          <span>Фильтры</span>
+          ${activeFilters ? `<span class="w-4 h-4 rounded-full bg-pk-green text-white text-[10px] flex items-center justify-center tnum">${activeFilters}</span>` : ''}
+        </button>
+      `;
+
+      let contentHtml = '';
+      if (state.catalogTab === 'Вы уже покупали') {
+        const online = PRODUCTS.filter(p => p.boughtOnline);
+        const offline = PRODUCTS.filter(p => p.boughtOffline);
+        contentHtml = `
+          <div class="space-y-4">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-pk-muted uppercase tracking-wider">Вы заказывали в приложении</div>
+              <div class="grid grid-cols-2 gap-2.5">${online.map(renderProductCard).join('')}</div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-pk-muted uppercase tracking-wider">Вы покупали в магазинах</div>
+              <div class="grid grid-cols-2 gap-2.5">${offline.map(renderProductCard).join('')}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const list = getFilteredProducts();
+        contentHtml = list.length
+          ? `<div class="grid grid-cols-2 gap-2.5">${list.map(renderProductCard).join('')}</div>`
+          : `<div class="bg-white rounded-2xl p-6 text-center space-y-2"><div class="text-sm font-bold">Ничего не найдено</div><button type="button" onclick="state.filterBrand='Все';state.filterOnlyDiscount=false;state.searchQuery='';renderAll();" class="text-xs font-semibold text-pk-green cursor-pointer">Сбросить фильтры</button></div>`;
+      }
+
+      return `
+        ${renderTopBar('Каталог', "selectTab('home')", filterBtn)}
+        <div class="p-4 pb-24 space-y-3.5">
+          <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value;renderViewport();" placeholder="Поиск в Перекрёстке" class="w-full h-12 px-4 rounded-2xl bg-[#EEF0F3] border-0 text-[13.5px] text-pk-text placeholder:text-pk-muted outline-none focus:ring-2 focus:ring-pk-green/40" />
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${tabs.map(t => `
+              <button type="button" onclick="state.catalogTab='${t}';renderAll();" class="h-8 px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer ${state.catalogTab === t ? 'bg-[#1D2129] text-white font-semibold' : 'bg-pk-canvas text-pk-text'}">${t}</button>
+            `).join('')}
+          </div>
+          ${contentHtml}
+        </div>
+      `;
+    }
+
+    // 5. КАРТОЧКА ТОВАРА (PDP)
+    function renderPdpScreen() {
+      const p = PRODUCTS.find(x => x.id === state.pdpId) || PRODUCTS[0];
+      const isOut = !p.inStock;
+      const ci = getCartItem(p.id);
+      const qtyTxt = ci ? (p.isWeight ? `${ci.qty * p.step} г` : `${ci.qty} шт`) : '';
+      return `
+        ${renderTopBar('Товар', "state.screen=state.tab;renderAll();")}
+        <div class="bg-white flex-1 p-4 pb-24 space-y-4">
+          <div class="-mx-4 -mt-4 relative h-72 bg-gradient-to-b from-[#F1F4F8] via-[#F8F9FB] to-[#EDF1F6] rounded-b-[32px] border-b border-pk-border/60 flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-x-8 bottom-7 h-10 rounded-full bg-[#0F172A]/10 blur-2xl" aria-hidden="true"></div>
+            <div class="absolute top-4 left-4 flex flex-wrap gap-1.5 max-w-[220px]">
+              ${p.badges.map(b => `<span class="inline-flex items-center h-6 px-2.5 rounded-md text-[11px] font-bold shadow-sm ${b.cls}">${b.text}</span>`).join('')}
+            </div>
+            <span class="absolute top-4 right-4 inline-flex items-center h-6 px-2.5 rounded-md bg-white/85 backdrop-blur text-pk-greenDark text-[11px] font-semibold shadow-sm">${p.fresh}</span>
+            <div class="relative ${isOut ? 'grayscale opacity-55' : ''} drop-shadow-[0_18px_22px_rgba(15,23,42,0.16)]">
+              ${productImg(p.svg, 240, 'rounded-2xl')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-pk-muted tnum">
+              <span class="font-semibold text-pk-text">★ ${p.rating.toFixed(1)} (${p.reviews} отзывов)</span>
+              <span>${p.weight}</span>
+            </div>
+            <h1 class="font-display text-[18px] font-extrabold leading-snug text-pk-text">${p.name}</h1>
+            <div class="text-xs font-semibold text-pk-greenDark">Срок доставки до 45 минут</div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="h-6 px-2.5 rounded-md bg-pk-purple text-white text-[11px] font-bold inline-flex items-center">${p.points}</span>
+              <span class="h-6 px-2.5 rounded-md bg-pk-blue text-white text-[11px] font-bold inline-flex items-center">${p.cashback}</span>
+            </div>
+          </div>
+
+          <!-- Accordions -->
+          <div class="divide-y divide-pk-border border-t border-b border-pk-border">
+            ${[
+              { id: 'desc', title: 'Описание', body: p.desc },
+              { id: 'specs', title: 'Характеристики', body: `Бренд: ${p.brand} · Страна: ${p.country} · Жирность: ${p.fat} · Вес: ${p.weight}` },
+              { id: 'comp', title: 'Состав', body: p.comp }
+            ].map(acc => `
+              <div class="py-3">
+                <button type="button" onclick="state.pdpOpenAcc=state.pdpOpenAcc==='${acc.id}'?'':'${acc.id}';renderViewport();" class="w-full flex items-center justify-between text-xs font-bold text-pk-text cursor-pointer">
+                  <span>${acc.title}</span>
+                  <span>${state.pdpOpenAcc === acc.id ? '−' : '+'}</span>
+                </button>
+                ${state.pdpOpenAcc === acc.id ? `<p class="text-xs text-pk-muted leading-relaxed mt-2">${acc.body}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Sticky Purchase Bar -->
+        <div class="sticky bottom-0 bg-white border-t border-pk-border px-4 py-3 space-y-2.5">
+          <div class="flex items-end justify-between gap-3">
+            <div class="text-[11px] font-semibold ${p.inStock ? 'text-pk-greenDark' : 'text-pk-muted'}">${p.inStock ? 'В наличии' : 'Нет в наличии'}</div>
+            ${formatPriceHtml(p.price, p.oldPrice)}
+          </div>
+          ${!p.inStock ? `
+            <button type="button" onclick="state.sheet='replace';renderSheet();" class="${btnPrimaryCls()}">Найти замену</button>
+          ` : ci ? `
+            <div class="w-full h-11 ${state.platform === 'android' ? 'rounded-full' : 'rounded-[14px]'} bg-pk-green text-white flex items-center justify-between px-2 text-[13.5px] font-semibold">
+              <button type="button" onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-full bg-white/15 cursor-pointer">−</button>
+              <span class="tnum">${qtyTxt} в корзине</span>
+              <button type="button" onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-full bg-white/15 cursor-pointer">+</button>
+            </div>
+          ` : `
+            <button type="button" onclick="addToCart('${p.id}')" class="${btnPrimaryCls()}">Добавить в корзину</button>
+          `}
+        </div>
+      `;
+    }
+
+    // 6. КОРЗИНА
+    function renderCartScreen() {
+      const sum = getCartSum();
+      const freeLimit = 1000;
+      const pct = Math.min(100, Math.round((sum / freeLimit) * 100));
+      const hasOos = state.cart.some(i => i.outOfStock);
+
+      return `
+        ${renderTopBar()}
+        <div class="p-4 pb-24 space-y-4 flex-1 flex flex-col">
+          <div class="flex items-center justify-between">
+            <h1 class="font-display text-xl font-extrabold text-pk-text">Корзина</h1>
+            <span class="text-xs text-pk-muted tnum">${state.cart.length} поз.</span>
+          </div>
+
+          <div class="bg-white p-3 ${cardRadiusCls()} space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-pk-text">${sum >= freeLimit ? 'Бесплатная доставка активна' : `До бесплатной доставки ${(freeLimit - sum).toFixed(0)} ₽`}</span>
+              <span class="font-bold text-pk-green tnum">${pct}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-pk-canvas overflow-hidden">
+              <div class="h-full bg-pk-green rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.cart.map(ci => {
+              const p = PRODUCTS.find(x => x.id === ci.id);
+              if (!p) return '';
+              const qtyTxt = p.isWeight ? `${ci.qty * p.step} г` : `${ci.qty} шт`;
+              return `
+                <div class="bg-white p-3 ${cardRadiusCls()} ${ci.outOfStock ? '!border-[#F59E0B] bg-[#FFFDF7]' : ''} flex items-center gap-3">
+                  <div class="w-14 h-14 rounded-xl bg-[#F8F9FB] flex items-center justify-center shrink-0 ${ci.outOfStock ? 'grayscale opacity-45' : ''}">${productImg(p.svg, 48, 'rounded-lg')}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-pk-text leading-snug line-clamp-2">${p.name}</div>
+                    ${ci.outOfStock ? `
+                      <div class="text-[11px] font-semibold text-[#B45309] mt-1">Нет в наличии</div>
+                      <button type="button" onclick="state.sheet='replace';renderSheet();" class="mt-2 h-8 px-3 rounded-lg bg-pk-green text-white text-[11.5px] font-semibold cursor-pointer">Найти замену</button>
+                    ` : `
+                      <div class="flex items-center justify-between gap-2 mt-2">
+                        ${formatPriceHtml(p.price * ci.qty)}
+                        <div class="h-7 w-24 ${state.platform === 'android' ? 'rounded-full' : 'rounded-lg'} bg-pk-green text-white flex items-center justify-between px-1 text-[11px] font-semibold">
+                          <button type="button" onclick="updateQty('${p.id}', -1)" class="w-5 h-5 rounded-full bg-white/15 cursor-pointer">−</button>
+                          <span class="tnum">${qtyTxt}</span>
+                          <button type="button" onclick="updateQty('${p.id}', 1)" class="w-5 h-5 rounded-full bg-white/15 cursor-pointer">+</button>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white p-4 ${cardRadiusCls()} space-y-2.5 mt-auto">
+            <div class="flex justify-between text-xs text-pk-muted">
+              <span>Начислим баллов</span>
+              <span class="font-bold text-pk-purple tnum">+${Math.round(sum * 0.4)} б</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <span class="text-sm font-bold text-pk-text">Итого</span>
+              ${formatPriceHtml(sum)}
+            </div>
+            <button type="button" onclick="if(${hasOos}){state.sheet='replace';renderSheet();}else{state.screen='checkout';renderAll();}" class="${btnPrimaryCls()}">
+              ${hasOos ? 'Заменить отсутствующий товар' : 'Перейти к оформлению'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. ОФОРМЛЕНИЕ ДОСТАВКИ
+    function renderCheckoutScreen() {
+      const addr = getActiveAddress();
+      const baseSum = getCartSum();
+      const discount = state.checkoutUsePoints ? Math.min(240, baseSum) : 0;
+      const finalSum = Math.max(0, baseSum - discount);
+      const payLabel = state.platform === 'ios' ? 'Apple Pay' : 'Google Pay';
+
+      return `
+        ${renderTopBar('Оформление доставки', "state.screen='cart';renderAll();")}
+        <div class="p-4 pb-24 space-y-4">
+          <div class="bg-white p-3.5 ${cardRadiusCls()} flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-pk-muted">Адрес доставки</div>
+              <div class="text-xs font-bold text-pk-text mt-0.5">${addr.title}</div>
+            </div>
+            <button type="button" onclick="state.screen='address';renderAll();" class="text-xs font-semibold text-pk-green cursor-pointer">Изменить</button>
+          </div>
+
+          <!-- Slots -->
+          <div class="bg-white p-3.5 ${cardRadiusCls()} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-pk-text">Время доставки</div>
+              <div class="text-[11px] text-pk-muted">Сегодня</div>
+            </div>
+            <div class="space-y-2">
+              <button type="button" onclick="state.checkoutSlot='fast';renderViewport();" class="w-full h-10 px-3 rounded-xl border flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer transition-colors ${state.checkoutSlot === 'fast' ? 'border-pk-green bg-pk-greenSoft text-pk-greenDark' : 'border-pk-border text-pk-text'}">
+                <span class="inline-flex items-center gap-2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>
+                  <span>Как можно быстрее · 45 мин</span>
+                </span>
+                ${state.checkoutSlot === 'fast' ? '<span class="w-4 h-4 rounded-full bg-pk-green text-white flex items-center justify-center shrink-0"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                ${[
+                  { id: 's1', label: '18:00–19:00' },
+                  { id: 's2', label: '19:00–20:00' }
+                ].map(s => `
+                  <button type="button" onclick="state.checkoutSlot='${s.id}';renderViewport();" class="h-10 rounded-xl border text-xs font-semibold cursor-pointer transition-colors tnum ${state.checkoutSlot === s.id ? 'border-pk-green bg-pk-greenSoft text-pk-greenDark' : 'border-pk-border text-pk-text'}">${s.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Missing item preference -->
+          <div class="bg-white p-3.5 ${cardRadiusCls()} space-y-2">
+            <div class="text-xs font-bold text-pk-text">Если товара не окажется</div>
+            ${[
+              { id: 'call', label: 'Позвонить и согласовать замену' },
+              { id: 'auto', label: 'Подобрать похожий самостоятельно' },
+              { id: 'remove', label: 'Убрать из заказа' }
+            ].map(r => `
+              <button type="button" onclick="state.checkoutReplacePref='${r.id}';renderViewport();" class="w-full flex items-center gap-2.5 py-1 text-left text-xs text-pk-text cursor-pointer">
+                <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${state.checkoutReplacePref === r.id ? 'border-pk-green' : 'border-[#CBD5E1]'}">
+                  ${state.checkoutReplacePref === r.id ? '<span class="w-2 h-2 rounded-full bg-pk-green"></span>' : ''}
+                </span>
+                <span>${r.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Payment & Points -->
+          <div class="bg-white p-3.5 ${cardRadiusCls()} space-y-3">
+            <div class="text-xs font-bold text-pk-text">Способ оплаты</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="state.checkoutPay='wallet';renderViewport();" class="h-10 rounded-xl border text-xs font-semibold cursor-pointer ${state.checkoutPay === 'wallet' ? 'border-pk-green bg-pk-greenSoft text-pk-greenDark' : 'border-pk-border'}">${payLabel}</button>
+              <button type="button" onclick="state.checkoutPay='card';renderViewport();" class="h-10 rounded-xl border text-xs font-semibold cursor-pointer ${state.checkoutPay === 'card' ? 'border-pk-green bg-pk-greenSoft text-pk-greenDark' : 'border-pk-border'}">Карта *9943</button>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-pk-border">
+              <span class="text-xs font-medium text-pk-text">Списать 240 баллов</span>
+              <button type="button" onclick="state.checkoutUsePoints=!state.checkoutUsePoints;renderViewport();" class="w-11 h-6 rounded-full transition relative cursor-pointer ${state.checkoutUsePoints ? 'bg-pk-green' : 'bg-[#D5D9E0]'}">
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${state.checkoutUsePoints ? 'translate-x-5' : ''}"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" onclick="state.screen='order_status';renderAll();" class="${btnPrimaryCls()} tnum">Оплатить ${finalSum.toFixed(2).replace('.', ',')} ₽</button>
+            <button type="button" onclick="state.alert='no_funds';renderAlert();" class="w-full h-9 rounded-xl border border-pk-border bg-white text-[11.5px] font-semibold text-pk-muted cursor-pointer">Симулировать нехватку средств (Alert)</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. СТАТУС ЗАКАЗА
+    function renderOrderStatusScreen() {
+      return `
+        <div class="flex-1 bg-white p-5 flex flex-col justify-between text-center">
+          <div class="my-auto space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-pk-greenSoft text-pk-green flex items-center justify-center">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-pk-green">Заказ № 482-910 принят</div>
+            <h1 class="font-display text-xl font-extrabold text-pk-text">Собираем заказ · ~42 мин</h1>
+            <p class="text-xs text-pk-muted leading-relaxed">Сборщик уже проверяет свежесть продуктов. Уведомим, когда курьер выедет.</p>
+          </div>
+          <div class="space-y-2 pb-4">
+            <button type="button" onclick="selectTab('home')" class="${btnPrimaryCls()}">На главную</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="state.alert='cancel_order';renderAlert();" class="h-10 rounded-xl border border-pk-border text-xs font-semibold text-pk-red cursor-pointer">Отменить заказ</button>
+              <button type="button" onclick="state.alert='feedback';renderAlert();" class="h-10 rounded-xl border border-pk-border text-xs font-semibold text-pk-text cursor-pointer">Оценить сервис</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. РЕЖИМ «В МАГАЗИНЕ»
+    function renderInStoreScreen() {
+      return `
+        ${renderTopBar()}
+        <div class="p-4 pb-24 space-y-4">
+          ${state.edgeNoCard ? `
+            <div class="bg-white p-4 ${cardRadiusCls()} space-y-3">
+              <div class="font-display text-lg font-extrabold text-pk-text">Ещё нет карты?</div>
+              <p class="text-xs text-pk-muted">Выпустите виртуальную карту за 10 секунд и копите баллы с каждой покупки.</p>
+              <button type="button" onclick="state.edgeNoCard=false;showToast('Виртуальная карта активирована');renderAll();" class="w-full p-3.5 rounded-xl bg-pk-greenSoft text-pk-greenDark font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                <span>+ Добавить карту или завести новую</span>
+              </button>
+            </div>
+          ` : `
+            <div class="rounded-2xl bg-gradient-to-br from-[#267A2A] to-[#43B02A] p-4 text-white space-y-3">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="text-[11px] opacity-85">Клуб Перекрёсток</div>
+                  <div class="font-display text-2xl font-extrabold tnum">${state.pointsBalance.toLocaleString('ru-RU')} баллов</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">Кешбэк ${state.cashbackTier}%</span>
+              </div>
+              <div onclick="state.sheet='qr';renderSheet();" class="bg-white rounded-xl p-2.5 flex items-center justify-between gap-2 cursor-pointer">
+                <svg width="210" height="32" viewBox="0 0 210 32" fill="#1D2129">
+                  <rect x="0" y="0" width="4" height="32"/><rect x="7" y="0" width="2" height="32"/><rect x="13" y="0" width="6" height="32"/><rect x="23" y="0" width="3" height="32"/><rect x="30" y="0" width="5" height="32"/><rect x="40" y="0" width="2" height="32"/><rect x="47" y="0" width="7" height="32"/><rect x="59" y="0" width="3" height="32"/><rect x="67" y="0" width="5" height="32"/><rect x="77" y="0" width="2" height="32"/><rect x="84" y="0" width="6" height="32"/><rect x="95" y="0" width="4" height="32"/><rect x="105" y="0" width="2" height="32"/><rect x="112" y="0" width="7" height="32"/><rect x="124" y="0" width="3" height="32"/><rect x="132" y="0" width="5" height="32"/><rect x="142" y="0" width="2" height="32"/><rect x="149" y="0" width="6" height="32"/><rect x="160" y="0" width="4" height="32"/><rect x="170" y="0" width="3" height="32"/><rect x="179" y="0" width="6" height="32"/><rect x="190" y="0" width="4" height="32"/>
+                </svg>
+                <span class="text-[10px] font-bold text-pk-greenDark bg-pk-greenSoft px-2 py-1.5 rounded-lg shrink-0">QR</span>
+              </div>
+            </div>
+          `}
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="state.sheet='scanner';renderSheet();" class="bg-white p-3.5 ${cardRadiusCls()} text-left cursor-pointer">
+              <div class="text-xs font-bold text-pk-text">Сканер товаров</div>
+              <div class="text-[11px] text-pk-muted mt-0.5">Цена на полке</div>
+            </button>
+            <button type="button" onclick="state.sheet='cashback';renderSheet();" class="bg-white p-3.5 ${cardRadiusCls()} text-left cursor-pointer">
+              <div class="text-xs font-bold text-pk-text">Кешбэк ${state.cashbackTier}%</div>
+              <div class="text-[11px] text-pk-muted mt-0.5">Способ начисления</div>
+            </button>
+            <button type="button" onclick="state.sheet='goals';renderSheet();" class="bg-white p-3.5 ${cardRadiusCls()} text-left cursor-pointer">
+              <div class="text-xs font-bold text-pk-text">Цели и награды</div>
+              <div class="text-[11px] text-pk-greenDark mt-0.5">До +550 баллов</div>
+            </button>
+            <button type="button" onclick="state.sheet='history';renderSheet();" class="bg-white p-3.5 ${cardRadiusCls()} text-left cursor-pointer">
+              <div class="text-xs font-bold text-pk-text">История и чеки</div>
+              <div class="text-[11px] text-pk-muted mt-0.5">Оценить товары</div>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-display text-sm font-bold text-pk-text">Сэкономь с купонами</div>
+            <div class="flex gap-2.5 overflow-x-auto no-scrollbar">
+              <div class="min-w-[190px] p-3 rounded-2xl bg-[#FFF6DC] text-[#7A5400] space-y-1">
+                <div class="text-[10px] font-bold uppercase">До 15 марта</div>
+                <div class="text-xs font-bold">Получи 1 500 баллов за покупку от 3 000 ₽</div>
+              </div>
+              <div class="min-w-[190px] p-3 rounded-2xl bg-pk-greenSoft text-pk-greenDark space-y-1">
+                <div class="text-[10px] font-bold uppercase">Только в магазине</div>
+                <div class="text-xs font-bold">×3 балла на свежую выпечку пекарни</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 10. ПРОФИЛЬ И НАСТРОЙКИ (СПАСИ ЛЕС)
+    function renderProfileScreen() {
+      const wallet = state.platform === 'ios' ? 'Apple Wallet' : 'Google Wallet';
+      return `
+        ${renderTopBar()}
+        <div class="p-4 pb-24 space-y-4">
+          <div class="-mx-4 -mt-4 px-5 pt-6 pb-5 bg-gradient-to-br from-[#1D7A2F] via-[#2E9432] to-[#43B02A] text-white flex items-center gap-3.5">
+            <span class="w-12 h-12 rounded-full bg-white/20 border border-white/40 flex items-center justify-center font-display text-lg font-extrabold shrink-0">В</span>
+            <div class="min-w-0">
+              <h1 class="font-display text-lg font-extrabold leading-tight">Вениамин</h1>
+              <div class="text-[11.5px] opacity-90 mt-0.5">${state.email || 'Почта не указана'} · день рождения 12.12</div>
+            </div>
+          </div>
+
+          <!-- Partner cards -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white border border-pk-border rounded-xl p-3 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#FDECEC] text-[#C62828] text-xs font-extrabold flex items-center justify-center shrink-0">А</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-pk-text truncate">Альфа-Банк</div>
+                <div class="text-[11px] text-pk-muted">Кешбэк +3%</div>
+              </div>
+            </div>
+            <div class="bg-white border border-pk-border rounded-xl p-3 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#FFF4D6] text-[#946200] text-xs font-extrabold flex items-center justify-center shrink-0">Т</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-pk-text truncate">Тинькофф</div>
+                <div class="text-[11px] text-pk-muted">Кешбэк +5%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Спаси Лес -->
+          <button type="button" onclick="state.sheet='forest';renderSheet();" class="relative w-full p-4 rounded-2xl bg-gradient-to-br from-[#174A22] via-[#246F2E] to-[#3EA23A] text-white text-left flex items-center justify-between gap-3 cursor-pointer overflow-hidden">
+            <svg class="absolute right-11 -bottom-3 h-[88px] w-auto opacity-25 pointer-events-none" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+              <path d="M12 78 28 32 44 78ZM24 54 28 24 32 54Z" fill="#FFFFFF"/>
+              <path d="M44 78 62 20 80 78ZM57 50 62 12 67 50Z" fill="#FFFFFF"/>
+              <path d="M78 78 92 40 106 78Z" fill="#FFFFFF"/>
+            </svg>
+            <div class="relative">
+              <div class="text-sm font-bold">Программа «Спаси Лес»</div>
+              <div class="text-[11px] opacity-90 mt-0.5">${state.eReceipts ? 'Электронные чеки включены' : 'Откажитесь от бумажных чеков'}</div>
+            </div>
+            <span class="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13c-4 0-6-2.5-6-6 4 0 6 2 6 6Zm0-3c0-4 2-6 6-6 0 4-2 6-6 6Z" fill="currentColor"/></svg>
+            </span>
+          </button>
+
+          <div class="bg-white ${cardRadiusCls()} divide-y divide-pk-border overflow-hidden">
+            ${[
+              { label: 'Мои заказы', icon: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0', act: "selectTab('cart')" },
+              { label: 'Мои покупки', icon: 'M12 8v4l3 2M21 12a9 9 0 1 1-3-6.7', act: "selectTab('instore')" },
+              { label: 'Избранное', icon: 'M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9Z', act: "showToast('Избранное пусто: добавьте товары сердечком')" },
+              { label: 'Акции', icon: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5h.01', act: "showToast('Акций в вашем регионе пока нет')" },
+              { label: 'Способы оплаты', icon: 'M2 8h20M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z', act: "showToast('Карта по умолчанию: Альфа-Банк')" },
+              { label: 'Посылки', icon: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8', act: "showToast('Посылок в пути нет')" },
+              { label: 'Промокоды', icon: 'M20 12V8H4v4M20 12v8H4v-8M12 8v12M7.5 8a2.5 2.5 0 1 1 4.5-1.5M16.5 8a2.5 2.5 0 1 0-4.5-1.5', act: "showToast('Промокодов пока нет')" },
+              { label: 'Настройки и электронные чеки', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', act: "state.screen='settings';renderAll();" },
+              { label: `Добавить карту в ${wallet}`, icon: 'M3 7h18v12H3ZM3 11h18M7 15h3', act: `showToast('Карта добавлена в ${wallet}')` }
+            ].map(r => `
+              <button type="button" onclick="${r.act}" class="w-full px-4 py-3 text-left text-[13px] font-medium text-pk-text flex items-center gap-3 cursor-pointer hover:bg-pk-canvas/50">
+                <span class="w-8 h-8 rounded-full bg-pk-greenSoft text-pk-green flex items-center justify-center shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${r.icon}"/></svg>
+                </span>
+                <span class="flex-1 min-w-0 truncate">${r.label}</span>
+                <span class="text-pk-muted">›</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsScreen() {
+      const hasEmail = Boolean(state.email && !state.edgeNoEmail);
+      return `
+        ${renderTopBar('Настройки', "state.screen='profile';renderAll();")}
+        <div class="p-4 pb-24 space-y-3.5">
+          ${!hasEmail ? `
+            <div class="rounded-xl bg-[#FFF6DC] p-3 text-xs text-[#7A5400]">
+              Для отказа от бумажных чеков укажите адрес электронной почты
+            </div>
+          ` : `
+            <div class="rounded-xl bg-pk-greenSoft p-3 text-xs text-pk-greenDark font-medium">
+              ${state.eReceipts ? `Электронные чеки отправляются на ${state.email}` : 'Начните получать электронные чеки на e-mail вместо бумажных'}
+            </div>
+          `}
+
+          <div class="bg-white p-4 ${cardRadiusCls()} space-y-3.5">
+            <div class="text-sm font-bold text-pk-text">Личные данные</div>
+            <div class="text-xs"><span class="text-pk-muted block">Имя и дата рождения</span><strong>Вениамин Сергеевич · 12 декабря 1993 г.</strong></div>
+            <button type="button" onclick="state.screen='edit_email';renderAll();" class="w-full py-2.5 border-y border-pk-border flex items-center justify-between text-left cursor-pointer">
+              <div>
+                <div class="text-[11px] text-pk-muted">E-mail</div>
+                <div class="text-xs font-bold ${hasEmail ? 'text-pk-text' : 'text-pk-green'}">${hasEmail ? state.email : 'Указать электронную почту'}</div>
+              </div>
+              <span class="text-xs text-pk-muted">Изменить</span>
+            </button>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-pk-text">Получать электронные чеки</div>
+                <div class="text-[11px] text-pk-muted">Программа «Спаси Лес»</div>
+              </div>
+              <button type="button" ${!hasEmail ? 'disabled' : ''} onclick="state.eReceipts=!state.eReceipts;renderAll();" class="w-11 h-6 rounded-full transition relative cursor-pointer disabled:opacity-40 ${state.eReceipts ? 'bg-pk-green' : 'bg-[#D5D9E0]'}">
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${state.eReceipts ? 'translate-x-5' : ''}"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 ${cardRadiusCls()} space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-pk-text">Яркость экрана карты</div>
+                <div class="text-[11px] text-pk-muted">Включить автояркость?</div>
+              </div>
+              <button type="button" onclick="state.autoBrightness=!state.autoBrightness;renderAll();" class="w-11 h-6 rounded-full transition relative cursor-pointer ${state.autoBrightness ? 'bg-pk-green' : 'bg-[#D5D9E0]'}">
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${state.autoBrightness ? 'translate-x-5' : ''}"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-pk-border">
+              <div class="text-xs font-bold text-pk-text">Уведомления о статусе заказа</div>
+              <button type="button" onclick="state.pushNotif=!state.pushNotif;renderAll();" class="w-11 h-6 rounded-full transition relative cursor-pointer ${state.pushNotif ? 'bg-pk-green' : 'bg-[#D5D9E0]'}">
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${state.pushNotif ? 'translate-x-5' : ''}"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditEmailScreen() {
+      return `
+        ${renderTopBar('Изменение данных', "state.screen='settings';renderAll();")}
+        <div class="bg-white flex-1 p-4 space-y-4">
+          <div>
+            <label class="block text-xs text-pk-muted mb-1.5">E-mail для электронных чеков</label>
+            <input id="emailInput" type="email" value="${state.email || 'veniamin@mail.ru'}" class="w-full h-11 px-3 rounded-xl border-2 border-pk-green text-sm outline-none" />
+          </div>
+          <button type="button" onclick="const v=document.getElementById('emailInput').value.trim();if(!v.includes('@')){showToast('Введите корректный e-mail');return;}state.email=v;state.edgeNoEmail=false;state.eReceipts=true;state.screen='settings';showToast('E-mail сохранён, электронные чеки включены');renderAll();" class="${btnPrimaryCls()}">Сохранить</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ШТОРКИ (SHEETS) И НАТИВНЫЕ АЛЕРТЫ (iOS HIG vs ANDROID M3)
+    // =========================================================================
+    function renderSheet() {
+      const box = document.getElementById('sheetContainer');
+      if (!state.sheet) { box.innerHTML = ''; return; }
+      let body = '';
+
+      if (state.sheet === 'no_address') {
+        body = `
+          <div class="text-center space-y-3 py-2">
+            <div class="font-display text-base font-extrabold text-pk-text">У вас не выбран адрес доставки</div>
+            <p class="text-xs text-pk-muted leading-relaxed">Выберите адрес или магазин самовывоза, чтобы получить возможность заказать продукты.</p>
+            <button type="button" onclick="state.sheet=null;state.screen='address';renderAll();" class="${btnPrimaryCls()}">Выбрать адрес</button>
+          </div>
+        `;
+      } else if (state.sheet === 'filters') {
+        const cnt = getFilteredProducts().length;
+        body = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="font-display text-base font-extrabold">Фильтры</span>
+              <button type="button" onclick="state.filterSort='popular';state.filterBrand='Все';state.filterOnlyDiscount=false;renderSheet();" class="text-xs font-semibold text-pk-green cursor-pointer">Сбросить</button>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold text-pk-muted uppercase">Сортировка</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[{id:'popular',l:'Сначала популярные'},{id:'cheap',l:'Сначала дешевле'},{id:'rating',l:'По рейтингу'}].map(s=>`<button type="button" onclick="state.filterSort='${s.id}';renderSheet();" class="px-3 py-1.5 rounded-full text-xs border cursor-pointer ${state.filterSort===s.id?'bg-pk-greenSoft border-pk-green text-pk-greenDark font-semibold':'border-pk-border'}">${s.l}</button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold text-pk-muted uppercase">Бренд</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['Все','Danone','Зелёная линия','Простоквашино','Своя пекарня'].map(b=>`<button type="button" onclick="state.filterBrand='${b}';renderSheet();" class="px-3 py-1.5 rounded-full text-xs border cursor-pointer ${state.filterBrand===b?'bg-pk-greenSoft border-pk-green text-pk-greenDark font-semibold':'border-pk-border'}">${b}</button>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Только со скидкой</span>
+              <button type="button" onclick="state.filterOnlyDiscount=!state.filterOnlyDiscount;renderSheet();" class="w-11 h-6 rounded-full transition relative cursor-pointer ${state.filterOnlyDiscount?'bg-pk-green':'bg-[#D5D9E0]'}"><span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${state.filterOnlyDiscount?'translate-x-5':''}"></span></button>
+            </div>
+            <button type="button" onclick="state.sheet=null;renderAll();" class="${btnPrimaryCls()} tnum">Посмотреть ${cnt} товаров</button>
+          </div>
+        `;
+      } else if (state.sheet === 'replace') {
+        const analogs = [PRODUCTS[0], PRODUCTS[1], PRODUCTS[2]];
+        body = `
+          <div class="space-y-3">
+            <div>
+              <div class="text-[10.5px] font-bold uppercase text-[#B45309]">Нет в наличии</div>
+              <div class="font-display text-base font-extrabold">Подобрать замену в 1 тап</div>
+            </div>
+            ${analogs.map(a => `
+              <div class="p-2.5 rounded-xl border border-pk-border flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-lg bg-[#F8F9FB] flex items-center justify-center shrink-0">${productImg(a.svg, 40, 'rounded-md')}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold leading-tight line-clamp-2">${a.name}</div>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-xs font-extrabold tnum">${a.price.toFixed(2).replace('.', ',')} ₽</span>
+                    <span class="px-1.5 py-0.5 rounded bg-pk-greenSoft text-pk-greenDark text-[10px] font-semibold">${a.fresh}</span>
+                  </div>
+                </div>
+                <button type="button" onclick="applyReplacement('${a.id}')" class="h-8 px-2.5 rounded-lg bg-pk-green text-white text-[11px] font-semibold shrink-0 cursor-pointer">Заменить</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.sheet === 'qr') {
+        body = `
+          <div class="text-center space-y-3">
+            <div class="font-display text-base font-extrabold">Покажите кассиру QR-код</div>
+            <div class="w-40 h-40 mx-auto p-3 rounded-2xl border border-pk-border flex items-center justify-center">
+              <svg width="132" height="132" viewBox="0 0 150 150" fill="#1D2129">
+                <rect x="6" y="6" width="38" height="38" rx="4" fill="none" stroke="#1D2129" stroke-width="6"/><rect x="17" y="17" width="16" height="16"/>
+                <rect x="106" y="6" width="38" height="38" rx="4" fill="none" stroke="#1D2129" stroke-width="6"/><rect x="117" y="17" width="16" height="16"/>
+                <rect x="6" y="106" width="38" height="38" rx="4" fill="none" stroke="#1D2129" stroke-width="6"/><rect x="17" y="117" width="16" height="16"/>
+                <rect x="56" y="56" width="38" height="38" rx="8" fill="#43B02A"/>
+                <rect x="56" y="16" width="14" height="14"/><rect x="80" y="28" width="14" height="14"/>
+                <rect x="108" y="64" width="24" height="14"/><rect x="64" y="110" width="24" height="14"/>
+              </svg>
+            </div>
+            <div class="flex items-center justify-center gap-2 text-xs">
+              <span class="text-pk-muted">Автояркость экрана:</span>
+              <button type="button" onclick="state.autoBrightness=!state.autoBrightness;renderSheet();" class="font-bold text-pk-green cursor-pointer">${state.autoBrightness ? 'Вкл' : 'Выкл'}</button>
+            </div>
+            <button type="button" onclick="state.sheet=null;renderSheet();" class="${btnPrimaryCls()}">Готово</button>
+          </div>
+        `;
+      } else if (state.sheet === 'scanner') {
+        body = `
+          <div class="space-y-3 text-center">
+            <div class="font-display text-base font-extrabold">Сканер товаров</div>
+            <div class="h-32 rounded-2xl bg-[#141720] flex items-center justify-center relative">
+              <div class="w-44 h-16 border-2 border-white/80 rounded-xl flex items-center justify-center">
+                <div class="w-full h-0.5 bg-red-500 shadow-[0_0_8px_#EF4444]"></div>
+              </div>
+            </div>
+            <button type="button" onclick="state.sheet=null;state.pdpId='danone-5';state.screen='pdp';showToast('Найден товар: Творог Danone 5%');renderAll();" class="${btnPrimaryCls()}">Навести на штрихкод Danone 5%</button>
+          </div>
+        `;
+      } else if (state.sheet === 'cashback') {
+        body = `
+          <div class="space-y-3">
+            <div class="font-display text-base font-extrabold">Способ начисления кешбэка</div>
+            ${[{t:1,d:'Базовый 1% на все покупки'},{t:2,d:'Повышенный 2% при покупках от 5 000 ₽'}].map(c=>`
+              <button type="button" onclick="state.cashbackTier=${c.t};renderAll();" class="w-full p-3 rounded-xl border text-left cursor-pointer ${state.cashbackTier===c.t?'border-pk-green bg-pk-greenSoft':'border-pk-border'}">
+                <div class="text-xs font-bold">Кешбэк ${c.t}%</div>
+                <div class="text-[11px] text-pk-muted">${c.d}</div>
+              </button>
+            `).join('')}
+            <button type="button" onclick="state.sheet=null;renderSheet();" class="${btnPrimaryCls()}">Сохранить</button>
+          </div>
+        `;
+      } else if (state.sheet === 'goals') {
+        const list = state.goals.filter(g => state.goalsTab === 'active' ? !g.claimed : g.claimed);
+        body = `
+          <div class="space-y-3">
+            <div class="font-display text-base font-extrabold">Цели</div>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-pk-canvas">
+              <button type="button" onclick="state.goalsTab='active';renderSheet();" class="h-8 rounded-lg text-xs font-semibold cursor-pointer ${state.goalsTab==='active'?'bg-white shadow-sm':'text-pk-muted'}">Активные</button>
+              <button type="button" onclick="state.goalsTab='done';renderSheet();" class="h-8 rounded-lg text-xs font-semibold cursor-pointer ${state.goalsTab==='done'?'bg-white shadow-sm':'text-pk-muted'}">Выполненные</button>
+            </div>
+            ${list.length ? list.map(g => {
+              const pct = Math.min(100, Math.round((g.cur / g.max) * 100));
+              const ready = g.cur >= g.max;
+              return `
+                <div class="p-3 rounded-xl border border-pk-border space-y-2">
+                  <div class="flex justify-between text-xs font-bold"><span>${g.title}</span><span class="text-pk-purple tnum">+${g.reward} б</span></div>
+                  <div class="h-1.5 rounded-full bg-pk-canvas overflow-hidden"><div class="h-full bg-pk-green" style="width:${pct}%"></div></div>
+                  <div class="flex justify-between items-center text-[11px]">
+                    <span class="text-pk-muted tnum">${g.cur} / ${g.max} ${g.unit}</span>
+                    ${!g.claimed ? `<button type="button" onclick="progressGoal('${g.id}')" class="px-2.5 py-1 rounded-lg bg-pk-green text-white font-semibold cursor-pointer">${ready ? `Забрать +${g.reward} б` : '+1 покупка'}</button>` : `<span class="text-pk-greenDark font-semibold">Получено ✓</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="text-center py-6 text-xs text-pk-muted">Пока нет выполненных целей</div>`}
+          </div>
+        `;
+      } else if (state.sheet === 'history') {
+        body = `
+          <div class="space-y-3">
+            <div class="font-display text-base font-extrabold">История покупок</div>
+            <button type="button" onclick="state.sheet='receipt';renderSheet();" class="w-full p-3 rounded-xl border border-pk-border flex justify-between items-center text-left cursor-pointer">
+              <div><div class="text-xs font-bold">Покупка на 1 420 ₽</div><div class="text-[11px] text-pk-muted">Проспект Мира, д. 33, к. 1</div></div>
+              <span class="text-xs font-bold text-pk-green tnum">+140 б ›</span>
+            </button>
+            <div class="p-3 rounded-xl border border-pk-border flex justify-between items-center">
+              <div><div class="text-xs font-bold">Списание баллов</div><div class="text-[11px] text-pk-muted">10 марта</div></div>
+              <span class="text-xs font-bold text-pk-red tnum">−430 б</span>
+            </div>
+          </div>
+        `;
+      } else if (state.sheet === 'receipt') {
+        body = `
+          <div class="space-y-3">
+            <div><div class="font-display text-base font-extrabold">Детализация чека</div><div class="text-[11px] text-pk-muted">Проспект Мира, д. 33, к. 1 · 1 420 ₽</div></div>
+            <button type="button" onclick="state.sheet='rate';renderSheet();" class="w-full p-3 rounded-xl border border-pk-border flex items-center justify-between text-left cursor-pointer">
+              <div class="text-xs font-semibold">Творог Danone мягкий 5%</div>
+              <span class="text-[11px] font-bold text-pk-green">Оценить ★</span>
+            </button>
+          </div>
+        `;
+      } else if (state.sheet === 'rate') {
+        body = `
+          <div class="text-center space-y-3">
+            <div class="font-display text-base font-extrabold">Оцени продукт</div>
+            <div class="text-xs text-pk-muted">Творог Danone мягкий 5%</div>
+            <div class="flex justify-center gap-2">
+              ${[1,2,3,4,5].map(n => `<button type="button" onclick="state.receiptRating=${n};renderSheet();" class="text-2xl cursor-pointer ${n <= state.receiptRating ? 'text-[#F59E0B]' : 'text-[#E2E8F0]'}">★</button>`).join('')}
+            </div>
+            <input type="text" value="${state.receiptComment}" oninput="state.receiptComment=this.value" placeholder="Ваш комментарий..." class="w-full h-10 px-3 rounded-xl bg-pk-canvas text-xs outline-none" />
+            <button type="button" ${state.receiptRating === 0 ? 'disabled' : ''} onclick="state.sheet=null;renderSheet();showToast('Спасибо! Оценка ${state.receiptRating}/5 сохранена');" class="${btnPrimaryCls()}">Оценить</button>
+          </div>
+        `;
+      } else if (state.sheet === 'forest') {
+        const hasEmail = Boolean(state.email && !state.edgeNoEmail);
+        const joined = state.eReceipts && hasEmail;
+        const mailIcon = `<svg class="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>`;
+        body = `
+          <div class="space-y-4">
+            <div class="-mx-4 -mt-2 rounded-t-[20px] overflow-hidden bg-gradient-to-b from-[#123F1F] via-[#1C6529] to-[#3EA23A] text-white">
+              <div class="px-5 pt-4 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/15 rounded-full pl-2 pr-3 py-1">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21v-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13c-4.2 0-6.2-2.6-6.2-6.2 4.2 0 6.2 2.2 6.2 6.2Zm0-3.2c0-4.2 2.1-6.2 6.2-6.2 0 4.2-2.1 6.2-6.2 6.2Z" fill="currentColor"/></svg>
+                  Эко-инициатива X5
+                </span>
+                ${joined ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 rounded-full px-2.5 py-1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Уже с вами</span>` : ''}
+              </div>
+              <div class="px-4 mt-1">${SPASI_LES_ART}</div>
+              <div class="px-5 pb-5 space-y-1.5">
+                <div class="font-display text-xl font-extrabold leading-tight">Программа «Спаси Лес»</div>
+                <p class="text-xs text-white/90 leading-relaxed">Откажитесь от бумажного чека на кассе — электронный чек придёт на e-mail и сохранит деревья.</p>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${!hasEmail ? `
+                <div class="flex items-start gap-2.5 rounded-xl bg-[#FFF6DC] px-3 py-2.5 text-[11.5px] leading-snug text-[#7A5400]">
+                  <svg class="shrink-0 mt-0.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.6 17.3A2 2 0 0 0 4.3 20.3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                  <span>Без e-mail чек не придёт — укажем адрес в настройках.</span>
+                </div>` : `
+                <div class="flex items-center gap-2.5 rounded-xl bg-pk-greenSoft px-3 py-2.5 text-[11.5px] font-medium text-pk-greenDark">
+                  ${mailIcon}
+                  <span>${joined ? 'Электронные чеки уже приходят на' : 'Чеки будут приходить на'} <strong class="font-bold">${state.email}</strong></span>
+                </div>`}
+              <button type="button" onclick="state.sheet=null;state.screen='settings';if(state.email && !state.edgeNoEmail){state.eReceipts=true;showToast('Электронные чеки включены');}renderAll();" class="${btnPrimaryCls()}">${joined ? 'Управлять в настройках' : 'Участвую!'}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div onclick="if(event.target===this){state.sheet=null;renderSheet();}" class="absolute inset-0 z-40 bg-black/50 flex items-end anim-fade">
+          <div class="w-full max-h-[85%] bg-white ${state.platform === 'android' ? 'rounded-t-[20px]' : 'rounded-t-[24px]'} px-4 pt-2.5 pb-6 overflow-y-auto no-scrollbar anim-slide">
+            <div class="w-9 h-1 rounded-full bg-[#D5D9E0] mx-auto mb-3"></div>
+            ${body}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAlert() {
+      const box = document.getElementById('alertContainer');
+      if (!state.alert) { box.innerHTML = ''; return; }
+      const isIos = state.platform === 'ios';
+      const cfg = {
+        no_funds: { title: 'Недостаточно средств', msg: 'На выбранной карте недостаточно средств для оплаты заказа.', btns: [{ l: 'ОК', act: "state.alert=null;renderAlert();" }] },
+        cancel_order: { title: 'Отменить заказ?', msg: 'Сборщик уже начал собирать ваши продукты.', btns: [{ l: 'Нет', act: "state.alert=null;renderAlert();" }, { l: 'Да', act: "state.alert=null;selectTab('home');showToast('Заказ отменён');", danger: true }] },
+        feedback: { title: 'Что-то не понравилось?', msg: 'Напиши, что пошло не так, и мы обязательно разберёмся.', btns: [{ l: 'Не сейчас', act: "state.alert=null;renderAlert();" }, { l: 'Написать', act: "state.alert=null;renderAlert();showToast('Чат поддержки открыт');" }] }
+      }[state.alert];
+
+      box.innerHTML = isIos ? `
+        <div class="absolute inset-0 z-50 bg-black/45 flex items-center justify-center p-6 anim-fade">
+          <div class="w-full max-w-[270px] bg-white/95 backdrop-blur-md rounded-[14px] overflow-hidden text-center anim-pop">
+            <div class="p-4 space-y-1">
+              <div class="text-[15px] font-bold text-pk-text">${cfg.title}</div>
+              <div class="text-xs text-pk-muted leading-snug">${cfg.msg}</div>
+            </div>
+            <div class="border-t border-pk-border grid ${cfg.btns.length === 2 ? 'grid-cols-2 divide-x divide-pk-border' : 'grid-cols-1'}">
+              ${cfg.btns.map(b => `<button type="button" onclick="${b.act}" class="h-11 text-[14px] font-semibold cursor-pointer ${b.danger ? 'text-pk-red' : 'text-[#007AFF]'}">${b.l}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="absolute inset-0 z-50 bg-black/45 flex items-center justify-center p-6 anim-fade">
+          <div class="w-full max-w-[290px] bg-white rounded-[24px] p-5 space-y-4 shadow-xl anim-pop">
+            <div class="space-y-1.5">
+              <div class="text-[17px] font-bold text-pk-text">${cfg.title}</div>
+              <div class="text-xs text-pk-muted leading-relaxed">${cfg.msg}</div>
+            </div>
+            <div class="flex justify-end gap-2">
+              ${cfg.btns.map(b => `<button type="button" onclick="${b.act}" class="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wide cursor-pointer ${b.danger ? 'text-pk-red' : 'text-pk-greenDark'}">${b.l}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToast() {
+      const box = document.getElementById('toastContainer');
+      if (!state.toast) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="absolute left-4 right-4 bottom-20 z-50 bg-[#1D2129] text-white px-3.5 py-2.5 rounded-xl text-xs shadow-lg flex items-center gap-2 anim-fade">
+          <span class="text-pk-green font-bold">✓</span>
+          <span>${state.toast}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. ОСНОВНОЙ РЕНДЕР ОБОЛОЧКИ, СМАРТФОНА И ИНСПЕКТОРА
+    // =========================================================================
+    function renderViewport() {
+      const vp = document.getElementById('appViewport');
+      const map = {
+        onboarding: renderOnboardingScreen,
+        address: renderAddressScreen,
+        home: renderHomeScreen,
+        catalog: renderCatalogScreen,
+        pdp: renderPdpScreen,
+        cart: renderCartScreen,
+        checkout: renderCheckoutScreen,
+        order_status: renderOrderStatusScreen,
+        instore: renderInStoreScreen,
+        profile: renderProfileScreen,
+        settings: renderSettingsScreen,
+        edit_email: renderEditEmailScreen
+      };
+      vp.innerHTML = (map[state.screen] || renderHomeScreen)();
+    }
+
+    function renderTabbar() {
+      const bar = document.getElementById('appTabbar');
+      if (['onboarding', 'checkout', 'order_status'].includes(state.screen)) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const cnt = getCartCount();
+      const tabs = [
+        { id: 'home', label: 'Главная', icon: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>' },
+        { id: 'catalog', label: 'Каталог', icon: '<circle cx="5" cy="6" r="1.4"/><path d="M10 6h10M5 12h.01M10 12h10M5 18h.01M10 18h10"/>' },
+        { id: 'cart', label: 'Корзина', icon: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>', badge: cnt },
+        { id: 'instore', label: 'Апельсин', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+        { id: 'profile', label: 'Профиль', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' }
+      ];
+      bar.innerHTML = `<div class="h-[60px] grid grid-cols-5 items-center px-1">${tabs.map(t => `
+        <button type="button" onclick="selectTab('${t.id}')" class="relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium cursor-pointer ${state.tab === t.id ? 'text-pk-green font-bold' : 'text-pk-muted'}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+          <span>${t.label}</span>
+          ${t.badge ? `<span class="absolute top-0 right-3 min-w-[16px] h-4 px-1 rounded-full bg-pk-green text-white text-[9.5px] font-bold flex items-center justify-center tnum">${t.badge}</span>` : ''}
+        </button>
+      `).join('')}</div>`;
+    }
+
+    function renderChrome() {
+      const frame = document.getElementById('phoneFrame');
+      frame.classList.toggle('device-ios', state.platform === 'ios');
+      frame.classList.toggle('device-android', state.platform === 'android');
+      document.getElementById('gridOverlay').classList.toggle('hidden', !state.showGrid);
+
+      const btnIos = document.getElementById('btnIos');
+      const btnAnd = document.getElementById('btnAndroid');
+      btnIos.className = `inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer ${state.platform === 'ios' ? 'bg-ice/15 text-snow ring-1 ring-ice/40' : 'text-muted hover:text-snow'}`;
+      btnAnd.className = `inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer ${state.platform === 'android' ? 'bg-ice/15 text-snow ring-1 ring-ice/40' : 'text-muted hover:text-snow'}`;
+
+      const btnGrid = document.getElementById('btnGrid');
+      btnGrid.className = `hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-medium transition cursor-pointer ${state.showGrid ? 'bg-ice/[0.12] border-ice/40 text-snow' : 'bg-white/[0.03] border-white/[0.1] text-muted hover:text-snow'}`;
+
+      document.getElementById('phoneStatusBar').innerHTML = state.platform === 'ios'
+        ? `<div class="h-11 px-5 flex items-center justify-between text-xs font-semibold text-pk-text"><span class="tnum">9:41</span><div class="w-24 h-6 rounded-full bg-[#0B0D11]"></div><span class="text-[11px] tnum">100%</span></div>`
+        : `<div class="h-9 px-4 flex items-center justify-between text-[11.5px] font-medium text-pk-text"><span class="tnum">12:30</span><div class="w-3.5 h-3.5 rounded-full bg-[#0B0D11]"></div><span class="text-[10.5px] tnum">5G · 94%</span></div>`;
+
+      document.getElementById('phoneHomeBar').innerHTML = state.platform === 'ios'
+        ? `<div class="h-5 flex items-center justify-center"><div class="w-32 h-1 rounded-full bg-pk-text/80"></div></div>`
+        : `<div class="h-5 flex items-center justify-center"><div class="w-24 h-1 rounded-full bg-pk-muted/60"></div></div>`;
+    }
+
+    function renderSidebars() {
+      const activeKey = ['settings', 'edit_email'].includes(state.screen) ? 'profile'
+        : state.screen === 'pdp' ? 'catalog'
+        : ['checkout', 'order_status'].includes(state.screen) ? 'cart'
+        : state.screen;
+
+      document.getElementById('scenarioList').innerHTML = SCENARIOS.map(s => `
+        <button type="button" onclick="jumpScenario('${s.id}')" class="w-full text-left flex items-start gap-2.5 px-2.5 py-2 rounded-xl border transition cursor-pointer ${activeKey === s.id ? 'bg-ice/[0.09] border-ice/30' : 'border-transparent hover:bg-white/[0.03]'}">
+          <span class="font-mono text-[11px] pt-0.5 ${activeKey === s.id ? 'text-ice' : 'text-muted/70'}">${s.num}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-medium leading-snug ${activeKey === s.id ? 'text-snow' : 'text-snow/80'}">${s.title}</div>
+            <div class="text-[12px] text-muted/80 mt-0.5 leading-snug">${s.sub}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const edges = [
+        { k: 'edgeNoAddress', label: 'Адрес не выбран' },
+        { k: 'edgeNoDelivery', label: 'Доставки нет (вне зоны)' },
+        { k: 'edgeNoStock', label: 'Нет цен и остатков' },
+        { k: 'edgeStressPrice', label: 'Стресс-тест: 900 000⁰⁰ ₽' },
+        { k: 'edgeNoEmail', label: 'Нет e-mail (Спаси Лес)' },
+        { k: 'edgeNoCard', label: 'Нет карты клуба' }
+      ];
+      document.getElementById('edgeToggles').innerHTML = edges.map(e => `
+        <button type="button" onclick="toggleEdge('${e.k}')" class="w-full px-3 h-9 rounded-lg border text-xs flex items-center justify-between gap-2 text-left transition cursor-pointer ${state[e.k] ? 'bg-ice/[0.1] border-ice/35 text-snow font-medium' : 'bg-white/[0.015] border-white/[0.07] text-muted hover:text-snow hover:border-white/[0.14]'}">
+          <span class="truncate">${e.label}</span>
+          <span class="w-7 h-4 rounded-full p-0.5 transition shrink-0 ${state[e.k] ? 'bg-ice' : 'bg-white/10'}">
+            <span class="block w-3 h-3 rounded-full bg-white transition-transform ${state[e.k] ? 'translate-x-3' : ''}"></span>
+          </span>
+        </button>
+      `).join('');
+
+      const noteKey = UX_INSPECTOR[state.screen] ? state.screen : activeKey;
+      const note = UX_INSPECTOR[noteKey] || UX_INSPECTOR.home;
+      document.getElementById('headerScenarioBadge').textContent = note.tag;
+      document.getElementById('inspectorScreenTag').textContent = note.tag;
+      document.getElementById('inspectorTitle').textContent = note.title;
+      document.getElementById('inspectorGoal').textContent = note.goal;
+      document.getElementById('inspectorBody').textContent = note.body;
+      document.getElementById('inspectorSpecs').innerHTML = note.specs.map(([k, v]) => `
+        <div class="px-2.5 py-2 rounded-lg bg-white/[0.025] border border-white/[0.06]">
+          <div class="text-[12px] text-muted leading-none">${k}</div>
+          <div class="text-xs font-semibold text-snow/90 mt-1 leading-none tnum">${v}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderSidebars();
+      renderViewport();
+      renderTabbar();
+      renderSheet();
+      renderAlert();
+      renderToast();
+      applyReviewerState();
+    }
+
+    window.addEventListener('load', renderAll);
+  </script>
+</body>
+</html>

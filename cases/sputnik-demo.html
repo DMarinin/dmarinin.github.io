@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Экосистема Т1 Сфера + ИИ-ассистент «Спутник»</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/sputnik-demo.html" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — T1 SFERA (LIGHT & DARK)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F4F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8F9FC;
+      --bg-track: #EEF0F6;
+      --bg-hover: #F1F3F9;
+      --border: #E4E7EE;
+      --border-strong: #CFD5E3;
+
+      --text-primary: #121726;
+      --text-secondary: #434C63;
+      --text-muted: #68738C;
+
+      --accent: #526BF5;
+      --accent-hover: #415AE6;
+      --accent-soft: rgba(82, 107, 245, 0.10);
+      --accent-border: rgba(82, 107, 245, 0.30);
+
+      --green: #16A34A;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --blue: #0EA5E9;
+      --blue-soft: rgba(14, 165, 233, 0.11);
+      --amber: #D97706;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.10);
+
+      --shadow-sm: 0 1px 2px rgba(18, 23, 38, 0.04);
+      --shadow-md: 0 10px 28px rgba(18, 23, 38, 0.10);
+      --shadow-popover: 0 16px 40px rgba(18, 23, 38, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --header-h: 54px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B0E14;
+      --bg-surface: #121621;
+      --bg-subtle: #171C2A;
+      --bg-track: #1C2233;
+      --bg-hover: #20273B;
+      --border: #232A3D;
+      --border-strong: #323C56;
+
+      --text-primary: #EEF2FA;
+      --text-secondary: #B7C2D9;
+      --text-muted: #7F8CA8;
+
+      --accent: #637BF7;
+      --accent-hover: #758AF9;
+      --accent-soft: rgba(99, 123, 247, 0.16);
+      --accent-border: rgba(99, 123, 247, 0.36);
+
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --blue: #38BDF8;
+      --blue-soft: rgba(56, 189, 248, 0.15);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #F87171;
+      --red-soft: rgba(239, 68, 68, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+      --shadow-popover: 0 16px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    svg { display: block; flex-shrink: 0; }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Thin hover scrollbars */
+    .scroll-area {
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    .scroll-area:hover { scrollbar-color: var(--border-strong) transparent; }
+    .scroll-area::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-area::-webkit-scrollbar-track { background: transparent; }
+    .scroll-area::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; }
+    .scroll-area:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }
+
+    /* ==========================================================================
+       HEADER (54px)
+       ========================================================================== */
+    .app-header {
+      height: var(--header-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .header-back { display: flex; align-items: center; gap: 6px; }
+    @media (max-width: 720px) { .app-header { padding: 0 8px; gap: 6px; } .header-center { min-width: 0; overflow-x: auto; scrollbar-width: none; } .header-center::-webkit-scrollbar { display: none; } .product-pill { padding-left: 8px; padding-right: 8px; } .header-back .back-label, .sputnik-toggle-btn .kbd-hint, .sputnik-toggle-btn > span:not(#headerCtxDot) { display: none; } .header-back { gap: 4px; } .header-back a { width: 30px; height: 30px; padding: 0; justify-content: center; } }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-center { display: flex; align-items: center; justify-content: center; }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover, .icon-btn.active { background: var(--bg-hover); color: var(--text-primary); }
+
+    .brand-lockup { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+    .brand-badge {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #FFFFFF; background: var(--accent);
+    }
+    .brand-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .product-pills {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-track);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .product-pill {
+      height: 28px;
+      padding: 0 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .product-pill:hover { color: var(--text-primary); }
+    .product-pill.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sputnik-toggle-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-track);
+      transition: all 0.15s;
+    }
+    .sputnik-toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sputnik-toggle-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .ctx-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+    .ctx-dot.visible { display: inline-block; }
+
+    .kbd-hint {
+      font-size: 10.5px; font-weight: 600;
+      padding: 2px 5px; border-radius: 4px;
+      background: var(--bg-surface); color: var(--text-muted);
+      line-height: 1;
+    }
+    .sputnik-toggle-btn.active .kbd-hint { color: var(--accent); }
+
+    /* 9-dots Popover */
+    .app-popover {
+      position: absolute;
+      top: calc(var(--header-h) + 6px);
+      left: 16px;
+      width: 300px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 8px;
+      z-index: 60;
+      display: none;
+    }
+    .app-popover.open { display: block; animation: fadeSlideIn 0.14s ease-out; }
+    .app-popover-title {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted); padding: 6px 10px 8px;
+    }
+    .app-popover-item {
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 9px 10px; border-radius: 8px; text-align: left; transition: background 0.12s;
+    }
+    .app-popover-item:hover { background: var(--bg-hover); }
+    .app-popover-item.active { background: var(--accent-soft); }
+    .app-popover-name { font-size: 13px; font-weight: 600; color: var(--text-primary); display: block; }
+    .app-popover-desc { font-size: 11.5px; color: var(--text-muted); display: block; }
+
+    /* ==========================================================================
+       MAIN LAYOUT (WORKSPACE + 370px SPUTNIK PANEL)
+       ========================================================================== */
+    .app-body {
+      display: flex;
+      height: calc(100vh - var(--header-h));
+      width: 100%;
+      overflow: hidden;
+    }
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* Prevent flex children from shrinking and clipping canvases! */
+    .workspace > * {
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       SHARED COMPONENTS
+       ========================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 14px 16px; }
+    .card-body.flush { padding: 0; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .subtabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .subtab-btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .subtab-btn:hover { color: var(--text-primary); }
+    .subtab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); }
+    .btn-soft:hover { background: var(--accent-border); }
+    .btn-active-green {
+      background: var(--green-soft);
+      color: var(--green);
+      box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.35);
+    }
+
+    .input-control {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+    .input-control:focus { border-color: var(--accent); }
+
+    /* Switch */
+    .switch-label {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; user-select: none;
+    }
+    .switch-track {
+      width: 32px; height: 18px; border-radius: 99px;
+      background: var(--border-strong); position: relative; transition: background 0.18s;
+    }
+    .switch-track::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.18s;
+    }
+    .switch-track.on { background: var(--accent); }
+    .switch-track.on::after { transform: translateX(14px); }
+
+    /* Pills */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap;
+    }
+    .pill-neutral { background: var(--bg-track); color: var(--text-secondary); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Interactive Chart Legend */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 3px 7px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .legend-item:hover { background: var(--bg-hover); }
+    .legend-item.muted { opacity: 0.4; text-decoration: line-through; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Full-width Canvas Container */
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      background: var(--bg-surface);
+      user-select: none;
+    }
+    .chart-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Compact Dark Floating Chart Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 25;
+      background: rgba(15, 20, 32, 0.94);
+      color: #F4F6FA;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      min-width: 165px;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      font-size: 11px;
+    }
+    .chart-tooltip.visible { opacity: 1; }
+    .tt-title {
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 3px;
+    }
+    .tt-key { display: inline-flex; align-items: center; gap: 5px; color: #A6B2C9; }
+    .tt-val { font-weight: 600; color: #FFFFFF; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+    table.data-table th {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      padding: 9px 14px; border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle); white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 9px 14px; border-bottom: 1px solid var(--border);
+      vertical-align: middle; transition: background 0.12s;
+    }
+    table.data-table tbody tr { cursor: pointer; }
+    table.data-table tbody tr:hover td { background: var(--bg-hover); }
+    table.data-table tbody tr.selected td { background: var(--accent-soft); }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+
+    .hm-low { background: rgba(22, 163, 74, 0.11) !important; color: var(--green); font-weight: 600; }
+    .hm-med { background: rgba(245, 158, 11, 0.14) !important; color: var(--amber); font-weight: 600; }
+    .hm-high { background: rgba(239, 68, 68, 0.14) !important; color: var(--red); font-weight: 600; }
+
+    /* Sliders */
+    .slider-inline {
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+    }
+    input[type="range"].sfera-range {
+      -webkit-appearance: none;
+      width: 140px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--bg-track);
+      outline: none;
+    }
+    input[type="range"].sfera-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    /* Sparkline cell */
+    .spark-cell { width: 140px; min-width: 110px; }
+    .spark-svg { width: 100%; height: 22px; display: block; }
+
+    /* ==========================================================================
+       RIGHT PANEL «СПУТНИК» (370px)
+       ========================================================================== */
+    .sputnik-panel {
+      width: 370px;
+      flex-shrink: 0;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s;
+      overflow: hidden;
+    }
+    .sputnik-panel.closed {
+      width: 0; border-left-width: 0; opacity: 0; pointer-events: none;
+    }
+
+    .sputnik-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .sputnik-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .sputnik-badge {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sputnik-messages {
+      flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 11px;
+    }
+
+    .welcome-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+    .welcome-box h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
+    .welcome-box p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    .scenario-chip {
+      width: 100%; text-align: left; padding: 9px 11px;
+      border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: all 0.15s;
+    }
+    .scenario-chip:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .scenario-chip span { font-size: 12px; font-weight: 500; }
+
+    .msg-user {
+      align-self: flex-end; max-width: 88%;
+      background: var(--accent); color: #FFFFFF;
+      padding: 8px 11px; border-radius: 10px 10px 3px 10px;
+      font-size: 12px; line-height: 1.45;
+    }
+    .msg-user-ctx {
+      font-size: 10.5px; opacity: 0.9; margin-bottom: 4px;
+      display: inline-block; background: rgba(255,255,255,0.18);
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .msg-ai {
+      align-self: flex-start; width: 100%;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 10px 10px 10px 3px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .tool-step {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10.5px; color: var(--green);
+    }
+    .ai-text { font-size: 12px; line-height: 1.5; color: var(--text-primary); }
+    .ai-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .ai-card-row { display: flex; justify-content: space-between; font-size: 11.5px; }
+    .ai-code {
+      font-size: 11px; background: var(--bg-track); padding: 7px 9px;
+      border-radius: 6px; overflow-x: auto;
+    }
+
+    .sputnik-footer {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .input-shell {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .input-shell:focus-within { border-color: var(--accent); background: var(--bg-surface); }
+    .context-chip {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      padding: 3px 8px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; font-weight: 600; max-width: 100%;
+    }
+    .context-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .input-row { display: flex; align-items: flex-end; gap: 6px; }
+    .sputnik-textarea {
+      flex: 1; border: none; background: transparent; resize: none; outline: none;
+      font-size: 12.5px; line-height: 1.4; max-height: 76px; min-height: 22px;
+    }
+    .send-btn {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--accent); color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .send-btn:hover { background: var(--accent-hover); }
+
+    /* ==========================================================================
+       FULLSCREEN CHART MODAL («РАЗВЕРНУТЬ»)
+       ========================================================================== */
+    .fs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 14, 20, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .fs-overlay.open { display: flex; animation: fadeSlideIn 0.16s ease-out; }
+    .fs-modal {
+      width: 100%;
+      height: 100%;
+      max-width: 1480px;
+      max-height: 860px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .fs-body {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: #121726; color: #FFFFFF; padding: 9px 14px; border-radius: 9px;
+      font-size: 12px; font-weight: 500; box-shadow: var(--shadow-popover);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    [data-theme="dark"] .toast { background: #232A3D; border: 1px solid var(--border-strong); }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .app-header { grid-template-columns: auto 1fr auto; }
+      .brand-title { display: none; }
+      .sputnik-panel {
+        position: fixed; top: var(--header-h); right: 0; bottom: 0; z-index: 55;
+        width: 100% !important; max-width: 370px; box-shadow: var(--shadow-popover);
+      }
+      .sputnik-panel.closed { width: 0 !important; }
+    }
+  </style>
+</head>
+<body data-product-theme="watchman">
+  <!-- ========================================================================
+       SVG SPRITE (LINEAR ICONS, NO EMOJIS)
+       ======================================================================== -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="icon-sputnik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="14.5" cy="9.5" r="5.2" />
+      <path d="M12.3 7.3a3.1 3.1 0 0 1 3.4-0.6" />
+      <circle cx="10.2" cy="12.2" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="12.2" cy="14.2" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="14.6" cy="14.8" r="1.05" fill="currentColor" stroke="none" />
+      <line x1="9.4" y1="12.9" x2="3.2" y2="16.2" />
+      <line x1="11.4" y1="14.9" x2="4.6" y2="20.4" />
+      <line x1="14.1" y1="15.7" x2="9.8" y2="21.4" />
+    </symbol>
+    <symbol id="icon-apps" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/>
+      <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+      <circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/>
+    </symbol>
+    <symbol id="icon-logo-watchman" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="18" cy="17" r="2.4"/>
+      <path d="M8.4 12h3.1a2 2 0 0 0 2-2V7h2.1"/><path d="M11.5 12a2 2 0 0 1 2 2v3h2.1"/>
+    </symbol>
+    <symbol id="icon-logo-zsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 13a8 8 0 0 1 16 0Z"/><path d="M12 5V3"/><path d="M12 13v5.5a2 2 0 0 1-4 0"/>
+    </symbol>
+    <symbol id="icon-logo-capacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 18h16"/><path d="M6 15l4-5 4 3 5-7"/><circle cx="19" cy="6" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="6 4 20 12 6 20 6 4"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+    </symbol>
+  </svg>
+
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-left">
+      <button id="appSwitcherBtn" class="icon-btn" title="Меню экосистемы Т1 Сфера">
+        <svg width="18" height="18"><use href="#icon-apps"/></svg>
+      </button>
+      <div class="brand-lockup" id="brandLockup"></div>
+    </div>
+
+    <div class="header-center">
+      <div class="product-pills" id="productPills">
+        <button class="product-pill" data-product="watchman">Вочман</button>
+        <button class="product-pill" data-product="zsm">ЗСМ</button>
+        <button class="product-pill" data-product="capacity">Мощности</button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="header-back">
+        <a href="./sputnik.html" title="К кейсу" style="display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--border, #D5D9E0); color:var(--text-muted, #5B6372); font-size:12px; font-weight:500; text-decoration:none; white-space:nowrap; opacity:0.85;">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+          <span class="back-label">К кейсу</span>
+        </a>
+      </div>
+      <button id="themeToggleBtn" class="icon-btn" title="Переключить тему (Светлая / Ночная)">
+        <svg width="17" height="17" id="themeIconSvg"><use href="#icon-moon"/></svg>
+      </button>
+      <button id="sputnikToggleBtn" class="sputnik-toggle-btn active" title="ИИ-ассистент Спутник (I)">
+        <svg width="16" height="16"><use href="#icon-sputnik"/></svg>
+        <span>Спутник</span>
+        <span id="headerCtxDot" class="ctx-dot"></span>
+        <span class="kbd-hint">I</span>
+      </button>
+    </div>
+
+    <!-- 9-dots Popover -->
+    <div id="appPopover" class="app-popover">
+      <div class="app-popover-title">Экосистема Т1 Сфера</div>
+      <button class="app-popover-item" data-product="watchman">
+        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-watchman"/></svg></span>
+        <span>
+          <span class="app-popover-name">Вочман</span>
+          <span class="app-popover-desc">Process Mining и тепловые карты</span>
+        </span>
+      </button>
+      <button class="app-popover-item" data-product="zsm">
+        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-zsm"/></svg></span>
+        <span>
+          <span class="app-popover-name">Зонтичный мониторинг</span>
+          <span class="app-popover-desc">Телеметрия, Граф КЕ и пороги</span>
+        </span>
+      </button>
+      <button class="app-popover-item" data-product="capacity">
+        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-capacity"/></svg></span>
+        <span>
+          <span class="app-popover-name">Сфера.Мощности</span>
+          <span class="app-popover-desc">Прогноз исчерпания и «Что если»</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN LAYOUT: WORKSPACE + SPUTNIK PANEL
+       ======================================================================== -->
+  <div class="app-body">
+    <main id="workspace" class="workspace scroll-area"></main>
+
+    <!-- Right Contextual AI Panel «Спутник» -->
+    <aside id="sputnikPanel" class="sputnik-panel">
+      <div class="sputnik-header">
+        <div class="sputnik-title-wrap">
+          <span class="sputnik-badge"><svg width="16" height="16"><use href="#icon-sputnik"/></svg></span>
+          <span style="font-size:13.5px;font-weight:600;">Спутник</span>
+          <span id="sputnikProductPill" class="pill pill-accent">Вочман</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button id="sputnikNewChatBtn" class="icon-btn" title="Очистить диалог">
+            <svg width="15" height="15"><use href="#icon-refresh"/></svg>
+          </button>
+          <button id="sputnikCloseBtn" class="icon-btn" title="Скрыть панель (I)">
+            <svg width="15" height="15"><use href="#icon-close"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="sputnikMessages" class="sputnik-messages scroll-area"></div>
+
+      <div class="sputnik-footer">
+        <div class="input-shell">
+          <div id="sputnikContextWrap"></div>
+          <div class="input-row">
+            <textarea id="sputnikInput" class="sputnik-textarea" rows="1" placeholder="Спросите Спутник..."></textarea>
+            <button id="sputnikSendBtn" class="send-btn" title="Отправить">
+              <svg width="14" height="14"><use href="#icon-send"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Fullscreen Chart Modal -->
+  <div id="fsOverlay" class="fs-overlay">
+    <div class="fs-modal">
+      <div class="card-header">
+        <div class="card-title"><span id="fsTitle">График</span></div>
+        <button id="fsCloseBtn" class="btn btn-secondary">
+          <svg width="14" height="14"><use href="#icon-close"/></svg>
+          <span>Закрыть (Esc)</span>
+        </button>
+      </div>
+      <div class="fs-body">
+        <div id="fsChartStage" class="chart-stage" style="flex:1;min-height:0;">
+          <canvas id="fsCanvas"></canvas>
+          <div id="fsTooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         PRODUCT CONFIG & MOCK DATA
+         ====================================================================== */
+      const PRODUCTS = {
+        watchman: {
+          name: 'Вочман',
+          short: 'Вочман',
+          icon: '#icon-logo-watchman',
+          placeholder: 'Спросите про граф, узкие места или CSV...',
+          welcome: 'Анализирую журнал ITSM и граф процесса. Могу подсветить узкое место «Согласование ИБ», включить тепловую карту или собрать Гибкий отчёт.',
+          scenarios: [
+            { id: 'wm_bottleneck', label: 'Подсветить узкое место «Согласование ИБ»' },
+            { id: 'wm_heatmap', label: 'Включить тепловую карту в реестре' },
+            { id: 'wm_csv', label: 'Загрузить CSV в ClickHouse (14 643)' },
+            { id: 'wm_report', label: 'Сформировать Гибкий отчёт' }
+          ]
+        },
+        zsm: {
+          name: 'Зонтичный мониторинг',
+          short: 'ЗСМ',
+          icon: '#icon-logo-zsm',
+          placeholder: 'Спросите про RCA, шум алертов или пороги...',
+          welcome: 'Подключён к потоку событий ЗСМ и топологии КЕ. Помогу найти первопричину каскада, свернуть шум (F5) и откалибровать пороги.',
+          scenarios: [
+            { id: 'zsm_rca', label: 'Подсветить цепочку RCA на Графе КЕ' },
+            { id: 'zsm_f5', label: 'Включить умную группировку (F5)' },
+            { id: 'zsm_thresholds', label: 'Применить автоподбор порогов' },
+            { id: 'zsm_runbook', label: 'Открыть регламент дежурного СЦ' }
+          ]
+        },
+        capacity: {
+          name: 'Сфера.Мощности',
+          short: 'Мощности',
+          icon: '#icon-logo-capacity',
+          placeholder: 'Спросите про дефицит, стресс-тест или vCPU...',
+          welcome: 'Отслеживаю утилизацию кластеров и прогноз исчерпания. Могу смоделировать пик +45% и рассчитать ребалансировку без закупки железа.',
+          scenarios: [
+            { id: 'cap_sbp', label: 'Перейти к «Платёжному шлюзу СБП»' },
+            { id: 'cap_stress', label: 'Запустить стресс-тест +45%' },
+            { id: 'cap_rebalance', label: 'Применить ребалансировку +32 vCPU' },
+            { id: 'cap_expand', label: 'Развернуть график прогноза' }
+          ]
+        }
+      };
+
+      const WM_CASES = [
+        { id: 'CR-40812', stage: 'Согласование ИБ', owner: 'ИБ-Контур 2', duration: 24.6, rework: 2, sla: 'Нарушен', level: 'high' },
+        { id: 'CR-40819', stage: 'Закрытие', owner: 'Авто-бот', duration: 5.1, rework: 0, sla: 'В норме', level: 'low' },
+        { id: 'CR-40825', stage: 'Согласование ИБ', owner: 'ИБ-Контур 1', duration: 19.4, rework: 1, sla: 'Риск', level: 'med' },
+        { id: 'CR-40831', stage: 'Выпуск', owner: 'Релиз-менеджер', duration: 11.2, rework: 0, sla: 'В норме', level: 'low' },
+        { id: 'CR-40844', stage: 'Согласование ИБ', owner: 'ИБ-Контур 2', duration: 22.8, rework: 2, sla: 'Нарушен', level: 'high' }
+      ];
+
+      const WM_DYNAMICS = [
+        { d: '01 дек', med: 11.2, vol: 920 },
+        { d: '02 дек', med: 12.0, vol: 980 },
+        { d: '03 дек', med: 13.1, vol: 1090 },
+        { d: '04 дек', med: 12.6, vol: 1020 },
+        { d: '05 дек', med: 14.2, vol: 1150 },
+        { d: '06 дек', med: 18.4, vol: 1280 },
+        { d: '07 дек', med: 21.1, vol: 1340 },
+        { d: '08 дек', med: 19.6, vol: 1240 },
+        { d: '09 дек', med: 14.9, vol: 1110 },
+        { d: '10 дек', med: 12.4, vol: 1040 },
+        { d: '11 дек', med: 11.8, vol: 1080 },
+        { d: '12 дек', med: 11.4, vol: 1010 },
+        { d: '13 дек', med: 12.2, vol: 1060 },
+        { d: '14 дек', med: 11.6, vol: 990 }
+      ];
+
+      const ZSM_EVENTS = [
+        { id: 'INC-88412', sev: 'crit', ke: 'stpmol-pgc001 (БД)', metric: 'Пул соединений 98% (>90%)', time: '14:18:04', status: 'В работе', root: true, children: 4 },
+        { id: 'INC-88413', sev: 'crit', ke: 'Платёжный шлюз СБП', metric: 'Задержка P99: 244 мс', time: '14:18:11', status: 'Следствие', root: false, children: 0 },
+        { id: 'INC-88414', sev: 'crit', ke: 'Платёжное ядро', metric: 'Таймаут транзакций 504', time: '14:18:14', status: 'Следствие', root: false, children: 0 },
+        { id: 'INC-88415', sev: 'warn', ke: 'Шина ESB', metric: 'Рост очереди +340 сообщ./с', time: '14:18:19', status: 'Следствие', root: false, children: 0 },
+        { id: 'INC-88416', sev: 'warn', ke: 'Корп. Банк Онлайн', metric: 'Деградация API /payments', time: '14:18:23', status: 'Следствие', root: false, children: 0 },
+        { id: 'INC-88409', sev: 'warn', ke: 'Node-K8s-04 (Хост)', metric: 'CPU Steal 14.2%', time: '14:12:40', status: 'Открыт', root: true, children: 0 },
+        { id: 'INC-88398', sev: 'ok', ke: 'Redis Cache', metric: 'Hit Ratio восстановлен (99.1%)', time: '13:55:12', status: 'Закрыт', root: true, children: 0 }
+      ];
+
+      const CAP_SERVICES = [
+        { id: 'sbp', name: 'Платёжный шлюз СБП', code: 'ППС-04', cpu: 78, ram: 72, cluster: 'Core-Pay-A', days: 18, date: '05 янв 2027', slaReserve: '7%' },
+        { id: 'cbo', name: 'Корп. Банк Онлайн', code: 'КБО-11', cpu: 64, ram: 69, cluster: 'Web-Front-B', days: 42, date: '29 янв 2027', slaReserve: '21%' },
+        { id: 'antifraud', name: 'Антифрод-конвейер', code: 'АФР-02', cpu: 71, ram: 66, cluster: 'ML-Stream-A', days: 29, date: '16 янв 2027', slaReserve: '14%' }
+      ];
+
+      const CAP_CLUSTERS = [
+        { name: 'Core-Pay-A', svc: 'Платёжный шлюз СБП', cpu: 78, ram: 72, spark: [56,59,62,65,68,73,78], free: '18 vCPU', status: 'crit' },
+        { name: 'ML-Stream-A', svc: 'Антифрод-конвейер', cpu: 71, ram: 66, spark: [58,61,60,64,67,69,71], free: '34 vCPU', status: 'warn' },
+        { name: 'Web-Front-B', svc: 'Корп. Банк Онлайн', cpu: 64, ram: 69, spark: [54,56,58,60,61,63,64], free: '52 vCPU', status: 'ok' },
+        { name: 'Billing-B (Резерв)', svc: 'Биллинг и выгрузки', cpu: 31, ram: 38, spark: [35,34,33,32,31,32,31], free: '124 vCPU', status: 'ok' }
+      ];
+
+      function buildInitialTelemetry() {
+        const arr = [];
+        const base = [110,114,118,122,126,119,124,132,140,148,156,168,184,212,244,228,196,170,152,138,130,126,134,142,136,128,122,118,124,130];
+        base.forEach((p99, i) => {
+          arr.push({
+            t: `14:${String(i).padStart(2, '0')}`,
+            p99,
+            p50: Math.round(p99 * 0.48),
+            event: i === 14 ? 'INC-88412 · Пик пула БД' : null
+          });
+        });
+        return arr;
+      }
+
+      /* ======================================================================
+         APPLICATION STATE
+         ====================================================================== */
+      const state = {
+        theme: 'light',
+        product: 'watchman',
+        zsmTab: 'dashboard',
+        sputnikOpen: true,
+        appMenuOpen: false,
+        fullscreenChart: null,
+        context: { watchman: null, zsm: null, capacity: null },
+        chats: { watchman: [], zsm: [], capacity: [] },
+        wm: {
+          datasetLoaded: true,
+          highlightIB: true,
+          heatmap: false,
+          reportOpen: false,
+          selectedNode: null,
+          legend: { volume: true, median: true, sla: true }
+        },
+        zsm: {
+          live: true,
+          smartGrouping: false,
+          highlightRCA: false,
+          selectedNode: null,
+          warnMs: 165,
+          critMs: 220,
+          legend: { p99: true, p50: true, corridor: true },
+          telemetry: buildInitialTelemetry()
+        },
+        cap: {
+          serviceId: 'sbp',
+          stressPct: 0,
+          rebalanced: false,
+          legend: { fact: true, base: true, stress: true, corridor: true }
+        }
+      };
+
+      const chartInstances = [];
+      let resizeObserver = null;
+      let animTime = 0;
+
+      /* ======================================================================
+         UTILITIES & CANVAS ENGINE
+         ====================================================================== */
+      function showToast(msg) {
+        const box = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<svg width="14" height="14" style="color:var(--green)"><use href="#icon-check"/></svg><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      function bindContext(prod, label) {
+        state.context[prod] = label;
+        renderSputnikContext();
+      }
+
+      function syncSputnikVisibility() {
+        const panel = document.getElementById('sputnikPanel');
+        const btn = document.getElementById('sputnikToggleBtn');
+        panel.classList.toggle('closed', !state.sputnikOpen);
+        btn.classList.toggle('active', state.sputnikOpen);
+        setTimeout(() => redrawAllCharts(), 240);
+      }
+
+      function getThemeColors() {
+        const dark = state.theme === 'dark';
+        return {
+          bg: dark ? '#121621' : '#FFFFFF',
+          subtle: dark ? '#171C2A' : '#F8F9FC',
+          grid: dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)',
+          border: dark ? '#2A334A' : '#D9DFEC',
+          text: dark ? '#EEF2FA' : '#121726',
+          muted: dark ? '#7F8CA8' : '#68738C',
+          accent: dark ? '#637BF7' : '#526BF5',
+          green: dark ? '#22C55E' : '#16A34A',
+          blue: dark ? '#38BDF8' : '#0EA5E9',
+          amber: '#F59E0B',
+          red: '#EF4444'
+        };
+      }
+
+      function positionTooltip(el, mx, my, w, h, html) {
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('visible');
+        const tw = el.offsetWidth || 180;
+        const th = el.offsetHeight || 74;
+        const left = (mx + 14 + tw > w) ? Math.max(8, mx - tw - 14) : mx + 14;
+        const top = Math.max(8, Math.min(h - th - 8, (my !== null ? my : h * 0.35) - th / 2));
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      }
+
+      function registerChart(stageEl, canvasEl, tooltipEl, drawFn, onClick) {
+        if (!stageEl || !canvasEl) return;
+        const inst = { stageEl, canvasEl, tooltipEl, drawFn, onClick, mx: null, my: null };
+        chartInstances.push(inst);
+
+        const renderOne = () => {
+          const rect = stageEl.getBoundingClientRect();
+          const w = Math.max(100, Math.floor(rect.width));
+          const h = Math.max(80, Math.floor(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
+            canvasEl.width = Math.round(w * dpr);
+            canvasEl.height = Math.round(h * dpr);
+          }
+          const ctx = canvasEl.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawFn(ctx, w, h, inst.mx, inst.my, tooltipEl, animTime);
+        };
+        inst.render = renderOne;
+
+        canvasEl.onmousemove = (e) => {
+          const r = canvasEl.getBoundingClientRect();
+          inst.mx = e.clientX - r.left;
+          inst.my = e.clientY - r.top;
+          renderOne();
+        };
+        canvasEl.onmouseleave = () => {
+          inst.mx = null;
+          inst.my = null;
+          if (tooltipEl) tooltipEl.classList.remove('visible');
+          renderOne();
+        };
+        if (onClick) {
+          canvasEl.style.cursor = 'pointer';
+          canvasEl.onclick = (e) => {
+            const r = canvasEl.getBoundingClientRect();
+            onClick(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+          };
+        }
+
+        if (resizeObserver) resizeObserver.observe(stageEl);
+        renderOne();
+      }
+
+      function redrawAllCharts() {
+        chartInstances.forEach(inst => {
+          if (document.body.contains(inst.canvasEl)) inst.render();
+        });
+      }
+
+      /* ======================================================================
+         1A. WATCHMAN PROCESS GRAPH (STATIC, THIN LINES, NO ANIMATION)
+         ====================================================================== */
+      function getWatchmanNodeLayout(w, h) {
+        const specs = [
+          { id: 'Заявка', count: '14 643', dur: '0.4ч', isIB: false },
+          { id: 'Скоринг', count: '14 120', dur: '1.2ч', isIB: false },
+          { id: 'Согласование ИБ', count: '11 840', dur: '18.4ч', isIB: true },
+          { id: 'Выпуск', count: '13 910', dur: '3.1ч', isIB: false },
+          { id: 'Закрытие', count: '13 680', dur: '0.5ч', isIB: false }
+        ];
+        const padX = Math.max(20, Math.min(36, w * 0.03));
+        const gap = Math.max(16, Math.min(54, w * 0.045));
+        const nodeW = Math.max(108, Math.min(168, (w - padX * 2 - gap * 4) / 5));
+        const nodeH = 54;
+        const totalW = nodeW * 5 + gap * 4;
+        const startX = (w - totalW) / 2;
+        const y = Math.round(h * 0.36 - nodeH / 2);
+
+        return specs.map((s, i) => ({
+          ...s,
+          x: startX + i * (nodeW + gap),
+          y,
+          w: nodeW,
+          h: nodeH,
+          cx: startX + i * (nodeW + gap) + nodeW / 2,
+          cy: y + nodeH / 2
+        }));
+      }
+
+      function drawWatchmanGraph(ctx, w, h, mx, my, tooltipEl) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const nodes = getWatchmanNodeLayout(w, h);
+        const hiIB = state.wm.highlightIB;
+
+        // Straight thin static edges between sequential steps
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const a = nodes[i], b = nodes[i + 1];
+          const isHot = hiIB && (i === 1);
+          const x1 = a.x + a.w;
+          const x2 = b.x;
+          const cy = a.cy;
+
+          ctx.beginPath();
+          ctx.moveTo(x1, cy);
+          ctx.lineTo(x2 - 5, cy);
+          ctx.strokeStyle = isHot ? C.red : C.border;
+          ctx.lineWidth = isHot ? 1.4 : 1.2;
+          ctx.stroke();
+
+          // Static arrowhead
+          ctx.beginPath();
+          ctx.moveTo(x2 - 1, cy);
+          ctx.lineTo(x2 - 7, cy - 3.5);
+          ctx.lineTo(x2 - 7, cy + 3.5);
+          ctx.closePath();
+          ctx.fillStyle = isHot ? C.red : C.muted;
+          ctx.fill();
+        }
+
+        // Bottom static return loop: Согласование ИБ (2) -> Скоринг (1)
+        const nIB = nodes[2];
+        const nSc = nodes[1];
+        const arcY = Math.min(h - 24, nIB.y + nIB.h + 52);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(nIB.cx, nIB.y + nIB.h);
+        ctx.bezierCurveTo(nIB.cx, arcY, nSc.cx, arcY, nSc.cx, nSc.y + nSc.h + 5);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = hiIB ? C.red : C.amber;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+        ctx.restore();
+
+        // Arrowhead pointing up into Скоринг
+        ctx.beginPath();
+        ctx.moveTo(nSc.cx, nSc.y + nSc.h + 1);
+        ctx.lineTo(nSc.cx - 3.5, nSc.y + nSc.h + 7);
+        ctx.lineTo(nSc.cx + 3.5, nSc.y + nSc.h + 7);
+        ctx.closePath();
+        ctx.fillStyle = hiIB ? C.red : C.amber;
+        ctx.fill();
+
+        // Return loop pill label
+        const midX = (nIB.cx + nSc.cx) / 2;
+        const lblY = Math.min(h - 14, nIB.y + nIB.h + 44);
+        const lblText = 'Возврат 23.4%';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        const tw = ctx.measureText(lblText).width + 16;
+        ctx.fillStyle = hiIB ? 'rgba(239, 68, 68, 0.10)' : 'rgba(245, 158, 11, 0.12)';
+        ctx.beginPath();
+        ctx.roundRect(midX - tw / 2, lblY - 10, tw, 20, 99);
+        ctx.fill();
+        ctx.fillStyle = hiIB ? C.red : C.amber;
+        ctx.textAlign = 'center';
+        ctx.fillText(lblText, midX, lblY + 3.5);
+
+        // Draw Nodes
+        let hovered = null;
+        nodes.forEach(n => {
+          const isHover = mx !== null && mx >= n.x && mx <= n.x + n.w && my >= n.y && my <= n.y + n.h;
+          if (isHover) hovered = n;
+          const isSel = state.wm.selectedNode === n.id;
+          const isHot = hiIB && n.isIB;
+
+          ctx.save();
+          if (isHot) {
+            ctx.shadowColor = 'rgba(239, 68, 68, 0.16)';
+            ctx.shadowBlur = 12;
+          }
+          ctx.fillStyle = isHot ? 'rgba(239, 68, 68, 0.06)' : C.bg;
+          ctx.strokeStyle = isHot ? C.red : (isSel || isHover ? C.accent : C.border);
+          ctx.lineWidth = (isHot || isSel) ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.roundRect(n.x, n.y, n.w, n.h, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = C.text;
+          ctx.font = '600 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.id, n.cx, n.y + 22);
+
+          ctx.fillStyle = isHot ? C.red : C.muted;
+          ctx.font = '500 10.5px "JetBrains Mono", monospace';
+          ctx.fillText(`${n.count} · ${n.dur}`, n.cx, n.y + 39);
+        });
+
+        if (hovered && tooltipEl) {
+          positionTooltip(tooltipEl, mx, my, w, h, `
+            <div class="tt-title"><span>${hovered.id}</span></div>
+            <div class="tt-row"><span class="tt-key">Заявок</span><span class="tt-val tnum">${hovered.count}</span></div>
+            <div class="tt-row"><span class="tt-key">Среднее время</span><span class="tt-val tnum">${hovered.dur}</span></div>
+            <div style="margin-top:4px;font-size:10px;color:#93A8FF">Кликните, чтобы прикрепить к Спутнику</div>
+          `);
+        } else if (tooltipEl) {
+          tooltipEl.classList.remove('visible');
+        }
+      }
+
+      /* ======================================================================
+         1B. WATCHMAN DYNAMICS CHART (240px, THIN 1.4px CURVE, FULL AXES)
+         ====================================================================== */
+      function drawWatchmanDynamics(ctx, w, h, mx, my, tooltipEl) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 20, right: 24, bottom: 32, left: 44 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+        const data = WM_DYNAMICS;
+        const maxMed = 24;
+        const maxVol = 1500;
+        const slaVal = 15;
+
+        const stepX = pw / data.length;
+        const xAt = (i) => pad.left + stepX * (i + 0.5);
+        const yMed = (v) => pad.top + ph - (Math.min(maxMed, v) / maxMed) * ph;
+        const yVol = (v) => pad.top + ph - (Math.min(maxVol, v) / maxVol) * (ph * 0.72);
+
+        // Horizontal grid & Y axis (0ч..24ч)
+        ctx.strokeStyle = C.grid;
+        ctx.lineWidth = 0.85;
+        [0, 6, 12, 18, 24].forEach(v => {
+          const y = Math.round(yMed(v)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+
+          ctx.fillStyle = C.muted;
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${v}ч`, pad.left - 8, y + 3.5);
+        });
+
+        // Soft red SLA breach zone & dashed 1px threshold
+        if (state.wm.legend.sla) {
+          const slaY = yMed(slaVal);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.05)';
+          ctx.fillRect(pad.left, pad.top, pw, slaY - pad.top);
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = C.red;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, slaY);
+          ctx.lineTo(w - pad.right, slaY);
+          ctx.stroke();
+          ctx.fillStyle = C.red;
+          ctx.font = '500 10px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`Порог SLA · ${slaVal}ч`, w - pad.right - 2, slaY - 5);
+          ctx.restore();
+        }
+
+        // Volume Bars
+        if (state.wm.legend.volume) {
+          const bw = Math.min(24, Math.max(8, stepX * 0.44));
+          data.forEach((p, i) => {
+            const x = xAt(i) - bw / 2;
+            const y = yVol(p.vol);
+            ctx.fillStyle = p.med > slaVal ? 'rgba(239, 68, 68, 0.16)' : 'rgba(82, 107, 245, 0.14)';
+            ctx.beginPath();
+            ctx.roundRect(x, y, bw, pad.top + ph - y, [3, 3, 0, 0]);
+            ctx.fill();
+          });
+        }
+
+        // Median Cycle Curve (1.4px) + subtle gradient
+        if (state.wm.legend.median) {
+          const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
+          grad.addColorStop(0, 'rgba(82, 107, 245, 0.16)');
+          grad.addColorStop(1, 'rgba(82, 107, 245, 0.00)');
+
+          ctx.beginPath();
+          data.forEach((p, i) => {
+            const x = xAt(i), y = yMed(p.med);
+            if (i === 0) ctx.moveTo(x, y);
+            else {
+              const px = xAt(i - 1), py = yMed(data[i - 1].med);
+              ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y);
+            }
+          });
+          ctx.strokeStyle = C.accent;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.lineTo(xAt(data.length - 1), pad.top + ph);
+          ctx.lineTo(xAt(0), pad.top + ph);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Crisp small markers on SLA peaks (r = 3)
+          data.forEach((p, i) => {
+            if (p.med > slaVal) {
+              const px = xAt(i), py = yMed(p.med);
+              ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.14)'; ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2);
+              ctx.fillStyle = C.red; ctx.fill();
+              ctx.strokeStyle = C.bg; ctx.lineWidth = 1.25; ctx.stroke();
+            }
+          });
+        }
+
+        // X Axis labels (all 14 dates or every 2nd on narrow screens)
+        ctx.fillStyle = C.muted;
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        data.forEach((p, i) => {
+          if (w > 680 || i % 2 === 0) ctx.fillText(p.d, xAt(i), h - 10);
+        });
+
+        // Crosshair (1px, [3, 3])
+        if (mx !== null && mx >= pad.left && mx <= w - pad.right) {
+          const idx = Math.max(0, Math.min(data.length - 1, Math.floor((mx - pad.left) / stepX)));
+          const p = data[idx];
+          const cx = xAt(idx);
+          const cy = yMed(p.med);
+
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = C.muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + ph); ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.med > slaVal ? C.red : C.accent; ctx.fill();
+          ctx.strokeStyle = C.bg; ctx.lineWidth = 1.25; ctx.stroke();
+
+          positionTooltip(tooltipEl, cx, my, w, h, `
+            <div class="tt-title"><span>${p.d}</span><span style="color:${p.med > slaVal ? '#F87171' : '#4ADE80'}">${p.med > slaVal ? 'Выше SLA' : 'В норме'}</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.accent}"></span>Медиана цикла</span><span class="tt-val tnum">${p.med} ч</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:rgba(82,107,245,0.5)"></span>Объём заявок</span><span class="tt-val tnum">${p.vol} шт</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.red}"></span>Порог SLA</span><span class="tt-val tnum">${slaVal} ч</span></div>
+          `);
+        }
+      }
+
+      /* 2A. ZSM LIVE TELEMETRY CHART (240px, P99 1.35px, P50 1.15px) */
+      function drawZsmTelemetry(ctx, w, h, mx, my, tooltipEl) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 20, right: 24, bottom: 36, left: 48 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+        const data = state.zsm.telemetry;
+        const maxV = 280;
+
+        const xAt = (i) => pad.left + (i / (data.length - 1)) * pw;
+        const yAt = (v) => pad.top + ph - (Math.min(maxV, v) / maxV) * ph;
+
+        // Grid
+        ctx.strokeStyle = C.grid; ctx.lineWidth = 0.85;
+        [0, 70, 140, 210, 280].forEach(v => {
+          const y = Math.round(yAt(v)) + 0.5;
+          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right'; ctx.fillText(`${v}мс`, pad.left - 7, y + 3.5);
+        });
+
+        // Normal Corridor (80..145ms)
+        if (state.zsm.legend.corridor) {
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.06)';
+          ctx.fillRect(pad.left, yAt(145), pw, yAt(80) - yAt(145));
+        }
+
+        // Thresholds (1px, [4, 4])
+        const wy = yAt(state.zsm.warnMs);
+        const cy = yAt(state.zsm.critMs);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = C.amber;
+        ctx.beginPath(); ctx.moveTo(pad.left, wy); ctx.lineTo(w - pad.right, wy); ctx.stroke();
+        ctx.fillStyle = C.amber; ctx.font = '500 10px Inter, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`Warning · ${state.zsm.warnMs} мс`, w - pad.right - 2, wy - 4);
+
+        ctx.strokeStyle = C.red;
+        ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(w - pad.right, cy); ctx.stroke();
+        ctx.fillStyle = C.red;
+        ctx.fillText(`Critical · ${state.zsm.critMs} мс`, w - pad.right - 2, cy - 4);
+        ctx.restore();
+
+        // P50 Green Curve (1.15px)
+        if (state.zsm.legend.p50) {
+          ctx.beginPath();
+          data.forEach((p, i) => {
+            const x = xAt(i), y = yAt(p.p50);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = C.green; ctx.lineWidth = 1.15; ctx.stroke();
+        }
+
+        // P99 Indigo Curve (1.35px) + subtle gradient
+        if (state.zsm.legend.p99) {
+          const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
+          grad.addColorStop(0, 'rgba(82, 107, 245, 0.16)');
+          grad.addColorStop(1, 'rgba(82, 107, 245, 0.00)');
+
+          ctx.beginPath();
+          data.forEach((p, i) => {
+            const x = xAt(i), y = yAt(p.p99);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 1.35; ctx.stroke();
+
+          ctx.lineTo(xAt(data.length - 1), pad.top + ph);
+          ctx.lineTo(xAt(0), pad.top + ph);
+          ctx.closePath();
+          ctx.fillStyle = grad; ctx.fill();
+
+          // Crisp small markers on peaks
+          data.forEach((p, i) => {
+            if (p.p99 >= state.zsm.critMs) {
+              const px = xAt(i), py = yAt(p.p99);
+              ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.15)'; ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2);
+              ctx.fillStyle = C.red; ctx.fill();
+              ctx.strokeStyle = C.bg; ctx.lineWidth = 1.25; ctx.stroke();
+            }
+          });
+        }
+
+        // Bottom Event Status Strip
+        const stripY = pad.top + ph + 8;
+        data.forEach((p, i) => {
+          const x = xAt(i);
+          const segW = Math.max(4, pw / data.length - 1);
+          ctx.fillStyle = p.p99 >= state.zsm.critMs ? C.red : (p.p99 >= state.zsm.warnMs ? C.amber : C.green);
+          ctx.fillRect(x - segW / 2, stripY, segW, 3.5);
+          if (i % 6 === 0) {
+            ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.fillText(p.t, x, h - 6);
+          }
+        });
+
+        // Crosshair
+        if (mx !== null && mx >= pad.left && mx <= w - pad.right) {
+          const idx = Math.max(0, Math.min(data.length - 1, Math.round(((mx - pad.left) / pw) * (data.length - 1))));
+          const p = data[idx];
+          const cx = xAt(idx);
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + ph); ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath(); ctx.arc(cx, yAt(p.p99), 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.p99 >= state.zsm.critMs ? C.red : C.accent; ctx.fill();
+          ctx.strokeStyle = C.bg; ctx.lineWidth = 1.25; ctx.stroke();
+
+          const stText = p.p99 >= state.zsm.critMs ? 'Critical' : (p.p99 >= state.zsm.warnMs ? 'Warning' : 'Норма');
+          const stCol = p.p99 >= state.zsm.critMs ? '#F87171' : (p.p99 >= state.zsm.warnMs ? '#FBBF24' : '#4ADE80');
+          positionTooltip(tooltipEl, cx, my, w, h, `
+            <div class="tt-title"><span class="mono">${p.t}</span><span style="color:${stCol}">${stText}</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.accent}"></span>P99 задержка</span><span class="tt-val tnum">${p.p99} мс</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.green}"></span>P50 медиана</span><span class="tt-val tnum">${p.p50} мс</span></div>
+            ${p.event ? `<div class="tt-row"><span class="tt-key">Событие</span><span class="tt-val" style="color:#F87171">${p.event}</span></div>` : ''}
+          `);
+        }
+      }
+
+      /* 2B. ZSM 4-LEVEL CI GRAPH (RCA) — thin 1.25px / 1.6px edges */
+      const ZSM_NODES = [
+        { id: 'bs-sbp', label: 'Платёжный шлюз СБП', lvl: 0, rx: 0.30, status: 'crit', rca: true },
+        { id: 'bs-cbo', label: 'Корп. Банк Онлайн', lvl: 0, rx: 0.72, status: 'warn', rca: true },
+        { id: 'app-core', label: 'Платёжное ядро', lvl: 1, rx: 0.30, status: 'crit', rca: true },
+        { id: 'app-esb', label: 'Шина ESB', lvl: 1, rx: 0.72, status: 'warn', rca: true },
+        { id: 'db-pg', label: 'stpmol-pgc001 (БД)', lvl: 2, rx: 0.30, status: 'crit', rca: true, root: true },
+        { id: 'db-redis', label: 'Redis Cache', lvl: 2, rx: 0.72, status: 'ok', rca: false },
+        { id: 'inf-k8s', label: 'Node-K8s-04 (Хост)', lvl: 3, rx: 0.30, status: 'warn', rca: true },
+        { id: 'inf-san', label: 'SAN-Storage-02', lvl: 3, rx: 0.72, status: 'ok', rca: false }
+      ];
+      const ZSM_EDGES = [
+        ['inf-k8s', 'db-pg'], ['db-pg', 'app-core'], ['db-pg', 'app-esb'],
+        ['app-core', 'bs-sbp'], ['app-esb', 'bs-cbo'], ['db-redis', 'app-core'], ['inf-san', 'db-redis']
+      ];
+
+      function drawZsmCiGraph(ctx, w, h, mx, my, tooltipEl, t) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const lvlNames = ['Бизнес-сервис', 'Приложение', 'База данных', 'Хост'];
+        const boxW = Math.min(184, Math.max(132, w * 0.24));
+        const boxH = 36;
+        const pos = {};
+
+        lvlNames.forEach((name, lvl) => {
+          const y = 32 + lvl * ((h - 64) / 3);
+          ctx.fillStyle = C.muted; ctx.font = '500 10.5px Inter, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(name, 14, y + 3.5);
+          ctx.strokeStyle = C.grid; ctx.lineWidth = 0.85;
+          ctx.beginPath(); ctx.moveTo(112, y); ctx.lineTo(w - 16, y); ctx.stroke();
+        });
+
+        ZSM_NODES.forEach(n => {
+          const x = 114 + n.rx * (w - 134);
+          const y = 32 + n.lvl * ((h - 64) / 3);
+          pos[n.id] = { x, y, n };
+        });
+
+        // Thin Edges (1.25px / 1.6px RCA)
+        ZSM_EDGES.forEach(([from, to]) => {
+          const a = pos[from], b = pos[to];
+          const isRcaEdge = state.zsm.highlightRCA && a.n.rca && b.n.rca;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y - boxH / 2);
+          ctx.bezierCurveTo(a.x, (a.y + b.y) / 2, b.x, (a.y + b.y) / 2, b.x, b.y + boxH / 2);
+          ctx.strokeStyle = isRcaEdge ? C.red : C.border;
+          ctx.lineWidth = isRcaEdge ? 1.6 : 1.25;
+          ctx.globalAlpha = (state.zsm.highlightRCA && !isRcaEdge) ? 0.22 : 1;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          if (isRcaEdge) {
+            const p = (t * 0.5) % 1;
+            const px = a.x + (b.x - a.x) * p;
+            const py = (a.y - boxH / 2) + ((b.y + boxH / 2) - (a.y - boxH / 2)) * p;
+            ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = C.red; ctx.fill();
+          }
+        });
+
+        // Nodes
+        let hovered = null;
+        ZSM_NODES.forEach(n => {
+          const { x, y } = pos[n.id];
+          const nx = x - boxW / 2, ny = y - boxH / 2;
+          const isHover = mx !== null && mx >= nx && mx <= nx + boxW && my >= ny && my <= ny + boxH;
+          if (isHover) hovered = n;
+
+          const dimmed = state.zsm.highlightRCA && !n.rca;
+          ctx.globalAlpha = dimmed ? 0.28 : 1;
+
+          const stCol = n.status === 'crit' ? C.red : (n.status === 'warn' ? C.amber : C.green);
+          ctx.fillStyle = (n.root && state.zsm.highlightRCA) ? 'rgba(239,68,68,0.08)' : C.bg;
+          ctx.strokeStyle = (state.zsm.selectedNode === n.id || isHover) ? C.accent : stCol;
+          ctx.lineWidth = (n.root || state.zsm.selectedNode === n.id) ? 1.5 : 1;
+          ctx.beginPath(); ctx.roundRect(nx, ny, boxW, boxH, 8); ctx.fill(); ctx.stroke();
+
+          ctx.beginPath(); ctx.arc(nx + 13, y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = stCol; ctx.fill();
+
+          ctx.fillStyle = C.text; ctx.font = '600 11.5px Inter, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(n.label, nx + 23, y + 4);
+          ctx.globalAlpha = 1;
+        });
+
+        if (hovered && tooltipEl) {
+          positionTooltip(tooltipEl, mx, my, w, h, `
+            <div class="tt-title"><span>${hovered.label}</span></div>
+            <div class="tt-row"><span class="tt-key">Роль</span><span class="tt-val">${hovered.root ? 'Первопричина (RCA)' : 'Зависимая КЕ'}</span></div>
+            <div style="margin-top:4px;font-size:10px;color:#93A8FF">Кликните, чтобы прикрепить к Спутнику</div>
+          `);
+        } else if (tooltipEl) tooltipEl.classList.remove('visible');
+      }
+
+      /* 2C. ZSM THRESHOLD ASSISTANT 24H CHART (thin 1.3px curve) */
+      function drawZsmThresholds(ctx, w, h, mx, my, tooltipEl) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 20, right: 24, bottom: 32, left: 46 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+        const vals = [92,98,104,112,138,154,172,160,142,135,148,184,212,244,230,192,168,150,144,176,188,158,128,110];
+        const maxV = 270;
+        const stepX = pw / vals.length;
+        const xAt = (i) => pad.left + stepX * (i + 0.5);
+        const yAt = (v) => pad.top + ph - (v / maxV) * ph;
+
+        // Grid
+        ctx.strokeStyle = C.grid; ctx.lineWidth = 0.85;
+        [0, 60, 120, 180, 240].forEach(v => {
+          const y = Math.round(yAt(v)) + 0.5;
+          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right'; ctx.fillText(`${v}`, pad.left - 8, y + 3.5);
+        });
+
+        // Bars
+        const bw = Math.min(20, Math.max(6, stepX * 0.48));
+        vals.forEach((v, i) => {
+          const col = v >= state.zsm.critMs ? 'rgba(239,68,68,0.28)' : (v >= state.zsm.warnMs ? 'rgba(245,158,11,0.26)' : 'rgba(82,107,245,0.14)');
+          const y = yAt(v);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.roundRect(xAt(i) - bw / 2, y, bw, pad.top + ph - y, [3, 3, 0, 0]); ctx.fill();
+        });
+
+        // Thin 1.3px Curve
+        ctx.beginPath();
+        vals.forEach((v, i) => { if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 1.3; ctx.stroke();
+
+        // Live threshold lines (1px, [4, 4])
+        const wy = yAt(state.zsm.warnMs), cy = yAt(state.zsm.critMs);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.strokeStyle = C.amber;
+        ctx.beginPath(); ctx.moveTo(pad.left, wy); ctx.lineTo(w - pad.right, wy); ctx.stroke();
+        ctx.fillStyle = C.amber; ctx.font = '500 10px Inter, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`Warning · ${state.zsm.warnMs} мс`, w - pad.right - 2, wy - 4);
+
+        ctx.strokeStyle = C.red;
+        ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(w - pad.right, cy); ctx.stroke();
+        ctx.fillStyle = C.red;
+        ctx.fillText(`Critical · ${state.zsm.critMs} мс`, w - pad.right - 2, cy - 4);
+        ctx.restore();
+
+        // X Axis
+        ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        vals.forEach((_, i) => { if (i % 3 === 0) ctx.fillText(`${String(i).padStart(2,'0')}:00`, xAt(i), h - 10); });
+
+        if (mx !== null && mx >= pad.left && mx <= w - pad.right) {
+          const idx = Math.max(0, Math.min(vals.length - 1, Math.floor((mx - pad.left) / stepX)));
+          const v = vals[idx], cx = xAt(idx);
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + ph); ctx.stroke(); ctx.restore();
+          positionTooltip(tooltipEl, cx, my, w, h, `
+            <div class="tt-title"><span class="mono">${String(idx).padStart(2,'0')}:00</span></div>
+            <div class="tt-row"><span class="tt-key">Задержка P99</span><span class="tt-val tnum">${v} мс</span></div>
+            <div class="tt-row"><span class="tt-key">Статус</span><span class="tt-val" style="color:${v>=state.zsm.critMs?'#F87171':(v>=state.zsm.warnMs?'#FBBF24':'#4ADE80')}">${v>=state.zsm.critMs?'Critical':(v>=state.zsm.warnMs?'Warning':'Норма')}</span></div>
+          `);
+        }
+      }
+
+      /* 3A. CAPACITY FORECAST & WHAT-IF CHART (250px, thin 1.35px fact / 1.25px forecast & stress) */
+      function drawCapacityForecast(ctx, w, h, mx, my, tooltipEl) {
+        const C = getThemeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        const svc = CAP_SERVICES.find(s => s.id === state.cap.serviceId) || CAP_SERVICES[0];
+        const pad = { top: 20, right: 24, bottom: 38, left: 46 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+
+        const labels = ['01 дек','05 дек','09 дек','13 дек','17 дек','21 дек','Сегодня','29 дек','05 янв','12 янв','19 янв','26 янв'];
+        const todayIdx = 6;
+        const thresh = state.cap.rebalanced ? 98 : 85;
+        const maxV = 115;
+
+        const fact = [svc.cpu - 22, svc.cpu - 18, svc.cpu - 15, svc.cpu - 11, svc.cpu - 7, svc.cpu - 3, svc.cpu];
+        const baseForecast = [svc.cpu, svc.cpu + 3.5, svc.cpu + 7, svc.cpu + 10.5, svc.cpu + 14, svc.cpu + 17.5];
+        const stressFactor = state.cap.stressPct * 0.35;
+        const stressForecast = baseForecast.map((v, k) => k === 0 ? v : Math.min(114, v + stressFactor * (k / 5)));
+
+        const stepX = pw / labels.length;
+        const xAt = (i) => pad.left + stepX * (i + 0.5);
+        const yAt = (v) => pad.top + ph - (Math.min(maxV, v) / maxV) * ph;
+
+        // Grid
+        ctx.strokeStyle = C.grid; ctx.lineWidth = 0.85;
+        [0, 25, 50, 75, 100].forEach(v => {
+          const y = Math.round(yAt(v)) + 0.5;
+          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right'; ctx.fillText(`${v}%`, pad.left - 7, y + 3.5);
+        });
+
+        // Deficit Zone above threshold
+        const ty = yAt(thresh);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.05)';
+        ctx.fillRect(pad.left, pad.top, pw, ty - pad.top);
+
+        // Historical Utilization Bars
+        const bw = Math.min(22, Math.max(8, stepX * 0.42));
+        fact.forEach((v, i) => {
+          const y = yAt(v);
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+          ctx.beginPath(); ctx.roundRect(xAt(i) - bw / 2, y, bw, pad.top + ph - y, [3, 3, 0, 0]); ctx.fill();
+        });
+
+        // Soft confidence corridor
+        if (state.cap.legend.corridor) {
+          ctx.beginPath();
+          baseForecast.forEach((v, k) => {
+            const x = xAt(todayIdx + k), y = yAt(v + 4 + k * 0.8);
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          for (let k = baseForecast.length - 1; k >= 0; k--) {
+            ctx.lineTo(xAt(todayIdx + k), yAt(baseForecast[k] - 4 - k * 0.6));
+          }
+          ctx.closePath();
+          const cGrad = ctx.createLinearGradient(xAt(todayIdx), 0, xAt(labels.length - 1), 0);
+          cGrad.addColorStop(0, 'rgba(82, 107, 245, 0.12)');
+          cGrad.addColorStop(0.6, 'rgba(239, 68, 68, 0.14)');
+          ctx.fillStyle = cGrad; ctx.fill();
+        }
+
+        // Threshold line (1px, [4, 4])
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.strokeStyle = state.cap.rebalanced ? C.green : C.red;
+        ctx.beginPath(); ctx.moveTo(pad.left, ty); ctx.lineTo(w - pad.right, ty); ctx.stroke();
+        ctx.fillStyle = state.cap.rebalanced ? C.green : C.red;
+        ctx.font = '500 10px Inter, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(state.cap.rebalanced ? 'Новая ёмкость (+32 vCPU) · 98%' : 'Порог дефицита · 85%', w - pad.right - 2, ty - 5);
+        ctx.restore();
+
+        // Today vertical divider
+        const todayX = xAt(todayIdx);
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(todayX, pad.top); ctx.lineTo(todayX, pad.top + ph); ctx.stroke();
+        ctx.fillStyle = C.muted; ctx.font = '500 10px Inter, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('Сегодня', todayX + 5, pad.top + 11);
+        ctx.restore();
+
+        // Blue Fact Curve (1.35px)
+        if (state.cap.legend.fact) {
+          ctx.beginPath();
+          fact.forEach((v, i) => { if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
+          ctx.strokeStyle = C.blue; ctx.lineWidth = 1.35; ctx.stroke();
+        }
+
+        // Baseline Dashed Auto-Forecast (1.25px)
+        if (state.cap.legend.base) {
+          ctx.save(); ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          baseForecast.forEach((v, k) => { if (k === 0) ctx.moveTo(xAt(todayIdx + k), yAt(v)); else ctx.lineTo(xAt(todayIdx + k), yAt(v)); });
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 1.25; ctx.stroke();
+          ctx.restore();
+        }
+
+        // Amber Stress-Test Curve (1.25px)
+        if (state.cap.legend.stress && state.cap.stressPct > 0) {
+          ctx.beginPath();
+          stressForecast.forEach((v, k) => { if (k === 0) ctx.moveTo(xAt(todayIdx + k), yAt(v)); else ctx.lineTo(xAt(todayIdx + k), yAt(v)); });
+          ctx.strokeStyle = C.amber; ctx.lineWidth = 1.25; ctx.stroke();
+        }
+
+        // Exhaustion Point (r = 3.2) + Projection
+        const activeCurve = state.cap.stressPct > 0 ? stressForecast : baseForecast;
+        const hitIdx = activeCurve.findIndex(v => v >= thresh);
+        if (hitIdx !== -1) {
+          const hx = xAt(todayIdx + hitIdx);
+          const hy = yAt(activeCurve[hitIdx]);
+          ctx.save();
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = C.red; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, pad.top + ph); ctx.stroke();
+          ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.16)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = C.red; ctx.fill();
+          ctx.strokeStyle = C.bg; ctx.lineWidth = 1.25; ctx.stroke();
+          ctx.restore();
+        }
+
+        // ITSM Event Markers & X labels
+        ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
+        labels.forEach((lbl, i) => {
+          const x = xAt(i);
+          if (w > 720 || i % 2 === 0 || i === todayIdx) ctx.fillText(lbl, x, h - 18);
+          if (i === 4 || i === 8) {
+            ctx.fillStyle = C.amber;
+            ctx.beginPath(); ctx.arc(x, pad.top + ph + 5, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '500 9.5px "JetBrains Mono", monospace';
+            ctx.fillText(i === 4 ? 'CHG-90412' : 'Релиз 4.18', x, h - 5);
+            ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
+          }
+        });
+
+        // Crosshair
+        if (mx !== null && mx >= pad.left && mx <= w - pad.right) {
+          const idx = Math.max(0, Math.min(labels.length - 1, Math.floor((mx - pad.left) / stepX)));
+          const cx = xAt(idx);
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + ph); ctx.stroke(); ctx.restore();
+
+          const isPast = idx <= todayIdx;
+          const bVal = isPast ? fact[idx] : Math.round(baseForecast[idx - todayIdx]);
+          const sVal = isPast ? null : Math.round(stressForecast[idx - todayIdx]);
+
+          positionTooltip(tooltipEl, cx, my, w, h, `
+            <div class="tt-title"><span>${labels[idx]}</span><span>${isPast ? 'Факт' : 'Прогноз'}</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${isPast?C.blue:C.accent}"></span>${isPast ? 'Утилизация CPU' : 'Базовый прогноз'}</span><span class="tt-val tnum">${bVal}%</span></div>
+            ${sVal !== null && state.cap.stressPct > 0 ? `<div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.amber}"></span>Стресс (+${state.cap.stressPct}%)</span><span class="tt-val tnum">${sVal}%</span></div>` : ''}
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${state.cap.rebalanced?C.green:C.red}"></span>Порог ёмкости</span><span class="tt-val tnum">${thresh}%</span></div>
+          `);
+        }
+      }
+
+      /* ======================================================================
+         FULLSCREEN OVERLAY CONTROLLER
+         ====================================================================== */
+      function openFullscreen(title, drawFn) {
+        const overlay = document.getElementById('fsOverlay');
+        document.getElementById('fsTitle').textContent = title;
+        overlay.classList.add('open');
+        state.fullscreenChart = drawFn;
+
+        const stage = document.getElementById('fsChartStage');
+        const oldCanvas = document.getElementById('fsCanvas');
+        const newCanvas = oldCanvas.cloneNode(true);
+        oldCanvas.replaceWith(newCanvas);
+        const tooltip = document.getElementById('fsTooltip');
+
+        setTimeout(() => { registerChart(stage, newCanvas, tooltip, drawFn); }, 30);
+      }
+
+      function closeFullscreen() {
+        document.getElementById('fsOverlay').classList.remove('open');
+        state.fullscreenChart = null;
+      }
+
+      /* ======================================================================
+         RENDER WORKSPACE FOR EACH PRODUCT
+         ====================================================================== */
+      function renderHeader() {
+        const prod = PRODUCTS[state.product];
+        document.body.setAttribute('data-product-theme', state.product);
+        document.getElementById('brandLockup').innerHTML = `
+          <span class="brand-badge"><svg width="16" height="16"><use href="${prod.icon}"/></svg></span>
+          <span class="brand-title">${prod.name}</span>
+        `;
+        document.querySelectorAll('#productPills .product-pill').forEach(b => b.classList.toggle('active', b.dataset.product === state.product));
+        document.querySelectorAll('#appPopover .app-popover-item').forEach(b => b.classList.toggle('active', b.dataset.product === state.product));
+        document.getElementById('sputnikProductPill').textContent = prod.short;
+        document.getElementById('sputnikInput').placeholder = prod.placeholder;
+      }
+
+      function renderWorkspace() {
+        chartInstances.length = 0;
+        const ws = document.getElementById('workspace');
+        if (state.product === 'watchman') renderWatchman(ws);
+        else if (state.product === 'zsm') renderZsm(ws);
+        else renderCapacity(ws);
+      }
+
+      /* ---------------- PRODUCT 1: ВОЧМАН ---------------- */
+      function renderWatchman(ws) {
+        const wm = state.wm;
+        ws.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Всего заявок</span>
+              <span class="kpi-value tnum">${wm.datasetLoaded ? '14 643' : '3 420'}</span>
+              <span class="kpi-sub">${wm.datasetLoaded ? 'ClickHouse · analytics.itsm_events' : 'Демо-журнал ITSM'}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Медиана цикла</span>
+              <span class="kpi-value tnum">14.8 ч</span>
+              <span class="kpi-sub">Порог SLA: 15.0 ч</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Возвраты на ИБ</span>
+              <span class="kpi-value tnum" style="color:var(--amber)">23.4%</span>
+              <span class="kpi-sub">Петля «Согласование ИБ → Скоринг»</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Нарушения SLA</span>
+              <span class="kpi-value tnum" style="color:var(--red)">11.2%</span>
+              <span class="kpi-sub">61% приходится на этап ИБ</span>
+            </div>
+          </div>
+
+          <!-- Карточка 1: Граф процесса (210px, без обрезки) -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>Граф процесса (Process Mining)</span>
+                ${wm.highlightIB ? '<span class="pill pill-red">Узкое место: Согласование ИБ</span>' : '<span class="pill pill-neutral">Кликните по узлу для привязки к Спутнику</span>'}
+              </div>
+              <button id="wmToggleIBBtn" class="btn ${wm.highlightIB ? 'btn-primary' : 'btn-soft'}">Подсветить ИБ</button>
+            </div>
+            <div class="card-body flush">
+              <div id="wmGraphStage" class="chart-stage" style="height:210px;">
+                <canvas id="wmGraphCanvas"></canvas>
+                <div id="wmGraphTip" class="chart-tooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Карточка 2: Динамика длительности (240px, без обрезки) -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>Динамика длительности и пропускной способности</span></div>
+              <div class="toolbar-group">
+                <div class="chart-legend" id="wmDynLegend">
+                  <button class="legend-item ${wm.legend.volume ? '' : 'muted'}" data-leg="volume"><span class="legend-dot" style="background:rgba(82,107,245,0.45)"></span>Объём заявок</button>
+                  <button class="legend-item ${wm.legend.median ? '' : 'muted'}" data-leg="median"><span class="legend-dot" style="background:var(--accent)"></span>Медиана цикла</button>
+                  <button class="legend-item ${wm.legend.sla ? '' : 'muted'}" data-leg="sla"><span class="legend-dot" style="background:var(--red)"></span>Порог SLA</button>
+                </div>
+                <button id="wmExpandDynBtn" class="btn btn-secondary"><svg width="13" height="13"><use href="#icon-expand"/></svg><span>Развернуть</span></button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div id="wmDynStage" class="chart-stage" style="height:240px;">
+                <canvas id="wmDynCanvas"></canvas>
+                <div id="wmDynTip" class="chart-tooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          ${wm.reportOpen ? `
+            <div class="card" style="border-color:var(--accent-border);">
+              <div class="card-header" style="background:var(--accent-soft);">
+                <div class="card-title"><span style="color:var(--accent)">Гибкий отчёт · Сформировано Спутником</span></div>
+                <button id="wmCloseRepBtn" class="btn btn-secondary">Скрыть отчёт</button>
+              </div>
+              <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                <div class="ai-card"><div class="ai-card-row"><span>Потенциал ускорения цикла</span><strong class="tnum" style="color:var(--green)">−38%</strong></div><span style="font-size:11px;color:var(--text-muted)">При авто-проверке типовых заявок ИБ</span></div>
+                <div class="ai-card"><div class="ai-card-row"><span>Проблемная группа</span><strong>ИБ-Контур 2</strong></div><span style="font-size:11px;color:var(--text-muted)">Средняя очередь: 19.6 ч</span></div>
+                <div class="ai-card"><div class="ai-card-row"><span>Прогноз SLA после правки</span><strong class="tnum" style="color:var(--green)">94.2%</strong></div><span style="font-size:11px;color:var(--text-muted)">Текущее значение: 88.8%</span></div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Карточка 3: Реестр заявок ITSM -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>Реестр заявок ITSM</span></div>
+              <div class="toolbar-group">
+                <label class="switch-label" id="wmHeatToggle">
+                  <span class="switch-track ${wm.heatmap ? 'on' : ''}"></span>
+                  <span>Тепловая карта</span>
+                </label>
+                <button id="wmCsvBtn" class="btn btn-secondary">Загрузить CSV в ClickHouse</button>
+                <button id="wmReportBtn" class="btn btn-soft">Гибкий отчёт</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Заявка</th><th>Текущий этап</th><th>Ответственный</th><th>Длительность</th><th>Возвраты</th><th>SLA</th></tr>
+                </thead>
+                <tbody>
+                  ${WM_CASES.map(c => `
+                    <tr class="${state.context.watchman === c.id ? 'selected' : ''}" data-wm-row="${c.id}">
+                      <td class="tnum mono" style="font-weight:600">${c.id}</td>
+                      <td>${c.stage}</td>
+                      <td>${c.owner}</td>
+                      <td class="tnum ${wm.heatmap ? 'hm-' + c.level : ''}">${c.duration.toFixed(1)} ч</td>
+                      <td class="tnum ${wm.heatmap && c.rework > 0 ? (c.rework > 1 ? 'hm-high' : 'hm-med') : ''}">${c.rework}</td>
+                      <td><span class="pill ${c.sla === 'Нарушен' ? 'pill-red' : (c.sla === 'Риск' ? 'pill-amber' : 'pill-green')}">${c.sla}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        registerChart(
+          document.getElementById('wmGraphStage'),
+          document.getElementById('wmGraphCanvas'),
+          document.getElementById('wmGraphTip'),
+          drawWatchmanGraph,
+          (mx, my, w, h) => {
+            const nodes = getWatchmanNodeLayout(w, h);
+            nodes.forEach(n => {
+              if (mx >= n.x && mx <= n.x + n.w && my >= n.y && my <= n.y + n.h) {
+                wm.selectedNode = n.id;
+                bindContext('watchman', `Этап: ${n.id}`);
+                redrawAllCharts();
+              }
+            });
+          }
+        );
+
+        registerChart(
+          document.getElementById('wmDynStage'),
+          document.getElementById('wmDynCanvas'),
+          document.getElementById('wmDynTip'),
+          drawWatchmanDynamics
+        );
+
+        document.getElementById('wmToggleIBBtn').onclick = () => { wm.highlightIB = !wm.highlightIB; renderWorkspace(); };
+        document.getElementById('wmExpandDynBtn').onclick = () => openFullscreen('Вочман · Динамика длительности и пропускной способности', drawWatchmanDynamics);
+        document.getElementById('wmHeatToggle').onclick = () => { wm.heatmap = !wm.heatmap; renderWorkspace(); };
+        document.getElementById('wmCsvBtn').onclick = () => runScenario('wm_csv');
+        document.getElementById('wmReportBtn').onclick = () => runScenario('wm_report');
+        const closeRep = document.getElementById('wmCloseRepBtn');
+        if (closeRep) closeRep.onclick = () => { wm.reportOpen = false; renderWorkspace(); };
+
+        document.querySelectorAll('#wmDynLegend [data-leg]').forEach(b => {
+          b.onclick = () => { wm.legend[b.dataset.leg] = !wm.legend[b.dataset.leg]; renderWorkspace(); };
+        });
+        ws.querySelectorAll('[data-wm-row]').forEach(tr => {
+          tr.onclick = () => { bindContext('watchman', tr.dataset.wmRow); renderWorkspace(); };
+        });
+      }
+
+      /* ---------------- PRODUCT 2: ЗСМ ---------------- */
+      function renderZsm(ws) {
+        const z = state.zsm;
+        const subtabsHtml = `
+          <div class="toolbar">
+            <div class="subtabs">
+              <button class="subtab-btn ${state.zsmTab === 'dashboard' ? 'active' : ''}" data-ztab="dashboard">Сводный дашборд</button>
+              <button class="subtab-btn ${state.zsmTab === 'events' ? 'active' : ''}" data-ztab="events">Панель событий <span class="pill pill-red tnum">${z.smartGrouping ? 3 : 7}</span></button>
+              <button class="subtab-btn ${state.zsmTab === 'graph' ? 'active' : ''}" data-ztab="graph">Граф КЕ (RCA)</button>
+              <button class="subtab-btn ${state.zsmTab === 'thresholds' ? 'active' : ''}" data-ztab="thresholds">Ассистент порогов</button>
+            </div>
+            <div class="toolbar-group">
+              <span class="pill ${z.smartGrouping ? 'pill-green' : 'pill-amber'} tnum">Шум алертов: ${z.smartGrouping ? '18%' : '44%'}</span>
+            </div>
+          </div>
+        `;
+
+        let bodyHtml = '';
+        if (state.zsmTab === 'dashboard') {
+          bodyHtml = `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <span>Телеметрия кластера платежей (P99 / P50, мс)</span>
+                  <span class="pill ${z.live ? 'pill-green' : 'pill-neutral'}">${z.live ? 'Live' : 'Пауза'}</span>
+                </div>
+                <div class="toolbar-group">
+                  <div class="chart-legend" id="zsmTelLegend">
+                    <button class="legend-item ${z.legend.p99 ? '' : 'muted'}" data-leg="p99"><span class="legend-dot" style="background:var(--accent)"></span>P99</button>
+                    <button class="legend-item ${z.legend.p50 ? '' : 'muted'}" data-leg="p50"><span class="legend-dot" style="background:var(--green)"></span>P50</button>
+                    <button class="legend-item ${z.legend.corridor ? '' : 'muted'}" data-leg="corridor"><span class="legend-dot" style="background:rgba(22,163,74,0.35)"></span>Коридор нормы</button>
+                  </div>
+                  <button id="zsmLiveBtn" class="btn btn-secondary">
+                    <svg width="13" height="13"><use href="${z.live ? '#icon-pause' : '#icon-play'}"/></svg>
+                    <span>${z.live ? 'Пауза' : 'Live'}</span>
+                  </button>
+                  <button id="zsmExpandTelBtn" class="btn btn-secondary"><svg width="13" height="13"><use href="#icon-expand"/></svg><span>Развернуть</span></button>
+                </div>
+              </div>
+              <div class="card-body flush">
+                <div id="zsmTelStage" class="chart-stage" style="height:240px;">
+                  <canvas id="zsmTelCanvas"></canvas>
+                  <div id="zsmTelTip" class="chart-tooltip"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (state.zsmTab === 'events') {
+          const rows = ZSM_EVENTS.filter(ev => !z.smartGrouping || ev.root);
+          bodyHtml = `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>Активные события мониторинга</span></div>
+                <label class="switch-label" id="zsmF5Toggle">
+                  <span class="switch-track ${z.smartGrouping ? 'on' : ''}"></span>
+                  <span>Умная группировка (F5) · Корневые</span>
+                </label>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Инцидент</th><th>Уровень</th><th>Объект КЕ</th><th>Метрика / Событие</th><th>Время</th><th>Статус</th></tr></thead>
+                  <tbody>
+                    ${rows.map(ev => {
+                      const ctx = `${ev.id} · ${ev.ke}`;
+                      return `
+                        <tr class="${state.context.zsm === ctx ? 'selected' : ''}" data-zsm-ev="${ctx}">
+                          <td class="mono tnum" style="font-weight:600">${ev.id}</td>
+                          <td><span class="pill ${ev.sev === 'crit' ? 'pill-red' : (ev.sev === 'warn' ? 'pill-amber' : 'pill-green')}">${ev.sev === 'crit' ? 'Critical' : (ev.sev === 'warn' ? 'Warning' : 'Норма')}</span></td>
+                          <td style="font-weight:500">${ev.ke}</td>
+                          <td>${ev.metric} ${z.smartGrouping && ev.children ? `<span class="pill pill-accent">+${ev.children} следствия</span>` : ''}</td>
+                          <td class="mono tnum" style="color:var(--text-muted)">${ev.time}</td>
+                          <td><span class="pill pill-neutral">${ev.status}</span></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (state.zsmTab === 'graph') {
+          bodyHtml = `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <span>4-уровневый Граф КЕ (RCA)</span>
+                  ${z.highlightRCA ? '<span class="pill pill-red">Первопричина: stpmol-pgc001 (БД)</span>' : '<span class="pill pill-neutral">Кликните по КЕ для привязки к Спутнику</span>'}
+                </div>
+                <button id="zsmRcaBtn" class="btn ${z.highlightRCA ? 'btn-primary' : 'btn-soft'}">${z.highlightRCA ? 'Сбросить RCA' : 'Подсветить цепочку RCA'}</button>
+              </div>
+              <div class="card-body flush">
+                <div id="zsmGraphStage" class="chart-stage" style="height:290px;">
+                  <canvas id="zsmGraphCanvas"></canvas>
+                  <div id="zsmGraphTip" class="chart-tooltip"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const hist = [92,98,104,112,138,154,172,160,142,135,148,184,212,244,230,192,168,150,144,176,188,158,128,110];
+          const critHits = hist.filter(v => v >= z.critMs).length;
+          const warnHits = hist.filter(v => v >= z.warnMs && v < z.critMs).length;
+          bodyHtml = `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <span>Ассистент порогов · История 24ч</span>
+                  <span class="pill pill-accent tnum">Инцидентов: ${critHits + warnHits} (${critHits} крит. / ${warnHits} пред.)</span>
+                </div>
+                <div class="toolbar-group">
+                  <div class="slider-inline">
+                    <span style="color:var(--amber);font-weight:600">Warning: <span class="tnum">${z.warnMs} мс</span></span>
+                    <input id="slZsmWarn" type="range" class="sfera-range" min="110" max="210" value="${z.warnMs}" />
+                  </div>
+                  <div class="slider-inline">
+                    <span style="color:var(--red);font-weight:600">Critical: <span class="tnum">${z.critMs} мс</span></span>
+                    <input id="slZsmCrit" type="range" class="sfera-range" min="170" max="260" value="${z.critMs}" />
+                  </div>
+                </div>
+              </div>
+              <div class="card-body flush">
+                <div id="zsmThStage" class="chart-stage" style="height:260px;">
+                  <canvas id="zsmThCanvas"></canvas>
+                  <div id="zsmThTip" class="chart-tooltip"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        ws.innerHTML = subtabsHtml + bodyHtml;
+
+        ws.querySelectorAll('[data-ztab]').forEach(b => {
+          b.onclick = () => { state.zsmTab = b.dataset.ztab; renderWorkspace(); };
+        });
+
+        if (state.zsmTab === 'dashboard') {
+          registerChart(document.getElementById('zsmTelStage'), document.getElementById('zsmTelCanvas'), document.getElementById('zsmTelTip'), drawZsmTelemetry);
+          document.getElementById('zsmLiveBtn').onclick = () => { z.live = !z.live; renderWorkspace(); };
+          document.getElementById('zsmExpandTelBtn').onclick = () => openFullscreen('ЗСМ · Телеметрия кластера платежей (P99 / P50, мс)', drawZsmTelemetry);
+          document.querySelectorAll('#zsmTelLegend [data-leg]').forEach(b => {
+            b.onclick = () => { z.legend[b.dataset.leg] = !z.legend[b.dataset.leg]; renderWorkspace(); };
+          });
+        } else if (state.zsmTab === 'events') {
+          document.getElementById('zsmF5Toggle').onclick = () => { z.smartGrouping = !z.smartGrouping; renderWorkspace(); };
+          ws.querySelectorAll('[data-zsm-ev]').forEach(tr => {
+            tr.onclick = () => { bindContext('zsm', tr.dataset.zsmEv); renderWorkspace(); };
+          });
+        } else if (state.zsmTab === 'graph') {
+          registerChart(
+            document.getElementById('zsmGraphStage'), document.getElementById('zsmGraphCanvas'), document.getElementById('zsmGraphTip'),
+            drawZsmCiGraph,
+            (mx, my, w, h) => {
+              ZSM_NODES.forEach(n => {
+                const nx = 114 + n.rx * (w - 134);
+                const ny = 32 + n.lvl * ((h - 64) / 3);
+                if (Math.abs(mx - nx) < 92 && Math.abs(my - ny) < 20) {
+                  z.selectedNode = n.id;
+                  bindContext('zsm', `КЕ: ${n.label}`);
+                  redrawAllCharts();
+                }
+              });
+            }
+          );
+          document.getElementById('zsmRcaBtn').onclick = () => { z.highlightRCA = !z.highlightRCA; renderWorkspace(); };
+        } else {
+          registerChart(document.getElementById('zsmThStage'), document.getElementById('zsmThCanvas'), document.getElementById('zsmThTip'), drawZsmThresholds);
+          document.getElementById('slZsmWarn').oninput = (e) => { z.warnMs = Number(e.target.value); if (z.warnMs >= z.critMs - 10) z.critMs = z.warnMs + 10; renderWorkspace(); };
+          document.getElementById('slZsmCrit').oninput = (e) => { z.critMs = Number(e.target.value); if (z.critMs <= z.warnMs + 10) z.warnMs = z.critMs - 10; renderWorkspace(); };
+        }
+      }
+
+      /* ---------------- PRODUCT 3: МОЩНОСТИ ---------------- */
+      function renderCapacity(ws) {
+        const cap = state.cap;
+        const svc = CAP_SERVICES.find(s => s.id === cap.serviceId) || CAP_SERVICES[0];
+        const adjDays = cap.rebalanced ? '90+ дн.' : `${Math.max(4, Math.round(svc.days - cap.stressPct * 0.25))} дн.`;
+        const adjDate = cap.rebalanced ? 'Апр 2027' : (cap.stressPct >= 40 ? '24 дек 2026' : svc.date);
+
+        ws.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Утилизация CPU</span>
+              <span class="kpi-value tnum">${svc.cpu}%</span>
+              <span class="kpi-sub tnum">RAM: ${svc.ram}% · ${svc.cluster}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Дата исчерпания</span>
+              <span class="kpi-value tnum" style="color:${cap.rebalanced ? 'var(--green)' : 'var(--red)'}">${adjDate}</span>
+              <span class="kpi-sub tnum">Через ${adjDays}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Запас до SLA</span>
+              <span class="kpi-value tnum">${cap.rebalanced ? '19%' : svc.slaReserve}</span>
+              <span class="kpi-sub">Порог: ${cap.rebalanced ? '98% (+32 vCPU)' : '85%'}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Экономия CAPEX</span>
+              <span class="kpi-value tnum" style="color:var(--green)">${cap.rebalanced ? '45 млн ₽' : '0 ₽'}</span>
+              <span class="kpi-sub">${cap.rebalanced ? 'Ребалансировка активна' : 'Без закупки железа'}</span>
+            </div>
+          </div>
+
+          <!-- Прогноз и симулятор «Что если» (250px) -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>Прогноз и симулятор «Что если»</span>
+                <select id="capSvcSelect" class="input-control" style="font-weight:600;">
+                  ${CAP_SERVICES.map(s => `<option value="${s.id}" ${s.id === svc.id ? 'selected' : ''}>${s.name} (${s.code})</option>`).join('')}
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <div class="slider-inline">
+                  <span style="color:var(--amber);font-weight:600">Стресс: <span class="tnum">+${cap.stressPct}%</span></span>
+                  <input id="slCapStress" type="range" class="sfera-range" min="0" max="60" step="5" value="${cap.stressPct}" />
+                </div>
+                <button id="capRebalBtn" class="btn ${cap.rebalanced ? 'btn-active-green' : 'btn-soft'}">Ребалансировка +32 vCPU (≈ 45 млн ₽)</button>
+                <button id="capExpandBtn" class="btn btn-secondary"><svg width="13" height="13"><use href="#icon-expand"/></svg><span>Развернуть</span></button>
+              </div>
+            </div>
+            <div style="padding:8px 16px 0;display:flex;justify-content:flex-end;">
+              <div class="chart-legend" id="capLegend">
+                <button class="legend-item ${cap.legend.fact ? '' : 'muted'}" data-leg="fact"><span class="legend-dot" style="background:var(--blue)"></span>Факт</button>
+                <button class="legend-item ${cap.legend.base ? '' : 'muted'}" data-leg="base"><span class="legend-dot" style="background:var(--accent)"></span>Автопрогноз</button>
+                <button class="legend-item ${cap.legend.stress ? '' : 'muted'}" data-leg="stress"><span class="legend-dot" style="background:var(--amber)"></span>Стресс-тест</button>
+                <button class="legend-item ${cap.legend.corridor ? '' : 'muted'}" data-leg="corridor"><span class="legend-dot" style="background:rgba(82,107,245,0.35)"></span>Коридор доверия</button>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div id="capStage" class="chart-stage" style="height:250px;">
+                <canvas id="capCanvas"></canvas>
+                <div id="capTip" class="chart-tooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Таблица «Распределение запаса по кластерам» со спарклайнами (1.2px, 100% ширины ячейки) -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Распределение запаса по кластерам</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Кластер</th><th>Бизнес-сервис</th><th>CPU / RAM</th><th>Тренд (14 дн.)</th><th>Свободно</th><th>Статус</th></tr></thead>
+                <tbody>
+                  ${CAP_CLUSTERS.map(cl => {
+                    const col = cl.status === 'crit' ? 'var(--red)' : (cl.status === 'warn' ? 'var(--amber)' : 'var(--green)');
+                    const pts = cl.spark.map((v, i) => `${(i / (cl.spark.length - 1)) * 100},${20 - (v / 100) * 18}`).join(' ');
+                    return `
+                      <tr class="${state.context.capacity === cl.name ? 'selected' : ''}" data-cap-cl="${cl.name}">
+                        <td style="font-weight:600">${cl.name}</td>
+                        <td>${cl.svc}</td>
+                        <td class="tnum">${cl.cpu}% / ${cl.ram}%</td>
+                        <td class="spark-cell">
+                          <svg class="spark-svg" viewBox="0 0 100 22" preserveAspectRatio="none">
+                            <polyline fill="none" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${pts}" />
+                          </svg>
+                        </td>
+                        <td class="tnum mono">${cl.free}</td>
+                        <td><span class="pill ${cl.status === 'crit' ? 'pill-red' : (cl.status === 'warn' ? 'pill-amber' : 'pill-green')}">${cl.status === 'crit' ? 'Риск' : (cl.status === 'warn' ? 'Внимание' : 'Норма')}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        registerChart(document.getElementById('capStage'), document.getElementById('capCanvas'), document.getElementById('capTip'), drawCapacityForecast);
+
+        document.getElementById('capSvcSelect').onchange = (e) => {
+          cap.serviceId = e.target.value;
+          const s = CAP_SERVICES.find(x => x.id === cap.serviceId);
+          if (s) bindContext('capacity', s.name);
+          renderWorkspace();
+        };
+        document.getElementById('slCapStress').oninput = (e) => { cap.stressPct = Number(e.target.value); renderWorkspace(); };
+        document.getElementById('capRebalBtn').onclick = () => {
+          cap.rebalanced = !cap.rebalanced;
+          showToast(cap.rebalanced ? 'Ребалансировка +32 vCPU применена · экономия ≈ 45 млн ₽' : 'Ребалансировка сброшена');
+          renderWorkspace();
+        };
+        document.getElementById('capExpandBtn').onclick = () => openFullscreen(`Сфера.Мощности · Прогноз и «Что если» (${svc.name})`, drawCapacityForecast);
+        document.querySelectorAll('#capLegend [data-leg]').forEach(b => {
+          b.onclick = () => { cap.legend[b.dataset.leg] = !cap.legend[b.dataset.leg]; renderWorkspace(); };
+        });
+        ws.querySelectorAll('[data-cap-cl]').forEach(tr => {
+          tr.onclick = () => { bindContext('capacity', tr.dataset.capCl); renderWorkspace(); };
+        });
+      }
+
+      /* ======================================================================
+         SPUTNIK AI ASSISTANT
+         ====================================================================== */
+      function renderSputnikContext() {
+        const ctx = state.context[state.product];
+        document.getElementById('headerCtxDot').classList.toggle('visible', Boolean(ctx));
+        const wrap = document.getElementById('sputnikContextWrap');
+        if (!ctx) { wrap.innerHTML = ''; return; }
+        wrap.innerHTML = `
+          <div class="context-chip">
+            <span>Выбрано: ${ctx}</span>
+            <button id="clearCtxBtn" style="color:var(--accent);display:inline-flex;"><svg width="12" height="12"><use href="#icon-close"/></svg></button>
+          </div>
+        `;
+        document.getElementById('clearCtxBtn').onclick = () => {
+          state.context[state.product] = null;
+          renderSputnikContext();
+          renderWorkspace();
+        };
+      }
+
+      function renderSputnikChat() {
+        const c = document.getElementById('sputnikMessages');
+        const prod = PRODUCTS[state.product];
+        const msgs = state.chats[state.product];
+
+        if (msgs.length === 0) {
+          c.innerHTML = `
+            <div class="welcome-box">
+              <h3>Спутник · ${prod.name}</h3>
+              <p>${prod.welcome}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.04em;">Быстрые сценарии</span>
+              ${prod.scenarios.map(s => `
+                <button class="scenario-chip" data-sc="${s.id}">
+                  <span>${s.label}</span>
+                  <svg width="14" height="14" style="color:var(--text-muted)"><use href="#icon-arrow-right"/></svg>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          c.querySelectorAll('[data-sc]').forEach(b => { b.onclick = () => runScenario(b.dataset.sc); });
+        } else {
+          c.innerHTML = msgs.map(m => {
+            if (m.role === 'user') {
+              return `<div class="msg-user">${m.ctx ? `<div class="msg-user-ctx">Выбрано: ${m.ctx}</div><br/>` : ''}${m.text}</div>`;
+            }
+            return `
+              <div class="msg-ai">
+                ${m.steps ? m.steps.map(st => `<div class="tool-step mono"><svg width="12" height="12"><use href="#icon-check"/></svg><span>${st}</span></div>`).join('') : ''}
+                <div class="ai-text">${m.text}</div>
+                ${m.code ? `<div class="ai-code mono">${m.code}</div>` : ''}
+                ${m.action ? `<div><button class="btn btn-primary" data-act="${m.action.id}">${m.action.label}</button></div>` : ''}
+              </div>
+            `;
+          }).join('');
+          c.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => executeAction(b.dataset.act); });
+          c.scrollTop = c.scrollHeight;
+        }
+      }
+
+      const SCENARIOS = {
+        wm_bottleneck: {
+          u: 'Подсветить узкое место «Согласование ИБ»',
+          steps: ['Bottleneck Engine → Согласование ИБ'],
+          t: 'Этап «Согласование ИБ» занимает в среднем 18.4 ч, формирует 61% нарушений SLA и петлю возврата 23.4% на «Скоринг».',
+          action: { id: 'act_wm_ib', label: 'Подсветить ИБ на графе' }
+        },
+        wm_heatmap: {
+          u: 'Включить тепловую карту в реестре',
+          steps: ['Heatmap Engine → Расчёт квантилей'],
+          t: 'Тепловая карта окрасит ячейки длительности и возвратов в мягкие тональные оттенки по уровню риска.',
+          action: { id: 'act_wm_heat', label: 'Включить тепловую карту' }
+        },
+        wm_csv: {
+          u: 'Загрузить CSV в ClickHouse',
+          steps: ['MCP: pm_connect', 'ClickHouse → analytics.itsm_events'],
+          t: 'Загружено 14 643 заявок. Данные синхронизированы с графом процесса и графиком динамики.',
+          action: { id: 'act_wm_csv', label: 'Применить датасет (14 643)' }
+        },
+        wm_report: {
+          u: 'Сформировать Гибкий отчёт',
+          steps: ['SQL Aggregator → 3 вывода и прогноз SLA'],
+          t: 'Гибкий отчёт собран. Автоматизация типовых проверок ИБ ускорит цикл на 38% и поднимет SLA до 94.2%.',
+          action: { id: 'act_wm_rep', label: 'Открыть Гибкий отчёт' }
+        },
+        zsm_rca: {
+          u: 'Подсветить цепочку RCA на Графе КЕ',
+          steps: ['Topology RCA → stpmol-pgc001 (БД)'],
+          t: 'Первопричина каскада — исчерпание пула соединений stpmol-pgc001 (98%). Затронуто 6 узлов.',
+          action: { id: 'act_zsm_rca', label: 'Открыть Граф КЕ и подсветить RCA' }
+        },
+        zsm_f5: {
+          u: 'Включить умную группировку (F5)',
+          steps: ['Alert Deduplicator → Свёртка 4 следствий'],
+          t: 'Умная группировка свернёт 4 дочерних инцидента под INC-88412 и снизит шум с 44% до 18%.',
+          action: { id: 'act_zsm_f5', label: 'Включить группировку (44% → 18%)' }
+        },
+        zsm_thresholds: {
+          u: 'Применить автоподбор порогов',
+          steps: ['Baseline ML → Калибровка 24ч'],
+          t: 'Оптимальные пороги для stpmol-pgc001: Warning 180 мс, Critical 235 мс.',
+          action: { id: 'act_zsm_th', label: 'Открыть Ассистент и применить' }
+        },
+        zsm_runbook: {
+          u: 'Открыть регламент дежурного СЦ',
+          steps: ['KB Runbook → PostgreSQL / PgBouncer'],
+          t: '1) Проверить idle in transaction. 2) Выполнить мягкий перезапуск пула PgBouncer. 3) Убедиться в снижении P99 ниже 165 мс.',
+          code: 'pgbouncer -u postgres -c "RELOAD; RECONNECT;"'
+        },
+        cap_sbp: {
+          u: 'Перейти к «Платёжному шлюзу СБП»',
+          steps: ['Capacity Registry → ППС-04'],
+          t: 'Платёжный шлюз СБП — главный риск: при текущем тренде порог 85% будет пройден через 18 дней.',
+          action: { id: 'act_cap_sbp', label: 'Выбрать Платёжный шлюз СБП' }
+        },
+        cap_stress: {
+          u: 'Запустить стресс-тест +45%',
+          steps: ['What-If Engine → +45% нагрузки'],
+          t: 'При пике +45% дефицит наступит 24 дек 2026. Отображаю тонкую янтарную кривую стресс-теста.',
+          action: { id: 'act_cap_stress', label: 'Применить стресс +45%' }
+        },
+        cap_rebalance: {
+          u: 'Применить ребалансировку +32 vCPU',
+          steps: ['Cluster Optimizer → Перенос из Billing-B'],
+          t: 'Перенос 32 vCPU поднимает ёмкость до 98%, отодвигает исчерпание на 90+ дней и экономит ≈ 45 млн ₽.',
+          action: { id: 'act_cap_rebal', label: 'Применить +32 vCPU (≈ 45 млн ₽)' }
+        },
+        cap_expand: {
+          u: 'Развернуть график прогноза',
+          steps: ['UI Controller → Fullscreen Chart'],
+          t: 'Открываю график прогноза и симулятора «Что если» в полноэкранном режиме.',
+          action: { id: 'act_cap_fs', label: 'Развернуть график' }
+        }
+      };
+
+      function runScenario(id) {
+        const sc = SCENARIOS[id];
+        if (!sc) return;
+        const p = state.product;
+        if (!state.sputnikOpen) { state.sputnikOpen = true; syncSputnikVisibility(); }
+        state.chats[p].push({ role: 'user', text: sc.u, ctx: state.context[p] });
+        renderSputnikChat();
+        setTimeout(() => {
+          state.chats[p].push({ role: 'ai', steps: sc.steps, text: sc.t, code: sc.code, action: sc.action });
+          renderSputnikChat();
+        }, 200);
+      }
+
+      function executeAction(act) {
+        if (act === 'act_wm_csv') { state.wm.datasetLoaded = true; showToast('Загружено 14 643 заявок в ClickHouse'); }
+        if (act === 'act_wm_heat') { state.wm.heatmap = true; showToast('Тепловая карта включена'); }
+        if (act === 'act_wm_ib') { state.wm.highlightIB = true; showToast('Узкое место «Согласование ИБ» подсвечено'); }
+        if (act === 'act_wm_rep') { state.wm.reportOpen = true; showToast('Гибкий отчёт сформирован'); }
+
+        if (act === 'act_zsm_rca') { state.zsmTab = 'graph'; state.zsm.highlightRCA = true; showToast('Цепочка RCA подсвечена на Графе КЕ'); }
+        if (act === 'act_zsm_f5') { state.zsmTab = 'events'; state.zsm.smartGrouping = true; showToast('Умная группировка (F5) включена · шум 18%'); }
+        if (act === 'act_zsm_th') { state.zsmTab = 'thresholds'; state.zsm.warnMs = 180; state.zsm.critMs = 235; showToast('Пороги откалиброваны (180 / 235 мс)'); }
+
+        if (act === 'act_cap_sbp') { state.cap.serviceId = 'sbp'; showToast('Выбран «Платёжный шлюз СБП»'); }
+        if (act === 'act_cap_stress') { state.cap.stressPct = 45; showToast('Стресс-тест +45% применён на графике'); }
+        if (act === 'act_cap_rebal') { state.cap.rebalanced = true; showToast('Ребалансировка +32 vCPU применена (≈ 45 млн ₽)'); }
+        if (act === 'act_cap_fs') { openFullscreen('Сфера.Мощности · Прогноз и «Что если»', drawCapacityForecast); return; }
+
+        renderWorkspace();
+      }
+
+      function handleSend() {
+        const inp = document.getElementById('sputnikInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const p = state.product;
+        const ctx = state.context[p];
+        state.chats[p].push({ role: 'user', text: txt, ctx });
+        inp.value = '';
+        renderSputnikChat();
+        setTimeout(() => {
+          const reply = ctx
+            ? `Проанализировал «${ctx}» в продукте «${PRODUCTS[p].name}». Вы можете применить быстрый сценарий ниже или развернуть график на весь экран.`
+            : `Запрос по «${PRODUCTS[p].name}» обработан. Кликните по любому узлу графа или строке таблицы, чтобы привязать точный контекст.`;
+          state.chats[p].push({ role: 'ai', steps: [`Context API → ${PRODUCTS[p].short}`], text: reply });
+          renderSputnikChat();
+        }, 220);
+      }
+
+      /* ======================================================================
+         INIT & GLOBAL CONTROLS
+         ====================================================================== */
+      function switchProduct(id) {
+        if (!PRODUCTS[id]) return;
+        state.product = id;
+        state.appMenuOpen = false;
+        document.getElementById('appPopover').classList.remove('open');
+        renderHeader();
+        renderWorkspace();
+        renderSputnikContext();
+        renderSputnikChat();
+      }
+
+      function init() {
+        resizeObserver = new ResizeObserver(() => redrawAllCharts());
+
+        const appBtn = document.getElementById('appSwitcherBtn');
+        const pop = document.getElementById('appPopover');
+        appBtn.onclick = (e) => { e.stopPropagation(); state.appMenuOpen = !state.appMenuOpen; pop.classList.toggle('open', state.appMenuOpen); };
+        document.addEventListener('click', (e) => { if (state.appMenuOpen && !pop.contains(e.target) && e.target !== appBtn) { state.appMenuOpen = false; pop.classList.remove('open'); } });
+
+        document.querySelectorAll('[data-product]').forEach(b => { b.onclick = () => switchProduct(b.dataset.product); });
+
+        document.getElementById('themeToggleBtn').onclick = () => {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', state.theme);
+          document.getElementById('themeIconSvg').innerHTML = `<use href="${state.theme === 'dark' ? '#icon-sun' : '#icon-moon'}"/>`;
+          redrawAllCharts();
+        };
+
+        document.getElementById('sputnikToggleBtn').onclick = () => { state.sputnikOpen = !state.sputnikOpen; syncSputnikVisibility(); };
+        document.getElementById('sputnikCloseBtn').onclick = () => { state.sputnikOpen = false; syncSputnikVisibility(); };
+        document.getElementById('sputnikNewChatBtn').onclick = () => { state.chats[state.product] = []; renderSputnikChat(); showToast('Диалог очищен'); };
+        document.getElementById('sputnikSendBtn').onclick = handleSend;
+        document.getElementById('sputnikInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+        document.getElementById('fsCloseBtn').onclick = closeFullscreen;
+        document.getElementById('fsOverlay').onclick = (e) => { if (e.target.id === 'fsOverlay') closeFullscreen(); };
+
+        document.addEventListener('keydown', (e) => {
+          const tag = document.activeElement.tagName;
+          const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+          if (e.key === 'Escape') {
+            closeFullscreen();
+            state.appMenuOpen = false;
+            pop.classList.remove('open');
+          }
+          if (!typing && (e.key === 'i' || e.key === 'I' || e.key === 'ш' || e.key === 'Ш')) {
+            e.preventDefault();
+            state.sputnikOpen = !state.sputnikOpen;
+            syncSputnikVisibility();
+          }
+        });
+
+        // Animation loop for ZSM live telemetry & RCA graph only (Watchman graph is static)
+        let lastTick = 0;
+        function tick(ts) {
+          animTime = ts * 0.001;
+          if (state.product === 'zsm' && state.zsm.live && ts - lastTick > 1600) {
+            lastTick = ts;
+            const last = state.zsm.telemetry[state.zsm.telemetry.length - 1];
+            const nextMin = (parseInt(last.t.split(':')[1], 10) + 1) % 60;
+            const p99 = Math.max(95, Math.min(255, Math.round(128 + (Math.random() - 0.45) * 44)));
+            state.zsm.telemetry.shift();
+            state.zsm.telemetry.push({ t: `14:${String(nextMin).padStart(2, '0')}`, p99, p50: Math.round(p99 * 0.48), event: null });
+          }
+          if (state.product === 'zsm' && (state.zsmTab === 'dashboard' || state.zsmTab === 'graph')) {
+            redrawAllCharts();
+          }
+          requestAnimationFrame(tick);
+        }
+
+        renderHeader();
+        renderWorkspace();
+        renderSputnikContext();
+        renderSputnikChat();
+        syncSputnikVisibility();
+        requestAnimationFrame(tick);
+      }
+
+      window.onload = init;
+    })();
+  </script>
+</body>
+</html>

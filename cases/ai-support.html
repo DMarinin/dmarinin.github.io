@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/ai-support.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      --hairline: rgba(255, 255, 255, 0.085);
+      --card-bg: rgba(255, 255, 255, 0.025);
+      --card-border: rgba(255, 255, 255, 0.085);
+    }
+
+    html {
+      background-color: #07080B;
+      color: #F5F7FA;
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      background-color: #07080B;
+      color: #F5F7FA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-title {
+      text-wrap: balance;
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .card-surface {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    .header-blur-feather {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      pointer-events: none;
+      z-index: 29;
+      background: linear-gradient(to bottom, rgba(7, 8, 11, 0.72), rgba(7, 8, 11, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+    }
+
+    .hero-illustration-mask {
+      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, black 46%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, black 46%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+    }
+
+    .tab-pill {
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .tab-pill.active {
+      background-color: rgba(138, 180, 248, 0.14);
+      border-color: rgba(138, 180, 248, 0.35);
+      color: #F5F7FA;
+    }
+
+    .filter-pill {
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .filter-pill.active {
+      background-color: #F5F7FA;
+      border-color: #F5F7FA;
+      color: #07080B;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин" />
+  <meta property="og:description" content="ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин" />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин" />
+  <meta name="twitter:description" content="ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин" />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-ai-support.css" />
+</head>
+<body class="min-h-screen selection:bg-ice/25 selection:text-snow">
+
+  <!-- ===================================================================== -->
+  <!-- 1. ШАПКА                                                              -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-30 h-16 bg-obsidian/95 hairline-b">
+    <div class="max-w-7xl mx-auto h-full px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <!-- Слева: возврат + хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../index.html#cases" class="inline-flex items-center justify-center gap-2 h-8 pl-3 pr-3.5 rounded-full border border-snow/[0.12] bg-snow/[0.03] hover:bg-snow/[0.08] hover:border-snow/25 text-[12px] font-mono tracking-[0.1em] text-snow/90 leading-none transition-colors shrink-0">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+            <path d="M12.5 8H3.5M7 4.5 3.5 8 7 11.5"/>
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <span class="hidden sm:inline-flex items-center gap-2 text-xs text-muted truncate">
+          <span class="text-snow/25">/</span>
+          <span class="truncate">Т1 · ИИ для поддержки</span>
+        </span>
+      </div>
+
+      <!-- Центр: якоря разделов -->
+      <nav class="hidden lg:flex items-center justify-center gap-6 text-xs text-muted" aria-label="Разделы кейса">
+        <a href="#context" class="hover:text-snow transition-colors">Контекст</a>
+        <a href="#leadership" class="hover:text-snow transition-colors">Роль лида</a>
+        <a href="#findings" class="hover:text-snow transition-colors">Находки</a>
+        <a href="#modules" class="hover:text-snow transition-colors">Модули</a>
+        <a href="#flow" class="hover:text-snow transition-colors">Сценарий</a>
+        <a href="#metrics" class="hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Справа: переход в прототип -->
+      <div class="flex items-center justify-end">
+        <a href="./ai-support-demo.html" class="inline-flex items-center justify-center gap-1.5 h-8 pl-3.5 pr-3 rounded-full border border-ice/45 bg-ice/[0.12] hover:bg-ice/[0.2] text-xs font-medium text-snow leading-none transition-colors shrink-0">
+          <span>Прототип</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-snow">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="header-blur-feather" aria-hidden="true"></div>
+
+  <main class="pt-28 pb-24">
+
+    <!-- =================================================================== -->
+    <!-- 2. ПЕРВЫЙ ЭКРАН                                                     -->
+    <!-- =================================================================== -->
+    <section class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Левая колонка -->
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-5">
+            Т1 · Сфера <span class="text-snow/25 mx-1.5">/</span> Лид-дизайнер <span class="text-snow/25 mx-1.5">/</span> Разработка с нуля <span class="text-snow/25 mx-1.5">/</span> 2024–2026
+          </div>
+
+          <h1 class="font-display font-medium text-3xl sm:text-5xl text-snow tracking-[-0.025em] leading-[1.08] balance-title mb-6">
+            ИИ для поддержки: консоль управления моделями с нуля
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mb-8">
+            В роли лид-дизайнера спроектировал с нуля и довёл до прототипа единую консоль для 6 модулей машинного обучения и поиска по базе знаний в системах «Сфера.Инциденты» и «Сфера.Обращения». Объединил контроль дрейфа тематик, Ассистент порога, 7-этапное дообучение, хранилище весов и поэтапный выпуск версий.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="./ai-support-demo.html" class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full bg-snow text-obsidian hover:bg-snow/90 text-sm font-medium leading-none transition-colors">
+              <span>Открыть прототип</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/>
+              </svg>
+            </a>
+            <a href="#modules" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full border border-snow/15 bg-snow/[0.03] hover:bg-snow/[0.08] text-sm font-medium text-snow leading-none transition-colors">
+              <span>Ключевые модули</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: бесшовная обложка с векторным резервом -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="relative w-full max-w-[500px] aspect-[16/11] hero-illustration-mask flex items-center justify-center">
+            <img
+              src="../assets/img/t1-ai-support-cover.webp"
+              alt="Схема платформы ИИ для поддержки: кривая точности и полноты, 7-этапный конвейер и поэтапный запуск"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; document.getElementById('heroSvgFallback').classList.remove('hidden');"
+            />
+            <!-- Статичная векторная схема (резервный вариант) -->
+            <svg id="heroSvgFallback" class="hidden w-full h-full" viewBox="0 0 500 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="250" cy="170" r="136" stroke="rgba(82, 107, 245,0.14)" stroke-width="1" stroke-dasharray="4 6"/>
+              <circle cx="250" cy="170" r="96" stroke="rgba(138,180,248,0.12)" stroke-width="1"/>
+
+              <g opacity="0.9">
+                <rect x="26" y="72" width="52" height="22" rx="6" fill="rgba(82, 107, 245,0.22)" stroke="#7A92FA" stroke-width="1.2"/>
+                <circle cx="38" cy="83" r="3" fill="#22C55E"/>
+                <rect x="46" y="81" width="22" height="4" rx="2" fill="rgba(245,247,250,0.55)"/>
+
+                <rect x="18" y="116" width="56" height="22" rx="6" fill="rgba(59,130,246,0.16)" stroke="#3B82F6" stroke-width="1.2"/>
+                <circle cx="30" cy="127" r="3" fill="#F59E0B"/>
+                <rect x="38" y="125" width="26" height="4" rx="2" fill="rgba(245,247,250,0.48)"/>
+
+                <rect x="26" y="160" width="52" height="22" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <circle cx="38" cy="171" r="3" fill="#22C55E"/>
+                <rect x="46" y="169" width="22" height="4" rx="2" fill="rgba(245,247,250,0.4)"/>
+
+                <rect x="22" y="204" width="54" height="22" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <circle cx="34" cy="215" r="3" fill="#EF4444"/>
+                <rect x="42" y="213" width="24" height="4" rx="2" fill="rgba(245,247,250,0.4)"/>
+
+                <rect x="30" y="248" width="48" height="22" rx="6" fill="rgba(13,148,136,0.16)" stroke="#14B8A6" stroke-width="1.2"/>
+                <circle cx="42" cy="259" r="3" fill="#22C55E"/>
+                <rect x="50" y="257" width="18" height="4" rx="2" fill="rgba(245,247,250,0.45)"/>
+              </g>
+
+              <path d="M78 83 C112 83, 110 132, 146 132" stroke="rgba(122,99,255,0.45)" stroke-width="1.3"/>
+              <path d="M74 127 C108 127, 112 148, 146 148" stroke="rgba(59,130,246,0.45)" stroke-width="1.3"/>
+              <path d="M78 171 L146 171" stroke="rgba(245,247,250,0.22)" stroke-width="1.2"/>
+              <path d="M76 215 C110 215, 112 192, 146 192" stroke="rgba(239,68,68,0.35)" stroke-width="1.2"/>
+              <path d="M78 259 C112 259, 112 210, 146 210" stroke="rgba(20,184,166,0.4)" stroke-width="1.2"/>
+
+              <rect x="146" y="76" width="214" height="148" rx="14" fill="rgba(18,22,32,0.92)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+              <rect x="268" y="96" width="32" height="106" rx="4" fill="rgba(34,197,94,0.12)"/>
+              <line x1="164" y1="122" x2="342" y2="122" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
+              <line x1="164" y1="162" x2="342" y2="162" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
+              <line x1="164" y1="202" x2="342" y2="202" stroke="rgba(255,255,255,0.12)"/>
+              <path d="M164 176 Q234 128, 342 104" stroke="#22C55E" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M164 104 Q256 122, 342 184" stroke="#7A92FA" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="284" y1="94" x2="284" y2="204" stroke="#F5F7FA" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <circle cx="284" cy="117" r="5" fill="#22C55E" stroke="#07080B" stroke-width="2"/>
+              <circle cx="284" cy="144" r="5" fill="#7A92FA" stroke="#07080B" stroke-width="2"/>
+
+              <g transform="translate(146, 244)">
+                <line x1="10" y1="12" x2="204" y2="12" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+                <line x1="10" y1="12" x2="140" y2="12" stroke="#7A92FA" stroke-width="2.2"/>
+                <circle cx="10" cy="12" r="5.5" fill="#7A92FA"/>
+                <circle cx="42" cy="12" r="5.5" fill="#7A92FA"/>
+                <circle cx="74" cy="12" r="5.5" fill="#7A92FA"/>
+                <circle cx="106" cy="12" r="5.5" fill="#7A92FA"/>
+                <circle cx="138" cy="12" r="6.5" fill="#22C55E" stroke="rgba(34,197,94,0.35)" stroke-width="4"/>
+                <circle cx="170" cy="12" r="5" fill="#0E1016" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                <circle cx="204" cy="12" r="5" fill="#0E1016" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+              </g>
+
+              <path d="M360 132 C392 132, 392 104, 422 104" stroke="#22C55E" stroke-width="1.8"/>
+              <path d="M360 156 C392 156, 392 186, 422 186" stroke="#7A92FA" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <path d="M360 198 C392 198, 392 246, 422 246" stroke="#F59E0B" stroke-width="1.4"/>
+
+              <rect x="422" y="88" width="58" height="32" rx="8" fill="rgba(34,197,94,0.16)" stroke="#22C55E" stroke-width="1.2"/>
+              <rect x="432" y="102" width="38" height="4" rx="2" fill="#22C55E"/>
+
+              <rect x="422" y="170" width="58" height="32" rx="8" fill="rgba(122,99,255,0.18)" stroke="#7A92FA" stroke-width="1.2"/>
+              <rect x="432" y="184" width="24" height="4" rx="2" fill="#8AB4F8"/>
+
+              <rect x="422" y="232" width="58" height="28" rx="8" fill="rgba(245,158,11,0.15)" stroke="#F59E0B" stroke-width="1.2"/>
+              <circle cx="436" cy="246" r="3.5" fill="#F59E0B"/>
+              <rect x="445" y="244" width="24" height="4" rx="2" fill="rgba(245,247,250,0.6)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики -->
+      <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.085] hairline-t hairline-b">
+        <div class="py-6 sm:pr-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-ice tnum tracking-tight">6 модулей</div>
+          <div class="text-xs text-muted mt-1.5 leading-snug">модели ИИ и умный поиск в едином стандарте консоли без разрыва между обучением и работой</div>
+        </div>
+        <div class="py-6 sm:px-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum tracking-tight">184 200</div>
+          <div class="text-xs text-muted mt-1.5 leading-snug">вызовов сервисов ИИ в сутки со средней точностью 0,93</div>
+        </div>
+        <div class="py-6 sm:px-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum tracking-tight">81 / 100</div>
+          <div class="text-xs text-muted mt-1.5 leading-snug">пилотный индекс удобства (SUS) по 3 ролям при отраслевой норме 68</div>
+        </div>
+        <div class="py-6 sm:pl-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum tracking-tight">1 действие</div>
+          <div class="text-xs text-muted mt-1.5 leading-snug">от сигнала дрейфа тематик до запуска дообучения и отката версии</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> модерируемые сессии на интерактивном прототипе, n = 9 (3 роли), 5 сценариев S1–S5; SUS и SEQ — пилотные оценки, не продакшн-замер. Артефакты: прототип, матрица прав, реестр из 6 требований.
+      </p>
+        </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. КОНТЕКСТ И ЗАДАЧА (#context)                                     -->
+    <!-- =================================================================== -->
+    <section id="context" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Контекст и задача</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Модели, обучение и веса жили в трёх разных системах</h2>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            В экосистеме «Сфера.Инциденты» и «Сфера.Обращения» уже работали разрозненные сервисы подбора стандартных решений, группировки инцидентов и умного поиска по базе знаний. Команды развивали модели независимо: контроль качества, запуск переобучения, работа с файлами моделей и выпуск версий выполнялись вручную через скрипты, журналы и заявки.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 открытые колонки системных задач -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">01</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Разрыв между моделью и обучением</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Состояние рабочей среды, конвейеры обучения и файлы весов в хранилище жили в разных системах — чтобы понять причину просадки точности, приходилось собирать контекст из трёх мест.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">02</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Настройка порогов без истории метрики</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Порог уверенности и число выдаваемых подсказок менялись наугад: администратор не видел до сохранения, как сдвиг порога повлияет на охват автоподсказок и долю ложных срабатываний.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">03</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Риск вывода версии в эксплуатацию</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Переключение версии модели сразу на 100% потока без предварительного сравнения метрик, теневой проверки и быстрого отката грозило деградацией подсказок для тысяч дежурных.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">04</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Запоздалая реакция на дрейф тематик</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Новые типы обращений (криптопрофайлы, шлюз АБС) незаметно снижали качество подсказок, а ручной сбор расхождений для дообучения занимал недели.
+          </p>
+        </div>
+      </div>
+
+      <!-- Единая карточка информационной архитектуры -->
+      <div class="card-surface p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-[0.08em] text-muted">Архитектурный стандарт с нуля</div>
+            <h3 class="font-display font-medium text-lg text-snow mt-1">Три связанные зоны эксплуатации и выдвижные панели</h3>
+          </div>
+          <span class="font-mono text-xs text-ice">Модули ↔ Управление ↔ Администрирование</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.085]">
+          <div class="pb-5 md:pb-0 md:pr-6">
+            <div class="font-mono text-xs text-ice mb-2">МОДУЛИ</div>
+            <div class="text-sm font-medium text-snow mb-1.5">Реестр 6 модулей ИИ и единая карточка</div>
+            <p class="text-xs text-muted leading-relaxed">
+              Единый 4-вкладочный состав для всех моделей и умного поиска: «Сведения», «Контроль качества», «Версии модели» и «Обучение и история». Прямые переходы к обучению и файлам из шапки.
+            </p>
+          </div>
+          <div class="py-5 md:py-0 md:px-6">
+            <div class="font-mono text-xs text-ice mb-2">УПРАВЛЕНИЕ</div>
+            <div class="text-sm font-medium text-snow mb-1.5">9 процессов, 7-этапная шкала, расписание</div>
+            <p class="text-xs text-muted leading-relaxed">
+              Двухколоночный список процессов обучения и загрузки данных, наглядная индикация 7 стадий конвейера, выгрузка журналов и выборки, регламентное расписание и история задач.
+            </p>
+          </div>
+          <div class="pt-5 md:pt-0 md:pl-6">
+            <div class="font-mono text-xs text-ice mb-2">АДМИНИСТРИРОВАНИЕ</div>
+            <div class="text-sm font-medium text-snow mb-1.5">Хранилище Cube и матрица 3 ролей</div>
+            <p class="text-xs text-muted leading-relaxed">
+              Дерево разделов хранилища (<span class="font-mono text-snow/80">Cube → Model 1 → ppin one</span>) с режимами «Файлы» и «Модели в хранилище» + разграничение прав для Администратора ИИ, Инженера сопровождения и Владельца ИС.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. РОЛЬ ЛИД-ДИЗАЙНЕРА И УПРАВЛЕНИЕ ПРОЦЕССОМ (#leadership)          -->
+    <!-- =================================================================== -->
+    <section id="leadership" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Роль лид-дизайнера и процесс</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">
+            Единый каркас экранов для команды и&nbsp;стандарт Т1&nbsp;Сфера
+          </h2>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Подключил дизайн на этапе предпроектного исследования, выстроил единый каркас экранов для команды и встроил новый продукт в визуальный и поведенческий язык платформы наравне с ЗСМ, «Сфера.Мощности» и «Вочманом».
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">01 · Архитектура и постановка</div>
+            <h3 class="font-display font-medium text-lg text-snow mb-2.5">Раннее исследование и каркас для команды</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Организовал предпроектные интервью с инженерами данных, администраторами ИИ и владельцами ИС. Убрал разнобой терминов между командами моделей: утвердил единую 4-вкладочную карточку для всех 6 модулей и распределил проектирование веток внутри команды.
+            </p>
+          </div>
+          <div class="font-mono text-[12px] text-muted/80">
+            Карта разделов · 6 модулей · 9 процессов · Матрица 3 ролей
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">02 · Ревью и защита решений</div>
+            <h3 class="font-display font-medium text-lg text-snow mb-2.5">Защита UX-инициатив и дизайн-система</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Защитил перед владельцами продукта и техническим лидером включение в первый релиз 4 проактивных инструментов: контроля дрейфа тематик, Ассистента порога (по аналогии с ЗСМ), панели безопасного выпуска и Песочницы проверки. Проводил дизайн-ревью и закрепил общий стандарт панелей.
+            </p>
+          </div>
+          <div class="font-mono text-[12px] text-muted/80">
+            Дизайн-ревью · Стандарт Т1 Сфера · Светлая и тёмная темы
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">03 · Координация и валидация</div>
+            <h3 class="font-display font-medium text-lg text-snow mb-2.5">Интерактивный прототип, тесты и аудит</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Синхронизировал контракты данных с инженерами ИИ и фронтенд-лидом через интерактивный веб-прототип: изменение порога сразу влияет на Песочницу, а обучение добавляет новую версию и файл весов в хранилище. Провёл пилотные тесты с 3 ролями и аудит реализации.
+            </p>
+          </div>
+          <div class="font-mono text-[12px] text-muted/80">
+            Интерактивное демо · 5 сценариев · SUS 81 / 100 · Аудит вёрстки
+          </div>
+        </div>
+      </div>
+
+      <!-- Полоса зон ответственности лид-дизайнера -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.085] hairline-t hairline-b">
+        <div class="py-5 sm:pr-6">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice mb-1.5">Команда и ревью</div>
+          <p class="text-xs text-muted leading-relaxed">Постановка задач, единые чек-листы дизайн-ревью и контроль целостности трёх разделов.</p>
+        </div>
+        <div class="py-5 sm:px-6">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice mb-1.5">Работа со стейкхолдерами</div>
+          <p class="text-xs text-muted leading-relaxed">Защита проактивных решений через время реакции на дрейф и снижение рисков выпуска версий.</p>
+        </div>
+        <div class="py-5 sm:px-6">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice mb-1.5">Дизайн-система</div>
+          <p class="text-xs text-muted leading-relaxed">Переиспользование общих паттернов Т1 Сфера: шапки, однострочных вкладок, Ассистента порогов и правых панелей.</p>
+        </div>
+        <div class="py-5 sm:pl-6">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice mb-1.5">Передача в разработку</div>
+          <p class="text-xs text-muted leading-relaxed">Согласование ролевых ограничений и крайних состояний с фронтенд- и ИИ-инженерами, дизайн-аудит релизов.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. НАХОДКИ ИССЛЕДОВАНИЯ (#findings)                                 -->
+    <!-- =================================================================== -->
+    <section id="findings" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Находки исследования</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Шесть требований, которые определили архитектуру консоли</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0" role="tablist" aria-label="Фильтр находок">
+          <button type="button" class="filter-pill active h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium leading-none" data-filter="all" onclick="filterFindings('all')">Все (6)</button>
+          <button type="button" class="filter-pill h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-filter="crit" onclick="filterFindings('crit')">Критические (4)</button>
+          <button type="button" class="filter-pill h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-filter="major" onclick="filterFindings('major')">Значимые (2)</button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- A1 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A1</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-ice/15 text-ice">Критический</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Слепая настройка порога уверенности</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              Слишком низкий порог заваливает дежурных неподходящими подсказками, а завышенный — скрывает полезные решения. Инженеры боялись менять параметр в рабочей среде без прогноза.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «Ставим 0.65 по привычке — чтобы проверить 0.75, надо выгружать журналы за неделю и пересчитывать вручную».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Перенёс и развил паттерн Ассистента порогов из ЗСМ — правая панель «Параметры модели» строит кривую точности и полноты, подсказывает оптимум (0.74) и считает автопокрытие до сохранения.
+          </div>
+        </article>
+
+        <!-- A2 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A2</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-ice/15 text-ice">Критический</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Опасная прямая замена версии в работе</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              В исходных требованиях версии отличались только идентификатором и точностью на проверке — без сравнения гиперпараметров и задержки ответа, без поэтапного включения и быстрого отката.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «Если новая модель начнёт тормозить или ошибаться на пике смен, мне нужен быстрый откат, а не повторная публикация».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Защитил перед техническим лидом панель безопасного выпуска со сравнением «Активная → Кандидат», поэтапным A/B-запуском (10–90%), теневым режимом (0%), автооткатом при SLA &lt; 0,90 и кнопкой «Откатить к предыдущей».
+          </div>
+        </article>
+
+        <!-- A3 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A3</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-ice/15 text-ice">Критический</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Незаметная деградация на новых тематиках</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              При появлении новых типов обращений (обновление сертификатов ГОСТ, сбои шлюза АБС) средняя точность по месяцу ещё зелёная, а доля уверенных подсказок уже падает с 78% до 71%.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «О том, что модель перестала узнавать новые обращения, мы обычно узнаём из жалоб руководителей смен».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Спроектировал единый паттерн уведомлений о дрейфе тематик в карточке модуля и шапке с предсобранной выборкой расхождений (1 420 записей) и запуском дообучения одним действием.
+          </div>
+        </article>
+
+        <!-- A4 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A4</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-ice/15 text-ice">Критический</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Разрыв между модулем, обучением и хранилищем</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              Разделы «Модули», «Управление» и «Хранилище» изначально планировались как независимые ветки меню — инженеру приходилось вручную искать нужный процесс и папку по техническому коду.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «Смотрю метрики модуля, хочу перезапустить обучение или скачать веса — и каждый раз иду через главное меню».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Закрепил в архитектуре прямые переходы в шапке модуля («Перейти к обучению», «Артефакты в хранилище») и обратную ссылку из процесса в карточку без потери контекста.
+          </div>
+        </article>
+
+        <!-- A5 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="major">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A5</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-snow/10 text-muted">Значимый</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Нет способа проверить модель на реальном обращении</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              Владельцы ИС и администраторы не могли быстро ввести текст инцидента, увидеть реальные подсказки стандартных решений с процентом уверенности и объяснением сработавших слов.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «Цифра 0,93 на дашборде ни о чём не говорит, пока я не вставлю реальный инцидент и не увижу, что отвечает ИИ».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Включил в выпуск «Песочницу инференса» в шапке с готовыми примерами обращений, учётом числа подсказок и порога, подсветкой ключевых слов и разметкой «Верно / Неверно» в выборку.
+          </div>
+        </article>
+
+        <!-- A6 -->
+        <article class="finding-card card-surface p-6 flex flex-col justify-between gap-4" data-prio="major">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs text-snow font-medium">A6</span>
+              <span class="font-mono text-[12px] tracking-[0.08em] px-2 py-0.5 rounded bg-snow/10 text-muted">Значимый</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-2">Разные права доступа и ночные смены</h3>
+            <p class="text-xs text-muted leading-relaxed mb-3">
+              В одном интерфейсе работают 3 роли с разной ответственностью — от просмотра качества до удаления весов и выпуска версии в работу, плюс часть операций выполняется в ночное окно.
+            </p>
+            <p class="text-xs italic text-snow/75 leading-relaxed mb-3">
+              «Владелец ИС должен видеть качество и проверять обращения, но случайно нажать „Вывести в инференс“ у него не должно быть возможности».
+            </p>
+          </div>
+          <div class="pt-3 hairline-t text-xs text-snow/90 leading-relaxed">
+            <span class="text-ice font-medium">Системное решение:</span> Согласовал с безопасностью явную матрицу прав (Администратор ИИ, Инженер сопровождения, Владелец ИС) с мягкой блокировкой критичных действий и встроенной тёмной темой.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. КЛЮЧЕВЫЕ МОДУЛИ ПЛАТФОРМЫ (#modules)                             -->
+    <!-- =================================================================== -->
+    <section id="modules" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Архитектура интерфейса с нуля</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Четыре зоны консоли: модули, управление, выпуск и хранилище</h2>
+        </div>
+
+        <a href="./ai-support-demo.html" class="inline-flex items-center justify-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full border border-ice/45 bg-ice/[0.12] hover:bg-ice/[0.2] text-xs font-medium text-snow leading-none transition-colors shrink-0 self-start lg:self-auto">
+          <span>Открыть в прототипе</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-snow">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- 4 вкладки модулей -->
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Модули платформы">
+        <button type="button" class="tab-pill active h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="0" onclick="selectModuleTab(0)">01 · Модуль и дрейф</button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="1" onclick="selectModuleTab(1)">02 · Ассистент порога</button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="2" onclick="selectModuleTab(2)">03 · Безопасный выпуск</button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="3" onclick="selectModuleTab(3)">04 · Конвейер и хранилище</button>
+      </div>
+
+      <!-- Сетка демонстрации модуля -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div id="moduleVisualBox" class="lg:col-span-7 card-surface p-5 sm:p-6 flex flex-col justify-between"></div>
+        <div id="moduleCopyBox" class="lg:col-span-5 card-surface p-6 sm:p-7 flex flex-col justify-between gap-6"></div>
+      </div>
+
+      <!-- 3 открытые выноски -->
+      <div id="moduleCallouts" class="mt-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.085] hairline-t hairline-b"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. СКВОЗНОЙ СЦЕНАРИЙ ЭКСПЛУАТАЦИИ (#flow)                           -->
+    <!-- =================================================================== -->
+    <section id="flow" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Сценарий эксплуатации</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Путь администратора: от сигнала дрейфа до запуска версии</h2>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Замкнутый цикл эксплуатации модели спроектирован так, чтобы администратор ИИ проходил весь путь в одном окне — без переключения между терминалами, внешними хранилищами и системами заявок.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Слева: входные сигналы -->
+        <div class="lg:col-span-5">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-muted mb-4">Входные сигналы и условия цикла</div>
+          <ol class="divide-y divide-white/[0.085] hairline-t hairline-b">
+            <li class="py-4 flex items-baseline gap-4">
+              <span class="font-mono text-xs text-muted tnum shrink-0">01</span>
+              <span class="text-sm text-snow/85">Падение доли уверенных подсказок ИИ с 78% до 71% на новых категориях инцидентов</span>
+            </li>
+            <li class="py-4 flex items-baseline gap-4">
+              <span class="font-mono text-xs text-muted tnum shrink-0">02</span>
+              <span class="text-sm text-snow/85">Автоматическое накопление 1 420 размеченных расхождений между подсказкой ИИ и выбором дежурного</span>
+            </li>
+            <li class="py-4 flex items-baseline gap-4">
+              <span class="font-mono text-xs text-muted tnum shrink-0">03</span>
+              <span class="text-sm text-snow/85">Разметка спорных обращений в «Песочнице инференса» («Верно / Неверно») напрямую в обучающую выборку</span>
+            </li>
+            <li class="py-4 flex items-baseline gap-4">
+              <span class="font-mono text-xs text-muted tnum shrink-0">04</span>
+              <span class="text-sm text-snow/85">Проверка соблюдения SLA (точность ≥ 0,90, время ответа P99 ≤ 800 мс) перед допуском в эксплуатацию</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Справа: 4 шага -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="card-surface p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-ice">ШАГ 01</span>
+              <span class="font-mono text-[12px] text-muted">Модули → Дрейф</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Обнаружение дрейфа тематик</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Карточка модуля и центр уведомлений показывают просадку уверенности и предсобранную выборку из 1 420 расхождений с кнопкой немедленного дообучения.
+            </p>
+          </div>
+
+          <div class="card-surface p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-ice">ШАГ 02</span>
+              <span class="font-mono text-[12px] text-muted">Управление → Процессы</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">7-этапное дообучение</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Конвейер проходит стадии от инициализации до сохранения весов в раздел <span class="font-mono text-snow/80">ppin-standard-solution</span>, фиксируя новую версию с точностью 0,95.
+            </p>
+          </div>
+
+          <div class="card-surface p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-ice">ШАГ 03</span>
+              <span class="font-mono text-[12px] text-muted">Параметры + Песочница</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Настройка порога и проверка</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              В Ассистенте порога выбирается оптимум 0.74 по кривой точности и полноты, а в Песочнице прогоняются контрольные обращения с проверкой сработавших ключевых слов.
+            </p>
+          </div>
+
+          <div class="card-surface p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-ice">ШАГ 04</span>
+              <span class="font-mono text-[12px] text-muted">Версии → Выпуск</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Поэтапный запуск и автооткат</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              После сравнения метрик запускается поэтапная A/B-проверка на 20% потока (или теневой режим 0%) с автооткатом при нарушении SLA и переводом на 100% одним действием.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 8. ПРОВЕРКА И ЭФФЕКТ (#metrics)                                     -->
+    <!-- =================================================================== -->
+    <section id="metrics" class="max-w-7xl mx-auto px-5 sm:px-8 mt-24 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-6">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-3">Проверка и эффект</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Пилот с тремя ролями: SUS 81 из 100 и 95,6% успешных задач</h2>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Перед передачей архитектуры в промышленную разработку организовал серию модерируемых сессий на интерактивном прототипе с администраторами ИИ, инженерами сопровождения и владельцами ИС (n&nbsp;=&nbsp;9) по 5 сценариям.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- График SUS по ролям -->
+        <div class="lg:col-span-7 card-surface p-6 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 class="font-display font-medium text-lg text-snow">Оценка удобства (SUS) по ролям</h3>
+              <p class="text-xs text-muted mt-1">Средний балл нового продукта — 81 / 100 (отраслевой порог нормы — 68)</p>
+            </div>
+            <span class="font-mono text-xs text-emerald-400 tnum">+13 к порогу нормы</span>
+          </div>
+
+          <div class="relative space-y-5 pt-2 pb-1">
+            <!-- Линия отраслевой нормы 68 -->
+            <div class="hidden sm:block absolute top-0 bottom-0 border-l border-dashed border-amber-400/60 pointer-events-none" style="left: 68%;">
+              <span class="absolute -top-5 -translate-x-1/2 font-mono text-[12px] text-amber-400 whitespace-nowrap">Норма 68</span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Администратор ИИ</span>
+                <span class="font-mono text-emerald-400 tnum">84 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigoai to-emerald-400" style="width: 84%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Инженер сопровождения</span>
+                <span class="font-mono text-ice tnum">81 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigoai to-ice" style="width: 81%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Владелец ИС</span>
+                <span class="font-mono text-ice tnum">79 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-ice" style="width: 79%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 hairline-t flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <span>Шкала 0–100 · Пилотная проверка прототипа (n = 9)</span>
+            <span class="font-mono text-snow/80 tnum">Успешность задач: 95,6%</span>
+          </div>
+        </div>
+
+        <!-- Карточка операционного и платформенного эффекта -->
+        <div class="lg:col-span-5 card-surface p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display font-medium text-lg text-snow mb-4">Операционный и системный эффект</h3>
+            <div class="divide-y divide-white/[0.085]">
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Время реакции на дрейф тематик</span>
+                <span class="font-mono text-sm text-snow tnum">до 15 мин</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Настройка порога с прогнозом охвата</span>
+                <span class="font-mono text-sm text-snow tnum">1 мин 20 с</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Критические ошибки при выпуске версии</span>
+                <span class="font-mono text-sm text-ice tnum">0 / 9</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Синхронизация с дизайн-системой Т1 Сфера</span>
+                <span class="font-mono text-sm text-snow tnum">100% компонентов</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4 text-xs text-muted leading-relaxed">
+            Зафиксированный стандарт шапки, однострочных вкладок, выдвижных панелей и Ассистента порогов перенесён в общую библиотеку и масштабирован на соседние продукты экосистемы.
+          </p>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 5 сценариев -->
+      <div class="card-surface overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display font-medium text-base text-snow">Сводка пилотного тестирования сценариев (S1–S5)</h3>
+          <span class="font-mono text-xs text-muted tnum">n = 9 · 3 роли</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="hairline-b text-[12px] font-mono tracking-[0.08em] text-muted">
+                <th class="py-3.5 px-6 font-medium">Код</th>
+                <th class="py-3.5 px-4 font-medium">Боевой сценарий</th>
+                <th class="py-3.5 px-4 font-medium text-right">Успех</th>
+                <th class="py-3.5 px-4 font-medium text-right">Медиана</th>
+                <th class="py-3.5 px-6 font-medium text-right">Оценка простоты (SEQ)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06] text-sm">
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-mono text-xs text-ice">S1</td>
+                <td class="py-3.5 px-4 text-snow/90">Найти модуль с дрейфом тематик и запустить дообучение на 1 420 расхождениях</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-snow tnum">9 / 9</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted tnum">0 мин 48 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-xs text-snow tnum">6,6</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-mono text-xs text-ice">S2</td>
+                <td class="py-3.5 px-4 text-snow/90">Подобрать оптимальный порог уверенности по кривой точности и полноты и сохранить</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-snow tnum">9 / 9</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted tnum">1 мин 18 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-xs text-snow tnum">6,4</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-mono text-xs text-ice">S3</td>
+                <td class="py-3.5 px-4 text-snow/90">Сравнить две версии модели и запустить поэтапную A/B-проверку на 20% потока</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-snow tnum">8 / 9</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted tnum">1 мин 52 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-xs text-snow tnum">6,1</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-mono text-xs text-ice">S4</td>
+                <td class="py-3.5 px-4 text-snow/90">Проверить реальное обращение в Песочнице инференса и разметить ошибку в выборку</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-snow tnum">9 / 9</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted tnum">1 мин 05 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-xs text-snow tnum">6,7</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-mono text-xs text-ice">S5</td>
+                <td class="py-3.5 px-4 text-snow/90">Перейти из модуля в хранилище Cube, найти веса модели и проверить матрицу ролей</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-snow tnum">8 / 9</td>
+                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted tnum">1 мин 34 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-xs text-snow tnum">6,0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 9. ПОДВАЛ И СОСЕДНИЕ КЕЙСЫ                                          -->
+    <!-- =================================================================== -->
+    </main>
+<nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./transactions.html" title="Предыдущий кейс: Транзакционный мониторинг" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">Транзакционный мониторинг</span>
+        </a>
+        <a href="./watchman.html" title="Следующий кейс: Вочман" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">Вочман</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <script>
+    // =========================================================================
+    // 1. ФИЛЬТРАЦИЯ НАХОДОК
+    // =========================================================================
+    function filterFindings(prio) {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const isActive = btn.dataset.filter === prio;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-muted', !isActive);
+      });
+      document.querySelectorAll('.finding-card').forEach(card => {
+        const match = prio === 'all' || card.dataset.prio === prio;
+        card.classList.toggle('hidden', !match);
+      });
+    }
+
+    // =========================================================================
+    // 2. ИНТЕРАКТИВНЫЙ РАЗБОР 4 МОДУЛЕЙ
+    // =========================================================================
+    const MODULE_DATA = [
+      {
+        badge: 'МОДУЛИ И КОНТРОЛЬ ДРЕЙФА',
+        title: 'Единый реестр 6 модулей ИИ и раннее предупреждение о дрейфе',
+        desc: 'Карточка модуля зафиксирована как общий стандарт для всех продуктовых команд ИИ: она объединяет инфраструктурные метрики, параметры исполняемой модели (классификационной или поиска по базе знаний на Yandex Embeddings + YandexGPT 7B) и прямые переходы к обучению и хранилищу. При падении уверенности подсказок наверху появляется предупреждение о дрейфе тематик.',
+        points: [
+          'Единый 4-вкладочный состав для всех 6 модулей: Сведения, Контроль качества, Версии модели, Обучение и история',
+          'Быстрое переключение между модулями систем «Сфера.Инциденты» и «Сфера.Обращения»',
+          'Предсобранная выборка из 1 420 расхождений и запуск дообучения одним действием'
+        ],
+        callouts: [
+          { k: '6 модулей', t: 'Единый обзор статуса работы, точности, задержки ответа и статуса обучения' },
+          { k: '78% → 71%', t: 'Раннее обнаружение дрейфа тематик до жалоб дежурных смен' },
+          { k: 'Модели + поиск', t: 'Адаптивная карточка поддерживает и классификацию, и векторный поиск по документам' }
+        ],
+        visual: `
+          <div class="rounded-xl bg-[#0D1017] border border-white/[0.08] p-4 space-y-3.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-md bg-indigoai text-white flex items-center justify-center font-mono text-[12px] font-semibold">ИИ</span>
+                <div>
+                  <div class="font-medium text-snow">Подбор СР в Инциденте</div>
+                  <div class="font-mono text-[12px] text-muted">ppin-ml-ss-inference · Сфера.Инциденты</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 font-mono text-[12px]">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Проблем не обнаружено
+              </span>
+            </div>
+
+            <div class="rounded-lg bg-amber-500/12 border border-amber-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="text-amber-300 font-medium text-[12px]">Обнаружен дрейф тематик обращений</div>
+                <div class="text-[12px] text-snow/70 tnum">Уверенные подсказки: 78% → 71% · 1 420 размеченных расхождений</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-indigoai text-white text-[12px] font-medium">Дообучить →</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-lg bg-white/[0.03] p-3 space-y-2">
+                <div class="font-mono text-[12px] text-muted">Инфраструктурные метрики</div>
+                <div class="flex items-center justify-between">
+                  <span class="text-snow/75 text-[12px]">Вызовов за сутки</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum">100 000</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-snow/75 text-[12px]">Точность подбора СР</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum">0,97</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-snow/75 text-[12px]">Охват инцидентов</span>
+                  <span class="px-2 py-0.5 rounded bg-[#F94D1C] text-white font-mono text-[12px] tnum">52 000</span>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-white/[0.03] p-3 space-y-2">
+                <div class="font-mono text-[12px] text-muted">Исполняемая модель</div>
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="text-muted">Версия</span>
+                  <span class="font-mono text-snow tnum">20240319-210000</span>
+                </div>
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="text-muted">Подсказок / Порог</span>
+                  <span class="font-mono text-ice tnum">5 · 0.65</span>
+                </div>
+                <div class="rounded bg-obsidian/80 p-2 font-mono text-[12px] text-snow/70 leading-relaxed">
+                  "objective": "MultiClass",<br/>"depth": 6, "lr": 0.108
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: 'АССИСТЕНТ ПОРОГА И ПЕСОЧНИЦА',
+        title: 'Настройка порога по кривой точности и полноты + живая проверка',
+        desc: 'Переиспользованный и адаптированный паттерн Ассистента порогов из ЗСМ: правая панель «Параметры модели» строит интерактивную кривую точности и полноты на 23 456 исторических инцидентах, а «Песочница инференса» позволяет проверить модель на реальных обращениях.',
+        points: [
+          'Интерактивный ползунок порога (0.00–0.95) с пересчётом автопокрытия, точности и ложных срабатываний',
+          'Кнопка «Применить оптимум ИИ (0.74)» с выделенной зелёной зоной баланса на графике',
+          'Проверка обращений (VPN и ГОСТ, ошибка 504 в АБС, блокировка УЗ) с разметкой «Верно / Неверно» в выборку'
+        ],
+        callouts: [
+          { k: 'Оптимум 0.74', t: 'Точность подсказок 96% при автопокрытии 69% без ручных расчётов в таблицах' },
+          { k: 'Объяснимость', t: 'Песочница подсвечивает ключевые слова, повлиявшие на выбор стандартного решения' },
+          { k: 'Обратная связь', t: 'Оценка «Неверно» сразу добавляет обращение в выборку для дообучения' }
+        ],
+        visual: `
+          <div class="rounded-xl bg-[#0D1017] border border-white/[0.08] p-4 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-medium text-snow">Ассистент порога уверенности</div>
+                <div class="text-[12px] text-muted">Кривая точности и полноты · 23 456 инцидентов</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-md border border-indigoai/50 bg-indigoai/15 text-ice font-mono text-[12px]">Оптимум 0.74</span>
+            </div>
+
+            <div class="rounded-lg bg-white/[0.03] p-3">
+              <svg viewBox="0 0 420 132" class="w-full h-auto block">
+                <line x1="28" y1="14" x2="408" y2="14" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+                <line x1="28" y1="62" x2="408" y2="62" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+                <line x1="28" y1="110" x2="408" y2="110" stroke="rgba(255,255,255,0.14)"/>
+                <rect x="308" y="14" width="32" height="96" fill="rgba(34,197,94,0.12)"/>
+                <path d="M 28 54 Q 200 29, 408 18" fill="none" stroke="#22C55E" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M 28 18 Q 248 31, 408 80" fill="none" stroke="#7A92FA" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="324" y1="12" x2="324" y2="110" stroke="#F5F7FA" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <circle cx="324" cy="22" r="4.5" fill="#22C55E" stroke="#0D1017" stroke-width="1.5"/>
+                <circle cx="324" cy="48" r="4.5" fill="#7A92FA" stroke="#0D1017" stroke-width="1.5"/>
+                <text x="2" y="18" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">100%</text>
+                <text x="6" y="65" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">75%</text>
+                <text x="6" y="110" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">50%</text>
+                <text x="28" y="126" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">0.00</text>
+                <text x="208" y="126" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">0.48</text>
+                <text x="386" y="126" fill="#8E96A8" font-size="9" font-family="JetBrains Mono, monospace">0.95</text>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[12px] text-muted">Автопокрытие</div>
+                <div class="font-mono text-base font-semibold text-snow tnum mt-0.5">69%</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[12px] text-muted">Точность</div>
+                <div class="font-mono text-base font-semibold text-emerald-400 tnum mt-0.5">96%</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[12px] text-muted">Ложные</div>
+                <div class="font-mono text-base font-semibold text-amber-400 tnum mt-0.5">4%</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: 'БЕЗОПАСНЫЙ ВЫВОД В ИНФЕРЕНС',
+        title: 'Сравнение версий, поэтапный запуск, теневой режим и быстрый откат',
+        desc: 'Перед включением любой новой версии администратор видит таблицу сравнения «Активная → Кандидат» (разница точности, задержка ответа, объём выборки, гиперпараметры) и выбирает безопасный режим запуска.',
+        points: [
+          'Поэтапный A/B-запуск с настройкой доли потока от 10% до 90% и строкой контроля запуска',
+          'Теневой режим (0% влияния) для параллельной записи прогнозов в журнал качества',
+          'Флажок автоотката при падении точности ниже SLA (0,90) и кнопка «Откатить к предыдущей»'
+        ],
+        callouts: [
+          { k: '0 критических ошибок', t: 'Сравнение метрик и гиперпараметров исключает случайный выпуск слабой версии' },
+          { k: 'Теневой · 0%', t: 'Проверка новой модели на 100% рабочего потока без риска для операторов' },
+          { k: 'Ролевой контроль', t: 'Вывод версии в работу и откат доступны только роли «Администратор ИИ»' }
+        ],
+        visual: `
+          <div class="rounded-xl bg-[#0D1017] border border-white/[0.08] p-4 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="font-medium text-snow">Сравнение «Активная → Кандидат»</div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[12px] tnum">Прирост точности: +0,04</span>
+            </div>
+
+            <div class="rounded-lg bg-white/[0.03] overflow-hidden">
+              <table class="w-full text-[12px] border-collapse">
+                <thead>
+                  <tr class="border-b border-white/[0.08] text-muted font-mono text-[12px]">
+                    <th class="py-2 px-3 text-left font-normal">Показатель</th>
+                    <th class="py-2 px-3 text-left font-normal">Активная</th>
+                    <th class="py-2 px-3 text-left font-normal">Кандидат</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.05] tnum">
+                  <tr>
+                    <td class="py-2 px-3 text-muted">Точность обучения</td>
+                    <td class="py-2 px-3 font-mono text-snow">0,91</td>
+                    <td class="py-2 px-3 font-mono text-emerald-400 font-semibold">0,95</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 text-muted">Задержка ответа</td>
+                    <td class="py-2 px-3 font-mono text-snow/80">544 мс</td>
+                    <td class="py-2 px-3 font-mono text-emerald-400">512 мс</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 text-muted">Выборка</td>
+                    <td class="py-2 px-3 font-mono text-snow/80">23 456</td>
+                    <td class="py-2 px-3 font-mono text-snow">24 876 (+дрейф)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-lg border border-indigoai bg-indigoai/15 p-2.5">
+                <div class="font-medium text-snow text-[12px]">Поэтапный A/B · 20% потока</div>
+                <div class="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full bg-indigoai rounded-full" style="width:20%"></div>
+                </div>
+                <div class="text-[12px] text-ice mt-1.5">Автооткат при точности &lt; 0,90</div>
+              </div>
+              <div class="rounded-lg border border-white/[0.08] bg-white/[0.02] p-2.5">
+                <div class="font-medium text-snow/85 text-[12px]">Теневой режим · 0% влияния</div>
+                <div class="text-[12px] text-muted mt-1 leading-snug">Параллельный расчёт на 100% потока без показа операторам</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: 'УПРАВЛЕНИЕ ОБУЧЕНИЕМ И ХРАНИЛИЩЕ',
+        title: '7-этапный конвейер процессов, хранилище Cube и матрица ролей',
+        desc: 'Раздел «Управление» объединяет 9 процессов обучения и загрузки данных со шкалой из 7 стадий, выгрузкой журналов и выборки и расписанием. В «Администрировании» — дерево хранилища Cube и матрица прав для 3 ролей.',
+        points: [
+          'Живая индикация 7 стадий: Инициализация → Загрузка → Предобработка → Фильтрация → Оценка → Сохранение → Обучение',
+          'Двухколоночный список 9 процессов с фильтрами «Обучение / Работа с данными» и журналом задач',
+          'Дерево хранилища Cube → Model 1 → ppin one с переключением «Файлы / Модели в хранилище» и загрузкой в работу'
+        ],
+        callouts: [
+          { k: '7 стадий', t: 'Прозрачное время и статус каждого этапа с возможностью остановить запуск' },
+          { k: 'Хранилище → Работа', t: 'Прямая загрузка весов модели из хранилища без ручного копирования файлов' },
+          { k: '3 роли', t: 'Администратор ИИ, Инженер сопровождения и Владелец ИС с явной матрицей прав' }
+        ],
+        visual: `
+          <div class="rounded-xl bg-[#0D1017] border border-white/[0.08] p-4 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-medium text-snow">Конвейер · Подбор СР в Инциденте</div>
+                <div class="text-[10px] text-muted tnum">24 876 инцидентов (+1 420 расхождений) · 2 345 классов СР</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-indigoai/20 text-ice font-mono text-[10px]">Стадия 5 / 7</span>
+            </div>
+
+            <div class="rounded-lg bg-white/[0.03] p-3">
+              <div class="grid grid-cols-7 gap-1.5 items-center text-center">
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full bg-indigoai text-white text-[9px] flex items-center justify-center">✓</span>
+                  <span class="text-[9px] text-muted truncate w-full">Старт</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full bg-indigoai text-white text-[9px] flex items-center justify-center">✓</span>
+                  <span class="text-[9px] text-muted truncate w-full">Загрузка</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full bg-indigoai text-white text-[9px] flex items-center justify-center">✓</span>
+                  <span class="text-[9px] text-muted truncate w-full">Обработка</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full bg-indigoai text-white text-[9px] flex items-center justify-center">✓</span>
+                  <span class="text-[9px] text-muted truncate w-full">Фильтр</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/25"></span>
+                  <span class="text-[9px] text-snow font-medium truncate w-full">Оценка</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full border border-white/30"></span>
+                  <span class="text-[9px] text-muted/60 truncate w-full">Cube</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full border border-white/30"></span>
+                  <span class="text-[9px] text-muted/60 truncate w-full">Выпуск</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-white/[0.03] p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="font-mono text-[10px] text-snow/80">
+                Cube › Model 1 › ppin one › <span class="text-ice">ppin-standard-solution</span>
+              </div>
+              <span class="font-mono text-[10px] text-emerald-400 tnum">model_weights_2026.bin · 129 Мб</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function selectModuleTab(idx) {
+      const m = MODULE_DATA[idx] || MODULE_DATA[0];
+      document.querySelectorAll('.tab-pill').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+
+      document.getElementById('moduleVisualBox').innerHTML = m.visual;
+
+      document.getElementById('moduleCopyBox').innerHTML = `
+        <div>
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice mb-3">${m.badge}</div>
+          <h3 class="font-display font-medium text-xl text-snow leading-snug mb-3">${m.title}</h3>
+          <p class="text-sm text-muted leading-relaxed mb-5">${m.desc}</p>
+          <ul class="space-y-2.5">
+            ${m.points.map(p => `
+              <li class="flex items-start gap-2.5 text-xs text-snow/85 leading-relaxed">
+                <span class="w-1.5 h-1.5 rounded-full bg-ice mt-1.5 shrink-0"></span>
+                <span>${p}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <div class="pt-4 hairline-t flex items-center justify-between text-xs">
+          <span class="text-muted">Реализовано в прототипе</span>
+          <a href="./ai-support-demo.html" class="font-mono text-ice hover:underline">Открыть в прототипе ↗</a>
+        </div>
+      `;
+
+      document.getElementById('moduleCallouts').innerHTML = m.callouts.map((c, i) => `
+        <div class="py-5 ${i === 0 ? 'md:pr-6' : (i === 1 ? 'md:px-6' : 'md:pl-6')}">
+          <div class="font-mono text-xs text-ice mb-1.5 tnum">${c.k}</div>
+          <p class="text-xs text-muted leading-relaxed">${c.t}</p>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      selectModuleTab(0);
+    });
+  </script>
+
+  <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="ИИ для поддержки" data-demo-summary="6 модулей ИИ · Ассистент порога · Песочница · Поэтапный запуск"></script>
+</body>
+</html>

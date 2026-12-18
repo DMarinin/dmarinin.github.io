@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/umbrella.html" />
+  <meta name="description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+<style>
+    :root {
+      --bg-base: #07080B;
+      --bg-surface: #0E1016;
+      --text-primary: #F2F5F9;
+      --text-muted: #8D95A5;
+      --accent-ice: #8AB4F8;
+      --hairline: rgba(242, 245, 249, 0.085);
+      --hairline-strong: rgba(242, 245, 249, 0.18);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Сбалансированные переносы заголовков без висячих коротких слов */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Табличные цифры для ровного строя метрик и таблиц */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Бесшовное растворение краёв Hero-иллюстрации строго по центру 50% 50% */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+    }
+
+    /* Оптическое стекло и поверхности карточек */
+    .card-surface {
+      background: rgba(14, 16, 22, 0.72);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.05), 0 20px 44px -26px rgba(0, 0, 0, 0.8);
+    }
+
+    .optical-pill {
+      background: rgba(14, 16, 22, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Фиксированная шапка с мягким шлейфом размытия */
+    .site-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.52) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border-bottom: 1px solid rgba(242, 245, 249, 0.08);
+    }
+
+    .header-blur-feather {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 26px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.44) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+
+    /* Плавное появление секций при прокрутке */
+    .editorial-fade {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .editorial-fade.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07080B; }
+    ::-webkit-scrollbar-thumb { background: rgba(242, 245, 249, 0.16); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(138, 180, 248, 0.55); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .editorial-fade {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина" />
+  <meta property="og:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина" />
+  <meta name="twitter:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-umbrella.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ================= ФИКСИРОВАННАЯ ШАПКА (3-КОЛОНОЧНАЯ СЕТКА ДЛЯ ИСТИННОГО ЦЕНТРА) ================= -->
+  <header class="site-header fixed top-0 inset-x-0 z-40 h-16 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-7xl mx-auto h-full flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+      <!-- Левая колонка: возврат на главную и хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0 justify-self-start">
+        <a
+          href="../index.html#cases"
+          data-back-to-cases
+          class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35" aria-hidden="true">/</span>
+          <span class="truncate">Т1 · ЗСМ</span>
+        </div>
+      </div>
+
+      <!-- Центральная колонка: навигация по разделам строго по центру -->
+      <nav class="hidden lg:flex items-center justify-center gap-1" aria-label="Разделы кейса">
+        <a href="#context" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Контекст</a>
+        <a href="#leadership" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Роль лида</a>
+        <a href="#findings" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Находки</a>
+        <a href="#compare" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Было → Стало</a>
+        <a href="#metrics" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Правая колонка: переход в интерактивный прототип -->
+      <div class="flex items-center justify-end justify-self-end">
+        <a
+          href="./zsm-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="header-blur-feather" aria-hidden="true"></div>
+  </header>
+
+  <main class="pt-24 sm:pt-28 pb-16 px-5 sm:px-8 lg:px-12">
+
+    <!-- ================= СЕКЦИЯ 1: HERO ================= -->
+    <section class="max-w-7xl mx-auto pt-8 sm:pt-12 pb-16 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Левая колонка: метаданные, заголовок и лид -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] tracking-[0.1em]">
+            <span class="text-ice">Т1 · 2022 — 2026</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-snow/85">Lead UX/UI Designer</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-muted">Enterprise Monitoring</span>
+          </div>
+
+          <h1 class="font-display font-medium text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-[-0.03em] text-snow">
+            Зонтичная система мониторинга <span class="text-ice sm:whitespace-nowrap">(ЗСМ)</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-snow/80 font-light leading-relaxed max-w-2xl">
+            В роли <strong class="text-snow font-medium">Lead UX/UI Designer</strong> запустил регулярные UX-исследования, пересобрал навигацию портала с командой из 3 дизайнеров и обновил сценарии разбора инцидентов и настройки порогов — сократив MTTR на 47% и шум алертов с 44% до 18%.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="./zsm-demo.html"
+              class="inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full bg-snow text-obsidian hover:bg-ice font-sans text-xs sm:text-sm leading-none font-medium transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+              </svg>
+            </a>
+            <a
+              href="#compare"
+              class="optical-pill inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full text-xs sm:text-sm leading-none font-sans font-medium text-snow hover:border-ice/50 hover:text-ice transition-all"
+            >
+              <span>Сравнение «Было → Стало»</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: иллюстрация из ассетов (../assets/img/t1-umbrella-cover.webp) с бесшовным SVG-фолбэком -->
+        <div class="lg:col-span-5">
+          <div class="hero-illustration-mask aspect-[16/10] w-full select-none flex items-center justify-center">
+            <img
+              src="../assets/img/t1-umbrella-cover.webp"
+              alt="Иллюстрация зонтичного мониторинга и контроля порогов"
+              class="w-full h-full object-contain block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg
+              style="display:none;"
+              class="w-full h-full"
+              viewBox="0 0 480 300"
+              fill="none"
+              role="img"
+              aria-label="Схематичная иллюстрация зонтичного мониторинга и контроля порогов"
+            >
+              <defs>
+                <linearGradient id="zsmHeroArea" x1="0" y1="70" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7C6BFF" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#7C6BFF" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="zsmCorridorGrad" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7C6BFF" stop-opacity="0" />
+                  <stop offset="15%" stop-color="#7C6BFF" stop-opacity="0.08" />
+                  <stop offset="85%" stop-color="#7C6BFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#7C6BFF" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="zsmHeroCrosshair" x1="0" y1="24" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FB7185" stop-opacity="0" />
+                  <stop offset="30%" stop-color="#FB7185" stop-opacity="0.55" />
+                  <stop offset="75%" stop-color="#8AB4F8" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#8AB4F8" stop-opacity="0" />
+                </linearGradient>
+                <filter id="zsmPeakGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Концентрические купольные дуги зонтичного мониторинга -->
+              <path d="M56 274 A184 184 0 0 1 424 274" stroke="rgba(124,107,255,0.2)" stroke-width="1.1" />
+              <path d="M112 274 A128 128 0 0 1 368 274" stroke="rgba(138,180,248,0.16)" stroke-width="1" stroke-dasharray="4 6" />
+              <circle cx="240" cy="90" r="2.5" fill="rgba(138,180,248,0.5)" />
+
+              <!-- Коридор нормы -->
+              <rect x="8" y="140" width="464" height="66" fill="url(#zsmCorridorGrad)" />
+
+              <!-- Верхняя пунктирная линия критического порога -->
+              <line x1="8" y1="124" x2="472" y2="124" stroke="rgba(251,113,133,0.52)" stroke-width="1.1" stroke-dasharray="5 5" />
+
+              <!-- Заливка под графиком телеметрии -->
+              <path d="M8 218 C62 212 96 186 138 192 C178 198 206 168 242 174 C272 179 294 74 322 76 C350 78 368 184 404 176 C432 170 452 162 472 158 L472 272 L8 272 Z" fill="url(#zsmHeroArea)" />
+
+              <!-- Вторичная базовая линия -->
+              <path d="M8 236 C74 230 120 204 174 210 C224 216 258 178 312 186 C366 194 414 178 472 172" stroke="rgba(138,180,248,0.52)" stroke-width="1.5" stroke-linecap="round" />
+
+              <!-- Основная кривая телеметрии -->
+              <path d="M8 218 C62 212 96 186 138 192 C178 198 206 168 242 174 C272 179 294 74 322 76 C350 78 368 184 404 176 C432 170 452 162 472 158" stroke="#7C6BFF" stroke-width="2.3" stroke-linecap="round" />
+
+              <!-- Вертикальное статичное перекрестие в точке инцидента -->
+              <line x1="322" y1="24" x2="322" y2="272" stroke="url(#zsmHeroCrosshair)" stroke-width="1.2" />
+
+              <!-- Концентрические кольца и пик аномалии -->
+              <circle cx="322" cy="76" r="22" stroke="rgba(251,113,133,0.22)" stroke-width="1" />
+              <circle cx="322" cy="76" r="13" fill="rgba(251,113,133,0.12)" stroke="rgba(251,113,133,0.55)" stroke-width="1.2" />
+              <circle cx="322" cy="76" r="5" fill="#FB7185" filter="url(#zsmPeakGlow)" />
+
+              <!-- Опорные узлы на кривой -->
+              <circle cx="138" cy="192" r="3.2" fill="#8AB4F8" />
+              <circle cx="242" cy="174" r="3.2" fill="#8AB4F8" />
+              <circle cx="404" cy="176" r="3.2" fill="#7C6BFF" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики (строго сдержанные: только главная цифра в ice) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:gap-x-0 lg:divide-x lg:divide-[rgba(242,245,249,0.09)] mt-12 sm:mt-16 py-10 hairline-t hairline-b">
+        <div class="lg:pr-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-ice tracking-tight">−47%</div>
+          <div class="text-[13px] font-medium text-snow/90">Время MTTR</div>
+          <div class="text-xs text-muted tnum">78 → 41 мин на разбор инцидента</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">44 → 18%</div>
+          <div class="text-[13px] font-medium text-snow/90">Шум алертов</div>
+          <div class="text-xs text-muted">Группировка каскадов и ассистент порогов</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">76 / 100</div>
+          <div class="text-[13px] font-medium text-snow/90">Индекс SUS</div>
+          <div class="text-xs text-muted tnum">У дежурных СЦ рост с 49 до 72 баллов</div>
+        </div>
+
+        <div class="lg:pl-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">−59%</div>
+          <div class="text-[13px] font-medium text-snow/90">Время до триажа</div>
+          <div class="text-xs text-muted tnum">MTTA снизился с 14 до 5,8 мин</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> 6 боевых сценариев, 25 разборов сбоев и 4 недели телеметрии до редизайна; SUS и продуктовые метрики сопоставлены между базовым срезом, тестом на прототипе и замером в продакшене; повторный замер — через 4–6 недель после релиза.
+      </p>
+        </section>
+
+    <!-- ================= СЕКЦИЯ 2: КОНТЕКСТ И ДИАГНОСТИКА ================= -->
+    <section id="context" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Контекст и диагностика</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Сорок алертов вместо одной причины: где дежурные СЦ <span class="text-ice font-normal sm:whitespace-nowrap">теряли&nbsp;минуты</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Зонтичная система мониторинга объединяет телеметрию сотен информационных систем, но по мере роста функциональности интерфейс превратился в набор разрозненных технических экранов с высоким порогом входа.
+        </p>
+      </div>
+
+      <!-- 4 открытые колонки без карточек -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Информационный шум</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">44% ложных и каскадных событий</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Один отказ БД порождал десятки однотипных алертов в плоской таблице — дежурные СЦ тратили минуты на ручной поиск первопричины.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Пороги без истории метрик</div>
+          <h3 class="font-display font-medium text-lg text-snow">Настройка без графика истории</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Ответственные ИС задавали пороговые значения в текстовых полях, не видя реальной амплитуды метрики и прогноза числа срабатываний.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Разорванный контекст</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">8 шагов до локализации причины</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Чтобы перейти от события к связанным метрикам, логам и карточке ИС, инженерам приходилось открывать 4–5 разных вкладок браузера.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Разрыв между ролями</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">25 баллов разницы SUS по ролям</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed tnum">
+            Ведущие инженеры эксплуатации осваивались за счёт опыта (SUS 74), а дежурные СЦ и новые разработчики буксовали в терминологии (SUS 49).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 3: РОЛЬ LEAD UX/UI DESIGNER И ПРОЦЕСС ================= -->
+    <section id="leadership" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Роль Lead UX/UI Designer</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Наблюдения за сменами, 25 разборов сбоев и <span class="text-ice font-normal sm:whitespace-nowrap">4 недели&nbsp;телеметрии</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Вместо точечной перерисовки экранов дизайн-команда перешла на цикл от полевых наблюдений и оцифровки потерь времени к единой навигации и проверке на прототипе.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            01 · Исследования и бэклог
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Полевые наблюдения за сменами</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Организовал регулярные интервью и наблюдения за дежурными сменами СЦ и разборы прошедших инцидентов. Диагностический срез по 6 боевым сценариям, 25 отчётам сбоев и 4 неделям телеметрии позволил оцифровать потери времени на инцидентах в минутах SLA и защитить P0-бэклог перед руководством.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            02 · Команда и навигация
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">3 дизайнера и единая архитектура</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Распределил продуктовые направления внутри команды из 3 UX/UI-дизайнеров, ввёл регулярные дизайн-ревью и привёл терминологию к «Руководству пользователя». Вместе с командой пересобрал навигацию портала в 5 логических разделов, объединив разрозненные реестры вокруг задач пользователя.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            03 · Валидация до разработки
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Проверка на прототипе</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Ключевые сценарии — группировка каскадов в Панели событий, Ассистент порогов с несколькими уровнями критичности и карточка разбора инцидента — прошли проверку на интерактивном прототипе с дежурными СЦ, разработчиками и инженерами эксплуатации до передачи в разработку.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 4: РЕЕСТР UX-НАХОДОК F1–F9 ================= -->
+    <section id="findings" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Диагностика · Реестр F1–F9</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Девять находок: от группировки каскадов <span class="text-ice font-normal sm:whitespace-nowrap">до ассистента&nbsp;порогов&nbsp;(F1–F9)</span></h2>
+        </div>
+
+        <div id="findingFilters" class="flex flex-wrap gap-2 shrink-0" role="tablist" aria-label="Фильтр находок по приоритету">
+          <button type="button" data-priority="all" class="finding-filter-btn card-surface inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 cursor-pointer transition-all">Все (9)</button>
+          <button type="button" data-priority="P0" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">P0 · Критичные</button>
+          <button type="button" data-priority="P1" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">P1 · Высокие</button>
+          <button type="button" data-priority="P2" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">P2 · Средние</button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 5: ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» ================= -->
+    <section id="compare" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Сравнение интерфейсов</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Панель событий, ассистент порогов и разбор инцидента: <span class="text-ice font-normal">до и после</span></h2>
+        </div>
+
+        <a
+          href="./zsm-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors self-start lg:self-auto shrink-0"
+        >
+          <span>Открыть интерактивный прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Вкладки модулей -->
+      <div id="compareTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Выбор экрана для сравнения">
+        <button type="button" data-tab="events" class="compare-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">Панель событий (F1, F5)</button>
+        <button type="button" data-tab="thresholds" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Ассистент порогов (F2)</button>
+        <button type="button" data-tab="incident" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Разбор инцидента (F3, F6)</button>
+        <button type="button" data-tab="ia" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Архитектура и коллекции (F4, F7)</button>
+      </div>
+
+      <!-- Контейнер сравнения -->
+      <div id="compareStage" class="space-y-6">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 6: ОПТИМИЗАЦИЯ USER FLOW ================= -->
+    <section id="flow" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Оптимизация сценария</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">От алерта к причине сбоя: <span class="text-ice font-normal sm:whitespace-nowrap">три шага вместо восьми</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Сворачивание каскадных следствий под корневым событием и объединение графиков, логов и инструкции дежурного СЦ в одном окне убрали лишние переключения между 4–5 вкладками браузера.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Было: чистый нумерованный список с тонкими разделителями без внешней коробки -->
+        <div class="lg:col-span-6 space-y-2">
+          <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
+            <span class="font-mono text-xs tracking-wider text-muted tnum">Было · 8 шагов · ~14 мин</span>
+            <span class="font-mono text-[12px] text-muted">4–5 вкладок браузера</span>
+          </div>
+          <ol class="divide-y divide-[rgba(242,245,249,0.07)] text-xs sm:text-sm text-muted">
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">01</span><span>Открыть плоскую таблицу из 40+ сработавших событий</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">02</span><span>Вручную отфильтровать дубликаты и каскадные следствия</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">03</span><span>Скопировать UID объекта мониторинга из ячейки таблицы</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">04</span><span>Перейти в раздел «Карточки мониторинга ИС» и найти объект</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">05</span><span>Открыть отдельную вкладку дашборда и выставить интервал</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">06</span><span>Переключиться в систему логов для поиска ошибок по времени</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">07</span><span>Найти инструкцию дежурного СЦ во внешней базе знаний</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">08</span><span>Завести инцидент и вручную перенести контекст</span></li>
+          </ol>
+        </div>
+
+        <!-- Стало: 3 самостоятельные карточки .card-surface -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
+            <span class="font-mono text-xs tracking-wider text-ice tnum">Стало · 3 шага · ~5,8 мин</span>
+            <span class="font-mono text-[12px] text-muted">Единое рабочее окно</span>
+          </div>
+          <div class="space-y-3.5 pt-1">
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 1 · Группировка каскадов</div>
+              <div class="font-display font-medium text-base text-snow">Корневое событие выделено автоматически</div>
+              <p class="text-xs text-muted leading-relaxed">Каскадные следствия свёрнуты под первопричиной — дежурный СЦ сразу видит точку отказа, а не 40 разрозненных строк.</p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 2 · Карточка разбора инцидента</div>
+              <div class="font-display font-medium text-base text-snow">График, логи, хронология и инструкция в одном окне</div>
+              <p class="text-xs text-muted leading-relaxed">Один клик открывает синхронизированный сводный дашборд с перекрестием, связанными ошибками и шагами инструкции дежурного СЦ.</p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 3 · Действие и настройка порога</div>
+              <div class="font-display font-medium text-base text-snow">Реакция, эскалация или корректировка порога в 1 клик</div>
+              <p class="text-xs text-muted leading-relaxed">Инцидент создаётся с предзаполненным контекстом, а при ложном срабатывании порог сразу калибруется в Ассистенте порогов.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 7: МЕТРИКИ ВАЛИДАЦИИ И ТАБЛИЦА СЦЕНАРИЕВ S1–S6 ================= -->
+    <section id="metrics" class="scroll-mt-24 max-w-7xl mx-auto pt-16 sm:pt-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Валидация и бизнес-эффект</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">MTTR, шум алертов и SUS: <span class="text-ice font-normal">замеры до и после</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Данные сопоставлены между базовым срезом до редизайна, тестами на интерактивном прототипе и замерами в продакшене.
+        </p>
+      </div>
+
+      <!-- Цветной график динамики SUS по ролям + Продуктовые показатели -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+        <!-- Левая карточка: цветной график SUS с линией порога нормы 68 -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Удовлетворённость интерфейсом · SUS</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1">Сокращение 25-балльного разрыва между ролями</h3>
+          </div>
+
+          <div class="relative pt-6 pb-2 space-y-5">
+            <!-- Вертикальная пунктирная линия порога нормы SUS 68 -->
+            <div class="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-snow/30 z-10" style="left: 68%;" aria-hidden="true">
+              <span class="absolute -top-0.5 -translate-x-1/2 whitespace-nowrap font-mono text-[12px] text-muted bg-obsidian/90 px-1.5 py-0.5 rounded tnum">
+                Порог нормы · 68
+              </span>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Дежурные СЦ</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">49</span> <span class="text-emerald-400">→ 72 (+23)</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden relative">
+                <div class="h-full rounded-full bg-gradient-to-r from-rose-400/80 via-amber-300/85 to-emerald-400" style="width: 72%;"></div>
+                <div class="h-full bg-snow/25 rounded-full absolute left-0 top-0" style="width: 49%;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Разработчики и ответственные ИС</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">62</span> <span class="text-ice">→ 75 (+13)</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden relative">
+                <div class="h-full bg-ice rounded-full" style="width: 75%;"></div>
+                <div class="h-full bg-snow/25 rounded-full absolute left-0 top-0" style="width: 62%;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Инженеры сопровождения и эксплуатации</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">74</span> <span class="text-emerald-400">→ 82 (+8)</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden relative">
+                <div class="h-full bg-emerald-400 rounded-full" style="width: 82%;"></div>
+                <div class="h-full bg-snow/25 rounded-full absolute left-0 top-0" style="width: 74%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Легенда графика -->
+          <div class="pt-4 hairline-t flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] text-muted">
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-snow/25"></span>До редизайна</span>
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>После редизайна</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 border-t border-dashed border-snow/40"></span>Отраслевой порог SUS 68</span>
+          </div>
+        </div>
+
+        <!-- Правая карточка: продуктовые показатели -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Продуктовые показатели</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1">Влияние на адаптацию и качество алертов</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[rgba(242,245,249,0.08)]">
+            <div class="sm:pr-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Alert-to-Action</div>
+              <div class="font-display tnum text-2xl text-ice">0,31 → 0,58</div>
+              <div class="text-[12px] text-muted leading-relaxed">Доля полезных срабатываний</div>
+            </div>
+
+            <div class="sm:px-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">TTFV</div>
+              <div class="font-display tnum text-2xl text-snow">11 → 3,5 дн</div>
+              <div class="text-[12px] text-muted leading-relaxed">Время до первой настройки ИС</div>
+            </div>
+
+            <div class="sm:pl-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Retention</div>
+              <div class="font-display tnum text-2xl text-snow">52 → 74%</div>
+              <div class="text-[12px] text-muted leading-relaxed">Возврат к дашбордам</div>
+            </div>
+          </div>
+
+          <div class="pt-5 hairline-t text-xs text-muted leading-relaxed">
+            <strong class="text-snow">Контроль устойчивости:</strong> повторный замер через 4–6 недель после релиза P0-изменений подтвердил сохранение показателей после адаптации смен.
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 6 боевых сценариев S1–S6 -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-5 hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-display font-medium text-lg text-snow">Сводка проверки 6 боевых сценариев (S1–S6)</h3>
+          <span class="font-mono text-[12px] text-muted">Сравнение диагностического среза и валидации прототипа</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted bg-snow/[0.02]">
+                <th class="py-3.5 px-6">Сценарий</th>
+                <th class="py-3.5 px-4">Целевая роль</th>
+                <th class="py-3.5 px-4">Успешность</th>
+                <th class="py-3.5 px-4">Время (Было → Стало)</th>
+                <th class="py-3.5 px-6">Эффект</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[rgba(242,245,249,0.08)] text-xs sm:text-sm">
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S1 · Триаж каскадного сбоя</td>
+                <td class="py-4 px-4 text-muted">Дежурный СЦ</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">60% → 96%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">14,0 → 5,8 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−59% времени</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S2 · Калибровка порогов срабатывания</td>
+                <td class="py-4 px-4 text-muted">Ответственный ИС</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">50% → 92%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">9,5 → 3,1 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−67% ошибок</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S3 · Поиск первопричины по метрикам и логам</td>
+                <td class="py-4 px-4 text-muted">Инженер эксплуатации</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">70% → 95%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">18,2 → 8,4 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−54% времени</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S4 · Постановка новой ИС на мониторинг</td>
+                <td class="py-4 px-4 text-muted">Ответственный ИС</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">55% → 90%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">22,0 → 9,6 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−56% времени</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S5 · Подавление шумового правила на время работ</td>
+                <td class="py-4 px-4 text-muted">Инженер ЗОНТ</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">65% → 98%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">6,4 → 1,9 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−70% времени</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">S6 · Создание сводного дашборда по меткам</td>
+                <td class="py-4 px-4 text-muted">Разработчик</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">60% → 94%</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">15,5 → 6,2 мин</td>
+                <td class="py-4 px-6 font-mono tnum text-ice">−60% времени</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ЕДИНАЯ НИЖНЯЯ НАВИГАЦИЯ ПО КЕЙСАМ ================= -->
+  <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex items-center">
+          <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span>Вернуться ко всем проектам</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+          <a href="./vipnet.html" title="Предыдущий кейс: ViPNet Endpoint Protection" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="truncate">ViPNet Endpoint Protection</span>
+          </a>
+          <a href="./capacity.html" title="Следующий кейс: Сфера.Мощности" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <span class="truncate">Сфера.Мощности</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. УМНЫЙ ВОЗВРАТ НА ГЛАВНУЮ С СОХРАНЕНИЕМ ПОЗИЦИИ СКРОЛЛА
+    // =========================================================================
+    document.querySelectorAll('[data-back-to-cases]').forEach((backLink) => {
+      backLink.addEventListener('click', (e) => {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const fromCasesList = Boolean(ref) && ref.origin === window.location.origin && /\/index\.html$|\/$/.test(ref.pathname);
+        if (fromCasesList && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+    });
+
+    // =========================================================================
+    // 2. ДАННЫЕ РЕЕСТРА UX-НАХОДОК (F1–F9) И ФИЛЬТРАЦИЯ
+    // =========================================================================
+    const FINDINGS = [
+      {
+        code: 'F1',
+        priority: 'P0',
+        title: 'Плоский поток алертов без выделения первопричины',
+        solution: 'Режим «Группировка каскадов» сворачивает следствия под корневым инцидентом и показывает индикатор охвата.',
+        quote: '«Когда падает одна база, лента мгновенно краснеет на два экрана — ищешь источник глазами» — Дежурный СЦ'
+      },
+      {
+        code: 'F2',
+        priority: 'P0',
+        title: 'Настройка порогов без истории метрики',
+        solution: 'Спроектировал «Ассистент порогов» с графиком за 24ч, несколькими уровнями критичности и расчётом прогнозного шума.',
+        quote: '«Ставишь порог наугад, а ночью сыпятся ложные тревоги» — Ответственный ИС'
+      },
+      {
+        code: 'F3',
+        priority: 'P0',
+        title: 'Разрыв между событием, графиком и логами',
+        solution: 'Единая карточка разбора объединила хронологию инцидента, синхронизированный график с перекрестием, логи и инструкцию дежурного СЦ.',
+        quote: '«На один сбой открываю пять вкладок и каждый раз заново вбиваю временной отрезок» — Инженер эксплуатации'
+      },
+      {
+        code: 'F4',
+        priority: 'P1',
+        title: 'Дублирование разделов и запутанные уровни навигации',
+        solution: 'Пересобрал информационную архитектуру портала в 5 логических разделов с прозрачными хлебными крошками.',
+        quote: '«Непонятно, где настраивать метрику — в шаблонах, в заявках или в карточке ИС» — Разработчик'
+      },
+      {
+        code: 'F5',
+        priority: 'P1',
+        title: 'Сброс фильтров и потеря контекста при обновлении ленты',
+        solution: 'Сохраняемый конструктор фильтров, пауза автообновления и быстрые пресеты по зонам ответственности удерживают контекст ленты.',
+        quote: '«Только настроил выборку — таблица обновилась, и нужная строка улетела вниз» — Дежурный СЦ'
+      },
+      {
+        code: 'F6',
+        priority: 'P1',
+        title: 'Нечитаемые графики в компактных виджетах дашборда',
+        solution: 'Добавил полноэкранный режим раскрытия графика с интерактивной легендой, сводкой P50/P99 и единым перекрестием.',
+        quote: '«В маленьком окне пики сливаются — приходится выгружать данные в сторонний инструмент» — Ведущий инженер'
+      },
+      {
+        code: 'F7',
+        priority: 'P1',
+        title: 'Технический жаргон и сырые системные ключи в формах',
+        solution: 'Убрал сырые ключи и неустоявшиеся англицизмы, приведя подписи полей к терминологии «Руководства пользователя».',
+        quote: '«Новичок в смене тратит неделю, чтобы понять, чем отличаются эти поля» — Руководитель СЦ'
+      },
+      {
+        code: 'F8',
+        priority: 'P2',
+        title: 'Громоздкие выдвижные панели редактирования коллекций',
+        solution: 'Перестроил иерархию правых панелей: название вынесено выше статуса, а параметры сгруппированы в чистые карточки.',
+        quote: '«В правой панели всё сливалось в одну простыню без акцентов» — Инженер ЗОНТ'
+      },
+      {
+        code: 'F9',
+        priority: 'P2',
+        title: 'Отсутствие тёмной темы для ночных дежурных смен',
+        solution: 'Закрепил переключение светлой и ночной тем с выверенным контрастом критических и предупреждающих уровней.',
+        quote: '«Ночью белый фон на большом мониторе дежурного сильно утомляет глаза» — Дежурный СЦ'
+      }
+    ];
+
+    const findingsGrid = document.getElementById('findingsGrid');
+
+    function renderFindings(priorityFilter = 'all') {
+      if (!findingsGrid) return;
+      const items = priorityFilter === 'all'
+        ? FINDINGS
+        : FINDINGS.filter(f => f.priority === priorityFilter);
+
+      findingsGrid.innerHTML = items.map(item => {
+        const badgeStyle = item.priority === 'P0'
+          ? 'text-ice border-ice/30 bg-ice/10'
+          : item.priority === 'P1'
+            ? 'text-snow/85 border-snow/15 bg-snow/[0.06]'
+            : 'text-muted border-snow/10 bg-snow/[0.03]';
+
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono tnum text-xs text-ice">${item.code}</span>
+                <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full border font-mono text-[12px] leading-none tracking-wider ${badgeStyle}">${item.priority}</span>
+              </div>
+              <h3 class="font-display font-medium text-lg leading-snug text-snow">${item.title}</h3>
+              <p class="text-xs sm:text-sm text-snow/80 leading-relaxed">${item.solution}</p>
+            </div>
+            <blockquote class="pt-3 hairline-t text-xs italic text-muted leading-relaxed">
+              ${item.quote}
+            </blockquote>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.finding-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.finding-filter-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-ice', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-ice', 'border-ice/50');
+        renderFindings(btn.dataset.priority);
+      });
+    });
+
+    // =========================================================================
+    // 3. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» (СЕМАНТИЧЕСКИЕ ЦВЕТА В СХЕМАХ)
+    // =========================================================================
+    const COMPARE_DATA = {
+      events: {
+        beforeTitle: 'Плоская таблица событий без иерархии',
+        afterTitle: 'Группировка каскадов, фильтры и пауза потока',
+        beforeMock: `
+          <div class="space-y-2 font-mono text-[12px] tnum">
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              <span>× Ошибка подключения БД #490</span><span>14:02:11</span>
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              <span>× Таймаут API платежей</span><span>14:02:12</span>
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              <span>× Рост очереди сообщений</span><span>14:02:13</span>
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-amber-400/[0.09] text-amber-200">
+              <span>! Деградация веб-узла 03</span><span>14:02:15</span>
+            </div>
+            <div class="text-[12px] text-muted pt-1">… ещё 38 однотипных строк без связи с первопричиной</div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-3.5 rounded-xl bg-indigo-500/[0.12] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-snow font-medium">Корневой инцидент: Отказ кластера БД #490</span>
+                <span class="inline-flex items-center justify-center h-5 px-2 rounded-full bg-rose-500/20 text-rose-300 text-[12px] leading-none shrink-0">Крит. · +14</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[12px] text-muted">
+                <span class="px-2 py-0.5 rounded bg-snow/[0.06]">API платежей</span>
+                <span class="px-2 py-0.5 rounded bg-snow/[0.06]">Очередь Kafka</span>
+                <span class="px-2 py-0.5 rounded bg-snow/[0.06]">Веб-узел 03</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-snow/[0.035] text-ice">
+              <span>Конструктор фильтров · Пауза автообновления</span>
+              <span class="text-emerald-400 shrink-0">44→18% шума</span>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Группировка каскадов', text: 'Связанные события сворачиваются под первопричиной, сокращая визуальный шум на экране дежурного СЦ.' },
+          { title: 'Конструктор фильтров', text: 'Пресеты по информационным системам и сетевым зонам не сбрасываются при обновлении ленты.' },
+          { title: 'Быстрый переход в разбор', text: 'Из строки события открывается единая карточка разбора инцидента без потери контекста.' }
+        ]
+      },
+      thresholds: {
+        beforeTitle: 'Текстовые поля порогов без визуальной обратной связи',
+        afterTitle: 'Ассистент порогов с графиком 24ч и несколькими уровнями',
+        beforeMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-3.5 rounded-xl bg-snow/[0.03] divide-y divide-[rgba(242,245,249,0.07)] text-muted">
+              <div class="pb-2">Уровень: Предупреждение · Оператор: &gt; · Значение: 140</div>
+              <div class="pt-2">Связь с рядом: sql_dynamic_request{supplier_id=1...}</div>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              Нет графика истории метрики — невозможно оценить, сколько ложных алертов вызовет выбранное значение.
+            </div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-3.5 rounded-xl bg-snow/[0.035] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-rose-300">× Критический &gt;= 220 мс</span>
+                <span class="text-emerald-400">Шум: 2 сраб./24ч</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-amber-300">! Предупреждение &gt;= 165 мс</span>
+                <span class="text-ice">Рекомендация ИАС</span>
+              </div>
+              <div class="h-10 rounded-lg bg-indigo-500/[0.1] flex items-end px-2 pb-1 gap-1.5">
+                <span class="flex-1 bg-indigo-400/40 rounded-sm" style="height:35%"></span>
+                <span class="flex-1 bg-indigo-400/50 rounded-sm" style="height:48%"></span>
+                <span class="flex-1 bg-indigo-400/45 rounded-sm" style="height:40%"></span>
+                <span class="flex-1 bg-amber-400/75 rounded-sm" style="height:72%"></span>
+                <span class="flex-1 bg-rose-400/85 rounded-sm" style="height:92%"></span>
+                <span class="flex-1 bg-indigo-400/50 rounded-sm" style="height:44%"></span>
+                <span class="flex-1 bg-indigo-400/40 rounded-sm" style="height:38%"></span>
+              </div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Несколько порогов по уровням', text: 'Поддержка нескольких условий для «Критический», «Предупреждение» и «Нормальный» с цветовым кодированием.' },
+          { title: 'График истории за 24 часа', text: 'Пороговые линии рисуются прямо поверх реального графика метрики до сохранения изменений.' },
+          { title: 'Прогноз шумности и ИАС', text: 'Система сразу показывает ожидаемое число срабатываний и предлагает безопасную рекомендацию.' }
+        ]
+      },
+      incident: {
+        beforeTitle: 'Разрозненные вкладки дашбордов, логов и инструкций',
+        afterTitle: 'Единый экран разбора инцидента с синхронным перекрестием',
+        beforeMock: `
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-[12px] text-muted">
+            <div class="p-3 rounded-lg bg-snow/[0.03]">Вкладка 1: Таблица событий</div>
+            <div class="p-3 rounded-lg bg-snow/[0.03]">Вкладка 2: Дашборд метрик</div>
+            <div class="p-3 rounded-lg bg-snow/[0.03]">Вкладка 3: Поиск в ELK</div>
+            <div class="p-3 rounded-lg bg-snow/[0.03]">Вкладка 4: Инструкция в Wiki</div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-2.5 font-mono text-[12px] tnum">
+            <div class="px-3.5 py-3 rounded-xl bg-indigo-500/[0.12] flex items-center justify-between">
+              <span class="text-snow">Сводный график + Полноэкранный режим</span>
+              <span class="text-ice shrink-0">Запас SLA: 78%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-[12px]">
+              <div class="p-3 rounded-lg bg-snow/[0.035] text-snow/85">Хронология и ошибки логов (синхронно по времени)</div>
+              <div class="p-3 rounded-lg bg-emerald-500/[0.09] text-emerald-300">Встроенная инструкция дежурного СЦ</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Синхронное перекрестие', text: 'Наведение на пик графика одновременно подсвечивает момент сбоя в хронологии и ленте ошибок.' },
+          { title: 'Полноэкранный график', text: 'Кнопка «Развернуть» открывает график на весь экран со сводкой P50/P99 и интерактивной легендой.' },
+          { title: 'Инструкция рядом с проблемой', text: 'Шаги реагирования дежурного СЦ встроены в контекст инцидента, снижая зависимость от опыта смены.' }
+        ]
+      },
+      ia: {
+        beforeTitle: 'Перегруженное меню и технические ключи в карточках',
+        afterTitle: '5 логических разделов и чистая иерархия коллекций',
+        beforeMock: `
+          <div class="p-3.5 rounded-xl bg-snow/[0.03] divide-y divide-[rgba(242,245,249,0.07)] font-mono text-[12px] text-muted">
+            <div class="pb-2">Повторяющиеся пункты меню («Мониторинг» ×2)</div>
+            <div class="py-2">Сырые ключи: networkZoneCmdbIds, ccVaultUid, target</div>
+            <div class="pt-2">Статус перекрывает название коллекции в шапке</div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="flex flex-wrap gap-1.5 text-[12px]">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-snow">Обзор</span>
+              <span class="px-2.5 py-1 rounded-full bg-snow/[0.05] text-snow/85">Компоненты</span>
+              <span class="px-2.5 py-1 rounded-full bg-snow/[0.05] text-snow/85">Мониторинг</span>
+              <span class="px-2.5 py-1 rounded-full bg-snow/[0.05] text-snow/85">Аналитика</span>
+              <span class="px-2.5 py-1 rounded-full bg-snow/[0.05] text-snow/85">Администрирование</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-snow/[0.035] space-y-1">
+              <div class="text-snow font-medium">Коллекция PROMQL · Платежи</div>
+              <div class="text-[12px] text-emerald-400">На мониторинге · ID 49012 · Понятные подписи атрибутов</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Единая карта разделов', text: 'Устранено дублирование пунктов меню; путь к любой сущности занимает не более 2 кликов.' },
+          { title: 'Чистая терминология', text: 'Все атрибуты, статусы и фильтры приведены к официальному «Руководству пользователя ЗСМ».' },
+          { title: 'Выверенная иерархия панелей', text: 'Название коллекции и объекта всегда выше статуса; компактные кнопки действий без визуального шума.' }
+        ]
+      }
+    };
+
+    const compareStage = document.getElementById('compareStage');
+
+    function renderCompare(tabKey = 'events') {
+      if (!compareStage || !COMPARE_DATA[tabKey]) return;
+      const data = COMPARE_DATA[tabKey];
+
+      compareStage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card-surface rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[12px] tracking-wider text-muted">Было</span>
+              <span class="font-mono text-[12px] text-muted">Исходный интерфейс</span>
+            </div>
+            <h3 class="font-display font-medium text-lg text-snow">${data.beforeTitle}</h3>
+            <div class="pt-1">${data.beforeMock}</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 space-y-4 border-ice/30">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[12px] tracking-wider text-ice">Стало</span>
+              <span class="font-mono text-[12px] text-ice">Обновлённая версия ЗСМ</span>
+            </div>
+            <h3 class="font-display font-medium text-lg text-snow">${data.afterTitle}</h3>
+            <div class="pt-1">${data.afterMock}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[rgba(242,245,249,0.08)] pt-6 hairline-t">
+          ${data.callouts.map((c, idx) => `
+            <div class="${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'} space-y-1.5">
+              <div class="font-display font-medium text-sm text-snow">${c.title}</div>
+              <p class="text-xs text-muted leading-relaxed">${c.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.compare-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.compare-tab-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-snow', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-snow', 'border-ice/50');
+        renderCompare(btn.dataset.tab);
+      });
+    });
+
+    // =========================================================================
+    // 4. REVEAL-АНИМАЦИЯ СЕКЦИЙ И ПЕРВИЧНЫЙ РЕНДЕР
+    // =========================================================================
+    renderFindings('all');
+    renderCompare('events');
+
+    const fadeEls = document.querySelectorAll('.editorial-fade');
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '60px 0px 60px 0px' });
+      fadeEls.forEach(el => obs.observe(el));
+    } else {
+      fadeEls.forEach(el => el.classList.add('is-visible'));
+    }
+  </script>
+  <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="Зонтичная система мониторинга (ЗСМ)" data-demo-summary="Панель событий · Дашборды · Коллекции · Ассистент порогов"></script>
+</body>
+</html>

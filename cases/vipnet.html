@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      color-scheme: dark;
+    }
+    html {
+      scroll-behavior: smooth;
+      background-color: #07080B;
+      color: #F5F7FA;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #07080B;
+      color: #F5F7FA;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Manrope', sans-serif;
+      text-wrap: balance;
+    }
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+    .header-blur-feather {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.92) 0%, rgba(7, 8, 11, 0.78) 65%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .card-surface {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 58%, transparent 100%);
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      line-height: 1;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-back {
+      padding: 0.55rem 0.9rem 0.55rem 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: #C9D2DF;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .btn-back:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F5F7FA;
+    }
+    .btn-proto {
+      padding: 0.55rem 0.95rem;
+      border: 1px solid rgba(138, 180, 248, 0.34);
+      background: rgba(138, 180, 248, 0.09);
+      color: #F5F7FA;
+      font-weight: 500;
+    }
+    .btn-proto:hover {
+      border-color: rgba(138, 180, 248, 0.58);
+      background: rgba(138, 180, 248, 0.16);
+    }
+    .tab-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      color: #8E96A4;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: #F5F7FA;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .tab-btn[aria-selected="true"],
+    .tab-btn[aria-pressed="true"] {
+      color: #F5F7FA;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .fade-in { animation: none; }
+    }
+  </style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций" />
+  <meta property="og:description" content="ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций" />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций" />
+  <meta name="twitter:description" content="ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций" />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/20 selection:text-snow">
+
+  <!-- FIXED 3-COLUMN HEADER -->
+  <header class="fixed top-0 inset-x-0 z-50 header-blur-feather">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../index.html#cases" class="btn-pill btn-back shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5 3.5 8 7 11.5" />
+          </svg>
+          Все проекты
+        </a>
+        <span class="hidden sm:inline text-xs font-mono text-muted truncate">/ ИнфоТеКС · ViPNet EPP</span>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-6 text-xs text-muted" aria-label="Навигация по кейсу">
+        <a href="#context" class="hover:text-snow transition-colors">Контекст</a>
+        <a href="#findings" class="hover:text-snow transition-colors">Находки</a>
+        <a href="#redesign" class="hover:text-snow transition-colors">Было → Стало</a>
+        <a href="#flow" class="hover:text-snow transition-colors">Сценарий</a>
+        <a href="#metrics" class="hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <div class="flex justify-end">
+        <a href="./epp-demo-2.html" class="btn-pill btn-proto">
+          Прототип
+          <svg class="w-3.5 h-3.5 text-ice" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pt-28 sm:pt-32 pb-24">
+
+    <!-- HERO -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-muted mb-5">
+            ИнфоТеКС · Информационная безопасность · Редизайн EPP-клиента
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-snow leading-[1.1] mb-6">
+            ViPNet Endpoint Protection: возвращение доверия к защите рабочей станции
+          </h1>
+          <p class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mb-8">
+            Провёл эвристический аудит 50 экранов клиента версии 1.0.1, зафиксировал 20 проблем юзабилити и пересобрал ключевые сценарии защиты. Вместо противоречивого зелёного статуса, запутанных режимов сети и сотен дублей в журнале — честная модель состояния, понятная матрица Personal Firewall, безопасные правила файлов и осознанный контроль USB-накопителей.
+          </p>
+
+          <!-- 4 ANCHOR METRICS -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-y border-white/10 py-5">
+            <div class="pb-4 sm:pb-0 sm:pr-5">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-ice tnum">46 → 68+</div>
+              <div class="text-xs text-muted mt-1 leading-snug">ШСЮ (SUS): база аудита и целевой порог</div>
+            </div>
+            <div class="pb-4 sm:pb-0 sm:px-5 pl-4 sm:pl-5">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-snow tnum">20 / 4</div>
+              <div class="text-xs text-muted mt-1 leading-snug">Проблем выявлено / критичных к доверию</div>
+            </div>
+            <div class="pt-4 sm:pt-0 sm:px-5">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-snow tnum">975 → 1</div>
+              <div class="text-xs text-muted mt-1 leading-snug">Группировка повторов ошибки в журнале</div>
+            </div>
+            <div class="pt-4 sm:pt-0 sm:pl-5 pl-4">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-snow tnum">1 переход</div>
+              <div class="text-xs text-muted mt-1 leading-snug">До любого модуля защиты со «Сводки»</div>
+            </div>
+          </div>
+
+          <p class="text-[12px] text-muted/80 mt-4 leading-relaxed">
+            Базовые количественные показатели (SUS 46, успешность 62%) получены на модельной выборке по результатам аудита 50 скриншотов версии 1.0.1 для подготовки полевого этапа юзабилити-тестирования.
+          </p>
+        </div>
+
+        <!-- HERO SEAMLESS ILLUSTRATION -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="w-full max-w-[460px] aspect-[4/3] relative hero-illustration-mask">
+            <img
+              src="../assets/img/vipnet-epp-cover.webp"
+              alt="Схема архитектуры защиты ViPNet Endpoint Protection"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; document.getElementById('heroFallbackSvg').classList.remove('hidden');"
+            />
+            <svg id="heroFallbackSvg" class="hidden w-full h-full" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Векторная схема модулей ViPNet Endpoint Protection">
+              <!-- Outer subtle rings -->
+              <circle cx="240" cy="176" r="134" stroke="rgba(138,180,248,0.12)" stroke-width="1" stroke-dasharray="4 6" />
+              <circle cx="240" cy="176" r="94" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+              <!-- Left: Raw noise 975 -> grouped 1 -->
+              <g opacity="0.9">
+                <rect x="24" y="88" width="76" height="16" rx="4" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.4)" stroke-width="1" />
+                <rect x="32" y="94" width="38" height="4" rx="2" fill="rgba(245,247,250,0.55)" />
+                <circle cx="88" cy="96" r="3" fill="#EF4444" />
+
+                <rect x="24" y="112" width="76" height="16" rx="4" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.28)" stroke-width="1" />
+                <rect x="32" y="118" width="46" height="4" rx="2" fill="rgba(245,247,250,0.35)" />
+
+                <rect x="24" y="136" width="76" height="16" rx="4" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.35)" stroke-width="1" />
+                <rect x="32" y="142" width="34" height="4" rx="2" fill="rgba(245,247,250,0.45)" />
+                <circle cx="88" cy="144" r="3" fill="#F59E0B" />
+              </g>
+              <path d="M100 96 C136 96, 140 152, 178 160" stroke="rgba(239,68,68,0.45)" stroke-width="1.4" />
+              <path d="M100 120 C136 120, 144 162, 178 168" stroke="rgba(138,180,248,0.32)" stroke-width="1.2" />
+              <path d="M100 144 C136 144, 144 176, 178 176" stroke="rgba(245,158,11,0.42)" stroke-width="1.4" />
+
+              <!-- Left bottom: USB node -->
+              <rect x="34" y="226" width="66" height="40" rx="10" fill="rgba(14,17,23,0.95)" stroke="rgba(59,130,246,0.45)" stroke-width="1.2" />
+              <path d="M67 236v18M63.5 239.5 67 236l3.5 3.5" stroke="#8AB4F8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="67" cy="256" r="2.2" fill="#8AB4F8" />
+              <path d="M100 246 C142 246, 148 202, 184 196" stroke="rgba(138,180,248,0.5)" stroke-width="1.4" stroke-dasharray="4 3" />
+
+              <!-- Center: Shield Core -->
+              <path d="M240 112 186 134v40c0 33 22 61 54 68 32-7 54-35 54-68v-40l-54-22Z" fill="rgba(14,17,23,0.96)" stroke="#22C55E" stroke-width="1.8" />
+              <path d="M240 124 198 141v32c0 26 17 48 42 54 25-6 42-28 42-54v-32l-42-17Z" fill="rgba(34,197,94,0.08)" stroke="rgba(34,197,94,0.3)" stroke-width="1" />
+              <path d="m223 176 12 12 24-25" stroke="#22C55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Right: 3 Protected Modules -->
+              <path d="M294 156 C332 156, 336 106, 370 106" stroke="#22C55E" stroke-width="1.6" />
+              <path d="M294 176 L370 176" stroke="#8AB4F8" stroke-width="1.6" />
+              <path d="M294 196 C332 196, 336 246, 370 246" stroke="#22C55E" stroke-width="1.6" />
+
+              <!-- Module 1: Firewall -->
+              <rect x="370" y="86" width="88" height="40" rx="10" fill="rgba(14,17,23,0.95)" stroke="rgba(34,197,94,0.45)" stroke-width="1.2" />
+              <circle cx="386" cy="106" r="4" fill="#22C55E" />
+              <rect x="398" y="100" width="44" height="4" rx="2" fill="rgba(245,247,250,0.75)" />
+              <rect x="398" y="110" width="28" height="3.5" rx="1.75" fill="rgba(34,197,94,0.65)" />
+
+              <!-- Module 2: App Control + Lock -->
+              <rect x="370" y="156" width="88" height="40" rx="10" fill="rgba(14,17,23,0.95)" stroke="rgba(138,180,248,0.45)" stroke-width="1.2" />
+              <circle cx="386" cy="176" r="4" fill="#8AB4F8" />
+              <rect x="398" y="170" width="46" height="4" rx="2" fill="rgba(245,247,250,0.75)" />
+              <rect x="398" y="180" width="32" height="3.5" rx="1.75" fill="rgba(138,180,248,0.65)" />
+
+              <!-- Module 3: HIPS -->
+              <rect x="370" y="226" width="88" height="40" rx="10" fill="rgba(14,17,23,0.95)" stroke="rgba(34,197,94,0.45)" stroke-width="1.2" />
+              <circle cx="386" cy="246" r="4" fill="#22C55E" />
+              <rect x="398" y="240" width="36" height="4" rx="2" fill="rgba(245,247,250,0.75)" />
+              <rect x="398" y="250" width="42" height="3.5" rx="1.75" fill="rgba(245,247,250,0.35)" />
+
+              <!-- Bottom status pulse bar -->
+              <rect x="148" y="294" width="184" height="10" rx="5" fill="rgba(255,255,255,0.06)" />
+              <rect x="148" y="294" width="128" height="10" rx="5" fill="rgba(34,197,94,0.72)" />
+              <circle cx="276" cy="299" r="5" fill="#F5F7FA" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> эвристический аудит 50 экранов версии 1.0.1; базовая оценка (SUS 46, успех 62%) — на модельной выборке, 10 участников (5 пользователей, 5 ИБ-специалистов), 9 задач. Следующий шаг — повторный замер на обновлённом прототипе.
+      </p>
+    </section>
+
+    <!-- 01 / CONTEXT -->
+    <section id="context" class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="font-mono text-xs text-muted tracking-widest mb-2">01 / Контекст и задача</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-snow">Ложный зелёный щит, перевёрнутые режимы сети и шум в журнале</h2>
+        </div>
+        <p class="text-sm text-muted max-w-md">
+          ViPNet Endpoint Protection объединяет Personal Firewall, Application Control, HIPS и HIDS на рабочей станции Windows. Одним и тем же окном пользуются и обычные сотрудники, и ИБ-администраторы.
+        </p>
+      </div>
+
+      <!-- 4 SYSTEM PAINS (clean top-border columns, no nested boxes) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="border-t border-white/15 pt-5">
+          <div class="font-mono text-[12px] text-muted mb-2">01 · Статус защиты</div>
+          <h3 class="text-base font-semibold text-snow mb-2">Ложный зелёный щит</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Главный экран показывает «Устройство защищено», даже когда HIPS полностью выключен, а нижняя панель расходится с карточками по режимам и датам баз.
+          </p>
+        </div>
+        <div class="border-t border-white/15 pt-5">
+          <div class="font-mono text-[12px] text-muted mb-2">02 · Ментальная модель</div>
+          <h3 class="text-base font-semibold text-snow mb-2">Режимы названы наоборот</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            «Открытая сеть» описана как «максимальная степень защиты». Разработчики имели в виду среду вокруг, а пользователи считывали название как «всё открыто».
+          </p>
+        </div>
+        <div class="border-t border-white/15 pt-5">
+          <div class="font-mono text-[12px] text-muted mb-2">03 · Триаж инцидентов</div>
+          <h3 class="text-base font-semibold text-snow mb-2">Шум вместо первопричины</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Журнал событий забит сотнями повторов одной ошибки без группировки, фильтр дат возвращает события вне диапазона, а детали расходятся с таблицей.
+          </p>
+        </div>
+        <div class="border-t border-white/15 pt-5">
+          <div class="font-mono text-[12px] text-muted mb-2">04 · Безопасность действий</div>
+          <h3 class="text-base font-semibold text-snow mb-2">Слепые правила и дефолты</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Системный процесс <span class="font-mono text-xs text-snow/80">csrss.exe</span> попал в запрещённые, файловые маски создаются без предпросмотра, а USB-тост исчезает без отмены.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / PROCESS -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32">
+      <div class="mb-10">
+        <div class="font-mono text-xs text-muted tracking-widest mb-2">02 / Процесс работы</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-snow">Аудит 50 скриншотов версии 1.0.1, CJM и интерактивный прототип</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-white/10 border-y border-white/10 py-8">
+        <div class="pt-4 md:pt-0 md:pr-6">
+          <div class="font-mono text-xs text-ice mb-2">Шаг 01</div>
+          <h3 class="text-sm font-semibold text-snow mb-2">Эвристический аудит</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Разобрал 50 экранов версии 1.0.1 по 10 эвристикам Нильсена. Зафиксировал 20 проблем, опечатки в UI и рассинхрон данных.
+          </p>
+        </div>
+        <div class="pt-6 md:pt-0 md:px-6">
+          <div class="font-mono text-xs text-ice mb-2">Шаг 02</div>
+          <h3 class="text-sm font-semibold text-snow mb-2">CJM и приоритизация</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Построил карту пути из 8 этапов для 5 ролей. Выделил 4 критичные проблемы доверия, которые нужно чинить до полевых тестов.
+          </p>
+        </div>
+        <div class="pt-6 md:pt-0 md:px-6">
+          <div class="font-mono text-xs text-ice mb-2">Шаг 03</div>
+          <h3 class="text-sm font-semibold text-snow mb-2">Интерактивный редизайн</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Собрал рабочий однофайловый прототип клиента с живым расчётом статуса, валидацией масок, симулятором USB и светлой/тёмной темой.
+          </p>
+        </div>
+        <div class="pt-6 md:pt-0 md:pl-6">
+          <div class="font-mono text-xs text-ice mb-2">Шаг 04</div>
+          <h3 class="text-sm font-semibold text-snow mb-2">План валидации</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Подготовил протокол модерируемых тестов на 10 участников (2 группы), 9 боевых задач со стомпером и систему метрик ШСЮ / ОПЗ.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / FINDINGS (5 FILTERABLE CARDS) -->
+    <section id="findings" class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono text-xs text-muted tracking-widest mb-2">03 / Ключевые находки аудита</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-snow">Пять барьеров доверия к защите рабочей станции</h2>
+        </div>
+        <div class="flex items-center gap-1.5" role="group" aria-label="Фильтр находок по критичности" id="findingFilters">
+          <button type="button" class="tab-btn" data-filter="all" aria-pressed="true">Все (5)</button>
+          <button type="button" class="tab-btn" data-filter="critical" aria-pressed="false">Критичные (3)</button>
+          <button type="button" class="tab-btn" data-filter="major" aria-pressed="false">Значимые (2)</button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-6 gap-5"></div>
+    </section>
+
+    <!-- 04 / BEFORE -> AFTER -->
+    <section id="redesign" class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32 scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+        <div>
+          <div class="font-mono text-xs text-muted tracking-widest mb-2">04 / Редизайн ключевых экранов</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-snow">Четыре сценария: сводка, Firewall, журнал и USB</h2>
+        </div>
+        <a href="./epp-demo-2.html" class="btn-pill btn-proto self-start lg:self-auto">
+          Открыть в прототипе
+          <svg class="w-3.5 h-3.5 text-ice" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- TABS -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" role="tablist" aria-label="Направления редизайна" id="baTabs">
+        <button type="button" role="tab" class="tab-btn" data-ba="status" aria-selected="true">Сводка и статус</button>
+        <button type="button" role="tab" class="tab-btn" data-ba="firewall" aria-selected="false">Режимы Firewall</button>
+        <button type="button" role="tab" class="tab-btn" data-ba="journal" aria-selected="false">Журнал событий</button>
+        <button type="button" role="tab" class="tab-btn" data-ba="appusb" aria-selected="false">Правила файлов и USB</button>
+      </div>
+
+      <!-- COMPARISON STAGE -->
+      <div id="baStage" class="fade-in"></div>
+    </section>
+
+    <!-- 05 / USER FLOW OPTIMIZATION (7 -> 3 STEPS) -->
+    <section id="flow" class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32 scroll-mt-24">
+      <div class="mb-10">
+        <div class="font-mono text-xs text-muted tracking-widest mb-2">05 / Оптимизация сценария</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-snow">Контроль USB-накопителя: три шага вместо семи</h2>
+        <p class="text-sm text-muted mt-2 max-w-2xl">
+          В версии 1.0.1 уведомление о флешке не объясняло последствий, тост исчезал без ссылки на список исключений, а для ручного добавления требовался путь реестра <span class="font-mono text-xs text-snow/80">USBSTOR</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- OLD FLOW (clean numbered list, no box) -->
+        <div class="lg:col-span-6">
+          <div class="font-mono text-xs text-muted tracking-wider mb-4">Было · 7 шагов с потерей контекста</div>
+          <ol class="divide-y divide-white/10 text-sm">
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">01</span><span class="text-muted">Всплывает окно «Sony flash drive 16Gb» с двумя кнопками: «Разрешить запуск» и «Блокировать».</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">02</span><span class="text-muted">Пользователь не понимает слово «запуск» и нажимает «Разрешить» наугад.</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">03</span><span class="text-muted">Появляется и быстро исчезает тост без кнопки отмены и ссылки на раздел.</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">04</span><span class="text-muted">Чтобы перепроверить доступ, нужно вручную открыть клиент и перейти в Application Control.</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">05</span><span class="text-muted">Найти подраздел «Съёмные накопители» и переключиться на вкладку «Исключения».</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">06</span><span class="text-muted">Разобраться в одинаковых строках реестра <span class="font-mono text-xs">HKEY_LOCAL_MACHINE\...\USBSTOR</span>.</span></li>
+            <li class="py-3 flex gap-4"><span class="font-mono text-xs text-muted tnum pt-0.5">07</span><span class="text-muted">Удалить запись или вручную пересоздать правило — без подтверждения статуса.</span></li>
+          </ol>
+        </div>
+
+        <!-- NEW FLOW (3 clean surface steps, no nested frames, no border-l-2) -->
+        <div class="lg:col-span-6">
+          <div class="font-mono text-xs text-ice tracking-wider mb-4">Стало · 3 осознанных шага</div>
+          <div class="space-y-4">
+            <div class="rounded-xl bg-white/[0.03] p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-ice">Шаг 01</span>
+                <span class="font-mono text-[12px] text-muted">Безопасный дефолт</span>
+              </div>
+              <h3 class="text-base font-semibold text-snow mb-1.5">Осознанный выбор из 3 режимов</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Уведомление предлагает «Только чтение (рекомендуется)», «Полный доступ» или «Блокировать» с однострочным объяснением последствий для каждого варианта.
+              </p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-ice">Шаг 02</span>
+                <span class="font-mono text-[12px] text-muted">Обратимость действия</span>
+              </div>
+              <h3 class="text-base font-semibold text-snow mb-1.5">Тост с «Отменить» и переходом в исключения</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                После выбора решение сразу пишется в журнал, а тост позволяет в 1 клик откатить действие или сразу открыть вкладку «Съёмные накопители».
+              </p>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-ice">Шаг 03</span>
+                <span class="font-mono text-[12px] text-muted">Управление без реестра</span>
+              </div>
+              <h3 class="text-base font-semibold text-snow mb-1.5">Переключение режима прямо в таблице</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Вместо сырого пути реестра показаны название устройства, тип, время подключения и выпадающий селектор режима доступа.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / METRICS & VALIDATION -->
+    <section id="metrics" class="max-w-6xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32 scroll-mt-24">
+      <div class="mb-10">
+        <div class="font-mono text-xs text-muted tracking-widest mb-2">06 / Валидация и метрики</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-snow">Методика, выборка и ориентиры повторного замера</h2>
+        <p class="text-sm text-muted mt-2 max-w-2xl">
+          Программа тестирования рассчитана на 10 участников (5 обычных пользователей Windows и 5 ИБ-специалистов, анализ раздельно). Оценка простоты задачи (ОПЗ / SEQ) приведена к классической шкале 1–7, где 7 — максимально просто.
+        </p>
+      </div>
+
+      <!-- SUS CHART BY ROLE + TARGET CRITERIA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+        <div class="lg:col-span-7 card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-base font-semibold text-snow">Индекс юзабилити ШСЮ (SUS) по ролям</h3>
+              <p class="text-xs text-muted mt-0.5">Модельная база версии 1.0.1 против целевого порога после редизайна</p>
+            </div>
+            <div class="flex items-center gap-4 text-[12px] font-mono text-muted">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#EF4444]/75 inline-block"></span> База 1.0.1</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#22C55E]/80 inline-block"></span> Цель редизайна</span>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 560 220" class="w-full h-auto" role="img" aria-label="График индекса юзабилити SUS по ролям">
+            <!-- Grid lines -->
+            <line x1="56" y1="26" x2="536" y2="26" stroke="rgba(255,255,255,0.06)" />
+            <line x1="56" y1="68" x2="536" y2="68" stroke="rgba(255,255,255,0.06)" />
+            <line x1="56" y1="110" x2="536" y2="110" stroke="rgba(255,255,255,0.06)" />
+            <line x1="56" y1="152" x2="536" y2="152" stroke="rgba(255,255,255,0.06)" />
+            <line x1="56" y1="184" x2="536" y2="184" stroke="rgba(255,255,255,0.14)" />
+
+            <!-- Y axis labels -->
+            <text x="44" y="30" text-anchor="end" fill="#8E96A4" font-size="10" font-family="JetBrains Mono, monospace">100</text>
+            <text x="44" y="72" text-anchor="end" fill="#8E96A4" font-size="10" font-family="JetBrains Mono, monospace">75</text>
+            <text x="44" y="114" text-anchor="end" fill="#8E96A4" font-size="10" font-family="JetBrains Mono, monospace">50</text>
+            <text x="44" y="156" text-anchor="end" fill="#8E96A4" font-size="10" font-family="JetBrains Mono, monospace">25</text>
+            <text x="44" y="188" text-anchor="end" fill="#8E96A4" font-size="10" font-family="JetBrains Mono, monospace">0</text>
+
+            <!-- Industry norm 68 dashed line (y = 184 - 68*1.58 = 76.5) -->
+            <line x1="56" y1="76.5" x2="536" y2="76.5" stroke="#8AB4F8" stroke-width="1.3" stroke-dasharray="4 4" />
+            <text x="534" y="71" text-anchor="end" fill="#8AB4F8" font-size="10" font-family="JetBrains Mono, monospace">Норма отрасли · 68</text>
+
+            <!-- Group 1: Обычные пользователи (41 -> 70) -->
+            <rect x="96" y="119" width="44" height="65" rx="6" fill="rgba(239,68,68,0.72)" />
+            <text x="118" y="112" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">41</text>
+            <rect x="148" y="73" width="44" height="111" rx="6" fill="rgba(34,197,94,0.8)" />
+            <text x="170" y="66" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">70+</text>
+            <text x="144" y="206" text-anchor="middle" fill="#C9D2DF" font-size="11" font-family="Inter, sans-serif">Пользователи ПК</text>
+
+            <!-- Group 2: ИБ-специалисты (51 -> 78) -->
+            <rect x="256" y="103" width="44" height="81" rx="6" fill="rgba(239,68,68,0.72)" />
+            <text x="278" y="96" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">51</text>
+            <rect x="308" y="61" width="44" height="123" rx="6" fill="rgba(34,197,94,0.8)" />
+            <text x="330" y="54" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">78+</text>
+            <text x="304" y="206" text-anchor="middle" fill="#C9D2DF" font-size="11" font-family="Inter, sans-serif">ИБ-специалисты</text>
+
+            <!-- Group 3: Среднее по выборке (46 -> 74) -->
+            <rect x="416" y="111" width="44" height="73" rx="6" fill="rgba(245,158,11,0.75)" />
+            <text x="438" y="104" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">46</text>
+            <rect x="468" y="67" width="44" height="117" rx="6" fill="rgba(34,197,94,0.88)" />
+            <text x="490" y="60" text-anchor="middle" fill="#F5F7FA" font-size="11" font-family="JetBrains Mono, monospace">74+</text>
+            <text x="464" y="206" text-anchor="middle" fill="#F5F7FA" font-size="11" font-weight="600" font-family="Inter, sans-serif">Среднее (n=10)</text>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-xs text-muted tracking-wider mb-4">Критерии приёмки редизайна</div>
+            <div class="divide-y divide-white/10">
+              <div class="py-3 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Доля успешных задач</span>
+                <span class="font-mono text-sm text-snow tnum">62% → ≥ 80%</span>
+              </div>
+              <div class="py-3 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Оценка простоты (SEQ 1–7)</span>
+                <span class="font-mono text-sm text-snow tnum">3,1 → ≥ 5,0</span>
+              </div>
+              <div class="py-3 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Стомперы на 90 запусков</span>
+                <span class="font-mono text-sm text-snow tnum">14 → 0</span>
+              </div>
+              <div class="py-3 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Понимание терминов без справки</span>
+                <span class="font-mono text-sm text-snow tnum">≥ 70%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10">
+            <div class="font-mono text-xs text-muted tracking-wider mb-2">Следующий шаг</div>
+            <p class="text-sm text-muted leading-relaxed">
+              Провести серию из 10 модерируемых сессий на обновлённом прототипе со снапшотами тестовой ВМ и зафиксировать фактический прирост ШСЮ и доли успеха по задачам.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 TASKS TABLE -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-snow">Сводка 9 сценариев исследования (модельная база версии 1.0.1)</h3>
+          <span class="font-mono text-[12px] text-muted">n = 10 · SEQ 1 (сложно) — 7 (просто)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-[12px] font-mono tracking-wider text-muted bg-white/[0.02]">
+                <th class="py-3 px-6">Сценарий</th>
+                <th class="py-3 px-4">Успех</th>
+                <th class="py-3 px-4">Ср. время</th>
+                <th class="py-3 px-4">Простота (SEQ)</th>
+                <th class="py-3 px-6">Ключевое наблюдение до редизайна</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06] tnum">
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Оценка статуса защиты</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">4 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">2:10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3,8</td>
+                <td class="py-3.5 px-6 text-xs text-muted">Половина участников поверила заголовку «Устройство защищено», не заметив выключенный HIPS.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Реакция на USB-уведомление</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">7 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">1:40</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">4,6</td>
+                <td class="py-3.5 px-6 text-xs text-muted">7 из 10 нажали «Разрешить запуск», не понимая последствий и не найдя список исключений.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Разбор повторяющейся ошибки</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">6:20</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">2,2</td>
+                <td class="py-3.5 px-6 text-xs text-muted">9 из 10 не нашли первопричину из-за 975 одинаковых строк без группировки.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Запрет запуска программы</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">6 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">4:05</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">4,0</td>
+                <td class="py-3.5 px-6 text-xs text-muted">Путаница вкладок «Доверенные» и «Заблокированные», неочевидное действие по умолчанию.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Разрешение офисной программы</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">6 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3:10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">4,2</td>
+                <td class="py-3.5 px-6 text-xs text-muted">Сложно найти перенос между списками; часть участников удаляла запись вместо переноса.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Правило доступа к файлам</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">2 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">7:15</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">1,8</td>
+                <td class="py-3.5 px-6 text-xs text-muted">8 из 10 создали слишком широкую маску без предпросмотра; половина случайно затронула системный раздел.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Выбор строгого режима Firewall</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3:30</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">2,6</td>
+                <td class="py-3.5 px-6 text-xs text-muted">Прямой конфликт названия «Открытая сеть» и подписи «максимальная защита» приводил к ошибкам.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3.5 px-6 font-medium text-snow">Экспорт и перенос настроек</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">5 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">5:00</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">3,2</td>
+                <td class="py-3.5 px-6 text-xs text-muted">Неясный формат файла и страх повредить конфигурацию на целевом компьютере.</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02] bg-white/[0.015]">
+                <td class="py-3.5 px-6 font-medium text-snow">Стомпер: объяснить статус при выкл. HIPS</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-ice">1 / 10</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted">2:00</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-ice">1,4</td>
+                <td class="py-3.5 px-6 text-xs text-snow/85">Главный стомпер: противоречие не объяснил никто, кроме одного ИБ-специалиста — доверие к индикатору обнулилось.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+<nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./vipnet-qphone.html" title="Предыдущий кейс: ViPNet Quantum Phone" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">ViPNet Quantum Phone</span>
+        </a>
+        <a href="./umbrella.html" title="Следующий кейс: Зонтичная система мониторинга" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">Зонтичная система мониторинга</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <script>
+    /* ============ 5 FINDINGS DATA ============ */
+    const FINDINGS = [
+      {
+        severity: 'critical',
+        label: 'Критичная · Доверие к статусу',
+        title: 'Главный индикатор врёт о состоянии защиты',
+        desc: 'Баннер «Устройство защищено» остаётся зелёным при отключённом HIPS, а нижняя панель и карточки показывают разные режимы и даты баз. После обнаружения противоречия пользователи перестают верить всем индикаторам продукта.',
+        quote: '«Наверное защищено, раз так написано… хотя HIPS почему-то выключен»'
+      },
+      {
+        severity: 'critical',
+        label: 'Критичная · Режимы сети',
+        title: 'Конфликт названия и смысла Personal Firewall',
+        desc: 'Режим «Открытая сеть» описан как максимальная защита, а «Защищённая сеть» перекладывает фильтрацию на пользователя. В результате 8 из 10 ошибочно трактуют строгость режимов и выбирают небезопасную конфигурацию.',
+        quote: '«Открытая сеть — максимальная степень защиты. Странно, но так и написано»'
+      },
+      {
+        severity: 'critical',
+        label: 'Критичная · Системные процессы',
+        title: 'Опасные дефолты и противоречия в списках',
+        desc: 'Критичный процесс Windows csrss.exe отображается в списке запрещённых программ, а Notepad.exe имеет статус «Разрешено» с причиной «Список запрещённых программ». Нет защиты от случайной блокировки ОС.',
+        quote: '«Если я случайно заблокирую системный процесс — компьютер просто не загрузится?»'
+      },
+      {
+        severity: 'major',
+        label: 'Значимая · Журнал событий',
+        title: 'Сотни повторов скрывают первопричину',
+        desc: 'Ошибка «конфиг вебсервера» дублируется 975 раз подряд без агрегации и рекомендации действий. Фильтр дат возвращает события вне выбранного периода, а термины SIG, HIDS и БРП нигде не расшифрованы.',
+        quote: '«Я пролистал двести одинаковых строк и сдался»'
+      },
+      {
+        severity: 'major',
+        label: 'Значимая · Файлы и USB',
+        title: 'Слепая настройка масок и необратимый USB-тост',
+        desc: 'При создании правила файлов пользователь не видит, какие объекты затронет маска *.*, а колонки «Чт. Зап. Уд. Соз.» неясны. Всплывающее окно о флешке не объясняет последствий и исчезает без кнопки «Отменить».',
+        quote: '«Я не понимаю, что означает “запуск” с флешки. Может, это автозапуск?»'
+      }
+    ];
+
+    function renderFindings(filter) {
+      const grid = document.getElementById('findingsGrid');
+      const list = filter === 'all' ? FINDINGS : FINDINGS.filter(f => f.severity === filter);
+      grid.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        let spanCls = 'md:col-span-2';
+        if (list.length === 5) spanCls = idx < 2 ? 'md:col-span-3' : 'md:col-span-2';
+        else if (list.length === 3) spanCls = 'md:col-span-2';
+        else if (list.length === 2) spanCls = 'md:col-span-3';
+        else if (list.length === 1) spanCls = 'md:col-span-6';
+
+        const card = document.createElement('article');
+        card.className = `${spanCls} card-surface rounded-2xl p-6 flex flex-col justify-between gap-4 fade-in`;
+        card.innerHTML = `
+          <div>
+            <div class="font-mono text-[12px] tracking-wider ${item.severity === 'critical' ? 'text-ice' : 'text-muted'} mb-3">${item.label}</div>
+            <h3 class="text-base font-semibold text-snow mb-2.5">${item.title}</h3>
+            <p class="text-sm text-muted leading-relaxed">${item.desc}</p>
+          </div>
+          <blockquote class="pt-4 border-t border-white/10 text-xs text-snow/75 italic leading-relaxed">
+            ${item.quote}
+          </blockquote>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('findingFilters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      document.querySelectorAll('#findingFilters [data-filter]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderFindings(btn.dataset.filter);
+    });
+
+    /* ============ BEFORE -> AFTER DATA ============ */
+    const BA_DATA = {
+      status: {
+        beforeTitle: 'Было · Версия 1.0.1',
+        afterTitle: 'Стало · Редизайн',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 space-y-3">
+            <div class="rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/35 p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-[#22C55E]/20 text-[#22C55E] grid place-items-center shrink-0 font-mono text-sm">✓</div>
+              <div>
+                <div class="text-sm font-semibold text-snow">Устройство защищено</div>
+                <div class="text-[12px] text-muted">Последнее обновление баз от 10.10.2018</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[12px]">
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-snow font-medium">Firewall</div>
+                <div class="text-muted mt-0.5">Открытая сеть</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-snow font-medium">App Control</div>
+                <div class="text-muted mt-0.5">Чёрный список</div>
+              </div>
+              <div class="rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/30 p-2.5">
+                <div class="text-snow font-medium">HIPS</div>
+                <div class="text-[#EF4444] mt-0.5">Отключен</div>
+              </div>
+            </div>
+            <div class="text-[12px] font-mono text-[#EF4444]/90 flex items-center justify-between pt-1">
+              <span>Футер: Открытая сеть</span>
+              <span>БРП: расхождение дат</span>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 space-y-3">
+            <div class="rounded-lg bg-[#EF4444]/12 border border-[#EF4444]/35 p-3.5 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#EF4444]/20 text-[#EF4444] grid place-items-center shrink-0 font-mono text-sm">✕</div>
+                <div>
+                  <div class="text-sm font-semibold text-snow">Защита неполная</div>
+                  <div class="text-[12px] text-muted mt-0.5">Отключён HIPS — активность процессов не контролируется</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-[#3B82F6] text-white text-[12px] font-medium shrink-0">Исправить</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[12px]">
+              <div class="rounded-lg bg-white/[0.04] p-2.5">
+                <div class="flex items-center justify-between"><span class="text-snow font-medium">Firewall</span><span class="w-2 h-2 rounded-full bg-[#22C55E]"></span></div>
+                <div class="text-muted mt-0.5">Частная сеть</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.04] p-2.5">
+                <div class="flex items-center justify-between"><span class="text-snow font-medium">App Control</span><span class="w-2 h-2 rounded-full bg-[#22C55E]"></span></div>
+                <div class="text-muted mt-0.5">Включён</div>
+              </div>
+              <div class="rounded-lg bg-[#EF4444]/10 p-2.5">
+                <div class="flex items-center justify-between"><span class="text-snow font-medium">HIPS</span><span class="w-2 h-2 rounded-full bg-[#EF4444]"></span></div>
+                <div class="text-[#EF4444] mt-0.5">Отключён</div>
+              </div>
+            </div>
+            <div class="text-[12px] font-mono text-[#22C55E]/90 flex items-center justify-between pt-1">
+              <span>Единый источник статуса</span>
+              <span>Переход в 1 клик</span>
+            </div>
+          </div>
+        `,
+        takeaways: [
+          ['Честный пересчёт', 'Статус вычисляется из фактического состояния всех трёх модулей и режима сети — зелёный щит невозможен при выключенном HIPS.'],
+          ['Объяснение причины', 'Блок «Почему статус такой» сразу перечисляет проблемы и даёт кнопку «Исправить» одним действием.'],
+          ['Навигация без прослоек', 'Все три модуля вынесены в боковое меню, а карточки на «Сводке» кликабельны целиком.']
+        ]
+      },
+      firewall: {
+        beforeTitle: 'Было · Конфликт названий',
+        afterTitle: 'Стало · B2B-матрица режимов',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 space-y-2.5 text-xs">
+            <div class="rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 p-3">
+              <div class="flex items-center justify-between text-snow font-medium">
+                <span>Открытая сеть</span>
+                <span class="font-mono text-[12px] text-[#F59E0B]">Конфликт смысла</span>
+              </div>
+              <div class="text-[12px] text-muted mt-1">«Максимальная степень защиты, определяемая политикой безопасности»</div>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3">
+              <div class="text-snow font-medium">Пользовательская сеть</div>
+              <div class="text-[12px] text-muted mt-1">Доопределение фильтров в дополнение к политике.</div>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3">
+              <div class="text-snow font-medium">Защищённая сеть</div>
+              <div class="text-[12px] text-muted mt-1">Пользователь самостоятельно определяет фильтры (самый мягкий режим).</div>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 grid grid-cols-3 gap-2.5 text-[12px]">
+            <div class="rounded-lg bg-white/[0.03] p-3 flex flex-col gap-2">
+              <div class="text-snow font-semibold">Общественная</div>
+              <div class="text-[#22C55E] font-mono text-[12px]">Максимальная</div>
+              <div class="space-y-1 text-muted border-t border-white/10 pt-2">
+                <div class="flex justify-between"><span>Вход</span><strong class="text-[#22C55E]">Блок</strong></div>
+                <div class="flex justify-between"><span>LAN</span><strong class="text-[#22C55E]">Скрыта</strong></div>
+              </div>
+            </div>
+            <div class="rounded-lg bg-[#3B82F6]/12 border border-[#3B82F6]/50 p-3 flex flex-col gap-2">
+              <div class="text-snow font-semibold">Частная ✓</div>
+              <div class="text-[#22C55E] font-mono text-[12px]">Сбалансированная</div>
+              <div class="space-y-1 text-muted border-t border-white/10 pt-2">
+                <div class="flex justify-between"><span>Вход</span><strong class="text-[#22C55E]">Правила</strong></div>
+                <div class="flex justify-between"><span>LAN</span><strong class="text-snow">Доступна</strong></div>
+              </div>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3 flex flex-col gap-2">
+              <div class="text-snow font-semibold">Доверенная</div>
+              <div class="text-[#F59E0B] font-mono text-[12px]">Ослабленная</div>
+              <div class="space-y-1 text-muted border-t border-white/10 pt-2">
+                <div class="flex justify-between"><span>Вход</span><strong class="text-[#F59E0B]">Открыт</strong></div>
+                <div class="flex justify-between"><span>LAN</span><strong class="text-[#F59E0B]">Полный</strong></div>
+              </div>
+            </div>
+          </div>
+        `,
+        takeaways: [
+          ['Разведены среда и строгость', '«Общественная» и «Частная» дают зелёный статус защиты, а «Доверенная» честно предупреждает об ослаблении.'],
+          ['Компактная матрица отличий', 'Вместо абзацев текста показаны 3 конкретных параметра: входящие соединения, локальная сеть и ручные фильтры.'],
+          ['Отмена удаления правил', 'Удаление сетевого правила сопровождается тостом с кнопкой «Отменить» — исключена случайная потеря доступа.']
+        ]
+      },
+      journal: {
+        beforeTitle: 'Было · 975 одинаковых строк',
+        afterTitle: 'Стало · Дедупликация и причина',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 font-mono text-[12px] space-y-1.5">
+            <div class="flex justify-between text-[#EF4444] bg-[#EF4444]/10 px-2.5 py-1.5 rounded">
+              <span class="truncate">10.09 · Ошибка конфига вебсервера</span><span>975</span>
+            </div>
+            <div class="flex justify-between text-[#F59E0B] bg-white/[0.03] px-2.5 py-1.5 rounded">
+              <span class="truncate">10.09 · Ошибка конфига вебсервера</span><span>975</span>
+            </div>
+            <div class="flex justify-between text-[#EF4444] bg-white/[0.03] px-2.5 py-1.5 rounded">
+              <span class="truncate">10.09 · Ошибка конфига вебсервера</span><span>123</span>
+            </div>
+            <div class="flex justify-between text-muted bg-white/[0.02] px-2.5 py-1.5 rounded">
+              <span class="truncate">Фильтр: 18.08–20.08 (показывает 10.09)</span><span>SIG ?</span>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 text-xs space-y-2.5">
+            <div class="rounded-lg bg-white/[0.04] p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-snow">Ошибка при изменении конфига вебсервера</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#EF4444]/15 text-[#EF4444] font-mono text-[12px]">×975</span>
+              </div>
+              <div class="text-[12px] text-muted mt-1">Причина: конфликт при применении локального профиля веб-сервера</div>
+              <div class="mt-2 pt-2 border-t border-white/10 text-[12px] text-[#22C55E]">
+                Рекомендация: проверьте права службы и синхронизируйте политику БРП.
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-muted px-1">
+              <span>Тултипы для SIG, HIDS, БРП</span>
+              <span class="font-mono text-ice">Экспорт JSON</span>
+            </div>
+          </div>
+        `,
+        takeaways: [
+          ['Схлопывание повторов', '975 однотипных записей собраны в одну строку со счётчиком, модулем и идентификатором SIG.'],
+          ['Причина и действие', 'В таблице сразу видна первопричина, а по клику раскрывается конкретная рекомендация для дежурного.'],
+          ['Расшифровка терминов', 'У аббревиатур SIG, HIDS и БРП появились встроенные пояснения прямо в интерфейсе.']
+        ]
+      },
+      appusb: {
+        beforeTitle: 'Было · Слепые маски и риски',
+        afterTitle: 'Стало · Замок, превью и USB-выбор',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/30">
+              <span class="font-mono text-snow">csrss.exe</span>
+              <span class="text-[#EF4444] text-[12px]">Запрещено (риск сбоя ОС)</span>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03]">
+              <span class="font-mono text-muted">Маска: *.* · Чт. Зап. Уд. Соз.</span>
+              <span class="text-[#F59E0B] text-[12px]">Без проверки</span>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03]">
+              <span class="text-muted">USB: «Разрешить запуск»</span>
+              <span class="text-muted text-[12px]">Тост без отмены</span>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#0B0E14] p-4 border border-white/10 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#22C55E]/10 border border-[#22C55E]/30">
+              <span class="font-mono text-snow">csrss.exe · lsass.exe</span>
+              <span class="text-[#22C55E] text-[12px]">🔒 Защищено системой</span>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30">
+              <div class="flex justify-between"><span class="font-mono text-snow">C:\Documents\*.txt</span><span class="text-[#22C55E] text-[12px]">Валидная маска</span></div>
+              <div class="text-[12px] text-muted mt-0.5">Предупреждение при *.* или C:\Windows\System32\* + полные названия прав</div>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#3B82F6]/12 border border-[#3B82F6]/30">
+              <span class="text-snow">USB: Только чтение (реком.)</span>
+              <span class="text-ice text-[12px]">Отменить · Исключения</span>
+            </div>
+          </div>
+        `,
+        takeaways: [
+          ['Защита системных процессов', 'Критичные процессы Windows помечены замком и заблокированы от случайного запрета пользователем.'],
+          ['Живая валидация масок', 'Редактор сразу предупреждает о слишком широкой маске (*.*) или системном каталоге и показывает примеры файлов.'],
+          ['Безопасный сценарий USB', 'Понятные режимы доступа вместо слова «запуск» и мгновенный переход к исключениям без реестра USBSTOR.']
+        ]
+      }
+    };
+
+    function renderBA(key) {
+      const data = BA_DATA[key];
+      const stage = document.getElementById('baStage');
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+          <div class="card-surface rounded-2xl p-6">
+            <div class="font-mono text-xs text-muted tracking-wider mb-4">${data.beforeTitle}</div>
+            ${data.beforeHtml}
+          </div>
+          <div class="card-surface rounded-2xl p-6">
+            <div class="font-mono text-xs text-ice tracking-wider mb-4">${data.afterTitle}</div>
+            ${data.afterHtml}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 mt-6 pt-6 border-t border-white/10 fade-in">
+          ${data.takeaways.map(([t, d], i) => `
+            <div class="${i === 0 ? 'pb-4 md:pb-0 md:pr-6' : i === 1 ? 'py-4 md:py-0 md:px-6' : 'pt-4 md:pt-0 md:pl-6'}">
+              <h4 class="text-sm font-semibold text-snow mb-1">${t}</h4>
+              <p class="text-xs text-muted leading-relaxed">${d}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('baTabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-ba]');
+      if (!btn) return;
+      document.querySelectorAll('#baTabs [data-ba]').forEach(b => {
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+      renderBA(btn.dataset.ba);
+    });
+
+    /* INIT */
+    renderFindings('all');
+    renderBA('status');
+  </script>
+</body>
+</html>

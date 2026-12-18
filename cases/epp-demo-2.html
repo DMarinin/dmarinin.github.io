@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViPNet Endpoint Protection — Интерактивный прототип</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/epp-demo-2.html" />
+<style>
+  :root{
+    --bg:#f4f6f9; --panel:#ffffff; --ink:#1b2430; --muted:#5b6776;
+    --line:rgba(15,23,42,.07); --brand:#0b6bcb; --brand-ink:#ffffff;
+    --brand-ring:rgba(11,107,203,.18);
+    --ok:#1f9d55; --ok-bg:#e7f6ee; --ok-line:rgba(31,157,85,.22);
+    --warn:#b7791f; --warn-bg:#fdf3e1; --warn-line:rgba(183,121,31,.24);
+    --bad:#c53030; --bad-bg:#fdecec; --bad-line:rgba(197,48,48,.22);
+    --info-bg:#edf4fc; --info-line:rgba(11,107,203,.18);
+    --sidebar:#1f2a37; --sidebar-ink:#c9d3df; --sidebar-hover:#2a3646;
+    --shadow:0 1px 3px rgba(15,23,42,.05);
+    --ill-bg:#f6f8fb; --ill-line:rgba(15,23,42,.12); --ill-fill:#eef2f7; --ill-fill-hover:#e4eaf2; --ill-ink:#3b4a5e; --ill-muted:#9aa7b8;
+    --focus:#0b6bcb; --radius:14px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f151c; --panel:#161f29; --ink:#e6edf5; --muted:#93a1b3;
+    --line:rgba(255,255,255,.07); --brand:#3b9dff; --brand-ink:#0b1622;
+    --brand-ring:rgba(59,157,255,.25);
+    --ok:#3ddc84; --ok-bg:rgba(61,220,132,.12); --ok-line:rgba(61,220,132,.25);
+    --warn:#f0b429; --warn-bg:rgba(240,180,41,.12); --warn-line:rgba(240,180,41,.28);
+    --bad:#ff6b6b; --bad-bg:rgba(255,107,107,.12); --bad-line:rgba(255,107,107,.28);
+    --info-bg:rgba(59,157,255,.12); --info-line:rgba(59,157,255,.25);
+    --sidebar:#0c1218; --sidebar-ink:#9fb0c3; --sidebar-hover:#1a2430;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --ill-bg:#121a23; --ill-line:rgba(255,255,255,.12); --ill-fill:#1d2836; --ill-fill-hover:#253344; --ill-ink:#c2d0e0; --ill-muted:#5f7186;
+    --focus:#3b9dff; color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);transition:background-color .15s,color .15s;font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer;color:inherit}
+  button:disabled{cursor:not-allowed;opacity:.55}
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:248px 1fr;height:100vh}
+  .ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .ic.sm{width:16px;height:16px}.ic.xs{width:14px;height:14px}
+
+  /* Sidebar */
+  .side{background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;padding:14px 10px;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;color:#fff;font-weight:700;white-space:nowrap}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2f80ed,#56ccf2);display:grid;place-items:center;color:#fff;flex:none}
+  .navgroup{margin:10px 6px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8b98a8;white-space:nowrap;overflow:hidden}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--sidebar-ink);padding:9px 10px;border-radius:9px;transition:background-color .15s,color .15s;white-space:nowrap;overflow:hidden}
+  .nav button:hover{background:var(--sidebar-hover);color:#fff}
+  .nav button[aria-current="page"]{background:#2f80ed;color:#fff}
+  .nav button .nav-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+  .nav button .nav-dot,.nav button .ic{pointer-events:none}
+  .nav-dot.ok{background:var(--ok)}.nav-dot.warn{background:var(--warn)}.nav-dot.bad{background:var(--bad)}
+  .side .user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #2c3849;color:#dfe6ee}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#3b4a5e;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+
+  /* Main & Topbar */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .topbar{display:flex;align-items:center;gap:10px;padding:12px 24px;background:var(--panel);flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  html[data-theme="dark"] .topbar{box-shadow:none}
+  .topbar h1{font-size:16px;font-weight:600;margin:0;flex:1;min-width:140px}
+  .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .topbar-sep{width:1px;height:18px;background:var(--line);margin:0 2px}
+  .content{padding:22px 24px;overflow:auto;flex:1}
+  .statusbar{display:flex;gap:16px;align-items:center;padding:8px 24px;background:var(--sidebar);color:var(--sidebar-ink);font-size:12px;flex-wrap:wrap}
+  .sb-left{display:flex;align-items:center;gap:6px}
+
+  /* Cards & Sections */
+  .card{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
+  html[data-theme="dark"] .card{border:1px solid rgba(255,255,255,.06)}
+  .card + .card{margin-top:16px}
+  .card .hd{display:flex;align-items:center;gap:10px;padding:18px 20px 6px;flex-wrap:wrap}
+  .card .hd h2{font-size:14.5px;font-weight:600;margin:0;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+  .card .bd{padding:18px 20px}
+  .card .hd + .bd{padding-top:8px}
+  .section-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 12px}
+  .section-bar h2{font-size:13.5px;font-weight:600;color:var(--muted);margin:0;letter-spacing:.01em}
+
+  [data-view]:not(.hidden){animation:viewIn .15s ease-out}
+  @keyframes viewIn{from{opacity:0}to{opacity:1}}
+
+  /* Hero status */
+  .hero{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:22px}
+  .shield{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+  .shield.ok{background:var(--ok-bg);color:var(--ok)}
+  .shield.warn{background:var(--warn-bg);color:var(--warn)}
+  .shield.bad{background:var(--bad-bg);color:var(--bad)}
+  .shield .ic{width:32px;height:32px;stroke-width:1.9}
+  .hero h2{margin:0 0 4px;font-size:18px}
+  .hero .sub{color:var(--muted);font-size:13px}
+  .hero .why{margin-top:10px;font-size:13px;padding:10px 12px;border-radius:10px;background:var(--ill-bg)}
+  .hero .why ul{margin:6px 0 0;padding-left:18px}
+  .hero .why li{margin:2px 0}
+
+  /* Buttons (soft-fill by default, no harsh borders) */
+  .btn{border:0;background:var(--ill-fill);border-radius:8px;padding:7px 12px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;transition:background-color .15s,filter .15s;white-space:nowrap}
+  .btn:hover:not(:disabled){background:var(--ill-fill-hover)}
+  .btn.primary{background:var(--brand);color:var(--brand-ink)}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.06)}
+  .btn.sm{padding:6px 10px;font-size:12.5px}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btn.ghost:hover:not(:disabled){background:var(--ill-fill);color:var(--ink)}
+  .btn.danger{color:var(--bad);background:var(--bad-bg)}
+  .btn.danger:hover:not(:disabled){filter:brightness(.96)}
+  .btn.usb-sim{color:var(--brand);background:var(--info-bg)}
+  .btn.usb-sim:hover{filter:brightness(.96)}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+
+  /* Module Grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .mod{border:1.5px solid transparent;border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+  html[data-theme="dark"] .mod{border:1px solid rgba(255,255,255,.06)}
+  .mod:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.08);border-color:var(--ill-line)}
+  html[data-theme="dark"] .mod:hover{box-shadow:0 8px 22px rgba(0,0,0,.4);border-color:rgba(255,255,255,.14)}
+  .mod .top{display:flex;align-items:center;gap:10px}
+  .mod .mi{width:38px;height:38px;border-radius:10px;background:var(--ill-fill);display:grid;place-items:center;color:var(--ill-ink);flex:none}
+  .mod h3{margin:0;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill{font-size:11.5px;padding:3px 8px;border-radius:999px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+  .pill .ic{width:12px;height:12px}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .pill.neutral{background:var(--ill-fill);color:var(--muted)}
+  .mod p{margin:0;color:var(--muted);font-size:12.5px}
+  .mod .act{margin-top:auto;display:flex;gap:8px;align-items:center}
+
+  /* Segmented controls (borderless) */
+  .segctl{display:inline-flex;background:var(--ill-fill);border:0;border-radius:10px;padding:3px;gap:2px;max-width:100%;overflow-x:auto}
+  .segctl button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background-color .15s,color .15s}
+  .segctl button .ic{width:15px;height:15px}
+  .segctl button:hover{color:var(--ink)}
+  .segctl button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08);font-weight:500}
+  .subtabs{padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* Firewall B2B Mode Cards (soft fill by default, brand ring only when selected) */
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .mode{border:1.5px solid transparent;border-radius:12px;padding:16px;position:relative;text-align:left;background:var(--ill-bg);display:flex;flex-direction:column;gap:10px;transition:border-color .15s,background-color .15s,box-shadow .15s}
+  .mode:hover{background:var(--ill-fill)}
+  .mode[aria-pressed="true"]{background:var(--panel);border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+  .mode-head{display:flex;align-items:flex-start;gap:10px;padding-right:28px}
+  .mode-ico{width:34px;height:34px;border-radius:9px;background:var(--panel);display:grid;place-items:center;color:var(--ill-ink);flex:none}
+  .mode[aria-pressed="true"] .mode-ico{background:var(--info-bg);color:var(--brand)}
+  .mode h4{margin:0 0 2px;font-size:14px}
+  .mode .level{font-size:12px;color:var(--muted)}
+  .segbar{display:flex;gap:4px}
+  .segbar span{flex:1;height:5px;border-radius:99px;background:var(--ill-fill)}
+  .segbar.lvl-max span{background:var(--ok)}
+  .segbar.lvl-mid span:nth-child(1),.segbar.lvl-mid span:nth-child(2){background:var(--ok)}
+  .segbar.lvl-min span:nth-child(1){background:var(--warn)}
+  .mode-matrix{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
+  .mode-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .mode-row span:first-child{color:var(--muted)}
+  .mode-row strong{font-weight:600;text-align:right}
+  .mode-row strong.v-ok{color:var(--ok)}
+  .mode-row strong.v-warn{color:var(--warn)}
+  .mode .hint{font-size:12px;color:var(--muted);margin-top:auto;padding-top:4px}
+  .mode .check{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:none;place-items:center}
+  .mode[aria-pressed="true"] .check{display:grid}
+  .mode .check .ic{width:13px;height:13px;stroke-width:2.5}
+
+  /* Banners & Callouts (soft tinted surface without heavy borders) */
+  .banner{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:10px;font-size:12.5px;margin-bottom:16px;border:0;background:var(--info-bg);color:var(--ink)}
+  .banner .ic{color:var(--brand);margin-top:1px}
+  .banner.warn{background:var(--warn-bg)}
+  .banner.warn .ic{color:var(--warn)}
+  .banner.bad{background:var(--bad-bg)}
+  .banner.bad .ic{color:var(--bad)}
+  .banner.ok{background:var(--ok-bg)}
+  .banner.ok .ic{color:var(--ok)}
+
+  /* Switches */
+  .switch{position:relative;display:inline-flex;align-items:center;width:38px;height:22px;border-radius:999px;background:var(--ill-fill-hover);border:0;cursor:pointer;flex:none;padding:0;transition:background-color .15s}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .15s}
+  .switch[aria-checked="true"]{background:var(--brand)}
+  .switch[aria-checked="true"]::after{transform:translateX(16px)}
+
+  /* Tables (only subtle horizontal row dividers) */
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  th{font-size:11.5px;color:var(--muted);font-weight:600;background:var(--ill-bg);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  .group:hover{background:var(--ill-bg)}
+  .subrow td{background:var(--ill-bg);font-size:12.5px;color:var(--ink);padding:10px 14px}
+  .abbr{border-bottom:1px dashed var(--ill-muted);cursor:help;display:inline-flex;align-items:center;gap:4px}
+  .abbr .ic{width:13px;height:13px;color:var(--ill-muted)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  [data-toggle] .ic{transition:transform .15s}
+  [data-toggle][aria-expanded="true"] .ic{transform:rotate(90deg)}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px}
+  .toolbar input[type=search]{flex:1;min-width:180px;padding:7px 11px;border:0;border-radius:8px;background:var(--ill-bg);color:var(--ink)}
+  .toolbar select{padding:7px 11px;border:0;border-radius:8px;background:var(--ill-bg);color:var(--ink)}
+
+  /* Theme picker (borderless default, brand ring on active) */
+  .theme-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px}
+  .theme-card{border:1.5px solid transparent;border-radius:12px;padding:14px;background:var(--ill-bg);text-align:left;display:flex;align-items:center;gap:10px;transition:border-color .15s,background-color .15s,box-shadow .15s}
+  .theme-card:hover{background:var(--ill-fill)}
+  .theme-card[aria-pressed="true"]{background:var(--panel);border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+  .theme-card strong{font-size:13px;flex:1}
+  .theme-card .tick{width:18px;height:18px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:none;place-items:center}
+  .theme-card[aria-pressed="true"] .tick{display:grid}
+  .theme-card .tick .ic{width:12px;height:12px;stroke-width:2.5}
+
+  /* Toasts */
+  .toast-wrap{position:fixed;right:20px;bottom:52px;display:flex;flex-direction:column;gap:10px;z-index:50;pointer-events:none}
+  @keyframes toastIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+  .toast{pointer-events:auto;background:var(--sidebar);color:#fff;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:460px;animation:toastIn .2s ease-out;border:1px solid #314154}
+  .toast .t-ic{width:18px;height:18px;flex:none}
+  .toast .t-body{flex:1;min-width:0}
+  .toast strong{display:block;font-size:13px}
+  .toast .t-sub{font-size:12px;opacity:.8}
+  .toast .t-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .toast button{background:transparent;border:1px solid #4a5a6e;color:#fff;border-radius:7px;padding:4px 9px;font-size:12px;white-space:nowrap}
+  .toast button:hover{background:var(--sidebar-hover)}
+
+  /* USB OS Notification Popup */
+  .usb-popup{position:fixed;right:20px;bottom:52px;width:410px;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.28);z-index:55;overflow:hidden;animation:toastIn .22s ease-out}
+  .usb-popup .uh{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--sidebar);color:#fff}
+  .usb-popup .uh-ico{width:34px;height:34px;border-radius:9px;background:rgba(59,157,255,.18);color:#56ccf2;display:grid;place-items:center;flex:none}
+  .usb-popup .uh h4{margin:0;font-size:13.5px}
+  .usb-popup .uh small{display:block;font-size:11.5px;color:#b8c7d9}
+  .usb-popup .uh-close{margin-left:auto;background:transparent;border:0;color:#b8c7d9;padding:4px;border-radius:6px;display:grid;place-items:center}
+  .usb-popup .uh-close:hover{background:rgba(255,255,255,.1);color:#fff}
+  .usb-popup .ub{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .usb-meta{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:12.5px;padding:10px 12px;border-radius:9px;background:var(--ill-bg);border:1px solid var(--line)}
+  .usb-meta span:nth-child(odd){color:var(--muted)}
+  .usb-opts{display:flex;flex-direction:column;gap:7px}
+  .usb-opt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);transition:border-color .15s,background-color .15s}
+  .usb-opt:hover{border-color:var(--brand);background:var(--ill-bg)}
+  .usb-opt.rec{border-color:var(--ok-line);background:var(--ok-bg)}
+  .usb-opt.rec:hover{border-color:var(--ok)}
+  .usb-opt.blk:hover{border-color:var(--bad);background:var(--bad-bg)}
+  .usb-opt strong{font-size:13px;display:flex;align-items:center;gap:6px}
+  .usb-opt span{font-size:11.5px;color:var(--muted)}
+
+  /* Modals */
+  .overlay{position:fixed;inset:0;background:rgba(15,26,38,.55);display:grid;place-items:center;z-index:60;padding:20px}
+  html[data-theme="dark"] .overlay{background:rgba(0,0,0,.7)}
+  .modal{background:var(--panel);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);border:1px solid var(--line)}
+  .modal .mh{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;position:sticky;top:0;background:var(--panel);z-index:2}
+  .modal .mh h3{margin:0;font-size:15px;flex:1}
+  .modal .mb{padding:16px 18px}
+  .modal .mf{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--panel);z-index:2}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:12.5px;color:var(--muted);font-weight:500}
+  .field input[type=text],.field input:not([type]),.field select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px}
+  .mask-preview{padding:10px 12px;border-radius:9px;font-size:12.5px;margin-top:4px;border:1px solid var(--line);background:var(--ill-bg)}
+  .mask-preview.ok{background:var(--ok-bg);border-color:var(--ok-line)}
+  .mask-preview.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+  .mask-preview.bad{background:var(--bad-bg);border-color:var(--bad-line)}
+  .mask-preview .mp-title{font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .mask-preview ul{margin:4px 0 0;padding-left:18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+
+  .kv{display:grid;grid-template-columns:190px 1fr;gap:8px 12px;font-size:13px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--ill-fill);color:var(--ink);border:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background-color .15s}
+  .chip:hover{background:var(--ill-fill-hover)}
+  .chip input{margin:0}
+  .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .perm-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:var(--ill-bg);font-size:13px;cursor:pointer}
+  .perm-item input{margin:0}
+
+  .lock-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:4px 9px;border-radius:7px;background:var(--ill-fill);border:0;cursor:help}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+  .spacer{flex:1}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  @media (max-width:1040px){
+    .app{grid-template-columns:64px 1fr}
+    .side{padding:14px 6px}
+    .brand{padding:6px 4px 14px;justify-content:center}
+    .brand .btxt,.navgroup,.nav button .lbl,.side .user span:last-child{display:none}
+    .nav button{justify-content:center;padding:9px 6px;position:relative}
+    .nav button .nav-dot{position:absolute;top:6px;right:6px;margin:0}
+    .side .user{justify-content:center}
+  }
+  @media (max-width:780px){
+    .grid,.modes,.theme-picker,.perm-grid{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr}
+    .topbar-sep{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.6 7.5 9.5 4.4-.9 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-shield-warn" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.6 7.5 9.5 4.4-.9 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8v5"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.6 7.5 9.5 4.4-.9 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><path d="M6 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20H6Z"/><path d="M6 4v16"/><path d="M9.5 9h5M9.5 12.5h5M9.5 16h3"/></symbol>
+    <symbol id="i-components" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></symbol>
+    <symbol id="i-firewall" viewBox="0 0 24 24"><path d="M3.5 20V9.5L12 4l8.5 5.5V20"/><path d="M3.5 12h17M3.5 16h17"/><path d="M8 12v-2.5M12 12V9.5M16 12v-2.5M10 16v-2.5M14 16v-2.5"/></symbol>
+    <symbol id="i-appcontrol" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17"/><circle cx="6.5" cy="6.5" r=".6" fill="currentColor"/><circle cx="9" cy="6.5" r=".6" fill="currentColor"/><path d="M8 12h8M8 15.5h5"/></symbol>
+    <symbol id="i-hips" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 4v14"/><path d="m9.5 6.5 2.5-2.5 2.5 2.5"/><circle cx="12" cy="19" r="2"/><path d="M12 14 7.5 11.5V9.5"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="M12 12.5 16.5 10V8.5"/><rect x="15.2" y="6.8" width="2.6" height="2.6" rx=".4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.6 7.6 0 0 0-2.6-1.5L14.4 3h-3.6l-.3 2.4a7.6 7.6 0 0 0-2.6 1.5l-2-.8L4.1 9.2l1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.8 3.1 2-.8a7.6 7.6 0 0 0 2.6 1.5l.3 2.4h3.6l.3-2.4a7.6 7.6 0 0 0 2.6-1.5l2 .8 1.8-3.1-1.7-1.3Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v5"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="10" cy="18" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 5v4h-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="17" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side" aria-label="Основная навигация">
+    <div class="brand"><span class="logo"><svg class="ic sm"><use href="#i-shield-check"/></svg></span><span class="btxt">ViPNet EPP</span></div>
+    <div class="navgroup">Аналитика</div>
+    <nav class="nav">
+      <button type="button" data-page="dashboard" title="Сводка"><svg class="ic"><use href="#i-dashboard"/></svg><span class="lbl">Сводка</span></button>
+      <button type="button" data-page="journal" title="Журналы"><svg class="ic"><use href="#i-journal"/></svg><span class="lbl">Журналы</span><span class="nav-dot bad" id="navJournalDot"></span></button>
+    </nav>
+    <div class="navgroup">Компоненты</div>
+    <nav class="nav">
+      <button type="button" data-page="firewall" title="Personal Firewall"><svg class="ic"><use href="#i-firewall"/></svg><span class="lbl">Personal Firewall</span><span class="nav-dot ok" id="navFwDot"></span></button>
+      <button type="button" data-page="appcontrol" title="Application Control"><svg class="ic"><use href="#i-appcontrol"/></svg><span class="lbl">Application Control</span><span class="nav-dot ok" id="navAcDot"></span></button>
+      <button type="button" data-page="hips" title="HIPS"><svg class="ic"><use href="#i-hips"/></svg><span class="lbl">HIPS</span><span class="nav-dot ok" id="navHipsDot"></span></button>
+    </nav>
+    <div class="navgroup">Конфигурация</div>
+    <nav class="nav">
+      <button type="button" data-page="settings" title="Настройки"><svg class="ic"><use href="#i-settings"/></svg><span class="lbl">Настройки</span></button>
+      <button type="button" data-page="about" title="О программе"><svg class="ic"><use href="#i-info"/></svg><span class="lbl">О программе</span></button>
+    </nav>
+    <div class="user"><span class="avatar">ЕБ</span><span>Егор Белозёров</span></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Сводка</h1>
+      <div class="topbar-actions">
+        <button type="button" class="btn sm usb-sim" id="simUsbBtn" title="Проверить сценарий Т2: подключение новой флешки">
+          <svg class="ic sm"><use href="#i-usb"/></svg> Симулировать USB
+        </button>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <a class="btn sm" href="./vipnet.html"><svg class="ic xs"><use href="#i-arrow-left"/></svg> К кейсу</a>
+        <a class="btn sm ghost" href="../index.html#cases">Все проекты</a>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <section data-view="dashboard">
+        <div class="card">
+          <div class="hero">
+            <div class="shield ok" id="heroShield"><svg class="ic"><use href="#i-shield-check"/></svg></div>
+            <div>
+              <h2 id="heroTitle">Устройство защищено</h2>
+              <div class="sub" id="heroSub"></div>
+              <div class="why hidden" id="heroWhy"></div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn primary hidden" id="fixBtn"><svg class="ic sm"><use href="#i-refresh"/></svg> Исправить</button>
+              <button type="button" class="btn" id="goJournalBtn"><svg class="ic sm"><use href="#i-journal"/></svg> Журнал</button>
+            </div>
+          </div>
+        </div>
+        <div class="section-bar">
+          <h2>Компоненты · <span id="modSummary"></span></h2>
+        </div>
+        <div class="grid" id="modGrid"></div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section data-view="journal" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="jSearch" placeholder="Поиск по событиям, модулям, SIG… (Ctrl+K)" aria-label="Поиск по журналу">
+            <select id="jLevel" aria-label="Уровень">
+              <option value="">Все уровни</option><option>Высокий</option><option>Средний</option><option>Низкий</option>
+            </select>
+            <button type="button" class="btn sm" id="jExpand">Развернуть все</button>
+            <button type="button" class="btn sm" id="exportBtn" title="Скачать JSON"><svg class="ic sm"><use href="#i-download"/></svg> Экспорт</button>
+          </div>
+          <div style="overflow:auto;max-height:64vh">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px"></th>
+                  <th>Дата и время</th>
+                  <th>Модуль</th>
+                  <th>Уровень</th>
+                  <th>Событие</th>
+                  <th><span class="abbr" title="SIG (Signature ID) — идентификатор сигнатуры правила, по которому зафиксировано событие"><svg class="ic xs"><use href="#i-help"/></svg> SIG</span></th>
+                  <th>Повторы</th>
+                  <th>Первопричина</th>
+                </tr>
+              </thead>
+              <tbody id="jBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERSONAL FIREWALL -->
+      <section data-view="firewall" class="hidden">
+        <div class="card">
+          <div class="bd">
+            <div class="row" style="margin-bottom:14px">
+              <strong>Режим работы сети</strong>
+              <span class="pill" id="fwPill"></span>
+              <span class="spacer"></span>
+              <button type="button" class="switch" role="switch" id="fwSwitch" aria-checked="true" aria-label="Personal Firewall"></button>
+            </div>
+            <div class="modes" id="modes"></div>
+          </div>
+          <div class="hd">
+            <h2><svg class="ic sm"><use href="#i-rule"/></svg> Активные сетевые правила</h2>
+            <span class="spacer"></span>
+            <button type="button" class="btn sm primary" id="addRuleBtn"><svg class="ic sm"><use href="#i-plus"/></svg> Добавить правило</button>
+          </div>
+          <div style="overflow:auto;max-height:38vh;margin-top:8px">
+            <table>
+              <thead><tr><th>Правило</th><th>Направление</th><th>Порт</th><th>Протокол</th><th>Статус</th><th></th></tr></thead>
+              <tbody id="rulesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPLICATION CONTROL -->
+      <section data-view="appcontrol" class="hidden">
+        <div class="card">
+          <div class="subtabs">
+            <div class="segctl" role="tablist" aria-label="Подразделы Application Control" id="acTabs">
+              <button type="button" role="tab" data-actab="apps" aria-selected="true" aria-controls="ac-sub-apps"><svg class="ic"><use href="#i-appcontrol"/></svg> Запуск и файлы</button>
+              <button type="button" role="tab" data-actab="usb" aria-selected="false" aria-controls="ac-sub-usb"><svg class="ic"><use href="#i-usb"/></svg> Съёмные накопители</button>
+            </div>
+            <div class="row">
+              <span class="pill" id="acPill"></span>
+              <button type="button" class="switch" role="switch" id="acSwitch" aria-checked="true" aria-label="Application Control"></button>
+            </div>
+          </div>
+
+          <!-- APPS & FILES -->
+          <div class="subview" data-acsub="apps" id="ac-sub-apps" role="tabpanel">
+            <div class="bd" style="padding-top:8px;padding-bottom:8px">
+              <div class="row">
+                <label class="row" for="acMode" style="font-size:13px">Режим контроля:
+                  <select id="acMode" style="padding:7px 10px;border:0;border-radius:8px;background:var(--ill-bg);color:var(--ink)">
+                    <option value="blacklist">Чёрный список (запрещать перечисленные)</option>
+                    <option value="whitelist">Белый список (разрешать только перечисленные)</option>
+                  </select>
+                </label>
+                <label class="row" for="unknownPolicy" style="font-size:13px">Для неизвестных программ:
+                  <select id="unknownPolicy" style="padding:7px 10px;border:0;border-radius:8px;background:var(--ill-bg);color:var(--ink)">
+                    <option value="ask">Спрашивать (рекомендуется)</option>
+                    <option value="allow">Разрешать</option>
+                    <option value="block">Запрещать</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input type="search" id="acSearch" placeholder="Поиск приложения или маски… (Ctrl+K)" aria-label="Поиск приложения">
+            </div>
+            <div style="overflow:auto;max-height:46vh">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Приложение</th>
+                    <th>Статус</th>
+                    <th>Маска файлов</th>
+                    <th>Права доступа</th>
+                    <th>Причина</th>
+                    <th style="width:130px"></th>
+                  </tr>
+                </thead>
+                <tbody id="acBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- USB / REMOVABLE MEDIA -->
+          <div class="subview hidden" data-acsub="usb" id="ac-sub-usb" role="tabpanel">
+            <div class="bd" style="padding-top:8px;padding-bottom:12px">
+              <div class="row" style="margin-bottom:10px">
+                <strong>Контроль съёмных накопителей</strong>
+                <span class="pill ok"><svg class="ic"><use href="#i-check"/></svg> Активен</span>
+                <span class="spacer"></span>
+                <button type="button" class="btn sm usb-sim" id="simUsbTabBtn"><svg class="ic sm"><use href="#i-usb"/></svg> Симулировать подключение USB</button>
+              </div>
+              <p class="muted" style="margin:0;font-size:12.5px">Новые USB-накопители и SD-карты требуют подтверждения при подключении. Вместо сырого пути реестра отображается понятный режим доступа.</p>
+            </div>
+            <div style="overflow:auto;max-height:46vh">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Устройство</th>
+                    <th>Тип</th>
+                    <th>Режим доступа</th>
+                    <th>Последнее подключение</th>
+                    <th style="width:180px">Действие</th>
+                  </tr>
+                </thead>
+                <tbody id="usbBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HIPS -->
+      <section data-view="hips" class="hidden">
+        <div class="card">
+          <div class="bd">
+            <div class="banner">
+              <svg class="ic sm"><use href="#i-lock"/></svg>
+              <div><strong>Корпоративная политика ИБ:</strong> часть параметров задана политикой ИБ и синхронизируется с сервером безопасности.</div>
+            </div>
+            <div class="row" style="margin-bottom:14px">
+              <strong>Защита от вторжений на узле</strong>
+              <span class="pill" id="hipsPill"></span>
+              <span class="spacer"></span>
+              <button type="button" class="switch" role="switch" id="hipsSwitch" aria-checked="true" aria-label="HIPS"></button>
+            </div>
+            <p class="muted" style="margin:0 0 14px;font-size:12.5px">Отслеживает подозрительную активность процессов, изменения реестра и критичных файлов. Отключение HIPS напрямую снижает итоговый статус защиты.</p>
+            <div class="field">
+              <label id="hipsLevelLabel">Уровень защиты</label>
+              <div class="segctl" role="tablist" aria-labelledby="hipsLevelLabel" id="hipsLevel">
+                <button type="button" role="tab" data-level="low" aria-selected="false">Минимальный</button>
+                <button type="button" role="tab" data-level="mid" aria-selected="true">Базовый</button>
+                <button type="button" role="tab" data-level="high" aria-selected="false">Усиленный</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Защищаемые объекты</label>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" checked> Реестр</label>
+                <label class="chip"><input type="checkbox" checked> Процессы</label>
+                <label class="chip"><input type="checkbox" checked> Файлы</label>
+                <label class="chip"><input type="checkbox"> Сетевая активность</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section data-view="settings" class="hidden">
+        <div class="card">
+          <div class="hd"><h2><svg class="ic sm"><use href="#i-sun"/></svg> Оформление</h2></div>
+          <div class="bd">
+            <p class="muted" style="margin:0 0 14px;font-size:12.5px">Тема применяется мгновенно и сохраняется в браузере.</p>
+            <div class="theme-picker" id="themePicker">
+              <button type="button" class="theme-card" data-theme-pick="light" aria-pressed="false">
+                <svg class="ic"><use href="#i-sun"/></svg><strong>Светлая</strong>
+                <span class="tick"><svg class="ic"><use href="#i-check"/></svg></span>
+              </button>
+              <button type="button" class="theme-card" data-theme-pick="dark" aria-pressed="false">
+                <svg class="ic"><use href="#i-moon"/></svg><strong>Тёмная</strong>
+                <span class="tick"><svg class="ic"><use href="#i-check"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2><svg class="ic sm"><use href="#i-settings"/></svg> Резервные копии и перенос настроек</h2></div>
+          <div class="bd">
+            <div class="row">
+              <button type="button" class="btn" id="importBtn"><svg class="ic sm"><use href="#i-upload"/></svg> Загрузить настройки из файла</button>
+              <button type="button" class="btn" id="exportSettingsBtn"><svg class="ic sm"><use href="#i-download"/></svg> Сохранить настройки в файл</button>
+            </div>
+            <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+            <p class="muted" style="margin:12px 0 0;font-size:12.5px">Экспорт сохраняет JSON с режимом Firewall, правилами приложений, исключениями накопителей и темой.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section data-view="about" class="hidden">
+        <div class="card">
+          <div class="bd">
+            <dl class="kv">
+              <dt>Продукт</dt><dd>ViPNet Endpoint Protection</dd>
+              <dt>Версия ПО</dt><dd>1.0.1</dd>
+              <dt><span class="abbr" title="База решающих правил — набор сигнатур и политик обнаружения угроз"><svg class="ic xs"><use href="#i-help"/></svg> Версия БРП</span></dt><dd>2.54.33 от 12.11.2024</dd>
+              <dt>Последнее обновление баз</dt><dd>12.11.2024 (Версия 35)</dd>
+              <dt>Пользователь</dt><dd>Егор Белозёров</dd>
+              <dt>Лицензия</dt><dd>Корпоративная · Активна до 31.12.2026</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span class="sb-left"><svg class="ic xs" id="sbIcon"><use href="#i-shield-check"/></svg><span id="sbText">Устройство защищено</span></span>
+      <span class="muted" id="sbFwMode">Personal Firewall: Частная сеть</span>
+      <span class="spacer"></span>
+      <span>Версия ПО: 1.0.1 · <span class="abbr" style="color:inherit;border-color:#66788d" title="База решающих правил — набор сигнатур и политик обнаружения угроз">БРП: 2.54.33 от 12.11.2024</span></span>
+    </footer>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div id="usbPopupRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ============ STORAGE ============ */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+/* ============ STATE (REAL AUDIT DATA) ============ */
+const state = {
+  page: 'dashboard',
+  acTab: 'apps',
+  firewallMode: 'private', // public (max -> ok), private (balanced -> ok), trusted (manual -> warn)
+  firewallOn: true,
+  hips: true,
+  hipsLevel: 'mid',
+  appControlOn: true,
+  appControlMode: 'blacklist',
+  unknownPolicy: 'ask',
+  apps: [
+    { name:'csrss.exe', status:'allowed', mask:'C:\\Windows\\System32\\*', perms:{read:true,write:true,del:false,create:false,rec:true}, reason:'Системный процесс Windows', locked:true },
+    { name:'lsass.exe', status:'allowed', mask:'C:\\Windows\\System32\\*', perms:{read:true,write:true,del:false,create:false,rec:true}, reason:'Системный процесс Windows', locked:true },
+    { name:'Notepad.exe', status:'allowed', mask:'C:\\Documents\\*.txt', perms:{read:true,write:true,del:false,create:false,rec:false}, reason:'Список доверенных программ', locked:false },
+    { name:'c:\\temp\\spider23.dll', status:'blocked', mask:'—', perms:{read:false,write:false,del:false,create:false,rec:false}, reason:'Неподписанный файл в temp', locked:false },
+    { name:'CS GO', status:'blocked', mask:'—', perms:{read:false,write:false,del:false,create:false,rec:false}, reason:'Список запрещённых программ', locked:false },
+    { name:'vcredit_x86.exe', status:'ask', mask:'—', perms:{read:true,write:false,del:false,create:false,rec:false}, reason:'Действие по умолчанию', locked:false }
+  ],
+  usbDevices: [
+    { id:'usb-1', name:'Sony flash drive 16Gb', type:'USB-накопитель', access:'readonly', lastSeen:'12.11.2024 14:18' },
+    { id:'usb-2', name:'WD 1TB 2343-343', type:'Внешний жёсткий диск', access:'full', lastSeen:'11.11.2024 17:40' },
+    { id:'usb-3', name:'Transcend SD Card 8Gb', type:'SD-карта', access:'blocked', lastSeen:'10.11.2024 09:25' }
+  ],
+  rules: [
+    { id:1, name:'Разрешить HTTPS', dir:'Исходящие', port:'443', proto:'TCP', on:true },
+    { id:2, name:'Блокировать входящий SMB', dir:'Входящие', port:'445', proto:'TCP', on:true },
+    { id:3, name:'Корпоративный DNS', dir:'Исходящие', port:'53', proto:'UDP', on:true },
+    { id:4, name:'Локальный веб-сервер', dir:'Входящие', port:'8080', proto:'TCP', on:false }
+  ],
+  journal: [
+    { id:1, ts:'12.11.2024 14:00', module:'Personal Firewall', level:'Высокий',
+      event:'Ошибка при изменении конфига вебсервера', sig:'975', count:975,
+      cause:'Конфликт при применении локального профиля веб-сервера',
+      rec:'Проверьте права службы и синхронизируйте политику БРП.' },
+    { id:2, ts:'12.11.2024 13:45', module:'HIDS', level:'Высокий',
+      event:'Тест контроля целостности выполнен с ошибкой', sig:'12', count:1,
+      cause:'Изменение системного файла после обновления ОС',
+      rec:'Проверьте журнал обновлений и пересчитайте контрольные суммы.' },
+    { id:3, ts:'12.11.2024 13:30', module:'Application Control', level:'Средний',
+      event:'Попытка запуска неподписанной библиотеки c:\\temp\\spider23.dll', sig:'123', count:123,
+      cause:'Файл расположен во временном каталоге и не имеет цифровой подписи',
+      rec:'Оставьте файл заблокированным и проверьте источник появления.' },
+    { id:4, ts:'12.11.2024 12:15', module:'Application Control', level:'Низкий',
+      event:'Подключён съёмный накопитель Sony flash drive 16Gb', sig:'1', count:1,
+      cause:'Новое USB-устройство не найдено в списке исключений',
+      rec:'При необходимости добавьте накопитель в исключения с режимом «Только чтение».' }
+  ]
+};
+
+/* ============ UTILS ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const ico = (name, cls = 'ic') => `<svg class="${cls}"><use href="#i-${name}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function formatPerms(p){
+  if (!p) return '—';
+  const list = [];
+  if (p.read) list.push('Чтение');
+  if (p.write) list.push('Запись');
+  if (p.del) list.push('Удаление');
+  if (p.create) list.push('Создание');
+  if (!list.length) return 'Нет доступа';
+  return list.join(', ') + (p.rec ? ' (+подпапки)' : '');
+}
+
+function nowTimestamp(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function toast(title, text, kind = 'info', actions = []){
+  const iconName = kind === 'ok' ? 'check' : kind === 'bad' ? 'x' : kind === 'warn' ? 'alert' : 'info';
+  const t = el('div', 'toast');
+  t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+  t.innerHTML = `${ico(iconName, 'ic t-ic')}
+    <div class="t-body"><strong>${esc(title)}</strong><div class="t-sub">${esc(text || '')}</div></div>`;
+  const actWrap = el('div', 't-acts');
+  actions.forEach(a => {
+    const b = el('button', null, esc(a.label));
+    b.onclick = () => { a.onClick && a.onClick(); t.remove(); };
+    actWrap.appendChild(b);
+  });
+  const close = el('button', null, '×');
+  close.setAttribute('aria-label', 'Закрыть');
+  close.onclick = () => t.remove();
+  actWrap.appendChild(close);
+  t.appendChild(actWrap);
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 7000);
+}
+
+function downloadJSON(obj, filename){
+  try {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ============ THEME ============ */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  store.set('epp-theme', theme);
+  $$('[data-theme-pick]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.themePick === theme));
+  });
+}
+function initTheme(){
+  const saved = store.get('epp-theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+}
+
+/* ============ STATUS (FIXED LOGIC FOR PUBLIC / PRIVATE / TRUSTED) ============ */
+function computeStatus(){
+  const off = [];
+  if (!state.hips) off.push('HIPS отключён — подозрительная активность процессов не контролируется');
+  if (!state.firewallOn) off.push('Personal Firewall отключён — сетевой трафик не фильтруется');
+  if (!state.appControlOn) off.push('Application Control отключён — запуск программ не контролируется');
+
+  if (off.length) {
+    return {
+      level: 'bad', icon: 'shield-x', title: 'Защита неполная',
+      sub: `Отключено модулей: ${off.length} из 3`,
+      why: off,
+      canFix: true
+    };
+  }
+  if (state.firewallMode === 'trusted') {
+    return {
+      level: 'warn', icon: 'shield-warn', title: 'Защита ослаблена',
+      sub: 'Режим Personal Firewall «Доверенная сеть»',
+      why: ['Выбран режим «Доверенная сеть» с ручной фильтрацией. Рекомендуется переключиться на «Частную» или «Общественную» сеть.'],
+      canFix: true
+    };
+  }
+  const fwText = state.firewallMode === 'public'
+    ? 'Personal Firewall: Общественная сеть (максимальная защита)'
+    : 'Personal Firewall: Частная сеть (сбалансированная защита)';
+  return {
+    level: 'ok', icon: 'shield-check', title: 'Устройство защищено',
+    sub: `${fwText} · БРП 2.54.33 от 12.11.2024`,
+    why: [],
+    canFix: false
+  };
+}
+
+/* ============ MODULE ITEMS ============ */
+function moduleItems(){
+  const fwModeNames = { public:'Общественная сеть', private:'Частная сеть', trusted:'Доверенная сеть' };
+  const fwDesc = !state.firewallOn
+    ? 'Межсетевой экран выключен и не фильтрует трафик.'
+    : state.firewallMode === 'public'
+      ? 'Общественная сеть — максимальная защита, все входящие соединения заблокированы.'
+      : state.firewallMode === 'private'
+        ? 'Частная сеть — сбалансированная защита для офиса или дома.'
+        : 'Доверенная сеть — ослабленная защита, фильтрация только по ручным правилам.';
+
+  const fwState = !state.firewallOn ? 'bad' : state.firewallMode === 'trusted' ? 'warn' : 'ok';
+  const fwLabel = !state.firewallOn ? 'Отключён' : fwModeNames[state.firewallMode];
+
+  return [
+    { key:'firewall', title:'Personal Firewall', icon:'firewall', page:'firewall',
+      state: fwState, label: fwLabel, desc: fwDesc },
+    { key:'appcontrol', title:'Application Control', icon:'appcontrol', page:'appcontrol',
+      state: state.appControlOn ? 'ok' : 'bad',
+      label: state.appControlOn ? 'Включён' : 'Отключён',
+      desc: state.appControlOn
+        ? `Режим: ${state.appControlMode === 'blacklist' ? 'Чёрный список' : 'Белый список'}. Неизвестные: ${({ask:'спрашивать',allow:'разрешать',block:'запрещать'})[state.unknownPolicy]}.`
+        : 'Контроль запуска приложений не выполняется.' },
+    { key:'hips', title:'HIPS', icon:'hips', page:'hips',
+      state: state.hips ? 'ok' : 'bad',
+      label: state.hips ? 'Включён' : 'Отключён',
+      desc: state.hips
+        ? `Уровень защиты: ${({low:'минимальный',mid:'базовый',high:'усиленный'})[state.hipsLevel]}. Часть правил задана политикой ИБ.`
+        : 'Полностью выключен и не влияет на работу компьютера.' }
+  ];
+}
+
+/* ============ RENDERERS ============ */
+function renderNav(){
+  $$('.nav button[data-page]').forEach(b => {
+    if (b.dataset.page === state.page) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+
+  const fwState = !state.firewallOn ? 'bad' : state.firewallMode === 'trusted' ? 'warn' : 'ok';
+  const acState = state.appControlOn ? 'ok' : 'bad';
+  const hipsState = state.hips ? 'ok' : 'bad';
+
+  const fwDot = $('#navFwDot');
+  if (fwDot) { fwDot.className = 'nav-dot ' + fwState; }
+  const acDot = $('#navAcDot');
+  if (acDot) { acDot.className = 'nav-dot ' + acState; }
+  const hipsDot = $('#navHipsDot');
+  if (hipsDot) { hipsDot.className = 'nav-dot ' + hipsState; }
+
+  const jDot = $('#navJournalDot');
+  if (jDot) {
+    const hasHigh = state.journal.some(r => r.level === 'Высокий');
+    jDot.style.display = hasHigh ? '' : 'none';
+    jDot.title = hasHigh ? 'Есть события высокого уровня' : '';
+  }
+}
+
+function renderStatusBar(){
+  const s = computeStatus();
+  const icon = $('#sbIcon');
+  if (icon) {
+    icon.innerHTML = `<use href="#i-${s.icon}"/>`;
+    icon.style.color = s.level === 'ok' ? 'var(--ok)' : s.level === 'warn' ? 'var(--warn)' : 'var(--bad)';
+  }
+  const sbText = $('#sbText');
+  if (sbText) sbText.textContent = s.title;
+
+  const fwNames = { public:'Общественная сеть', private:'Частная сеть', trusted:'Доверенная сеть' };
+  const sbFwMode = $('#sbFwMode');
+  if (sbFwMode) {
+    sbFwMode.textContent = 'Personal Firewall: ' + (state.firewallOn ? fwNames[state.firewallMode] : 'Отключён');
+  }
+}
+
+function renderHero(){
+  const s = computeStatus();
+  const shield = $('#heroShield');
+  shield.className = 'shield ' + s.level;
+  shield.innerHTML = ico(s.icon);
+  $('#heroTitle').textContent = s.title;
+  $('#heroSub').textContent = s.sub;
+  const whyBox = $('#heroWhy');
+  if (s.why.length) {
+    whyBox.classList.remove('hidden');
+    whyBox.innerHTML = `<strong>Почему статус такой:</strong><ul>${s.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  } else {
+    whyBox.classList.add('hidden');
+    whyBox.innerHTML = '';
+  }
+  $('#fixBtn').classList.toggle('hidden', !s.canFix);
+}
+
+function renderModuleCards(selector){
+  const grid = $(selector);
+  if (!grid) return;
+  grid.innerHTML = '';
+  const items = moduleItems();
+  items.forEach(it => {
+    const statusIcon = it.state === 'ok' ? 'check' : it.state === 'warn' ? 'alert' : 'x';
+    const c = el('div', 'mod');
+    c.tabIndex = 0;
+    c.setAttribute('role', 'button');
+    c.setAttribute('aria-label', `Перейти в ${it.title}`);
+    c.innerHTML = `
+      <div class="top">
+        <span class="mi">${ico(it.icon)}</span>
+        <h3>${esc(it.title)}</h3>
+        <span class="pill ${it.state}">${ico(statusIcon, 'ic')}${esc(it.label)}</span>
+      </div>
+      <p>${esc(it.desc)}</p>
+      <div class="act">
+        <button type="button" class="btn sm" data-goto="${it.page}">Настроить</button>
+      </div>`;
+    c.addEventListener('click', () => navigate(it.page));
+    c.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(it.page); }
+    });
+    grid.appendChild(c);
+  });
+}
+
+function renderDashboardSummary(){
+  const items = moduleItems();
+  const active = items.filter(i => i.state !== 'bad').length;
+  $('#modSummary').textContent = `${active} из ${items.length} включены`;
+}
+
+function renderAppControlView(){
+  $$('#acTabs button').forEach(b => {
+    const on = b.dataset.actab === state.acTab;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  $$('[data-acsub]').forEach(v => v.classList.toggle('hidden', v.dataset.acsub !== state.acTab));
+  const pill = $('#acPill');
+  pill.className = 'pill ' + (state.appControlOn ? 'ok' : 'bad');
+  pill.innerHTML = ico(state.appControlOn ? 'check' : 'x', 'ic') + (state.appControlOn ? 'Включён' : 'Отключён');
+  $('#acSwitch').setAttribute('aria-checked', String(state.appControlOn));
+
+  if (state.acTab === 'apps') renderAppControlTab();
+  else renderUsbTab();
+}
+
+/* Firewall */
+function renderFirewallTab(){
+  const pill = $('#fwPill');
+  const fwNames = { public:'Общественная сеть', private:'Частная сеть', trusted:'Доверенная сеть' };
+  const pillState = !state.firewallOn ? 'bad' : state.firewallMode === 'trusted' ? 'warn' : 'ok';
+  const pillIcon = !state.firewallOn ? 'x' : state.firewallMode === 'trusted' ? 'alert' : 'check';
+  pill.className = 'pill ' + pillState;
+  pill.innerHTML = ico(pillIcon, 'ic') + (state.firewallOn ? fwNames[state.firewallMode] : 'Отключён');
+  $('#fwSwitch').setAttribute('aria-checked', String(state.firewallOn));
+
+  const modesWrap = $('#modes');
+  const modes = [
+    {
+      id:'public', title:'Общественная сеть', level:'Максимальная защита', cls:'lvl-max', icon:'globe',
+      rows:[
+        ['Входящие соединения', 'Заблокированы', 'v-ok'],
+        ['Локальная сеть', 'Изолирована', 'v-ok'],
+        ['Ручные фильтры', 'Только политика ИБ', '']
+      ],
+      hint:'Для Wi-Fi в кафе, отелях и незнакомых сетей. Устройство невидимо.'
+    },
+    {
+      id:'private', title:'Частная сеть', level:'Сбалансированная защита', cls:'lvl-mid', icon:'home',
+      rows:[
+        ['Входящие соединения', 'По правилам', 'v-ok'],
+        ['Локальная сеть', 'Доступна', ''],
+        ['Ручные фильтры', 'Дополняют политику', '']
+      ],
+      hint:'Для корпоративной или домашней сети с известными устройствами.'
+    },
+    {
+      id:'trusted', title:'Доверенная сеть', level:'Ослабленная защита', cls:'lvl-min', icon:'sliders',
+      rows:[
+        ['Входящие соединения', 'Разрешены по умолч.', 'v-warn'],
+        ['Локальная сеть', 'Полный доступ', 'v-warn'],
+        ['Ручные фильтры', 'Задаёт пользователь', '']
+      ],
+      hint:'Для изолированных стендов. Требует ручного контроля правил.'
+    }
+  ];
+  modesWrap.innerHTML = '';
+  modes.forEach(m => {
+    const b = el('button', 'mode');
+    b.type = 'button';
+    b.dataset.mode = m.id;
+    b.setAttribute('aria-pressed', String(state.firewallMode === m.id));
+    b.innerHTML = `
+      <span class="check">${ico('check')}</span>
+      <div class="mode-head">
+        <span class="mode-ico">${ico(m.icon, 'ic sm')}</span>
+        <div>
+          <h4>${esc(m.title)}</h4>
+          <div class="level">${esc(m.level)}</div>
+        </div>
+      </div>
+      <div class="segbar ${m.cls}" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="mode-matrix">
+        ${m.rows.map(([k,v,c]) => `<div class="mode-row"><span>${esc(k)}</span><strong class="${c}">${esc(v)}</strong></div>`).join('')}
+      </div>
+      <div class="hint">${esc(m.hint)}</div>`;
+    b.style.opacity = state.firewallOn ? '1' : '.5';
+    b.style.pointerEvents = state.firewallOn ? 'auto' : 'none';
+    modesWrap.appendChild(b);
+  });
+
+  const body = $('#rulesBody');
+  body.innerHTML = '';
+  state.rules.forEach(r => {
+    const tr = el('tr');
+    tr.innerHTML = `<td><strong>${esc(r.name)}</strong></td><td>${esc(r.dir)}</td><td class="mono">${esc(r.port)}</td><td>${esc(r.proto)}</td>
+      <td><button type="button" class="switch" role="switch" aria-checked="${r.on}" aria-label="${esc(r.name)}" data-rule-id="${r.id}"></button></td>
+      <td><button type="button" class="btn sm danger" data-delete-rule="${r.id}">Удалить</button></td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* App Control */
+function renderAppControlTab(){
+  $('#acMode').value = state.appControlMode;
+  $('#unknownPolicy').value = state.unknownPolicy;
+
+  const body = $('#acBody');
+  body.innerHTML = '';
+  const q = ($('#acSearch').value || '').toLowerCase();
+  const apps = state.apps.filter(a => !q || (a.name + ' ' + a.mask + ' ' + a.reason).toLowerCase().includes(q));
+  if (!apps.length) {
+    body.innerHTML = '<tr><td colspan="6" class="muted" style="padding:18px;text-align:center">Приложения не найдены</td></tr>';
+    return;
+  }
+  apps.forEach(a => {
+    const st = a.status === 'allowed'
+      ? `<span class="pill ok">${ico('check', 'ic')}Разрешено</span>`
+      : a.status === 'blocked'
+        ? `<span class="pill bad">${ico('x', 'ic')}Запрещено</span>`
+        : `<span class="pill warn">${ico('help', 'ic')}Спрашивать</span>`;
+    const actionCell = a.locked
+      ? `<span class="lock-badge" title="Защищено системой: блокировка ${esc(a.name)} приведёт к критическому сбою Windows">${ico('lock', 'ic xs')} Защищён</span>`
+      : `<button type="button" class="btn sm" data-app-name="${esc(a.name)}">Настроить</button>`;
+    const tr = el('tr');
+    tr.innerHTML = `
+      <td><strong>${esc(a.name)}</strong></td>
+      <td>${st}</td>
+      <td class="mono muted">${esc(a.mask)}</td>
+      <td style="font-size:12.5px">${esc(a.status === 'blocked' ? 'Доступ закрыт' : formatPerms(a.perms))}</td>
+      <td class="muted" style="font-size:12.5px">${esc(a.reason)}</td>
+      <td>${actionCell}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* USB Tab */
+function renderUsbTab(){
+  const body = $('#usbBody');
+  body.innerHTML = '';
+  state.usbDevices.forEach(d => {
+    const pill = d.access === 'readonly'
+      ? `<span class="pill ok">${ico('check', 'ic')}Только чтение</span>`
+      : d.access === 'full'
+        ? `<span class="pill warn">${ico('alert', 'ic')}Полный доступ</span>`
+        : `<span class="pill bad">${ico('x', 'ic')}Заблокирован</span>`;
+    const tr = el('tr');
+    tr.innerHTML = `
+      <td><strong>${esc(d.name)}</strong></td>
+      <td class="muted">${esc(d.type)}</td>
+      <td>${pill}</td>
+      <td class="muted">${esc(d.lastSeen)}</td>
+      <td>
+        <select class="usb-select" data-usb-id="${esc(d.id)}" aria-label="Режим доступа для ${esc(d.name)}" style="padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12px">
+          <option value="readonly" ${d.access==='readonly'?'selected':''}>Только чтение</option>
+          <option value="full" ${d.access==='full'?'selected':''}>Полный доступ</option>
+          <option value="blocked" ${d.access==='blocked'?'selected':''}>Заблокировать</option>
+        </select>
+      </td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* HIPS */
+function renderHipsTab(){
+  const pill = $('#hipsPill');
+  pill.className = 'pill ' + (state.hips ? 'ok' : 'bad');
+  pill.innerHTML = ico(state.hips ? 'check' : 'x', 'ic') + (state.hips ? 'Включён' : 'Отключён');
+  $('#hipsSwitch').setAttribute('aria-checked', String(state.hips));
+
+  $$('#hipsLevel button').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.level === state.hipsLevel));
+  });
+}
+
+/* Journal */
+function renderJournal(){
+  const body = $('#jBody');
+  body.innerHTML = '';
+  const q = ($('#jSearch').value || '').toLowerCase();
+  const lvl = $('#jLevel').value;
+  const rows = state.journal.filter(r =>
+    (!lvl || r.level === lvl) &&
+    (!q || (r.event + ' ' + r.module + ' ' + r.cause + ' ' + r.rec + ' ' + r.sig).toLowerCase().includes(q))
+  );
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="8" class="muted" style="padding:18px;text-align:center">Событий не найдено</td></tr>';
+    return;
+  }
+  rows.forEach(r => {
+    const lvlCls = r.level === 'Высокий' ? 'bad' : r.level === 'Средний' ? 'warn' : 'ok';
+    const lvlIcon = r.level === 'Высокий' ? 'alert' : r.level === 'Средний' ? 'info' : 'check';
+    const modHtml = r.module === 'HIDS'
+      ? `<span class="abbr" title="HIDS (Host-based Intrusion Detection System) — контроль целостности системных файлов и реестра">${ico('help', 'ic xs')} HIDS</span>`
+      : esc(r.module);
+    const tr = el('tr', 'group');
+    tr.innerHTML = `
+      <td><button type="button" class="btn sm" data-toggle aria-expanded="false" aria-controls="sub-${r.id}" aria-label="Развернуть">${ico('caret', 'ic sm')}</button></td>
+      <td style="white-space:nowrap">${esc(r.ts)}</td>
+      <td>${modHtml}</td>
+      <td><span class="pill ${lvlCls}">${ico(lvlIcon, 'ic')}${esc(r.level)}</span></td>
+      <td><strong>${esc(r.event)}</strong></td>
+      <td class="mono muted">${esc(r.sig)}</td>
+      <td><strong>${r.count}</strong></td>
+      <td class="muted">${esc(r.cause)}</td>`;
+    const sub = el('tr', 'subrow hidden');
+    sub.id = `sub-${r.id}`;
+    sub.innerHTML = `<td></td><td colspan="7"><strong>Рекомендация:</strong> ${esc(r.rec)}</td>`;
+    const btn = tr.querySelector('[data-toggle]');
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      sub.classList.toggle('hidden', open);
+    });
+    body.appendChild(tr);
+    body.appendChild(sub);
+  });
+}
+
+/* ============ ROUTER ============ */
+function updateHash(){
+  let h = `#${state.page}`;
+  if (state.page === 'appcontrol' && state.acTab === 'usb') h = '#appcontrol/usb';
+  if (location.hash !== h) {
+    try { history.replaceState(null, '', h); } catch (e) {}
+  }
+}
+
+function navigate(page, acTab){
+  state.page = page;
+  if (page === 'appcontrol') {
+    state.acTab = acTab === 'usb' ? 'usb' : (acTab === 'apps' ? 'apps' : state.acTab);
+  }
+  updateHash();
+  render();
+}
+
+function parseHash(){
+  const h = (location.hash || '#dashboard').replace('#', '');
+  const [page, sub] = h.split('/');
+  const known = ['dashboard', 'journal', 'firewall', 'appcontrol', 'hips', 'settings', 'about'];
+  if (known.includes(page)) {
+    state.page = page;
+    if (page === 'appcontrol') {
+      state.acTab = sub === 'usb' ? 'usb' : 'apps';
+    }
+  } else {
+    state.page = 'dashboard';
+  }
+}
+
+function pageTitle(){
+  const titles = {
+    dashboard:'Сводка',
+    journal:'Журналы',
+    firewall:'Personal Firewall',
+    appcontrol:'Application Control',
+    hips:'HIPS',
+    settings:'Настройки',
+    about:'О программе'
+  };
+  let t = titles[state.page] || '';
+  if (state.page === 'appcontrol' && state.acTab === 'usb') {
+    t += ' · Съёмные накопители';
+  }
+  return t;
+}
+
+function render(){
+  renderNav();
+  renderStatusBar();
+  $('#pageTitle').textContent = pageTitle();
+  $$('[data-view]').forEach(v => v.classList.toggle('hidden', v.dataset.view !== state.page));
+
+  if (state.page === 'dashboard') {
+    renderHero();
+    renderModuleCards('#modGrid');
+    renderDashboardSummary();
+  } else if (state.page === 'journal') {
+    renderJournal();
+  } else if (state.page === 'firewall') {
+    renderFirewallTab();
+  } else if (state.page === 'appcontrol') {
+    renderAppControlView();
+  } else if (state.page === 'hips') {
+    renderHipsTab();
+  }
+}
+
+/* ============ ACTIONS & MODALS ============ */
+function handleFix(){
+  state.hips = true;
+  state.firewallOn = true;
+  state.appControlOn = true;
+  if (state.firewallMode === 'trusted') state.firewallMode = 'private';
+  render();
+  toast('Защита восстановлена', 'Все модули активны, выбран безопасный режим сети.', 'ok');
+}
+
+function handleRuleDelete(btn){
+  const id = btn.dataset.deleteRule;
+  const idx = state.rules.findIndex(r => String(r.id) === String(id));
+  if (idx < 0) return;
+  const removed = state.rules.splice(idx, 1)[0];
+  render();
+  toast('Правило удалено', removed.name, 'ok', [{
+    label: 'Отменить',
+    onClick: () => { state.rules.splice(idx, 0, removed); render(); }
+  }]);
+}
+
+/* Mask validation & live preview */
+function evaluateMask(raw){
+  const m = (raw || '').trim();
+  if (!m || m === '—') {
+    return { kind:'', title:'Маска не задана', desc:'Правило применяется только к запуску самого приложения.', samples:[] };
+  }
+  const lower = m.toLowerCase();
+  if (lower === '*.*' || lower === '*' || lower === 'c:\\*' || lower === 'c:\\*.*' || lower === 'c:\\**') {
+    return {
+      kind:'warn',
+      title:'Слишком широкая маска — правило затронет все файлы на диске',
+      desc:'Рекомендуется сузить путь до конкретной рабочей папки, например C:\\Documents\\*.txt.',
+      samples:['C:\\Users\\Egor\\Documents\\report.docx', 'C:\\Program Files\\...\\app.exe', 'C:\\Windows\\win.ini']
+    };
+  }
+  if (lower.startsWith('c:\\windows') || lower.includes('\\system32') || lower.startsWith('%windir%')) {
+    return {
+      kind:'bad',
+      title:'Системный раздел Windows — ограничение доступа может нарушить работу ОС',
+      desc:'Убедитесь, что вы не блокируете критичные системные библиотеки и исполняемые файлы.',
+      samples:['C:\\Windows\\System32\\kernel32.dll', 'C:\\Windows\\System32\\cmd.exe', 'C:\\Windows\\System32\\drivers\\...']
+    };
+  }
+  const base = m.replace(/\*.*$/, '');
+  const extMatch = m.match(/\*(\.[a-z0-9]+)$/i);
+  const ext = extMatch ? extMatch[1] : '.dat';
+  return {
+    kind:'ok',
+    title:'Безопасная ограниченная маска',
+    desc:'Под правило попадут только файлы по указанному пути:',
+    samples:[`${base}report_2024${ext}`, `${base}notes${ext}`, `${base}archive_01${ext}`]
+  };
+}
+
+function openAppRuleModal(appName){
+  const app = state.apps.find(a => a.name === appName);
+  if (!app || app.locked) return;
+
+  const root = $('#modalRoot');
+  root.innerHTML = `
+  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="appRuleTitle">
+    <div class="modal">
+      <div class="mh">
+        <h3 id="appRuleTitle">Правило доступа: ${esc(app.name)}</h3>
+        <button type="button" class="btn sm ghost" data-modal-cancel aria-label="Закрыть">${ico('x', 'ic sm')}</button>
+      </div>
+      <div class="mb">
+        <div class="field">
+          <label for="arStatus">Действие при запуске</label>
+          <select id="arStatus">
+            <option value="allowed" ${app.status==='allowed'?'selected':''}>Разрешено</option>
+            <option value="blocked" ${app.status==='blocked'?'selected':''}>Запрещено</option>
+            <option value="ask" ${app.status==='ask'?'selected':''}>Спрашивать пользователя</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="arMask">Маска или путь к файлам</label>
+          <input id="arMask" type="text" value="${esc(app.mask === '—' ? '' : app.mask)}" placeholder="Например, C:\\Documents\\*.txt">
+          <div class="chips" style="margin-top:4px">
+            <button type="button" class="chip" data-mask-preset="C:\\Documents\\*.txt">C:\\Documents\\*.txt</button>
+            <button type="button" class="chip" data-mask-preset="C:\\Windows\\System32\\*">C:\\Windows\\System32\\*</button>
+            <button type="button" class="chip" data-mask-preset="*.*">*.*</button>
+          </div>
+          <div class="mask-preview" id="arMaskPreview"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label>Разрешения на файлы</label>
+          <div class="perm-grid">
+            <label class="perm-item"><input type="checkbox" id="pRead" ${app.perms.read?'checked':''}> Чтение</label>
+            <label class="perm-item"><input type="checkbox" id="pWrite" ${app.perms.write?'checked':''}> Запись</label>
+            <label class="perm-item"><input type="checkbox" id="pDel" ${app.perms.del?'checked':''}> Удаление</label>
+            <label class="perm-item"><input type="checkbox" id="pCreate" ${app.perms.create?'checked':''}> Создание</label>
+          </div>
+          <label class="perm-item" style="margin-top:8px"><input type="checkbox" id="pRec" ${app.perms.rec?'checked':''}> Рекурсия (включая все вложенные подпапки)</label>
+        </div>
+      </div>
+      <div class="mf">
+        <button type="button" class="btn" data-modal-cancel>Отмена</button>
+        <button type="button" class="btn primary" id="arSave">Сохранить правило</button>
+      </div>
+    </div>
+  </div>`;
+
+  const maskInput = root.querySelector('#arMask');
+  const preview = root.querySelector('#arMaskPreview');
+
+  function updatePreview(){
+    const res = evaluateMask(maskInput.value);
+    preview.className = 'mask-preview' + (res.kind ? ' ' + res.kind : '');
+    const iconName = res.kind === 'ok' ? 'check' : res.kind === 'warn' ? 'alert' : res.kind === 'bad' ? 'shield-x' : 'info';
+    preview.innerHTML = `
+      <div class="mp-title">${ico(iconName, 'ic sm')} ${esc(res.title)}</div>
+      <div class="muted">${esc(res.desc)}</div>
+      ${res.samples.length ? `<ul>${res.samples.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}`;
+  }
+
+  maskInput.addEventListener('input', updatePreview);
+  root.querySelectorAll('[data-mask-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      maskInput.value = btn.dataset.maskPreset;
+      updatePreview();
+      maskInput.focus();
+    });
+  });
+
+  updatePreview();
+  maskInput.focus();
+
+  root.querySelector('#arSave').addEventListener('click', () => {
+    app.status = root.querySelector('#arStatus').value;
+    app.mask = maskInput.value.trim() || '—';
+    app.perms = {
+      read: root.querySelector('#pRead').checked,
+      write: root.querySelector('#pWrite').checked,
+      del: root.querySelector('#pDel').checked,
+      create: root.querySelector('#pCreate').checked,
+      rec: root.querySelector('#pRec').checked
+    };
+    app.reason = app.status === 'allowed' ? 'Настроено пользователем' : app.status === 'blocked' ? 'Запрещено пользователем' : 'Спрашивать при запуске';
+    closeModal();
+    render();
+    toast('Правило сохранено', `${app.name} · ${app.mask}`, 'ok');
+  });
+}
+
+function openAddRuleModal(){
+  const root = $('#modalRoot');
+  root.innerHTML = `
+  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ruleTitle">
+    <div class="modal">
+      <div class="mh"><h3 id="ruleTitle">Новое сетевое правило</h3></div>
+      <div class="mb">
+        <div class="field"><label for="rName">Название</label><input id="rName" placeholder="Например, Разрешить SSH"></div>
+        <div class="field"><label for="rDir">Направление</label><select id="rDir"><option>Входящие</option><option>Исходящие</option></select></div>
+        <div class="field"><label for="rPort">Порт</label><input id="rPort" placeholder="22" inputmode="numeric"></div>
+        <div class="field"><label for="rProto">Протокол</label><select id="rProto"><option>TCP</option><option>UDP</option></select></div>
+      </div>
+      <div class="mf">
+        <button type="button" class="btn" data-modal-cancel>Отмена</button>
+        <button type="button" class="btn primary" id="rOk">Добавить</button>
+      </div>
+    </div>
+  </div>`;
+  const nameInput = root.querySelector('#rName');
+  nameInput.focus();
+  root.querySelector('#rOk').addEventListener('click', () => {
+    const name = nameInput.value.trim() || 'Новое правило';
+    const dir = root.querySelector('#rDir').value;
+    const port = root.querySelector('#rPort').value.trim() || '—';
+    const proto = root.querySelector('#rProto').value;
+    state.rules.push({ id: Date.now(), name, dir, port, proto, on: true });
+    closeModal();
+    render();
+  });
+}
+
+function closeModal(){
+  $('#modalRoot').innerHTML = '';
+}
+
+/* ============ USB SIMULATOR (T2, P6, P14, P15) ============ */
+function openUsbSimulator(){
+  const root = $('#usbPopupRoot');
+  root.innerHTML = `
+  <div class="usb-popup" role="dialog" aria-label="Подключено новое USB-устройство">
+    <div class="uh">
+      <span class="uh-ico">${ico('usb', 'ic')}</span>
+      <div>
+        <h4>Подключено новое устройство</h4>
+        <small>ViPNet Endpoint Protection · Контроль накопителей</small>
+      </div>
+      <button type="button" class="uh-close" id="usbCloseBtn" aria-label="Закрыть">${ico('x', 'ic sm')}</button>
+    </div>
+    <div class="ub">
+      <div class="usb-meta">
+        <span>Устройство</span><strong>Sony flash drive 16Gb</strong>
+        <span>Тип</span><span>USB-накопитель</span>
+        <span>Статус</span><span>Требуется решение пользователя</span>
+      </div>
+      <div class="usb-opts">
+        <button type="button" class="usb-opt rec" data-usb-choice="readonly">
+          <strong>${ico('check', 'ic sm')} Только чтение (рекомендуется)</strong>
+          <span>Можно открывать и копировать файлы. Запуск программ и запись запрещены.</span>
+        </button>
+        <button type="button" class="usb-opt" data-usb-choice="full">
+          <strong>${ico('alert', 'ic sm')} Полный доступ</strong>
+          <span>Чтение, запись и запуск исполняемых файлов с накопителя.</span>
+        </button>
+        <button type="button" class="usb-opt blk" data-usb-choice="blocked">
+          <strong>${ico('x', 'ic sm')} Блокировать</strong>
+          <span>Устройство останется недоступным для системы.</span>
+        </button>
+      </div>
+    </div>
+  </div>`;
+
+  root.querySelector('#usbCloseBtn').onclick = () => { root.innerHTML = ''; };
+  root.querySelectorAll('[data-usb-choice]').forEach(btn => {
+    btn.onclick = () => applyUsbChoice(btn.dataset.usbChoice);
+  });
+}
+
+function applyUsbChoice(choice){
+  $('#usbPopupRoot').innerHTML = '';
+  const devName = 'Sony flash drive 16Gb';
+  const existing = state.usbDevices.find(d => d.name === devName);
+  const prevAccess = existing ? existing.access : null;
+  const ts = nowTimestamp();
+
+  if (existing) {
+    existing.access = choice;
+    existing.lastSeen = ts;
+  } else {
+    state.usbDevices.unshift({ id:'usb-' + Date.now(), name:devName, type:'USB-накопитель', access:choice, lastSeen:ts });
+  }
+
+  const labels = { readonly:'Только чтение', full:'Полный доступ', blocked:'Заблокирован' };
+  const newLog = {
+    id: Date.now(),
+    ts,
+    module: 'Application Control',
+    level: choice === 'full' ? 'Средний' : 'Низкий',
+    event: `USB ${devName}: выбран режим «${labels[choice]}»`,
+    sig: '1',
+    count: 1,
+    cause: 'Решение пользователя в уведомлении о подключении накопителя',
+    rec: 'Изменить режим доступа можно в разделе «Application Control → Съёмные накопители».'
+  };
+  state.journal.unshift(newLog);
+  render();
+
+  toast(
+    `${devName}: ${labels[choice]}`,
+    'Решение сохранено в списке исключений и записано в журнал.',
+    choice === 'blocked' ? 'warn' : 'ok',
+    [
+      {
+        label: 'Отменить',
+        onClick: () => {
+          if (existing && prevAccess) existing.access = prevAccess;
+          state.journal = state.journal.filter(j => j.id !== newLog.id);
+          render();
+        }
+      },
+      {
+        label: 'Открыть исключения',
+        onClick: () => navigate('appcontrol', 'usb')
+      }
+    ]
+  );
+}
+
+/* ============ EXPORT / IMPORT ============ */
+function exportJournal(){
+  const data = {
+    generatedAt: new Date().toISOString(),
+    version: '1.0.1',
+    brp: '2.54.33 от 12.11.2024',
+    summary: {
+      totalEvents: state.journal.reduce((s, r) => s + r.count, 0),
+      groups: state.journal.length,
+      high: state.journal.filter(r => r.level === 'Высокий').length
+    },
+    events: state.journal
+  };
+  const ok = downloadJSON(data, 'vipnet-journal.json');
+  toast(ok ? 'Экспорт готов' : 'Ошибка экспорта',
+        ok ? 'Файл vipnet-journal.json скачан.' : 'Не удалось создать файл.',
+        ok ? 'ok' : 'bad');
+}
+
+function exportSettings(){
+  const data = {
+    version: 2,
+    firewallMode: state.firewallMode,
+    firewallOn: state.firewallOn,
+    hips: state.hips,
+    hipsLevel: state.hipsLevel,
+    appControlOn: state.appControlOn,
+    appControlMode: state.appControlMode,
+    unknownPolicy: state.unknownPolicy,
+    usbDevices: state.usbDevices,
+    theme: document.documentElement.getAttribute('data-theme')
+  };
+  const ok = downloadJSON(data, 'vipnet-settings.json');
+  toast(ok ? 'Настройки сохранены' : 'Ошибка',
+        ok ? 'Файл vipnet-settings.json скачан.' : 'Не удалось создать файл.',
+        ok ? 'ok' : 'bad');
+}
+
+function importSettings(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (typeof d !== 'object' || d === null) throw new Error('bad json');
+      if (['public','private','trusted'].includes(d.firewallMode)) state.firewallMode = d.firewallMode;
+      if (typeof d.firewallOn === 'boolean') state.firewallOn = d.firewallOn;
+      if (typeof d.hips === 'boolean') state.hips = d.hips;
+      if (['low','mid','high'].includes(d.hipsLevel)) state.hipsLevel = d.hipsLevel;
+      if (typeof d.appControlOn === 'boolean') state.appControlOn = d.appControlOn;
+      if (['blacklist','whitelist'].includes(d.appControlMode)) state.appControlMode = d.appControlMode;
+      if (['ask','allow','block'].includes(d.unknownPolicy)) state.unknownPolicy = d.unknownPolicy;
+      if (Array.isArray(d.usbDevices)) state.usbDevices = d.usbDevices;
+      if (['light','dark'].includes(d.theme)) applyTheme(d.theme);
+      render();
+      toast('Настройки загружены', 'Параметры применены.', 'ok');
+    } catch (e) {
+      toast('Ошибка импорта', 'Файл не распознан как настройки ViPNet.', 'bad');
+    }
+  };
+  reader.onerror = () => toast('Ошибка чтения', 'Не удалось прочитать файл.', 'bad');
+  reader.readAsText(file);
+}
+
+/* ============ DELEGATED EVENTS ============ */
+function handleClick(e){
+  const sw = e.target.closest('.switch');
+  if (sw) {
+    if (sw.id === 'fwSwitch') { state.firewallOn = !state.firewallOn; render(); return; }
+    if (sw.id === 'acSwitch') { state.appControlOn = !state.appControlOn; render(); return; }
+    if (sw.id === 'hipsSwitch') { state.hips = !state.hips; render(); return; }
+    const ruleId = sw.dataset.ruleId;
+    if (ruleId) {
+      const rule = state.rules.find(r => String(r.id) === String(ruleId));
+      if (rule) { rule.on = !rule.on; render(); }
+      return;
+    }
+  }
+
+  const mode = e.target.closest('.mode[data-mode]');
+  if (mode) {
+    if (!state.firewallOn || state.firewallMode === mode.dataset.mode) return;
+    state.firewallMode = mode.dataset.mode;
+    render();
+    return;
+  }
+
+  const acTabBtn = e.target.closest('button[data-actab]');
+  if (acTabBtn && acTabBtn.closest('#acTabs')) {
+    state.acTab = acTabBtn.dataset.actab;
+    updateHash();
+    render();
+    return;
+  }
+
+  const del = e.target.closest('[data-delete-rule]');
+  if (del) { handleRuleDelete(del); return; }
+
+  const appEdit = e.target.closest('[data-app-name]');
+  if (appEdit) { openAppRuleModal(appEdit.dataset.appName); return; }
+
+  const lvlBtn = e.target.closest('button[data-level]');
+  if (lvlBtn && lvlBtn.closest('#hipsLevel')) {
+    state.hipsLevel = lvlBtn.dataset.level;
+    render();
+    return;
+  }
+
+  const theme = e.target.closest('[data-theme-pick]');
+  if (theme) { applyTheme(theme.dataset.themePick); return; }
+
+  const navBtn = e.target.closest('button[data-page]');
+  if (navBtn && navBtn.closest('.nav')) {
+    navigate(navBtn.dataset.page);
+    return;
+  }
+
+  if (e.target.closest('[data-modal-cancel]') || e.target.classList.contains('overlay')) {
+    closeModal();
+    return;
+  }
+}
+
+function bindStaticHandlers(){
+  document.addEventListener('click', handleClick);
+
+  document.addEventListener('change', e => {
+    if (e.target.classList.contains('usb-select')) {
+      const dev = state.usbDevices.find(d => d.id === e.target.dataset.usbId);
+      if (dev) {
+        dev.access = e.target.value;
+        renderUsbTab();
+        toast('Режим накопителя обновлён', dev.name, 'ok');
+      }
+    }
+  });
+
+  $('#fixBtn').addEventListener('click', handleFix);
+  $('#goJournalBtn').addEventListener('click', () => navigate('journal'));
+  $('#simUsbBtn').addEventListener('click', openUsbSimulator);
+  $('#simUsbTabBtn').addEventListener('click', openUsbSimulator);
+
+  $('#jSearch').addEventListener('input', renderJournal);
+  $('#jLevel').addEventListener('change', renderJournal);
+  $('#jExpand').addEventListener('click', () => {
+    const toggles = $$('#jBody [data-toggle]');
+    if (!toggles.length) return;
+    const allOpen = toggles.every(b => b.getAttribute('aria-expanded') === 'true');
+    toggles.forEach(b => {
+      b.setAttribute('aria-expanded', String(!allOpen));
+      const sub = document.getElementById(b.getAttribute('aria-controls'));
+      if (sub) sub.classList.toggle('hidden', allOpen);
+    });
+    $('#jExpand').textContent = allOpen ? 'Развернуть все' : 'Свернуть все';
+  });
+  $('#exportBtn').addEventListener('click', exportJournal);
+
+  $('#acSearch').addEventListener('input', renderAppControlTab);
+
+  $('#acMode').addEventListener('change', e => { state.appControlMode = e.target.value; render(); });
+  $('#unknownPolicy').addEventListener('change', e => { state.unknownPolicy = e.target.value; render(); });
+
+  $('#addRuleBtn').addEventListener('click', openAddRuleModal);
+
+  $('#importBtn').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importSettings(f);
+    e.target.value = '';
+  });
+  $('#exportSettingsBtn').addEventListener('click', exportSettings);
+
+  window.addEventListener('popstate', () => { parseHash(); render(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (document.querySelector('#modalRoot .modal')) { closeModal(); e.preventDefault(); return; }
+      if ($('#usbPopupRoot').innerHTML) { $('#usbPopupRoot').innerHTML = ''; e.preventDefault(); return; }
+    }
+    if (e.key === 'Tab') {
+      const modal = document.querySelector('#modalRoot .modal');
+      if (!modal) return;
+      const focusables = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      let target = null;
+      if (state.page === 'journal') target = $('#jSearch');
+      else if (state.page === 'appcontrol' && state.acTab === 'apps') target = $('#acSearch');
+      if (target) { e.preventDefault(); target.focus(); target.select && target.select(); }
+    }
+  });
+}
+
+initTheme();
+bindStaticHandlers();
+parseHash();
+render();
+</script>
+</body>
+</html>

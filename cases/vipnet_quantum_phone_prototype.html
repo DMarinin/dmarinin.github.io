@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViPNet Quantum Phone — интерактивный прототип</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet_quantum_phone_prototype.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Внешний фон страницы и корпус */
+    --page-bg: #05070B;
+    --chassis-top: #1E232B;
+    --chassis-bot: #101318;
+    --chassis-edge: rgba(212, 180, 124, 0.24);
+    --chassis-inner: rgba(255, 255, 255, 0.06);
+
+    /* OLED-экран: Executive Luxury */
+    --oled: #080B10;
+    --oled-2: #0D1119;
+    --glass: #121824;
+    --glass-hi: #182030;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-hi: rgba(255, 255, 255, 0.14);
+
+    /* Палитра акцентов */
+    --gold: #D4B47C;
+    --gold-soft: rgba(212, 180, 124, 0.14);
+    --gold-border: rgba(212, 180, 124, 0.36);
+
+    --qkd: #2DD4A0;
+    --qkd-soft: rgba(45, 212, 160, 0.12);
+    --qkd-border: rgba(45, 212, 160, 0.34);
+
+    --amber: #F5B74F;
+    --amber-soft: rgba(245, 183, 79, 0.13);
+    --amber-border: rgba(245, 183, 79, 0.36);
+
+    --sapphire: #60A5FA;
+    --sapphire-soft: rgba(96, 165, 250, 0.13);
+    --sapphire-border: rgba(96, 165, 250, 0.34);
+
+    --ruby: #EF5A5A;
+    --ruby-soft: rgba(239, 90, 90, 0.14);
+    --ruby-border: rgba(239, 90, 90, 0.38);
+
+    --text: #F2F5FA;
+    --text-2: #B6C0D2;
+    --dim: #7E8A9E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 180, 124, 0.06), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(45, 212, 160, 0.04), transparent 60%),
+      var(--page-bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .disp-font { font-family: 'Manrope', 'Inter', sans-serif; }
+
+  /* ===== Верхняя полоса портфолио ===== */
+  .topbar {
+    width: 100%;
+    height: 56px;
+    background: rgba(8, 11, 16, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+  .topbar-inner {
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .pill-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--gold-border);
+  }
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .topbar-meta .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--qkd);
+    box-shadow: 0 0 8px var(--qkd);
+  }
+
+  /* ===== Заголовок над устройством ===== */
+  .stage-head {
+    text-align: center;
+    padding: 22px 16px 18px;
+    max-width: 820px;
+  }
+  .stage-head h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .stage-head p {
+    font-size: 13px;
+    color: var(--dim);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  /* ===== Премиальный корпус устройства ===== */
+  .device {
+    position: relative;
+    width: 1210px;
+    max-width: 97vw;
+    background:
+      linear-gradient(165deg, #252A34 0%, #161A22 45%, #0E1117 100%);
+    border-radius: 34px;
+    padding: 18px 24px 24px;
+    border: 1px solid var(--chassis-edge);
+    box-shadow:
+      0 36px 90px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(212, 180, 124, 0.14);
+  }
+
+  /* Верхняя кромка корпуса с логотипом */
+  .bezel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    margin-bottom: 16px;
+  }
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .brand-sep {
+    width: 1px; height: 12px;
+    background: rgba(212, 180, 124, 0.32);
+  }
+  .brand-model {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+  }
+  .bezel-sensors {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--dim);
+  }
+  .cam-lens {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2e3b52, #07090d 70%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* Основная 3-колоночная компоновка корпуса (БЕЗ нижней клавиатуры) */
+  .chassis-row {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .sidecol {
+    width: 212px;
+    flex: 0 0 212px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Эргономичная трубка */
+  .handset {
+    height: 158px;
+    border-radius: 56px;
+    background: linear-gradient(145deg, #2C313C 0%, #191D24 55%, #12151B 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    box-shadow:
+      inset 0 2px 6px rgba(255, 255, 255, 0.08),
+      0 10px 24px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .handset::before, .handset::after {
+    content: '';
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #3B4250, #1B1F27 72%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .handset::before { top: 14px; left: calc(50% - 29px); }
+  .handset::after { bottom: 14px; left: calc(50% - 29px); }
+  .handset-grip {
+    width: 2px;
+    height: 28px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, transparent, rgba(212, 180, 124, 0.45), transparent);
+    z-index: 2;
+  }
+
+  /* Секция аппаратных кнопок */
+  .hw-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(212, 180, 124, 0.65);
+    padding: 0 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 12 аппаратных быстрых клавиш BLF */
+  .blfgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+  }
+  .blf {
+    position: relative;
+    background: linear-gradient(180deg, #191E28 0%, #12161E 100%);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 11px;
+    padding: 13px 9px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    min-height: 76px;
+    transition: border-color 0.16s, transform 0.06s, background 0.16s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .blf:hover {
+    border-color: var(--gold-border);
+    background: linear-gradient(180deg, #202736 0%, #151A24 100%);
+  }
+  .blf:active { transform: scale(0.97); }
+  .blf .nm {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+    padding-right: 12px;
+  }
+  .blf .ex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  /* Стеклянные LED-индикаторы BLF */
+  .led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .led.ok   { background: var(--qkd); box-shadow: 0 0 8px rgba(45, 212, 160, 0.85); }
+  .led.gen  { background: var(--amber); box-shadow: 0 0 8px rgba(245, 183, 79, 0.85); }
+  .led.off  { background: var(--ruby); box-shadow: 0 0 8px rgba(239, 90, 90, 0.85); }
+  .led.conf { background: var(--sapphire); box-shadow: 0 0 8px rgba(96, 165, 250, 0.85); }
+
+  /* 12 аппаратных клавиш управления справа */
+  .fngrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    flex: 1;
+    align-content: start;
+  }
+  .fkey {
+    background: linear-gradient(180deg, #1B212C 0%, #131720 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 12px 6px;
+    min-height: 68px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    position: relative;
+  }
+  .fkey svg { width: 17px; height: 17px; opacity: 0.82; }
+  .fkey:hover {
+    color: var(--text);
+    border-color: var(--gold-border);
+    background: linear-gradient(180deg, #222938 0%, #171C27 100%);
+  }
+  .fkey:active { transform: scale(0.97); }
+  .fkey.end-key {
+    color: #F4A3A3;
+    border-color: rgba(239, 90, 90, 0.22);
+  }
+  .fkey.end-key:hover {
+    border-color: var(--ruby);
+    background: rgba(239, 90, 90, 0.14);
+  }
+  .fkey.active-ruby {
+    background: rgba(239, 90, 90, 0.18);
+    border-color: var(--ruby);
+    color: #FFB4B4;
+    box-shadow: 0 0 14px rgba(239, 90, 90, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .fkey.active-amber {
+    background: rgba(245, 183, 79, 0.18);
+    border-color: var(--amber);
+    color: #FFE0A3;
+    box-shadow: 0 0 14px rgba(245, 183, 79, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .fkey.active-rec {
+    background: rgba(239, 90, 90, 0.16);
+    border-color: var(--ruby);
+    color: #FFB4B4;
+  }
+  .fkey.active-rec::after {
+    content: '';
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ruby);
+    box-shadow: 0 0 8px var(--ruby);
+    animation: pulseDot 1.2s infinite;
+  }
+  .fkey.active-gold {
+    background: var(--gold-soft);
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  /* Рамка и OLED-экран 710×710 */
+  .screen-frame {
+    flex: 0 0 730px;
+    width: 730px;
+    background: #030407;
+    border-radius: 20px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 180, 124, 0.14),
+      0 18px 50px rgba(0, 0, 0, 0.7);
+  }
+  #screen {
+    width: 710px;
+    height: 710px;
+    background: var(--oled);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Кастомный тонкий скроллбар внутри OLED */
+  #screen ::-webkit-scrollbar { width: 5px; height: 5px; }
+  #screen ::-webkit-scrollbar-track { background: transparent; }
+  #screen ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+  #screen ::-webkit-scrollbar-thumb:hover { background: rgba(212, 180, 124, 0.4); }
+
+  /* ===== Строка состояния OLED ===== */
+  .statusbar {
+    height: 50px;
+    flex: 0 0 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(13, 17, 25, 0.96);
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    gap: 10px;
+    z-index: 10;
+  }
+  .sb-left, .sb-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .sb-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--qkd);
+    box-shadow: 0 0 8px var(--qkd);
+  }
+  .sb-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .sb-keys-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--qkd-soft);
+    border: 1px solid var(--qkd-border);
+    color: #99F2D4;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .sb-keys-pill:hover { opacity: 0.88; }
+  .sb-keys-pill.low {
+    background: var(--ruby-soft);
+    border-color: var(--ruby-border);
+    color: #FFB4B4;
+  }
+  .sb-bar {
+    width: 28px; height: 4px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .sb-bar > i {
+    display: block; height: 100%; border-radius: 4px;
+    background: var(--qkd);
+  }
+  .sb-keys-pill.low .sb-bar > i { background: var(--ruby); }
+
+  /* ===== Контент и нижняя навигация OLED ===== */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav {
+    height: 64px;
+    flex: 0 0 64px;
+    display: flex;
+    background: #0A0E16;
+    border-top: 1px solid var(--line);
+    z-index: 10;
+  }
+  .nav button {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--dim);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    position: relative;
+    transition: color 0.15s;
+  }
+  .nav button svg { width: 20px; height: 20px; }
+  .nav button:hover { color: var(--text-2); }
+  .nav button.act { color: var(--gold); }
+  .nav button.act::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 26%; right: 26%;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 0 0 2px 2px;
+  }
+  .nav .badge {
+    position: absolute;
+    top: 8px;
+    right: calc(50% - 22px);
+    background: var(--ruby);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Общие элементы экранов */
+  .h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .h2-left { display: flex; align-items: center; gap: 10px; }
+  .backbtn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    width: 34px; height: 34px;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .backbtn:hover { border-color: var(--gold-border); }
+
+  /* Аватары (фото + надёжный фолбэк) */
+  .av {
+    position: relative;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #1E283A, #121824);
+    border: 1px solid rgba(212, 180, 124, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+  }
+  .av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .av .av-fb {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .av-sm { width: 38px; height: 38px; font-size: 13px; }
+  .av-md { width: 46px; height: 46px; font-size: 15px; }
+  .av-lg { width: 96px; height: 96px; font-size: 28px; }
+  .av-xl { width: 108px; height: 108px; font-size: 32px; }
+  .av-tech {
+    background: linear-gradient(135deg, #162438, #0E1726);
+    border-color: rgba(96, 165, 250, 0.32);
+    color: var(--sapphire);
+  }
+
+  /* Бейджи ключей */
+  .kbadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .kbadge.ok   { background: var(--qkd-soft); border: 1px solid var(--qkd-border); color: #8EF0CF; }
+  .kbadge.gen  { background: var(--amber-soft); border: 1px solid var(--amber-border); color: #FFD88A; }
+  .kbadge.no   { background: var(--ruby-soft); border: 1px solid var(--ruby-border); color: #FFA6A6; }
+  .kbadge.cls  { background: var(--sapphire-soft); border: 1px solid var(--sapphire-border); color: #A6CEFF; }
+
+  /* ===== Экран 1: Ожидание (Home) ===== */
+  .home-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .hero {
+    text-align: center;
+    padding: 8px 0 6px;
+  }
+  .hero-time {
+    font-family: 'Manrope', sans-serif;
+    font-size: 66px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+  .hero-date {
+    font-size: 14.5px;
+    color: var(--text-2);
+    margin-top: 8px;
+  }
+  .hero-dev {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Полоса квантового статуса на Home (P1) */
+  .q-banner {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0 14px;
+  }
+  .q-banner.low {
+    background: rgba(239, 90, 90, 0.09);
+    border-color: var(--ruby-border);
+  }
+  .qb-info { display: flex; flex-direction: column; gap: 3px; }
+  .qb-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .qb-sub { font-size: 12px; color: var(--dim); }
+  .qb-btn {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .q-banner.low .qb-btn {
+    background: var(--ruby);
+    border-color: var(--ruby);
+    color: #fff;
+  }
+
+  /* Плитки Home (P11: живые счётчики) */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+  }
+  .tile {
+    position: relative;
+    background: linear-gradient(180deg, rgba(22, 29, 43, 0.9), rgba(14, 19, 29, 0.95));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 15px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.16s, transform 0.08s;
+  }
+  .tile:hover { border-color: var(--gold-border); transform: translateY(-1px); }
+  .tile .ic {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(212, 180, 124, 0.1);
+    border: 1px solid rgba(212, 180, 124, 0.2);
+    color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile .ic svg { width: 19px; height: 19px; }
+  .tile .nm { font-size: 14px; font-weight: 600; color: var(--text); }
+  .tile .sub { font-size: 11.5px; color: var(--dim); margin-top: -6px; }
+  .tile-cnt {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--ruby);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Компактная легенда светодиодов BLF (P2) */
+  .blf-legend-bar {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+  .blf-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .blf-leg-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+
+  /* ===== Экран 2: Набор номера (P3 & T9) ===== */
+  .disp {
+    background: var(--glass);
+    border: 1px solid var(--line-hi);
+    border-radius: 14px;
+    min-height: 64px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .disp-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .disp-del {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .disp-del:hover { border-color: var(--gold-border); color: var(--text); }
+
+  .dial-matches {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 128px;
+    overflow-y: auto;
+  }
+  .match-row {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .match-row:hover { border-color: var(--gold-border); }
+  .match-mid { flex: 1; min-width: 0; }
+  .match-nm { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .match-rl { font-size: 11.5px; color: var(--dim); }
+
+  .warnbar {
+    margin-top: 10px;
+    background: var(--ruby-soft);
+    border: 1px solid var(--ruby-border);
+    color: #FFB4B4;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .warnbar.amber {
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
+    color: #FFE0A3;
+  }
+  .warn-act {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .warn-act:hover { background: rgba(255, 255, 255, 0.2); }
+
+  .dialpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .dkey {
+    height: 60px;
+    border-radius: 14px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .dkey small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.16em;
+  }
+  .dkey:hover { border-color: var(--gold-border); background: var(--glass-hi); }
+  .dkey:active { transform: scale(0.97); }
+  .dial-call-btn {
+    margin-top: 11px;
+    height: 52px;
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--qkd-border);
+    background: linear-gradient(180deg, #17543F 0%, #103D2E 100%);
+    color: #E8FFF6;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  .dial-call-btn:hover { border-color: var(--qkd); }
+
+  /* ===== Списки (Контакты, Журнал, Сообщения) ===== */
+  .search {
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .search:focus { border-color: var(--gold-border); }
+
+  .tabs {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    color: var(--dim);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tab.act {
+    background: var(--gold-soft);
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .row:hover {
+    background: var(--glass);
+    border-color: var(--line);
+  }
+  .row + .row { margin-top: 3px; }
+  .row .mid { flex: 1; min-width: 0; }
+  .row .nm { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .row .nm.miss { color: #FFA6A6; }
+  .row .rl { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .row .reason {
+    font-size: 11.5px;
+    margin-top: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .reason.ok { color: var(--qkd); }
+  .reason.warn { color: var(--amber); }
+  .reason.miss { color: var(--ruby); }
+  .row .right {
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .row .when { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }
+  .empty { color: var(--dim); text-align: center; padding: 36px 0; font-size: 13.5px; }
+
+  /* ===== Чат (P6) ===== */
+  .chatwrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .chathead {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .enc-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .enc-strip.qkd {
+    background: var(--qkd-soft);
+    border: 1px solid var(--qkd-border);
+    color: #93F2D2;
+  }
+  .enc-strip.cls {
+    background: var(--sapphire-soft);
+    border: 1px solid var(--sapphire-border);
+    color: #B4D4FF;
+  }
+  .msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .m {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .m.in {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    align-self: flex-start;
+    border-bottom-left-radius: 5px;
+  }
+  .m.out {
+    background: linear-gradient(135deg, #1E3252, #172742);
+    border: 1px solid rgba(212, 180, 124, 0.24);
+    align-self: flex-end;
+    border-bottom-right-radius: 5px;
+  }
+  .m .tm {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 4px;
+    text-align: right;
+  }
+  .inp {
+    display: flex;
+    gap: 9px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .inp input {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+  }
+  .inp input:focus { border-color: var(--gold-border); }
+  .inp button {
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--gold-border);
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ===== Экран: Квантовое рукопожатие (Handshake) ===== */
+  .handshake {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+    cursor: pointer;
+  }
+  .hs-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--qkd);
+    background: var(--qkd-soft);
+    border: 1px solid var(--qkd-border);
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .hs-nodes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 560px;
+    margin: 8px 0;
+  }
+  .hs-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 116px;
+  }
+  .hs-node span {
+    font-size: 12px;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .hs-line {
+    flex: 1;
+    height: 3px;
+    background: rgba(45, 212, 160, 0.18);
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hs-photon {
+    position: absolute;
+    top: -1px;
+    left: -30%;
+    width: 38%;
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, var(--qkd), #ffffff, var(--qkd), transparent);
+    box-shadow: 0 0 14px var(--qkd);
+    animation: photonFly 1.1s linear infinite;
+  }
+  .hs-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .hs-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--dim);
+  }
+  .hs-skip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--dim);
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    padding-bottom: 2px;
+  }
+
+  /* ===== Экран: Активный вызов ===== */
+  .callwrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 4px;
+    text-align: center;
+  }
+  .call-state-banners {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-height: 28px;
+  }
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .state-pill.hold {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    color: #FFE0A3;
+  }
+  .state-pill.mute {
+    background: var(--ruby-soft);
+    border: 1px solid var(--ruby-border);
+    color: #FFB4B4;
+  }
+  .state-pill.rec {
+    background: rgba(239, 90, 90, 0.2);
+    border: 1px solid var(--ruby);
+    color: #FFD0D0;
+  }
+
+  .call-halo {
+    padding: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 160, 0.34), transparent 72%);
+    box-shadow: 0 0 36px rgba(45, 212, 160, 0.22);
+    margin: 4px 0;
+  }
+  .call-halo.fallback {
+    background: radial-gradient(circle, rgba(245, 183, 79, 0.32), transparent 72%);
+    box-shadow: 0 0 36px rgba(245, 183, 79, 0.2);
+  }
+  .call-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .call-role { font-size: 13.5px; color: var(--dim); margin-top: 2px; }
+  .call-tm {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-top: 6px;
+  }
+
+  /* Интерактивная карточка квантового шифрования на экране звонка */
+  .qcall-card {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(135deg, rgba(16, 42, 34, 0.9), rgba(11, 24, 22, 0.95));
+    border: 1px solid var(--qkd-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s, transform 0.08s;
+  }
+  .qcall-card:hover { border-color: var(--qkd); transform: translateY(-1px); }
+  .qcall-card.fallback {
+    background: linear-gradient(135deg, rgba(46, 33, 14, 0.9), rgba(26, 19, 10, 0.95));
+    border-color: var(--amber-border);
+  }
+  .qcall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .qcall-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: #A0F5D8;
+  }
+  .qcall-card.fallback .qcall-title { color: #FFE0A3; }
+  .qcall-open {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--qkd);
+    background: rgba(45, 212, 160, 0.14);
+    border: 1px solid var(--qkd-border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .qcall-card.fallback .qcall-open {
+    color: var(--amber);
+    background: rgba(245, 183, 79, 0.14);
+    border-color: var(--amber-border);
+  }
+  .qcall-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 6px;
+  }
+  .qcall-prog {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.1);
+    margin-top: 9px;
+    overflow: hidden;
+  }
+  .qcall-prog > i {
+    display: block;
+    height: 100%;
+    background: var(--qkd);
+    border-radius: 99px;
+    transition: width 0.5s linear;
+  }
+
+  .callbtns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 560px;
+  }
+  .cbtn {
+    height: 54px;
+    border-radius: 13px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.15s;
+  }
+  .cbtn:hover { border-color: var(--gold-border); }
+  .cbtn.on-ruby { background: var(--ruby-soft); border-color: var(--ruby); color: #FFB4B4; }
+  .cbtn.on-amber { background: var(--amber-soft); border-color: var(--amber); color: #FFE0A3; }
+  .cbtn.on-qkd { background: var(--qkd-soft); border-color: var(--qkd-border); color: #9CF4D6; }
+  .cbtn.end {
+    grid-column: 1 / 4;
+    background: linear-gradient(180deg, #6B2323 0%, #4A1616 100%);
+    border-color: rgba(239, 90, 90, 0.5);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cbtn.end:hover { border-color: var(--ruby); }
+
+  /* ===== ОТДЕЛЬНЫЙ ЭКРАН: Квантовая защита вызова ===== */
+  .qsec-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .qsec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .qsec-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qsec-timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--gold);
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .qsec-diagram {
+    background: var(--glass);
+    border: 1px solid var(--qkd-border);
+    border-radius: 16px;
+    padding: 16px 14px;
+  }
+  .qsec-diagram.fallback { border-color: var(--amber-border); }
+  .qsec-chain {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .qnode {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: center;
+    min-width: 112px;
+  }
+  .qnode b { display: block; font-size: 11.5px; color: var(--text); }
+  .qnode small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--dim); margin-top: 2px; }
+  .qlink {
+    flex: 1;
+    height: 3px;
+    background: rgba(45, 212, 160, 0.2);
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+  .qlink.fallback { background: rgba(245, 183, 79, 0.25); }
+  .qlink i {
+    position: absolute;
+    top: 0; left: -40%;
+    width: 45%; height: 100%;
+    background: linear-gradient(90deg, transparent, var(--qkd), #fff, transparent);
+    animation: photonFly 1.4s linear infinite;
+  }
+  .qlink.fallback i {
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+
+  .qsec-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 14px;
+    align-items: center;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .qring {
+    width: 148px;
+    height: 148px;
+    margin: 0 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .qring-in {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: var(--oled);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .qring-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--qkd);
+  }
+  .qring-lbl { font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+  .qmetrics {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .qm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .qm-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .qm-k { color: var(--dim); }
+  .qm-v { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--text); text-align: right; }
+
+  .qsec-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .qsec-btn {
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .qsec-btn:hover { border-color: var(--gold-border); }
+  .qsec-btn.rotate {
+    grid-column: 1 / 3;
+    background: var(--qkd-soft);
+    border-color: var(--qkd-border);
+    color: #9CF4D6;
+  }
+  .qsec-btn.rotate:hover { border-color: var(--qkd); }
+  .qsec-btn.end {
+    background: rgba(239, 90, 90, 0.16);
+    border-color: var(--ruby-border);
+    color: #FFB4B4;
+  }
+
+  /* ===== Экран: Входящий вызов (P19) ===== */
+  .incoming {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .in-channel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .in-channel.qkd {
+    background: var(--qkd-soft);
+    border: 1px solid var(--qkd-border);
+    color: #9CF4D6;
+  }
+  .in-channel.fallback {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    color: #FFE0A3;
+  }
+  .inbtns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    width: 100%;
+    max-width: 380px;
+    margin-top: 26px;
+  }
+  .inbtn {
+    height: 60px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .inbtn.acc { background: linear-gradient(180deg, #176148, #104533); border-color: var(--qkd-border); }
+  .inbtn.dec { background: linear-gradient(180deg, #6B2323, #4A1616); border-color: var(--ruby-border); }
+
+  /* ===== Раздел «Ключи» (P1, P2, P4) ===== */
+  .gauge {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .ring {
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ring > div {
+    width: 86px; height: 86px; border-radius: 50%;
+    background: var(--oled);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring .pv { font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }
+  .ring .pl { font-size: 10px; color: var(--dim); }
+  .gmeta { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  .gmeta span.lbl { color: var(--dim); }
+
+  .kcard {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .kcard .t {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+    gap: 10px;
+  }
+  .kline:last-child { border-bottom: none; }
+  .req-btn {
+    width: 100%;
+    margin-top: 12px;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--line-hi);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+  }
+  .req-btn:hover { border-color: var(--gold-border); }
+  .req-btn.urgent {
+    background: linear-gradient(180deg, #B83B3B, #8E2828);
+    border-color: var(--ruby);
+    color: #fff;
+  }
+
+  /* ===== Настройки (P12, P13) ===== */
+  .setrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    gap: 12px;
+  }
+  .setrow.clickable { cursor: pointer; }
+  .setrow.clickable:hover { background: rgba(255, 255, 255, 0.02); }
+  .setrow .sub { display: block; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+  .setrow .v { color: var(--text-2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  input[type=range] { width: 150px; accent-color: var(--gold); }
+
+  /* ===== HUD громкости (P8), Тост и Модальное окно ===== */
+  .vol-hud {
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 24, 36, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--gold-border);
+    border-radius: 14px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 40;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  }
+  .vol-bars { display: flex; gap: 4px; }
+  .vol-bars i {
+    width: 10px; height: 14px; border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .vol-bars i.on { background: var(--gold); }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%);
+    background: rgba(18, 24, 36, 0.96);
+    border: 1px solid var(--gold-border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 13px;
+    z-index: 35;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 6, 10, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 380px;
+    background: #131926;
+    border: 1px solid var(--gold-border);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+  }
+  .modal-box h3 { font-family: 'Manrope', sans-serif; font-size: 17px; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: var(--dim); line-height: 1.5; margin-bottom: 16px; }
+  .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-btns button {
+    height: 42px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .modal-btns button.pri {
+    background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold);
+  }
+
+  /* ===== Нижняя панель демо-сценариев ===== */
+  .demo-bar {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1180px;
+    padding: 0 16px;
+  }
+  .demo-bar button {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-hi);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .demo-bar button:hover {
+    color: var(--text);
+    border-color: var(--gold-border);
+    background: rgba(212, 180, 124, 0.09);
+  }
+
+  @keyframes photonFly {
+    0% { left: -40%; }
+    100% { left: 105%; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @media (max-width: 1200px) {
+    .device { padding: 14px; }
+    .sidecol { display: none; }
+    .screen-frame { flex: 0 0 auto; width: min(94vw, 730px); }
+    #screen { width: 100%; height: min(94vw, 710px); }
+  }
+</style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+</head>
+<body>
+
+  <!-- Верхняя навигационная полоса портфолио -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-links">
+        <a href="./vipnet-qphone.html" class="pill-link">← К кейсу</a>
+        <a href="../index.html#cases" class="pill-link">Все проекты</a>
+      </div>
+      <div class="topbar-meta">
+        <span class="dot"></span>
+        <span class="mono">ViPNet Quantum Phone · Executive Prototype</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage-head">
+    <h1>ViPNet Quantum Phone — интерактивный макет для кабинета руководителя</h1>
+    <p>Настольный аппарат без физической цифровой клавиатуры: 12 быстрых клавиш BLF слева, клавиши управления справа и квадратный OLED-экран с выделенным режимом квантовой защиты вызова.</p>
+  </div>
+
+  <!-- Корпус устройства -->
+  <div class="device">
+    <div class="bezel-top">
+      <div class="brand-mark">
+        <span class="brand-logo">ViPNet · QSS</span>
+        <span class="brand-sep"></span>
+        <span class="brand-model">QUANTUM EXECUTIVE QPH-1024</span>
+      </div>
+      <div class="bezel-sensors">
+        <span>QSS-04 OPTIC</span>
+        <span class="cam-lens" title="Датчик присутствия"></span>
+      </div>
+    </div>
+
+    <div class="chassis-row">
+      <!-- Левая колонка: Трубка + 12 аппаратных клавиш BLF -->
+      <div class="sidecol">
+        <div class="handset" title="Эргономичная трубка">
+          <div class="handset-grip"></div>
+        </div>
+        <div class="hw-label">
+          <span>Быстрые клавиши BLF</span>
+          <span>12</span>
+        </div>
+        <div class="blfgrid" id="blfgrid"></div>
+      </div>
+
+      <!-- Центр: OLED-экран 710×710 -->
+      <div class="screen-frame">
+        <div id="screen"></div>
+      </div>
+
+      <!-- Правая колонка: 12 аппаратных клавиш управления (без цифр) -->
+      <div class="sidecol">
+        <div class="hw-label">
+          <span>Управление вызовом</span>
+          <span>HW</span>
+        </div>
+        <div class="fngrid" id="fngrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Панель демо-сценариев -->
+  <div class="demo-bar">
+    <button onclick="incomingDemo('qkd')">Входящий (квантовый)</button>
+    <button onclick="incomingDemo('fallback')">Входящий (резервный)</button>
+    <button onclick="demoMsg()">Новое сообщение</button>
+    <button onclick="setLowKeys()">Низкий запас ключей (18%)</button>
+    <button onclick="resetDemo()">Сброс макета</button>
+  </div>
+
+<script>
+/* ================= ДАННЫЕ КОНТАКТОВ, BLF, ЖУРНАЛА И ЧАТОВ ================= */
+const CONTACTS = [
+  { id: 1, name: 'Соколов А. П.', role: 'Совет безопасности', num: '401', keys: 'ok',
+    photo: '../assets/img/avatars/photo-1560250097-0b93528c311a.webp' },
+  { id: 2, name: 'Хохлов Д. А.', role: 'Директор по безопасности', num: '403', keys: 'ok',
+    photo: '../assets/img/avatars/photo-1472099645785-5658abf4ff4e.webp' },
+  { id: 3, name: 'Кравцова Е. И.', role: 'Юридический департамент', num: '402', keys: 'ok',
+    photo: '../assets/img/avatars/photo-1573496359142-b8d87734a5a2.webp' },
+  { id: 4, name: 'Дмитриев М. С.', role: 'Финансовый департамент', num: '415', keys: 'gen',
+    photo: '../assets/img/avatars/photo-1519085360753-af0119f7cbe7.webp' },
+  { id: 5, name: 'Орлова Н. В.', role: 'Приёмная', num: '400', keys: 'ok',
+    photo: '../assets/img/avatars/photo-1580489944761-15a19d654956.webp' },
+  { id: 6, name: 'Белов И. К.', role: 'ИТ-инфраструктура', num: '423', keys: 'ok', tech: true },
+  { id: 7, name: 'Гусарова Т. В.', role: 'Отдел кадров', num: '431', keys: 'no',
+    photo: '../assets/img/avatars/photo-1598550874175-4d0ef436c909.webp' },
+  { id: 8, name: 'QSS-оператор', role: 'Служба эксплуатации', num: '900', keys: 'ok', tech: true }
+];
+
+const BLF = [
+  { name: 'Соколов А. П.', num: '401', st: 'ok' },
+  { name: 'Хохлов Д. А.', num: '403', st: 'ok' },
+  { name: 'Кравцова Е. И.', num: '402', st: 'ok' },
+  { name: 'Дмитриев М. С.', num: '415', st: 'gen' },
+  { name: 'Орлова Н. В.', num: '400', st: 'ok' },
+  { name: 'Белов И. К.', num: '423', st: 'ok' },
+  { name: 'Диспетчер', num: '410', st: 'ok' },
+  { name: 'Охрана', num: '412', st: 'ok' },
+  { name: 'QSS-оператор', num: '900', st: 'ok' },
+  { name: 'Совещание', num: 'конф.', st: 'conf' },
+  { name: 'Кризисный штаб', num: 'конф.', st: 'conf' },
+  { name: 'Гусарова Т. В.', num: '431', st: 'off' }
+];
+
+const RINGTONES = ['Классическая 2', 'Камерный тон', 'Хрусталь QSS', 'Деловой пульс'];
+
+let historyList = [
+  { t: 'in',   num: '401', name: 'Соколов А. П.',  role: 'Совет безопасности',     when: 'Сегодня, 11:32', st: 'ok',   reason: 'Отвечен · 4:26',                   key: true },
+  { t: 'out',  num: '415', name: 'Дмитриев М. С.', role: 'Финансовый департамент', when: 'Сегодня, 10:58', st: 'warn', reason: 'Абонент занят · линия занята',      key: true },
+  { t: 'miss', num: '402', name: 'Кравцова Е. И.', role: 'Юридический департамент', when: 'Сегодня, 09:41', st: 'miss', reason: 'Не отвечает · трубку не сняли',     key: true },
+  { t: 'in',   num: '400', name: 'Орлова Н. В.',   role: 'Приёмная',               when: 'Вчера, 17:20',   st: 'ok',   reason: 'Отвечен · 1:02',                   key: true },
+  { t: 'out',  num: '431', name: 'Гусарова Т. В.', role: 'Отдел кадров',           when: 'Вчера, 16:47',   st: 'miss', reason: 'Отменён · нет квантовых ключей',    key: false },
+  { t: 'miss', num: '900', name: 'QSS-оператор',   role: 'Служба эксплуатации',    when: 'Вчера, 09:18',   st: 'miss', reason: 'Пропущенный · линия QSS',           key: true }
+];
+
+let chats = [
+  { num: '401', peer: 'Соколов А. П.', role: 'Совет безопасности', enc: 'qkd', unread: 0, msgs: [
+    { d: 'in',  x: 'Совещание по защите периметра переносим на 15:00. Материалы направил.', t: '11:05' },
+    { d: 'out', x: 'Принято. Ожидаю материалы.', t: '11:06' },
+    { d: 'in',  x: 'Направил по квантовому каналу QSS-04.', t: '11:07' }
+  ]},
+  { num: '423', peer: 'Белов И. К.', role: 'ИТ-инфраструктура', enc: 'qkd', unread: 1, msgs: [
+    { d: 'in',  x: 'Ночная автогенерация ключей прошла штатно. Запас пополнен.', t: '09:30' },
+    { d: 'out', x: 'Спасибо, вижу статус в строке состояния.', t: '09:32' }
+  ]},
+  { num: '402', peer: 'Кравцова Е. И.', role: 'Юридический департамент', enc: 'qkd', unread: 1, msgs: [
+    { d: 'in',  x: 'Жду согласованный протокол до конца дня.', t: 'Вчера, 18:02' }
+  ]},
+  { num: '431', peer: 'Гусарова Т. В.', role: 'Отдел кадров', enc: 'classic', unread: 0, msgs: [
+    { d: 'in',  x: 'Направила график отпусков. Квантовые ключи для моего аппарата ещё не выпущены.', t: 'Вчера, 14:15' }
+  ]}
+];
+
+const S = {
+  screen: 'home',
+  dial: '',
+  call: null,
+  chatIdx: 0,
+  keys: 86,
+  hold: false,
+  mute: false,
+  rec: false,
+  headset: false,
+  vol: 6,
+  bright: 8,
+  ringIdx: 0,
+  tab: 'all',
+  q: '',
+  flash: null,
+  volHud: false,
+  engModal: false,
+  keyId: '#QKD-A47F',
+  keyRotSec: 252,
+  callSec: 0
+};
+
+let callInt = null, hsTimer = null, flashT = null, volT = null;
+
+/* ================= SVG-ИКОНКИ ================= */
+function sv(p, fill) {
+  return '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + (fill ? 'currentColor' : 'none') +
+    '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+}
+const I = {
+  shield: sv('<path d="M12 3l7 2.5V11c0 4.6-3 8-7 10-4-2-7-5.4-7-10V5.5z"/>'),
+  phone:  sv('<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', 1),
+  end:    sv('<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" transform="rotate(135 12 12)"/>', 1),
+  dial:   sv('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/>'),
+  users:  sv('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 15.2c2.8 0 5 1.8 5 4.3"/>'),
+  clock:  sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'),
+  chat:   sv('<path d="M4 5h16v11H9l-5 4z"/>'),
+  key:    sv('<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>'),
+  gear:   sv('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M21.2 12h-3M5.8 12h-3M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1M18.5 18.5l-2.1-2.1M7.6 7.6L5.5 5.5"/>'),
+  back:   sv('<path d="M15 5l-7 7 7 7"/>'),
+  lock:   sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  mic:    sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  pause:  sv('<rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/>'),
+  rec:    sv('<circle cx="12" cy="12" r="6"/>', 1),
+  vol:    sv('<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
+  redial: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  head:   sv('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="13" width="4" height="6" rx="1.5"/><rect x="18" y="13" width="4" height="6" rx="1.5"/>'),
+  fwd:    sv('<path d="M15 10l5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/>'),
+  warn:   sv('<path d="M10.3 3.6L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>')
+};
+
+/* ================= УТИЛИТЫ ================= */
+function now() {
+  const d = new Date();
+  return {
+    t: d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    d: d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })
+  };
+}
+function fmt(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function initials(name) {
+  const p = name.trim().split(/\s+/);
+  return ((p[0] ? p[0][0] : '') + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function findContactByNum(num) { return CONTACTS.find(c => c.num === num); }
+function keysHours() { return Math.max(1, Math.round(S.keys * 0.16)); }
+function keysCalls() { return Math.max(2, Math.round(S.keys * 0.65)); }
+
+function avatarHtml(contactOrName, sizeClass) {
+  const c = typeof contactOrName === 'string'
+    ? (CONTACTS.find(x => x.name === contactOrName) || { name: contactOrName })
+    : contactOrName;
+  const init = initials(c.name || '?');
+  if (c.photo) {
+    return '<div class="av ' + sizeClass + '">' +
+      '<img src="' + c.photo + '" alt="' + esc(c.name) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+      '<div class="av-fb" style="display:none">' + init + '</div></div>';
+  }
+  return '<div class="av ' + sizeClass + (c.tech ? ' av-tech' : '') + '">' +
+    '<div class="av-fb">' + (c.num === '900' ? I.shield : init) + '</div></div>';
+}
+
+function keyBadgeHtml(st) {
+  if (st === 'ok')  return '<span class="kbadge ok">Ключи готовы</span>';
+  if (st === 'gen') return '<span class="kbadge gen">Вырабатываются</span>';
+  return '<span class="kbadge no">Нет ключей</span>';
+}
+
+/* ================= АППАРАТНЫЕ ПАНЕЛИ (BLF + УПРАВЛЕНИЕ) ================= */
+function renderHardware() {
+  document.getElementById('blfgrid').innerHTML = BLF.map((b, i) =>
+    '<div class="blf" onclick="blfCall(' + i + ')">' +
+      '<span class="led ' + b.st + '"></span>' +
+      '<span class="nm">' + b.name + '</span>' +
+      '<span class="ex">' + b.num + '</span>' +
+    '</div>'
+  ).join('');
+
+  const fnItems = [
+    { lbl: 'Меню',       ic: I.gear,   fn: "go('settings')" },
+    { lbl: 'Назад',      ic: I.back,   fn: 'backKey()' },
+    { lbl: 'Отбой',      ic: I.end,    fn: 'endCall()', cls: 'end-key' },
+    { lbl: 'Повтор',     ic: I.redial, fn: 'redial()' },
+    { lbl: 'Громк. −',   ic: I.vol,    fn: 'volDn()' },
+    { lbl: 'Громк. +',   ic: I.vol,    fn: 'volUp()' },
+    { lbl: 'Без звука',  ic: I.mic,    fn: 'toggleMute()', cls: S.mute ? 'active-ruby' : '' },
+    { lbl: 'Удержание',  ic: I.pause,  fn: 'toggleHold()', cls: S.hold ? 'active-amber' : '' },
+    { lbl: 'Гарнитура',  ic: I.head,   fn: 'toggleHeadset()', cls: S.headset ? 'active-gold' : '' },
+    { lbl: 'Перевод',    ic: I.fwd,    fn: "toast('Перевод вызова доступен во время разговора')" },
+    { lbl: 'Ключи',      ic: I.key,    fn: "go('keys')", cls: S.screen === 'keys' ? 'active-gold' : '' },
+    { lbl: 'Запись',     ic: I.rec,    fn: 'toggleRec()', cls: S.rec ? 'active-rec' : '' }
+  ];
+  document.getElementById('fngrid').innerHTML = fnItems.map(k =>
+    '<button class="fkey ' + (k.cls || '') + '" onclick="' + k.fn + '">' + k.ic + '<span>' + k.lbl + '</span></button>'
+  ).join('');
+}
+
+/* ================= КАРКАС OLED ================= */
+function statusbar() {
+  const n = now(), low = S.keys < 25;
+  return '<div class="statusbar">' +
+    '<div class="sb-left">' +
+      '<span class="sb-brand">' + I.shield + ' ViPNet QSS</span>' +
+      '<span class="sb-dot"></span>' +
+    '</div>' +
+    '<div class="sb-clock tnum" id="sbClock">' + n.t + '</div>' +
+    '<div class="sb-right">' +
+      '<button class="sb-keys-pill ' + (low ? 'low' : '') + '" onclick="go(\'keys\')" title="Открыть раздел Ключи">' +
+        '<span class="tnum">Ключи: ' + S.keys + '% · ~' + keysHours() + ' ч</span>' +
+        '<span class="sb-bar"><i style="width:' + S.keys + '%"></i></span>' +
+      '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function nav() {
+  if (['call', 'callSecurity', 'incoming', 'handshake'].includes(S.screen)) return '';
+  const unread = chats.reduce((a, c) => a + c.unread, 0);
+  const missed = historyList.filter(h => h.t === 'miss').length;
+  const items = [
+    ['home', 'Дом', I.shield, 0],
+    ['dial', 'Набор', I.dial, 0],
+    ['contacts', 'Контакты', I.users, 0],
+    ['history', 'Журнал', I.clock, missed],
+    ['messages', 'Сообщения', I.chat, unread]
+  ];
+  return '<div class="nav">' + items.map(it =>
+    '<button class="' + (S.screen === it[0] || (S.screen === 'chat' && it[0] === 'messages') ? 'act' : '') +
+    '" onclick="go(\'' + it[0] + '\')">' + it[2] + '<span>' + it[1] + '</span>' +
+    (it[3] ? '<span class="badge tnum">' + it[3] + '</span>' : '') +
+    '</button>'
+  ).join('') + '</div>';
+}
+
+/* ================= ЭКРАНЫ OLED ================= */
+const VIEWS = {
+  home() {
+    const n = now(), low = S.keys < 25;
+    const unread = chats.reduce((a, c) => a + c.unread, 0);
+    const missed = historyList.filter(h => h.t === 'miss').length;
+    const tiles = [
+      { id: 'dial',     nm: 'Набор номера', sub: 'Сенсорная клавиатура', ic: I.dial,  cnt: 0 },
+      { id: 'contacts', nm: 'Контакты',     sub: CONTACTS.length + ' абонентов QSS', ic: I.users, cnt: 0 },
+      { id: 'history',  nm: 'Журнал',       sub: missed ? missed + ' пропущенных' : 'Все вызовы', ic: I.clock, cnt: missed },
+      { id: 'messages', nm: 'Сообщения',    sub: unread ? unread + ' новых' : 'Защищённый чат', ic: I.chat,  cnt: unread },
+      { id: 'keys',     nm: 'Ключи QSS',    sub: S.keys + '% · ~' + keysHours() + ' ч', ic: I.key,   cnt: 0 },
+      { id: 'settings', nm: 'Настройки',    sub: 'Звук, PIN, экран', ic: I.gear,  cnt: 0 }
+    ];
+    return '<div class="home-wrap">' +
+      '<div>' +
+        '<div class="hero">' +
+          '<div class="hero-time tnum" id="heroClock">' + n.t + '</div>' +
+          '<div class="hero-date">' + n.d + '</div>' +
+          '<div class="hero-dev">QPH-1024 · ОПТИЧЕСКИЙ СЕГМЕНТ QSS-04 · АКТИВЕН</div>' +
+        '</div>' +
+        '<div class="q-banner ' + (low ? 'low' : '') + '">' +
+          '<div class="qb-info">' +
+            '<div class="qb-title">' + (low ? I.warn + ' Низкий запас квантовых ключей (' + S.keys + '%)' : I.shield + ' Квантовый канал защищён · запас ' + S.keys + '%') + '</div>' +
+            '<div class="qb-sub">' + (low ? 'Хватит на ~' + keysHours() + ' ч — запросите пополнение ключей' : 'Хватит на ~' + keysHours() + ' ч (~' + keysCalls() + ' вызовов) · Автообновление в 06:00') + '</div>' +
+          '</div>' +
+          '<button class="qb-btn" onclick="go(\'keys\')">' + (low ? 'Запросить' : 'Подробнее') + '</button>' +
+        '</div>' +
+        '<div class="tiles">' + tiles.map(t =>
+          '<div class="tile" onclick="go(\'' + t.id + '\')">' +
+            (t.cnt ? '<span class="tile-cnt tnum">' + t.cnt + '</span>' : '') +
+            '<div class="ic">' + t.ic + '</div>' +
+            '<div class="nm">' + t.nm + '</div>' +
+            '<div class="sub">' + t.sub + '</div>' +
+          '</div>'
+        ).join('') + '</div>' +
+      '</div>' +
+      '<div class="blf-legend-bar">' +
+        '<span>Светодиоды BLF:</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--qkd)"></i>Готовы</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--amber)"></i>Выработка</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--ruby)"></i>Нет ключей</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--sapphire)"></i>Конференция</span>' +
+      '</div>' +
+    '</div>';
+  },
+
+  dial() {
+    const d = S.dial;
+    const matches = d.length >= 1 ? CONTACTS.filter(c => c.num.startsWith(d)) : [];
+    const exact = CONTACTS.find(c => c.num === d);
+    let warnHtml = '';
+    if (exact && exact.keys === 'no') {
+      warnHtml = '<div class="warnbar"><span>' + I.warn + ' У абонента <b>' + exact.name + '</b> нет квантовых ключей. Защищённый вызов невозможен.</span>' +
+        '<button class="warn-act" onclick="callContact(8)">QSS-оператор (900)</button></div>';
+    } else if (exact && exact.keys === 'gen') {
+      warnHtml = '<div class="warnbar amber"><span>Ключи для <b>' + exact.name + '</b> вырабатываются — вызов пойдёт на остатке текущего запаса.</span></div>';
+    }
+    const keys = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+    return '<div class="h2"><span class="h2-left">Набор номера</span><span class="mono" style="font-size:11.5px;color:var(--dim)">Сенсорный ввод</span></div>' +
+      '<div class="disp">' +
+        '<div class="disp-num tnum">' + (d || '<span style="color:var(--dim);font-size:18px;letter-spacing:0">Введите добавочный (напр. 402 или 431)</span>') + '</div>' +
+        (d ? '<button class="disp-del" onclick="dialBack()">⌫ Стереть</button>' : '') +
+      '</div>' +
+      warnHtml +
+      (matches.length ? '<div class="dial-matches">' + matches.map(c =>
+        '<div class="match-row" onclick="selectDialMatch(\'' + c.num + '\',' + c.id + ')">' +
+          avatarHtml(c, 'av-sm') +
+          '<div class="match-mid"><div class="match-nm">' + c.name + ' <span class="mono" style="color:var(--gold);font-size:12px">· ' + c.num + '</span></div>' +
+          '<div class="match-rl">' + c.role + '</div></div>' +
+          keyBadgeHtml(c.keys) +
+        '</div>'
+      ).join('') + '</div>' : '') +
+      '<div class="dialpad">' + keys.map(k =>
+        '<button class="dkey" onclick="dialKey(\'' + k[0] + '\')">' + k[0] + (k[1] ? '<small>' + k[1] + '</small>' : '') + '</button>'
+      ).join('') + '</div>' +
+      '<button class="dial-call-btn" onclick="callByNum()">' + I.phone + ' Позвонить по квантовому каналу</button>';
+  },
+
+  contacts() {
+    const q = S.q.trim().toLowerCase();
+    const list = CONTACTS.filter(c =>
+      c.name.toLowerCase().includes(q) ||
+      c.role.toLowerCase().includes(q) ||
+      c.num.includes(q)
+    );
+    return '<div class="h2"><span class="h2-left">Контакты</span><span class="mono" style="font-size:11.5px;color:var(--dim)">' + list.length + ' из ' + CONTACTS.length + '</span></div>' +
+      '<input id="contactSearch" class="search" placeholder="Поиск по имени, должности или номеру…" value="' + esc(S.q) + '" oninput="setQuery(this.value)">' +
+      (list.length ? list.map(c =>
+        '<div class="row" onclick="callContact(' + c.id + ')">' +
+          avatarHtml(c, 'av-md') +
+          '<div class="mid"><div class="nm">' + c.name + '</div><div class="rl">' + c.role + ' · <span class="mono">доб. ' + c.num + '</span></div></div>' +
+          '<div class="right">' + keyBadgeHtml(c.keys) + '</div>' +
+        '</div>'
+      ).join('') : '<div class="empty">Абоненты не найдены</div>');
+  },
+
+  history() {
+    const f = S.tab;
+    const tabs = [
+      ['all', 'Все'], ['in', 'Входящие'], ['out', 'Исходящие'],
+      ['miss', 'Пропущенные'], ['nokey', 'Без кв. ключа']
+    ];
+    const list = historyList.filter(h => f === 'all' ? true : (f === 'nokey' ? !h.key : h.t === f));
+    return '<div class="h2"><span class="h2-left">Журнал вызовов</span></div>' +
+      '<div class="tabs">' + tabs.map(t =>
+        '<button class="tab ' + (f === t[0] ? 'act' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</button>'
+      ).join('') + '</div>' +
+      (list.length ? list.map(h => {
+        const c = findContactByNum(h.num) || { name: h.name, num: h.num };
+        const dir = h.t === 'in' ? '↘' : (h.t === 'out' ? '↗' : '✕');
+        return '<div class="row" onclick="callByHistory(\'' + h.num + '\')">' +
+          avatarHtml(c, 'av-md') +
+          '<div class="mid">' +
+            '<div class="nm ' + (h.t === 'miss' ? 'miss' : '') + '">' + h.name + '</div>' +
+            '<div class="rl">' + h.role + ' · <span class="mono">доб. ' + h.num + '</span></div>' +
+            '<div class="reason ' + h.st + '">' + dir + ' ' + h.reason + '</div>' +
+          '</div>' +
+          '<div class="right">' +
+            '<div class="when">' + h.when + '</div>' +
+            (h.key ? '<span class="kbadge ok">Квантовый ключ</span>' : '<span class="kbadge no">Без кв. ключа</span>') +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div class="empty">Записей в выбранной категории нет</div>');
+  },
+
+  messages() {
+    return '<div class="h2"><span class="h2-left">Сообщения</span></div>' +
+      chats.map((ch, i) => {
+        const c = findContactByNum(ch.num) || { name: ch.peer };
+        const last = ch.msgs[ch.msgs.length - 1];
+        return '<div class="row" onclick="openChat(' + i + ')">' +
+          avatarHtml(c, 'av-md') +
+          '<div class="mid">' +
+            '<div class="nm">' + ch.peer + '</div>' +
+            '<div class="rl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(last.x) + '</div>' +
+          '</div>' +
+          '<div class="right">' +
+            '<div class="when">' + last.t + '</div>' +
+            (ch.enc === 'qkd' ? '<span class="kbadge ok">Квантовый ключ QKD</span>' : '<span class="kbadge cls">Классический ключ</span>') +
+            (ch.unread ? '<span class="kbadge no">Новых: ' + ch.unread + '</span>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+  },
+
+  chat() {
+    const ch = chats[S.chatIdx];
+    const c = findContactByNum(ch.num) || { name: ch.peer };
+    const isQkd = ch.enc === 'qkd';
+    return '<div class="chatwrap">' +
+      '<div class="chathead">' +
+        '<button class="backbtn" onclick="go(\'messages\')">' + I.back + '</button>' +
+        avatarHtml(c, 'av-sm') +
+        '<div style="flex:1"><div style="font-size:15px;font-weight:600">' + ch.peer + '</div><div style="font-size:11.5px;color:var(--dim)">' + ch.role + ' · доб. ' + ch.num + '</div></div>' +
+        '<button class="backbtn" onclick="callByHistory(\'' + ch.num + '\')" title="Позвонить">' + I.phone + '</button>' +
+      '</div>' +
+      '<div class="enc-strip ' + (isQkd ? 'qkd' : 'cls') + '">' +
+        '<span>' + I.lock + ' ' + (isQkd ? 'Переписка защищена квантовым ключом QKD' : 'Резервный канал: классический ключ ViPNet') + '</span>' +
+        '<span class="mono" style="font-size:11px">' + (isQkd ? 'QSS-04' : 'ГОСТ') + '</span>' +
+      '</div>' +
+      '<div class="msgs" id="msgsBox">' + ch.msgs.map(m =>
+        '<div class="m ' + m.d + '">' + esc(m.x) + '<span class="tm">' + m.t + '</span></div>'
+      ).join('') + '</div>' +
+      '<div class="inp">' +
+        '<input id="msgInp" placeholder="Введите сообщение…" onkeydown="if(event.key===\'Enter\')sendMsg()">' +
+        '<button onclick="sendMsg()">Отправить</button>' +
+      '</div>' +
+    '</div>';
+  },
+
+  keys() {
+    const low = S.keys < 25;
+    const col = low ? 'var(--ruby)' : 'var(--qkd)';
+    return '<div class="h2"><span class="h2-left">' + I.key + ' Квантовые ключи QSS</span></div>' +
+      '<div class="gauge">' +
+        '<div class="ring" style="background:conic-gradient(' + col + ' 0 ' + S.keys + '%, rgba(255,255,255,0.08) ' + S.keys + '% 100%)">' +
+          '<div><span class="pv tnum" style="color:' + col + '">' + S.keys + '%</span><span class="pl">~' + keysHours() + ' ч</span></div>' +
+        '</div>' +
+        '<div class="gmeta">' +
+          '<div><span class="lbl">Хватит ориентировочно на: </span><b>~' + keysHours() + ' ч (~' + keysCalls() + ' вызовов)</b></div>' +
+          '<div><span class="lbl">Автоматическое обновление: </span><span style="color:var(--qkd)">Активно · ежедневно 06:00</span></div>' +
+          '<div><span class="lbl">Скорость выработки QSS: </span><span class="mono">1,4 Мбит/с</span></div>' +
+          '<div><span class="lbl">Оптическая линия QSS Point → Server: </span><span style="color:var(--qkd)">Активна (QBER 0,8%)</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kcard">' +
+        '<div class="t"><span>Ручной запрос ключей</span><span class="kbadge ' + (low ? 'no' : 'ok') + '">' + (low ? 'Рекомендуется сейчас' : 'Не требуется') + '</span></div>' +
+        '<div style="color:var(--dim);font-size:12.5px;line-height:1.45">В штатном режиме ключи обновляются автоматически. Ручной запрос нужен только при запасе ниже 25%, после простоя аппарата или по указанию администратора QSS.</div>' +
+        '<button class="req-btn ' + (low ? 'urgent' : '') + '" onclick="requestKeys()">' + (low ? 'Срочно запросить пополнение ключей' : 'Запросить ключи вручную') + '</button>' +
+      '</div>' +
+      '<div class="kcard">' +
+        '<div class="t"><span>Легенда светодиодов быстрых клавиш (BLF)</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--qkd);margin-right:8px"></i>Изумрудный</span><span style="color:var(--dim)">Ключи готовы — квантовый вызов доступен</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--amber);margin-right:8px"></i>Янтарный</span><span style="color:var(--dim)">Выработка новых ключей — возможна задержка</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--ruby);margin-right:8px"></i>Рубиновый</span><span style="color:var(--dim)">Нет ключей или связи — обратитесь к QSS-оператору</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--sapphire);margin-right:8px"></i>Сапфировый</span><span style="color:var(--dim)">Защищённая конференц-комната</span></div>' +
+      '</div>';
+  },
+
+  settings() {
+    return '<div class="h2"><span class="h2-left">Настройки аппарата</span></div>' +
+      '<div class="setrow"><div><span>Громкость звонка</span><span class="sub">Синхронизирована с аппаратными клавишами</span></div>' +
+        '<span class="v"><input type="range" min="0" max="10" value="' + S.vol + '" oninput="setVol(this.value)"><span class="mono tnum">' + S.vol + '/10</span></span></div>' +
+      '<div class="setrow clickable" onclick="nextRingtone()"><div><span>Мелодия звонка</span><span class="sub">Нажмите для переключения</span></div>' +
+        '<span class="v" style="color:var(--gold)">' + RINGTONES[S.ringIdx] + ' ▸</span></div>' +
+      '<div class="setrow"><div><span>Яркость OLED-экрана</span></div>' +
+        '<span class="v"><input type="range" min="2" max="10" value="' + S.bright + '" oninput="S.bright=+this.value;toast(\'Яркость: \'+this.value+\' из 10\')"></span></div>' +
+      '<div class="setrow"><div><span>Блокировка экрана (PIN-код)</span><span class="sub">Входящие вызовы принимаются без разблокировки</span></div>' +
+        '<span class="kbadge ok">Включена</span></div>' +
+      '<div class="setrow clickable" onclick="openEngModal()"><div><span>Инженерный режим</span><span class="sub">Диагностика оптики и привязка QSS Point</span></div>' +
+        '<span class="v" style="color:var(--gold)">' + I.lock + ' Доступ администратора QSS</span></div>' +
+      '<div class="setrow" style="border-bottom:none"><div><span>О телефоне</span></div>' +
+        '<span class="v mono" style="font-size:12px">ViPNet QPH-1024 · ПО 2.4</span></div>';
+  },
+
+  handshake() {
+    const c = S.call;
+    return '<div class="handshake" onclick="finishHandshake()">' +
+      '<div class="hs-badge">КВАНТОВОЕ РУКОПОЖАТИЕ · QSS-04</div>' +
+      '<div class="hs-nodes">' +
+        '<div class="hs-node"><div class="av av-md av-tech"><div class="av-fb">' + I.shield + '</div></div><span>QPH-1024</span></div>' +
+        '<div class="hs-line"><div class="hs-photon"></div></div>' +
+        '<div class="hs-node">' + avatarHtml(c, 'av-md') + '<span>' + c.name + '</span></div>' +
+      '</div>' +
+      '<div class="hs-title">Верификация квантового ключа ' + S.keyId + '…</div>' +
+      '<div class="hs-sub">QSS Point-04 → QSS Server · Контроль QBER 0,8%</div>' +
+      '<div class="hs-skip">Нажмите на экран, чтобы перейти сразу к разговору</div>' +
+    '</div>';
+  },
+
+  call() {
+    const c = S.call, isQkd = !c.fallback;
+    const pct = Math.max(0, Math.min(100, Math.round((S.keyRotSec / 300) * 100)));
+    return '<div class="callwrap">' +
+      '<div class="call-state-banners">' +
+        (S.hold ? '<span class="state-pill hold">' + I.pause + ' СОБЕСЕДНИК НА УДЕРЖАНИИ</span>' : '') +
+        (S.mute ? '<span class="state-pill mute">' + I.mic + ' МИКРОФОН ВЫКЛЮЧЕН</span>' : '') +
+        (S.rec  ? '<span class="state-pill rec">' + I.rec + ' ЗАПИСЬ</span>' : '') +
+      '</div>' +
+      '<div>' +
+        '<div class="call-halo ' + (isQkd ? '' : 'fallback') + '">' + avatarHtml(c, 'av-lg') + '</div>' +
+        '<div class="call-name">' + c.name + '</div>' +
+        '<div class="call-role">' + c.role + ' · доб. ' + c.num + '</div>' +
+        '<div class="call-tm tnum" id="callTimerVal">' + fmt(S.callSec) + '</div>' +
+      '</div>' +
+      '<div class="qcall-card ' + (isQkd ? '' : 'fallback') + '" onclick="go(\'callSecurity\')">' +
+        '<div class="qcall-top">' +
+          '<div class="qcall-title">' + (isQkd ? I.shield + ' Квантовое шифрование активно' : I.warn + ' Резервный канал · без QKD') + '</div>' +
+          '<span class="qcall-open">Экран защиты ↗</span>' +
+        '</div>' +
+        '<div class="qcall-meta tnum" id="callKeyMeta">' + (isQkd
+          ? 'Ключ ' + S.keyId + ' · Смена через ' + fmt(S.keyRotSec) + ' · QBER 0,8%'
+          : 'Классический ключ ViPNet ГОСТ · Квантовые ключи недоступны') + '</div>' +
+        (isQkd ? '<div class="qcall-prog"><i id="callKeyProg" style="width:' + pct + '%"></i></div>' : '') +
+      '</div>' +
+      '<div class="callbtns">' +
+        '<button class="cbtn ' + (S.mute ? 'on-ruby' : '') + '" onclick="toggleMute()">' + I.mic + (S.mute ? ' Вкл. звук' : ' Без звука') + '</button>' +
+        '<button class="cbtn ' + (S.hold ? 'on-amber' : '') + '" onclick="toggleHold()">' + I.pause + (S.hold ? ' Вернуть' : ' Удержание') + '</button>' +
+        '<button class="cbtn on-qkd" onclick="go(\'callSecurity\')">' + I.shield + ' Квантовый канал</button>' +
+        '<button class="cbtn" onclick="volDn()">Громк. −</button>' +
+        '<button class="cbtn" onclick="volUp()">Громк. +</button>' +
+        '<button class="cbtn ' + (S.rec ? 'on-ruby' : '') + '" onclick="toggleRec()">' + I.rec + (S.rec ? ' Идёт запись' : ' Запись') + '</button>' +
+        '<button class="cbtn end" onclick="endCall()">' + I.end + ' Завершить вызов</button>' +
+      '</div>' +
+    '</div>';
+  },
+
+  callSecurity() {
+    const c = S.call, isQkd = !c.fallback;
+    const pct = Math.max(0, Math.min(100, Math.round((S.keyRotSec / 300) * 100)));
+    const ringCol = isQkd ? 'var(--qkd)' : 'var(--amber)';
+    return '<div class="qsec-wrap">' +
+      '<div class="qsec-head">' +
+        '<div class="qsec-title" style="color:' + (isQkd ? 'var(--qkd)' : 'var(--amber)') + '">' +
+          (isQkd ? I.shield + ' Квантовая защита вызова' : I.warn + ' Резервный канал — без QKD') +
+        '</div>' +
+        '<div class="qsec-timer tnum" id="secCallTimer">Разговор ' + fmt(S.callSec) + '</div>' +
+      '</div>' +
+      '<div class="qsec-diagram ' + (isQkd ? '' : 'fallback') + '">' +
+        '<div class="qsec-chain">' +
+          '<div class="qnode"><b>QPH-1024</b><small>Ваш аппарат</small></div>' +
+          '<div class="qlink ' + (isQkd ? '' : 'fallback') + '"><i></i></div>' +
+          '<div class="qnode"><b>QSS Point-04</b><small>' + (isQkd ? 'Оптика' : 'Обход') + '</small></div>' +
+          '<div class="qlink ' + (isQkd ? '' : 'fallback') + '"><i></i></div>' +
+          '<div class="qnode"><b>QSS Server</b><small>' + (isQkd ? 'QKD' : 'ГОСТ') + '</small></div>' +
+          '<div class="qlink ' + (isQkd ? '' : 'fallback') + '"><i></i></div>' +
+          '<div class="qnode"><b>' + c.name.split(' ')[0] + '</b><small>доб. ' + c.num + '</small></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="qsec-grid">' +
+        '<div class="qring" id="secRing" style="background:conic-gradient(' + ringCol + ' 0 ' + (isQkd ? pct : 100) + '%, rgba(255,255,255,0.08) ' + (isQkd ? pct : 100) + '% 100%)">' +
+          '<div class="qring-in">' +
+            '<span class="qring-val tnum" id="secRotVal" style="color:' + ringCol + '">' + (isQkd ? fmt(S.keyRotSec) : 'ГОСТ') + '</span>' +
+            '<span class="qring-lbl">' + (isQkd ? 'до смены ключа' : 'резервный ключ') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="qmetrics">' +
+          '<div class="qm-row"><span class="qm-k">Идентификатор ключа</span><span class="qm-v" id="secKeyId">' + (isQkd ? S.keyId : '#CLS-2048') + '</span></div>' +
+          '<div class="qm-row"><span class="qm-k">Алгоритм шифрования</span><span class="qm-v">' + (isQkd ? 'QKD + ГОСТ Р 34.12-2015' : 'ГОСТ 28147-89 (без QKD)') + '</span></div>' +
+          '<div class="qm-row"><span class="qm-k">Целостность (QBER)</span><span class="qm-v" style="color:' + ringCol + '">' + (isQkd ? '0,8% · Перехват не обнаружен' : 'Квантовый контроль отключён') + '</span></div>' +
+          '<div class="qm-row"><span class="qm-k">Собеседник</span><span class="qm-v">' + c.name + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="qsec-actions">' +
+        (isQkd ? '<button class="qsec-btn rotate" onclick="rotateSessionKey()">' + I.key + ' Обновить сеансовый ключ сейчас</button>' : '') +
+        '<button class="qsec-btn" onclick="go(\'call\')">← К управлению вызовом</button>' +
+        '<button class="qsec-btn end" onclick="endCall()">' + I.end + ' Завершить вызов</button>' +
+      '</div>' +
+    '</div>';
+  },
+
+  incoming() {
+    const c = S.call, isQkd = !c.fallback;
+    return '<div class="incoming">' +
+      '<div class="in-channel ' + (isQkd ? 'qkd' : 'fallback') + '">' +
+        (isQkd ? I.shield + ' Квантовый канал QKD · оптический сегмент QSS-04' : I.warn + ' Резервный канал · классический ключ') +
+      '</div>' +
+      '<div class="call-halo ' + (isQkd ? '' : 'fallback') + '" style="margin-top:8px">' + avatarHtml(c, 'av-xl') + '</div>' +
+      '<div class="call-name">' + c.name + '</div>' +
+      '<div class="call-role">' + c.role + ' · доб. ' + c.num + '</div>' +
+      '<div class="inbtns">' +
+        '<button class="inbtn acc" onclick="acceptCall()">' + I.phone + ' Принять</button>' +
+        '<button class="inbtn dec" onclick="rejectCall()">' + I.end + ' Отклонить</button>' +
+      '</div>' +
+    '</div>';
+  }
+};
+
+/* ================= РЕНДЕР И ОБНОВЛЕНИЕ ТАЙМЕРОВ БЕЗ СБРОСА АНИМАЦИЙ ================= */
+function render() {
+  const scr = document.getElementById('screen');
+  const activeId = document.activeElement ? document.activeElement.id : null;
+  const selPos = (activeId && document.activeElement.selectionStart) ? document.activeElement.selectionStart : null;
+
+  scr.innerHTML = statusbar() + '<div class="content">' + VIEWS[S.screen]() + '</div>' + nav();
+
+  if (S.volHud) {
+    let bars = '';
+    for (let i = 1; i <= 10; i++) bars += '<i class="' + (i <= S.vol ? 'on' : '') + '"></i>';
+    scr.insertAdjacentHTML('beforeend',
+      '<div class="vol-hud">' + I.vol + '<div class="vol-bars">' + bars + '</div><span class="mono tnum" style="font-size:12px">' + S.vol + '/10</span></div>');
+  }
+  if (S.flash) scr.insertAdjacentHTML('beforeend', '<div class="toast">' + S.flash + '</div>');
+  if (S.engModal) {
+    scr.insertAdjacentHTML('beforeend',
+      '<div class="modal-bg" onclick="closeEngModal()">' +
+        '<div class="modal-box" onclick="event.stopPropagation()">' +
+          '<h3>Доступ администратора QSS</h3>' +
+          '<p>Инженерный режим предназначен для диагностики оптоволоконной линии и привязки точки QSS-04. Для входа требуется смарт-карта администратора.</p>' +
+          '<div class="modal-btns">' +
+            '<button onclick="closeEngModal()">Отмена</button>' +
+            '<button class="pri" onclick="closeEngModal();toast(\'Запрос отправлен администратору QSS\')">Вызвать QSS</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>');
+  }
+
+  // Автоскролл ТОЛЬКО внутри ленты сообщений чата
+  if (S.screen === 'chat') {
+    const box = document.getElementById('msgsBox');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  // Восстановление фокуса в поле поиска контактов
+  if (activeId && document.getElementById(activeId)) {
+    const el = document.getElementById(activeId);
+    el.focus();
+    if (selPos !== null && el.setSelectionRange) el.setSelectionRange(selPos, selPos);
+  }
+
+  renderHardware();
+}
+
+function tickCallInPlace() {
+  S.callSec++;
+  if (S.call && !S.call.fallback) {
+    S.keyRotSec--;
+    if (S.keyRotSec <= 0) {
+      S.keyRotSec = 300;
+      S.keyId = '#QKD-' + Math.random().toString(16).slice(2, 6).toUpperCase();
+    }
+  }
+  const t1 = document.getElementById('callTimerVal');
+  if (t1) t1.textContent = fmt(S.callSec);
+  const km = document.getElementById('callKeyMeta');
+  if (km && S.call && !S.call.fallback) {
+    km.textContent = 'Ключ ' + S.keyId + ' · Смена через ' + fmt(S.keyRotSec) + ' · QBER 0,8%';
+  }
+  const kp = document.getElementById('callKeyProg');
+  if (kp) kp.style.width = Math.round((S.keyRotSec / 300) * 100) + '%';
+
+  const st = document.getElementById('secCallTimer');
+  if (st) st.textContent = 'Разговор ' + fmt(S.callSec);
+  const rv = document.getElementById('secRotVal');
+  if (rv && S.call && !S.call.fallback) rv.textContent = fmt(S.keyRotSec);
+  const sr = document.getElementById('secRing');
+  if (sr && S.call && !S.call.fallback) {
+    const p = Math.round((S.keyRotSec / 300) * 100);
+    sr.style.background = 'conic-gradient(var(--qkd) 0 ' + p + '%, rgba(255,255,255,0.08) ' + p + '% 100%)';
+  }
+  const sk = document.getElementById('secKeyId');
+  if (sk && S.call && !S.call.fallback) sk.textContent = S.keyId;
+}
+
+/* ================= ДЕЙСТВИЯ ================= */
+function go(s) { S.screen = s; render(); }
+function backKey() {
+  if (S.screen === 'callSecurity') { go('call'); return; }
+  if (S.screen === 'chat') { go('messages'); return; }
+  if (['dial', 'contacts', 'history', 'messages', 'keys', 'settings'].includes(S.screen)) { go('home'); return; }
+}
+function toast(msg) {
+  S.flash = msg;
+  render();
+  clearTimeout(flashT);
+  flashT = setTimeout(() => { S.flash = null; render(); }, 2500);
+}
+function showVolHud() {
+  S.volHud = true;
+  render();
+  clearTimeout(volT);
+  volT = setTimeout(() => { S.volHud = false; render(); }, 1800);
+}
+function volUp() { S.vol = Math.min(10, S.vol + 1); showVolHud(); }
+function volDn() { S.vol = Math.max(0, S.vol - 1); showVolHud(); }
+function setVol(v) { S.vol = +v; showVolHud(); }
+function nextRingtone() { S.ringIdx = (S.ringIdx + 1) % RINGTONES.length; render(); toast('Мелодия: ' + RINGTONES[S.ringIdx]); }
+function openEngModal() { S.engModal = true; render(); }
+function closeEngModal() { S.engModal = false; render(); }
+
+function dialKey(k) { if (S.dial.length < 8) { S.dial += k; render(); } }
+function dialBack() { S.dial = S.dial.slice(0, -1); render(); }
+function selectDialMatch(num, id) { S.dial = num; render(); }
+function setQuery(v) { S.q = v; render(); }
+function setTab(t) { S.tab = t; render(); }
+function openChat(i) { S.chatIdx = i; chats[i].unread = 0; S.screen = 'chat'; render(); }
+
+function startCall(c, fallback) {
+  clearInterval(callInt);
+  clearTimeout(hsTimer);
+  S.call = { name: c.name, role: c.role, num: c.num, photo: c.photo, tech: c.tech, fallback: !!fallback, inc: false };
+  S.callSec = 0; S.hold = false; S.mute = false; S.rec = false;
+  S.keyId = '#QKD-A47F'; S.keyRotSec = 252;
+
+  if (!fallback) {
+    S.screen = 'handshake';
+    render();
+    hsTimer = setTimeout(finishHandshake, 1500);
+  } else {
+    S.screen = 'call';
+    callInt = setInterval(tickCallInPlace, 1000);
+    render();
+  }
+}
+
+function finishHandshake() {
+  clearTimeout(hsTimer);
+  if (!S.call || S.screen !== 'handshake') return;
+  S.screen = 'call';
+  clearInterval(callInt);
+  callInt = setInterval(tickCallInPlace, 1000);
+  render();
+}
+
+function callContact(id) {
+  const c = CONTACTS.find(x => x.id === id);
+  if (!c) return;
+  if (c.keys === 'no') { toast('Нет квантовых ключей — обратитесь к QSS-оператору (900)'); return; }
+  startCall(c, false);
+}
+
+function callByNum() {
+  if (!S.dial) { toast('Введите добавочный номер'); return; }
+  const c = findContactByNum(S.dial);
+  if (c) {
+    if (c.keys === 'no') { toast('Защищённый вызов невозможен — нет квантовых ключей'); return; }
+    S.dial = '';
+    startCall(c, false);
+  } else {
+    const num = S.dial; S.dial = '';
+    startCall({ name: 'Абонент ' + num, role: 'Вне квантовой сети', num: num }, true);
+    toast('Вызов по резервному каналу без квантовой защиты');
+  }
+}
+
+function callByHistory(num) {
+  const c = findContactByNum(num);
+  if (c) callContact(c.id);
+}
+
+function blfCall(i) {
+  const b = BLF[i];
+  if (b.st === 'off') { toast('Нет квантовых ключей у ' + b.name); return; }
+  const c = findContactByNum(b.num) || { name: b.name, role: b.st === 'conf' ? 'Защищённая конференция' : 'Быстрая клавиша BLF', num: b.num, tech: true };
+  startCall(c, false);
+}
+
+function endCall() {
+  clearInterval(callInt); clearTimeout(hsTimer);
+  if (!S.call) { go('home'); return; }
+  historyList.unshift({
+    t: S.call.inc ? 'in' : 'out',
+    num: S.call.num,
+    name: S.call.name,
+    role: S.call.role,
+    when: 'Только что',
+    st: 'ok',
+    reason: 'Отвечен · ' + fmt(S.callSec),
+    key: !S.call.fallback
+  });
+  S.call = null; S.hold = false; S.mute = false; S.rec = false;
+  S.screen = 'history';
+  render();
+}
+
+function incomingDemo(mode) {
+  clearInterval(callInt); clearTimeout(hsTimer);
+  const c = mode === 'qkd' ? CONTACTS[0] : CONTACTS[6];
+  S.call = { name: c.name, role: c.role, num: c.num, photo: c.photo, fallback: mode !== 'qkd', inc: true };
+  S.screen = 'incoming';
+  render();
+}
+function acceptCall() {
+  S.callSec = 0; S.hold = false; S.mute = false; S.rec = false;
+  S.keyId = '#QKD-A47F'; S.keyRotSec = 252;
+  S.screen = 'call';
+  callInt = setInterval(tickCallInPlace, 1000);
+  render();
+}
+function rejectCall() {
+  if (S.call) {
+    historyList.unshift({
+      t: 'miss', num: S.call.num, name: S.call.name, role: S.call.role,
+      when: 'Только что', st: 'miss', reason: 'Отклонён пользователем', key: !S.call.fallback
+    });
+  }
+  S.call = null; S.screen = 'home'; render();
+}
+
+function rotateSessionKey() {
+  S.keyId = '#QKD-' + Math.random().toString(16).slice(2, 6).toUpperCase();
+  S.keyRotSec = 300;
+  render();
+  toast('Новый сеансовый ключ ' + S.keyId + ' применён');
+}
+
+function toggleMute() {
+  if (!S.call) { toast('Доступно во время разговора'); return; }
+  S.mute = !S.mute; render();
+}
+function toggleHold() {
+  if (!S.call) { toast('Доступно во время разговора'); return; }
+  S.hold = !S.hold; render();
+}
+function toggleRec() {
+  if (!S.call) { toast('Запись доступна во время разговора'); return; }
+  S.rec = !S.rec; render();
+  if (S.rec) toast('Запись переговоров начата');
+}
+function toggleHeadset() { S.headset = !S.headset; renderHardware(); toast(S.headset ? 'Гарнитура активна' : 'Переключено на трубку'); }
+function redial() {
+  const h = historyList.find(x => x.t === 'out');
+  if (h) callByHistory(h.num); else go('dial');
+}
+
+function requestKeys() {
+  S.keys = Math.min(100, S.keys < 25 ? 92 : S.keys + 10);
+  render();
+  toast('Ключи пополнены: запас ' + S.keys + '% (~' + keysHours() + ' ч)');
+}
+function setLowKeys() {
+  S.keys = 18;
+  S.screen = 'home';
+  render();
+  toast('Смоделирован низкий запас ключей (18%)');
+}
+function demoMsg() {
+  chats[0].msgs.push({ d: 'in', x: 'Подтверждаю готовность к совещанию в 15:00.', t: now().t });
+  chats[0].unread++;
+  render();
+  toast('Новое сообщение от ' + chats[0].peer);
+}
+function sendMsg() {
+  const inp = document.getElementById('msgInp');
+  if (!inp) return;
+  const v = inp.value.trim();
+  if (!v) return;
+  const ch = chats[S.chatIdx];
+  ch.msgs.push({ d: 'out', x: v, t: now().t });
+  inp.value = '';
+  render();
+  setTimeout(() => {
+    ch.msgs.push({ d: 'in', x: 'Принято. Подтверждаю получение.', t: now().t });
+    if (S.screen === 'chat' && chats[S.chatIdx] === ch) render();
+  }, 1100);
+}
+function resetDemo() { location.reload(); }
+
+/* Обновление часов раз в 10 секунд */
+setInterval(() => {
+  const n = now();
+  const c1 = document.getElementById('sbClock'); if (c1) c1.textContent = n.t;
+  const c2 = document.getElementById('heroClock'); if (c2) c2.textContent = n.t;
+}, 10000);
+
+render();
+</script>
+</body>
+</html>

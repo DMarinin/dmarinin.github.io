@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Легкий Фронт — планшетный АРМ мобильного менеджера · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/light-front.html" />
+  <meta name="description" content="Кейс UX/UI Designer: проектирование с нуля планшетного Android-приложения «Легкий Фронт» (Material Design 3) для выездного банковского обслуживания — выдача карты примерно за 7 минут, SUS 86/100 и оффлайн-очередь." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+      --bg-base: #07080B;
+      --text-primary: #F2F5F9;
+      --hairline: rgba(242, 245, 249, 0.085);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-surface {
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid var(--hairline);
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+    .hairline-all { border: 1px solid var(--hairline); }
+
+    /* Стеклянная шапка с мягким шлейфом размытия */
+    .site-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.88) 0%, rgba(7, 8, 11, 0.6) 100%);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border-bottom: 1px solid rgba(242, 245, 249, 0.08);
+    }
+    .header-blur-feather {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 22px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.42) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      -webkit-mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+    }
+
+    /* Бесшовная маска для Hero-иллюстрации (центр 50% 50%) */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+    }
+
+    /* Кнопки с оптическим выравниванием */
+    .opt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+    .opt-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Вкладки модулей и фильтры */
+    .tab-pill {
+      background: rgba(242, 245, 249, 0.035);
+      border: 1px solid rgba(242, 245, 249, 0.085);
+      color: #8D95A5;
+    }
+    .tab-pill:hover {
+      background: rgba(242, 245, 249, 0.075);
+      color: #F2F5F9;
+    }
+    .tab-pill.active {
+      background: rgba(138, 180, 248, 0.14);
+      border-color: rgba(138, 180, 248, 0.42);
+      color: #F2F5F9;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Легкий Фронт — планшетный АРМ мобильного менеджера · Дмитрий Маринин" />
+  <meta property="og:description" content="Кейс UX/UI Designer: проектирование с нуля планшетного Android-приложения «Легкий Фронт» (Material Design 3) для выездного банковского обслуживания — выдача карты примерно за 7 минут, SUS 86/100 и оффлайн-очередь." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Легкий Фронт — планшетный АРМ мобильного менеджера · Дмитрий Маринин" />
+  <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование с нуля планшетного Android-приложения «Легкий Фронт» (Material Design 3) для выездного банковского обслуживания — выдача карты примерно за 7 минут, SUS 86/100 и оффлайн-очередь." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-light-front.css" />
+</head>
+<body class="selection:bg-ice/25 selection:text-snow">
+
+  <!-- =========================================================================
+       ФИКСИРОВАННАЯ 3-КОЛОНОЧНАЯ ШАПКА (ИСТИННЫЙ ЦЕНТР МЕНЮ)
+       ========================================================================= -->
+  <header class="site-header fixed top-0 inset-x-0 z-40 px-5 sm:px-8 lg:px-12 h-16 flex items-center">
+    <div class="w-full max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <!-- Левая колонка: возврат к проектам + хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="../index.html#cases"
+          data-nav-back
+          class="opt-btn h-9 pl-3.5 pr-4 rounded-full bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] font-mono text-[12px] tracking-[0.08em] font-medium text-snow shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35">/</span>
+          <span class="truncate">РСХБ Интекс · Легкий Фронт</span>
+        </div>
+      </div>
+
+      <!-- Центральная колонка: якоря разделов -->
+      <nav class="hidden lg:flex items-center justify-center gap-6 text-xs font-medium text-muted" aria-label="Разделы кейса">
+        <a href="#context" class="hover:text-snow transition-colors">Контекст</a>
+        <a href="#leadership" class="hover:text-snow transition-colors">Процесс</a>
+        <a href="#findings" class="hover:text-snow transition-colors">Инсайты</a>
+        <a href="#modules" class="hover:text-snow transition-colors">Модули</a>
+        <a href="#metrics" class="hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Правая колонка: прототип (контурная пилюля с акцентом ice) -->
+      <div class="flex items-center justify-end">
+        <a
+          href="./light-front-demo.html"
+          class="opt-btn h-9 pl-4 pr-3.5 rounded-full bg-snow/[0.03] hover:bg-ice/[0.1] border border-ice/40 hover:border-ice/75 text-xs font-semibold text-snow"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="header-blur-feather" aria-hidden="true"></div>
+  </header>
+
+  <!-- =========================================================================
+       ОСНОВНОЙ КОНТЕНТ КЕЙСА
+       ========================================================================= -->
+  <main class="relative z-10 pt-28 sm:pt-32 pb-24 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-6xl mx-auto space-y-24 sm:space-y-28">
+
+      <!-- =====================================================================
+           СЕКЦИЯ 1 · HERO + БЕСШОВНАЯ ИЛЛЮСТРАЦИЯ + 4 ЯКОРНЫЕ МЕТРИКИ
+           ===================================================================== -->
+      <section class="space-y-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Левая колонка: метаданные, H1, лид, CTA -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="font-mono text-[12px] tracking-[0.09em] text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="text-snow">РСХБ Интекс</span>
+              <span class="opacity-35">/</span>
+              <span class="tnum">2021</span>
+              <span class="opacity-35">/</span>
+              <span>UX/UI Designer</span>
+              <span class="opacity-35">/</span>
+              <span class="text-ice">Android Tablet · M3</span>
+            </div>
+
+            <h1 class="font-display font-medium text-3xl sm:text-5xl lg:text-[3.25rem] leading-[1.08] tracking-[-0.03em] text-snow">
+              Легкий Фронт — планшетный АРМ мобильного&nbsp;менеджера
+            </h1>
+
+            <p class="text-base sm:text-lg text-snow/80 font-light leading-relaxed max-w-2xl">
+              Спроектировал с нуля планшетное Android-приложение для выездного банковского обслуживания на базе единой дизайн-системы ЕФР и Material Design 3. Перенёс выдачу карт, открытие счетов, биометрическую сверку и подписание документов в двухколоночный интерфейс с поддержкой оффлайн-очереди.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="./light-front-demo.html"
+                class="opt-btn h-11 pl-5 pr-4 rounded-full bg-snow hover:bg-white text-obsidian text-xs sm:text-sm font-semibold"
+              >
+                <span>Открыть прототип</span>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+              <a
+                href="#modules"
+                class="opt-btn h-11 px-5 rounded-full bg-snow/[0.04] hover:bg-snow/[0.09] border border-snow/[0.12] text-xs sm:text-sm font-medium text-snow"
+              >
+                <span>Ключевые модули</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Правая колонка: иллюстрация из ассетов (../assets/img/rshb-lightfront-cover.webp) с бесшовным SVG-фолбэком -->
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="w-full max-w-[440px] hero-illustration-mask select-none" aria-hidden="true">
+              <img
+                src="../assets/img/rshb-lightfront-cover.webp"
+                alt=""
+                class="w-full h-auto block"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              />
+              <svg style="display:none;" viewBox="0 0 460 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <defs>
+                  <linearGradient id="lfSidebarGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#14804A" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#0A3F37" stop-opacity="0.92" />
+                  </linearGradient>
+                  <linearGradient id="lfCardGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1E9E59" />
+                    <stop offset="100%" stop-color="#0C5430" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Фоновые орбиты синхронизации -->
+                <circle cx="230" cy="160" r="144" stroke="#8AB4F8" stroke-opacity="0.12" stroke-dasharray="4 6" />
+                <circle cx="230" cy="160" r="112" stroke="#34D399" stroke-opacity="0.14" />
+
+                <!-- Корпус Android-планшета в ландшафтной ориентации -->
+                <rect x="44" y="42" width="372" height="236" rx="18" fill="#10151C" stroke="#F2F5F9" stroke-opacity="0.18" stroke-width="1.5" />
+                <rect x="52" y="50" width="356" height="220" rx="12" fill="#151C24" />
+
+                <!-- Изумрудный сайдбар навигации -->
+                <path d="M52 62C52 55.3726 57.3726 50 64 50H126V270H64C57.3726 270 52 264.627 52 258V62Z" fill="url(#lfSidebarGrad)" />
+                <!-- Логотип-росток -->
+                <rect x="64" y="64" width="20" height="20" rx="5" fill="#FFFFFF" fill-opacity="0.95" />
+                <path d="M74 79V72M74 74C74 71.5 72 69.5 69.5 69.5C69.5 72 71.5 74 74 74ZM74 73C74 70.5 76 68.5 78.5 68.5C78.5 71 76.5 73 74 73Z" stroke="#14804A" stroke-width="1.3" stroke-linecap="round" />
+                <!-- Пункты сайдбара -->
+                <rect x="64" y="96" width="50" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.14" />
+                <rect x="64" y="122" width="50" height="12" rx="4" fill="#FFFFFF" fill-opacity="0.24" />
+                <rect x="64" y="142" width="40" height="8" rx="3" fill="#FFFFFF" fill-opacity="0.12" />
+                <rect x="64" y="158" width="44" height="8" rx="3" fill="#FFFFFF" fill-opacity="0.12" />
+                <rect x="64" y="174" width="36" height="8" rx="3" fill="#FFFFFF" fill-opacity="0.12" />
+                <!-- Индикатор онлайн-очереди -->
+                <circle cx="68" cy="252" r="3" fill="#34D399" />
+                <rect x="76" y="249" width="34" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.22" />
+
+                <!-- Верхний степпер шагов -->
+                <circle cx="152" cy="68" r="5" fill="#34D399" fill-opacity="0.35" />
+                <line x1="160" y1="68" x2="180" y2="68" stroke="#F2F5F9" stroke-opacity="0.2" stroke-width="1.5" />
+                <circle cx="188" cy="68" r="5" fill="#34D399" fill-opacity="0.35" />
+                <line x1="196" y1="68" x2="216" y2="68" stroke="#F2F5F9" stroke-opacity="0.2" stroke-width="1.5" />
+                <circle cx="224" cy="68" r="6" fill="#22C574" />
+                <line x1="234" y1="68" x2="254" y2="68" stroke="#F2F5F9" stroke-opacity="0.15" stroke-width="1.5" />
+                <circle cx="262" cy="68" r="5" fill="#F2F5F9" fill-opacity="0.15" />
+
+                <!-- Левая рабочая колонка: банковская карта МИР и поля -->
+                <rect x="138" y="86" width="144" height="156" rx="8" fill="#1C2530" stroke="#F2F5F9" stroke-opacity="0.08" />
+                <rect x="150" y="98" width="120" height="72" rx="8" fill="url(#lfCardGrad)" />
+                <rect x="160" y="122" width="18" height="13" rx="2.5" fill="#E2E8F0" fill-opacity="0.9" />
+                <rect x="160" y="146" width="54" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.7" />
+                <rect x="160" y="156" width="24" height="4" rx="2" fill="#A7F3D0" fill-opacity="0.7" />
+                <circle cx="250" cy="148" r="18" fill="#4ADE80" fill-opacity="0.22" />
+                <rect x="150" y="182" width="120" height="18" rx="4" fill="#131A22" stroke="#F2F5F9" stroke-opacity="0.1" />
+                <rect x="150" y="208" width="120" height="18" rx="4" fill="#131A22" stroke="#F2F5F9" stroke-opacity="0.1" />
+
+                <!-- Правая колонка: биометрическая верификация и сводка -->
+                <rect x="292" y="86" width="104" height="82" rx="8" fill="#1C2530" stroke="#F2F5F9" stroke-opacity="0.08" />
+                <rect x="300" y="96" width="40" height="48" rx="4" fill="#F5E6EA" fill-opacity="0.14" stroke="#F472B6" stroke-opacity="0.32" />
+                <rect x="306" y="120" width="12" height="16" rx="2" fill="#F2F5F9" fill-opacity="0.28" />
+                <rect x="346" y="96" width="42" height="48" rx="4" fill="#22C574" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.5" />
+                <circle cx="367" cy="115" r="8" fill="#8AB4F8" fill-opacity="0.45" />
+                <path d="M355 136C355 129.5 360 126 367 126C374 126 379 129.5 379 136" stroke="#8AB4F8" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+                <circle cx="344" cy="156" r="5" fill="#22C574" />
+                <path d="M341.8 156L343.3 157.5L346.5 154.3" stroke="#07080B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Карточка контактов и подписи справа снизу -->
+                <rect x="292" y="176" width="104" height="66" rx="8" fill="#1C2530" stroke="#F2F5F9" stroke-opacity="0.08" />
+                <rect x="302" y="188" width="64" height="6" rx="3" fill="#F2F5F9" fill-opacity="0.35" />
+                <rect x="302" y="200" width="82" height="5" rx="2.5" fill="#8AB4F8" fill-opacity="0.4" />
+                <path d="M304 226C312 214 318 232 328 220C336 212 344 230 356 218C364 212 372 224 382 220" stroke="#34D399" stroke-width="2" stroke-linecap="round" />
+
+                <!-- Нижняя панель с CTA -->
+                <rect x="138" y="250" width="258" height="14" rx="4" fill="#10151C" />
+                <rect x="312" y="250" width="84" height="14" rx="4" fill="#14804A" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 якорные метрики через divide-x (выделена только первая цифра) -->
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 hairline-t hairline-b divide-y lg:divide-y-0 lg:divide-x divide-snow/[0.085]">
+            <div class="py-6 lg:pr-6">
+              <div class="font-display font-medium text-3xl sm:text-4xl text-ice tracking-tight tnum">≈ 7 мин</div>
+              <div class="mt-1.5 text-xs text-muted leading-snug">медианное время выдачи карты на выезде без бумаги</div>
+            </div>
+            <div class="py-6 lg:px-6">
+              <div class="font-display font-medium text-3xl sm:text-4xl text-snow tracking-tight tnum">4 шага</div>
+              <div class="mt-1.5 text-xs text-muted leading-snug">полный сценарий от выбора клиента до выдачи карты</div>
+            </div>
+            <div class="py-6 lg:px-6">
+              <div class="font-display font-medium text-3xl sm:text-4xl text-snow tracking-tight tnum">86 / 100</div>
+              <div class="mt-1.5 text-xs text-muted leading-snug">индекс удобства SUS на валидации <span class="font-mono text-snow/70 tnum">(норма 68)</span></div>
+            </div>
+            <div class="py-6 lg:pl-6">
+              <div class="font-display font-medium text-3xl sm:text-4xl text-snow tracking-tight tnum">100%</div>
+              <div class="mt-1.5 text-xs text-muted leading-snug">сохранность заявок при обрыве LTE на выезде</div>
+            </div>
+          </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> модерируемый тест на 10-дюймовых Android-планшетах, n = 14 (3 группы сотрудников), 5 сценариев с имитацией обрыва LTE. Артефакты: прототип, дизайн-система на базе ЕФР и Material Design 3.
+      </p>
+            </div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 2 · КОНТЕКСТ И БИЗНЕС-ВЫЗОВ (#context)
+           ===================================================================== -->
+      <section id="context" class="scroll-mt-24 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Контекст и задача</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Десктопный ЕФР не подходил для работы в полях</h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-muted leading-relaxed">
+              Банк развивал канал выездного обслуживания — встречи в офисах партнёров, на предприятиях АПК и в удалённых районах. Десктопный ЕФР не подходил для работы «в полях»: требовался лёгкий сенсорный продукт с нуля под 10-дюймовые Android-планшеты.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 открытые колонки полевых ограничений -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] text-ice tnum">01 · Работа на весу</div>
+            <h3 class="font-display font-medium text-base text-snow leading-snug">Сенсорная эргономика без мыши</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+              На выездах у менеджера часто нет стола: планшет держат двумя руками. Нужны крупные зоны касания (44–48 dp), минимум печати и ключевые кнопки под большими пальцами.
+            </p>
+          </div>
+
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] text-ice tnum">02 · Скорость встречи</div>
+            <h3 class="font-display font-medium text-base text-snow leading-snug">80% операций — типовые продукты</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+              Выдача дебетовых карт, открытие накопительных счетов, актуализация анкет и первичные заявки на кредит должны проходить за одну встречу без возврата в офис.
+            </p>
+          </div>
+
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] text-ice tnum">03 · Отказ от бумаги</div>
+            <h3 class="font-display font-medium text-base text-snow leading-snug">Фотофиксация и подпись на месте</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+              Чтобы убрать бумажные анкеты, принтеры и повторный ввод данных в отделении, в планшет встроили биометрическую сверку, съёмку паспорта и роспись на экране.
+            </p>
+          </div>
+
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] text-ice tnum">04 · Нестабильный LTE</div>
+            <h3 class="font-display font-medium text-base text-snow leading-snug">Автономная работа на выезде</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+              В сельских районах и цокольных помещениях мобильная связь пропадает. Приложение сохраняет анкеты и выдачу карт в локальной очереди до появления сети.
+            </p>
+          </div>
+        </div>
+
+        <!-- Единая карточка сквозной архитектуры приложения с внутренним divide-x -->
+        <div class="card-surface rounded-2xl p-6 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Архитектура продукта</div>
+            <div class="font-mono text-[12px] text-muted">6 экранов · единый контекст клиента</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-snow/[0.085]">
+            <div class="py-3 md:py-0 md:pr-5 space-y-1">
+              <div class="font-mono text-[12px] text-muted tnum">БЛОК 01</div>
+              <div class="text-sm font-medium text-snow">Смена, поиск и задачи</div>
+              <p class="text-xs text-muted leading-relaxed">Быстрый вход в смену, единая база клиентов и маршрутный список выездных встреч.</p>
+            </div>
+            <div class="py-3 md:py-0 md:px-5 space-y-1">
+              <div class="font-mono text-[12px] text-muted tnum">БЛОК 02</div>
+              <div class="text-sm font-medium text-snow">Анкета и комплаенс</div>
+              <p class="text-xs text-muted leading-relaxed">Контакты, верификация телефона и 6 признаков ИПДЛ/ПДЛ/FATCA в двух колонках.</p>
+            </div>
+            <div class="py-3 md:py-0 md:px-5 space-y-1">
+              <div class="font-mono text-[12px] text-muted tnum">БЛОК 03</div>
+              <div class="text-sm font-medium text-snow">Продукт + сводка</div>
+              <p class="text-xs text-muted leading-relaxed">Оформление карты МИР или счёта слева и живая карточка паспорта и фото клиента справа.</p>
+            </div>
+            <div class="py-3 md:py-0 md:pl-5 space-y-1">
+              <div class="font-mono text-[12px] text-muted tnum">БЛОК 04</div>
+              <div class="text-sm font-medium text-snow">Подпись и оффлайн-очередь</div>
+              <p class="text-xs text-muted leading-relaxed">Фотофиксация с миниатюрами, роспись на экране планшета и автосинхронизация с АБС.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 3 · МЕТОДОЛОГИЯ И ПРОЦЕСС (#leadership)
+           ===================================================================== -->
+      <section id="leadership" class="scroll-mt-24 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Методология и процесс</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Полевые встречи, планшетная сетка и связь с ЕФР</h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-muted leading-relaxed">
+              Провёл полный цикл проектирования продукта: полевое исследование выездных встреч, информационную архитектуру, адаптацию дизайн-системы ЕФР под Android Material Design 3 и валидацию на прототипе.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">01 · Discovery в полях</div>
+            <h3 class="font-display font-medium text-lg text-snow">Наблюдения за выездными встречами</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Провёл интервью и полевые наблюдения с 8 мобильными менеджерами и 6 операционистами ДО. Зафиксировал реальные условия работы: дефицит времени на встрече, сверку паспорта на весу, вопросы клиентов по тарифам и обрывы связи.
+            </p>
+          </div>
+
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">02 · Дизайн-система Android M3</div>
+            <h3 class="font-display font-medium text-lg text-snow">Единство с ЕФР и планшетная сетка</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Переиспользовал токены и логику ЕФР, адаптировав их под 10-дюймовый планшет: изумрудный сайдбар 224 dp, двухколоночная сетка 7/5, радиусы 8–12 dp, зоны хвата под обе руки и ночная тема для тёмных помещений.
+            </p>
+          </div>
+
+          <div class="pt-5 hairline-t space-y-2.5">
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">03 · Валидация MVP</div>
+            <h3 class="font-display font-medium text-lg text-snow">Тестирование на 14 сотрудниках</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Проверил интерактивный прототип на 5 боевых сценариях (S1–S5), включая симуляцию обрыва сети и роспись пальцем на экране. По итогам тестов вынес скан ID конверта прямо на карту и добавил ползунок расчёта ставок по счёту.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 4 · ПОЛЕВЫЕ ИНСАЙТЫ И ТРЕБОВАНИЯ (L1–L6) (#findings)
+           ===================================================================== -->
+      <section id="findings" class="scroll-mt-24 space-y-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Полевое исследование</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Шесть инсайтов, определивших архитектуру (L1–L6)</h2>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0" role="tablist" aria-label="Фильтр приоритета инсайтов">
+            <button onclick="filterFindings('all')" data-finding-filter="all" class="opt-btn tab-pill active h-9 px-3.5 rounded-full text-xs font-medium cursor-pointer">
+              <span class="tnum">Все (6)</span>
+            </button>
+            <button onclick="filterFindings('critical')" data-finding-filter="critical" class="opt-btn tab-pill h-9 px-3.5 rounded-full text-xs font-medium cursor-pointer">
+              <span class="tnum">Критичные (3)</span>
+            </button>
+            <button onclick="filterFindings('major')" data-finding-filter="major" class="opt-btn tab-pill h-9 px-3.5 rounded-full text-xs font-medium cursor-pointer">
+              <span class="tnum">Значимые (3)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Рендерится через JS -->
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 5 · КЛЮЧЕВЫЕ МОДУЛИ НОВОГО ПРИЛОЖЕНИЯ (#modules)
+           ===================================================================== -->
+      <section id="modules" class="scroll-mt-24 space-y-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Дизайн-решения</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Оформление карты, анкета, подписание и оффлайн-счета</h2>
+          </div>
+
+          <a
+            href="./light-front-demo.html"
+            class="opt-btn h-9 pl-4 pr-3.5 rounded-full bg-snow/[0.03] hover:bg-ice/[0.1] border border-ice/40 hover:border-ice/75 text-xs font-semibold text-snow shrink-0 self-start md:self-auto"
+          >
+            <span>Открыть в прототипе</span>
+            <svg class="w-3.5 h-3.5 shrink-0 text-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+
+        <!-- Вкладки 4 модулей -->
+        <div class="flex flex-wrap items-center gap-2" id="moduleTabs" role="tablist">
+          <button onclick="selectModuleTab('card')" data-tab="card" class="opt-btn tab-pill active h-9 px-4 rounded-full text-xs font-medium cursor-pointer">
+            <span>01 · Оформление карты</span>
+          </button>
+          <button onclick="selectModuleTab('profile')" data-tab="profile" class="opt-btn tab-pill h-9 px-4 rounded-full text-xs font-medium cursor-pointer">
+            <span>02 · Контакты и анкета</span>
+          </button>
+          <button onclick="selectModuleTab('docs')" data-tab="docs" class="opt-btn tab-pill h-9 px-4 rounded-full text-xs font-medium cursor-pointer">
+            <span>03 · Фото и подписание</span>
+          </button>
+          <button onclick="selectModuleTab('accounts')" data-tab="accounts" class="opt-btn tab-pill h-9 px-4 rounded-full text-xs font-medium cursor-pointer">
+            <span>04 · Счета и оффлайн</span>
+          </button>
+        </div>
+
+        <!-- Интерактивный обзор выбранного модуля (рендерится через JS) -->
+        <div id="moduleStage" class="space-y-6"></div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 6 · СКВОЗНОЙ СЦЕНАРИЙ ВЫДАЧИ НА ПЛАНШЕТЕ (#flow)
+           ===================================================================== -->
+      <section id="flow" class="scroll-mt-24 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Проектирование User Flow</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Выдача карты на выезде: <span class="sm:whitespace-nowrap tnum">4 шага</span></h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-muted leading-relaxed">
+              Спроектировал сценарий так, чтобы мобильный менеджер полностью закрывал выдачу на месте встречи — без бумажных анкет, переключения между системами и повторного переноса данных в отделении.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="font-mono text-[12px] text-ice tnum">ШАГ 01 · СТАРТ</div>
+              <h3 class="font-display font-medium text-base text-snow">Выбор клиента из задачи</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Карточка выездной встречи сразу подтягивает профиль клиента, его паспортные данные и целевой продукт.
+              </p>
+            </div>
+            <div class="pt-3 hairline-t font-mono text-[12px] text-muted tnum">~40 сек · 2 касания</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="font-mono text-[12px] text-ice tnum">ШАГ 02 · АНКЕТА</div>
+              <h3 class="font-display font-medium text-base text-snow">Контакты и комплаенс</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Двухколоночная форма объединяет телефоны, e-mail, кодовое слово и 6 признаков ИПДЛ/FATCA без лишней прокрутки.
+              </p>
+            </div>
+            <div class="pt-3 hairline-t font-mono text-[12px] text-muted tnum">~1,5 мин · 1 экран</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="font-mono text-[12px] text-ice tnum">ШАГ 03 · ПРОДУКТ</div>
+              <h3 class="font-display font-medium text-base text-snow">Карта МИР и сверка</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Выбор тарифа с условиями и скан штрихкода конверта слева; разворот паспорта и биометрия клиента — справа.
+              </p>
+            </div>
+            <div class="pt-3 hairline-t font-mono text-[12px] text-muted tnum">~2,1 мин · скан ID</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="font-mono text-[12px] text-ice tnum">ШАГ 04 · ВЫДАЧА</div>
+              <h3 class="font-display font-medium text-base text-snow">Фото, роспись и АБС</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Галерея снимков с проверкой чёткости, электронная подпись на экране (или SMS-код) и отправка через оффлайн-очередь.
+              </p>
+            </div>
+            <div class="pt-3 hairline-t font-mono text-[12px] text-muted tnum">~1,9 мин · без бумаги</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           СЕКЦИЯ 7 · ДОКАЗАТЕЛЬНАЯ БАЗА И МЕТРИКИ ВАЛИДАЦИИ (#metrics)
+           ===================================================================== -->
+      <section id="metrics" class="scroll-mt-24 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Доказательная база</div>
+            <h2 class="font-display font-medium text-2xl sm:text-4xl tracking-[-0.02em] text-snow">Тест на 14 сотрудниках: <span class="sm:whitespace-nowrap tnum">SUS 86 из 100</span></h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-muted leading-relaxed">
+              Модерируемое тестирование интерактивного прототипа на 10-дюймовых Android-планшетах по 5 боевым сценариям. Все три группы сотрудников уверенно превысили отраслевой порог удобства SUS 68.
+            </p>
+          </div>
+        </div>
+
+        <!-- Цветной график SUS по ролям + карточка операционных показателей -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- График SUS по ролям (цвет семантический) -->
+          <div class="lg:col-span-7 card-surface rounded-2xl p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-medium text-snow">Оценка удобства SUS по группам пользователей</div>
+                <div class="text-xs text-muted mt-0.5">Шкала 0–100 · пунктирная линия — отраслевой порог нормы 68</div>
+              </div>
+              <div class="flex items-center gap-3 text-[12px] font-mono">
+                <span class="inline-flex items-center gap-1.5 text-snow"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Легкий Фронт</span>
+              </div>
+            </div>
+
+            <div class="relative space-y-5 pt-2">
+              <!-- Вертикальная линия порога нормы 68 -->
+              <div class="hidden sm:block absolute top-0 bottom-0 pointer-events-none border-l border-dashed border-amber-400/60" style="left: 68%;">
+                <span class="absolute -top-5 -translate-x-1/2 font-mono text-[12px] text-amber-300 whitespace-nowrap tnum">Норма 68</span>
+              </div>
+
+              <!-- Группа 1 -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-snow font-medium">Выездные мобильные менеджеры</span>
+                  <span class="font-mono text-emerald-400 font-semibold tnum">88 / 100</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-400" style="width: 88%;"></div>
+                </div>
+              </div>
+
+              <!-- Группа 2 -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-snow font-medium">Операционисты ДО (в зале)</span>
+                  <span class="font-mono text-emerald-400 font-semibold tnum">87 / 100</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-400" style="width: 87%;"></div>
+                </div>
+              </div>
+
+              <!-- Группа 3 -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-snow font-medium">Новые сотрудники (стаж до 6 мес.)</span>
+                  <span class="font-mono text-emerald-400 font-semibold tnum">83 / 100</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-400" style="width: 83%;"></div>
+                </div>
+              </div>
+
+              <!-- Итого -->
+              <div class="pt-3 hairline-t flex items-center justify-between text-xs">
+                <span class="text-muted">Средний индекс SUS по выборке (n = 14)</span>
+                <span class="font-mono text-sm font-semibold text-emerald-400 tnum">86 / 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Карточка ключевых показателей валидации (divide-y без внутренних рамок) -->
+          <div class="lg:col-span-5 card-surface rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-medium text-snow">Показатели пилотной валидации</div>
+              <div class="text-xs text-muted mt-0.5">Итоги тестирования нового приложения</div>
+            </div>
+
+            <div class="divide-y divide-snow/[0.085] mt-5">
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Успешность без подсказок</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum">96%</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Ошибки в ID карты и реквизитах</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum">1,4%</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Средняя оценка простоты (SEQ)</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum">6,4 / 7</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Время онбординга нового менеджера</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum">до 30 мин</span>
+              </div>
+              <div class="pt-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-xs text-muted">Потеря заявок при обрыве LTE</span>
+                <span class="font-mono text-sm font-semibold text-ice tnum">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Сводная таблица 5 боевых сценариев S1–S5 -->
+        <div class="card-surface rounded-2xl overflow-hidden">
+          <div class="px-6 py-4 hairline-b flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-medium text-snow">Сводка по 5 боевым сценариям тестирования</div>
+            <div class="font-mono text-[12px] text-muted tnum">n = 14 · Android 10" · Медианное время</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted">
+                  <th class="py-3.5 pl-6 pr-3 font-medium">Код</th>
+                  <th class="py-3.5 px-3 font-medium">Сценарий</th>
+                  <th class="py-3.5 px-3 font-medium text-right">Успех</th>
+                  <th class="py-3.5 px-3 font-medium text-right">Медиана времени</th>
+                  <th class="py-3.5 pl-3 pr-6 font-medium text-right">SEQ (1–7)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-snow/[0.085] text-xs sm:text-sm">
+                <tr>
+                  <td class="py-3.5 pl-6 pr-3 font-mono text-xs text-ice tnum">S1</td>
+                  <td class="py-3.5 px-3 text-snow">Поиск клиента из задачи и актуализация контактов + комплаенс</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/90 tnum">100%</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/85 tnum">1:35</td>
+                  <td class="py-3.5 pl-3 pr-6 text-right font-mono text-snow tnum">6,5</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pl-6 pr-3 font-mono text-xs text-ice tnum">S2</td>
+                  <td class="py-3.5 px-3 text-snow">Оформление карты МИР «Пенсионная» со сканом ID конверта</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/90 tnum">100%</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/85 tnum">2:10</td>
+                  <td class="py-3.5 pl-3 pr-6 text-right font-mono text-snow tnum">6,6</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pl-6 pr-3 font-mono text-xs text-ice tnum">S3</td>
+                  <td class="py-3.5 px-3 text-snow">Фотофиксация паспорта и подписание клиентом на экране</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/90 tnum">93%</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/85 tnum">1:50</td>
+                  <td class="py-3.5 pl-3 pr-6 text-right font-mono text-snow tnum">6,2</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pl-6 pr-3 font-mono text-xs text-ice tnum">S4</td>
+                  <td class="py-3.5 px-3 text-snow">Открытие накопительного счёта «Моя копилка» с подбором ставки</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/90 tnum">100%</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/85 tnum">1:25</td>
+                  <td class="py-3.5 pl-3 pr-6 text-right font-mono text-snow tnum">6,5</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pl-6 pr-3 font-mono text-xs text-ice tnum">S5</td>
+                  <td class="py-3.5 px-3 text-snow">Завершение выдачи карты при симуляции потери сети LTE</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/90 tnum">93%</td>
+                  <td class="py-3.5 px-3 text-right font-mono text-snow/85 tnum">1:40</td>
+                  <td class="py-3.5 pl-3 pr-6 text-right font-mono text-snow tnum">6,1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           НАВИГАЦИЯ ПО СОСЕДНИМ КЕЙСАМ
+           ===================================================================== -->
+     
+    </div>
+  </main>
+
+  <!-- Подвал -->
+  <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./efr.html" title="Предыдущий кейс: АРМ ЕФР" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">АРМ ЕФР</span>
+        </a>
+        <a href="./perekrestok.html" title="Следующий кейс: Перекрёсток" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">Перекрёсток</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+
+  <script>
+    /* =========================================================================
+       1. ДАННЫЕ ПОЛЕВЫХ ИНСАЙТОВ (L1–L6)
+       ========================================================================= */
+    const FINDINGS = [
+      {
+        code: 'L1',
+        severity: 'critical',
+        severityLabel: 'Критичный',
+        title: 'Работа с планшетом на весу без стола',
+        observation: 'На выездах в цехах и офисах партнёров менеджер держит планшет двумя руками — мелкие элементы управления и длинные вертикальные формы сильно замедляют работу.',
+        quote: '«Часто оформляем карту буквально у стойки или в переговорной на весу — хочется нажимать всё большими пальцами без перехвата.»',
+        solution: 'Выстроил двухколоночную сетку (7/5), закрепил нижнюю панель действий и вывел все основные касания в зону хвата (44–48 dp).'
+      },
+      {
+        code: 'L2',
+        severity: 'critical',
+        severityLabel: 'Критичный',
+        title: 'Сверка паспорта и телефона в момент выдачи',
+        observation: 'Во время выбора тарифа клиенты регулярно уточняют номер для SMS и паспортные реквизиты — уход с экрана продукта сбивает темп встречи.',
+        quote: '«Клиент спрашивает, на какой номер придёт ПИН, и мне важно сразу видеть его контакты и фото рядом с картой.»',
+        solution: 'Закрепил правую сводку клиента (разворот паспорта РФ, биометрия, контакты и кодовое слово) рядом с формой продукта.'
+      },
+      {
+        code: 'L3',
+        severity: 'critical',
+        severityLabel: 'Критичный',
+        title: 'Нестабильная мобильная связь на выездах',
+        observation: 'В сельской местности и цокольных помещениях сигнал LTE часто пропадает прямо во время оформления заявки.',
+        quote: '«Если сеть моргнёт в конце встречи и анкета сбросится, просить клиента заполнять всё заново очень неудобно.»',
+        solution: 'Заложил локальную оффлайн-очередь синхронизации с АБС и явный индикатор статуса сети в левом сайдбаре.'
+      },
+      {
+        code: 'L4',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Опечатки при вводе ID конверта и память о тарифах',
+        observation: 'Менеджеры тратят время на ручной перенос 8-значного номера конверта и вынуждены помнить отличия тарифов наизусть.',
+        quote: '«Проще один раз навести камеру на штрихкод конверта, чем диктовать себе восемь цифр и перепроверять.»',
+        solution: 'Добавил кнопку считывания ID прямо на визуальный макет карты МИР и вынес условия обслуживания в селект тарифа.'
+      },
+      {
+        code: 'L5',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Контроль качества фото паспорта до отправки',
+        observation: 'Блики и смазанные страницы паспорта выявлялись только в бэк-офисе после отъезда менеджера, что тормозило активацию карты.',
+        quote: '«Нужно сразу видеть миниатюру снятого паспорта, чтобы при необходимости переснять кадр, пока клиент рядом.»',
+        solution: 'Спроектировал галерею снимков с превью и безбумажное подписание на экране планшета (или по SMS-коду).'
+      },
+      {
+        code: 'L6',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Наглядный расчёт дохода по накопительному счёту',
+        observation: 'При обсуждении накопительного счёта клиенты спрашивают доход в рублях под свою сумму, а не абстрактную сетку процентов.',
+        quote: '«Раньше приходилось доставать телефон и считать на калькуляторе, сколько клиент получит с 350 тысяч.»',
+        solution: 'Встроил ползунок планируемого остатка с автоматической подсветкой строки ставки и расчётом годового дохода.'
+      }
+    ];
+
+    function renderFindings(filter = 'all') {
+      const grid = document.getElementById('findingsGrid');
+      if (!grid) return;
+
+      const list = FINDINGS.filter(f => filter === 'all' || f.severity === filter);
+      grid.innerHTML = list.map(f => {
+        const badgeCls = f.severity === 'critical'
+          ? 'bg-ice/15 text-ice'
+          : 'bg-snow/[0.06] text-muted';
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-snow tnum">${f.code}</span>
+                <span class="px-2.5 py-1 rounded-full font-mono text-[12px] tracking-wider ${badgeCls}">${f.severityLabel}</span>
+              </div>
+              <h3 class="font-display font-medium text-base text-snow leading-snug">${f.title}</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">${f.observation}</p>
+              <p class="text-xs text-snow/75 italic leading-relaxed">${f.quote}</p>
+            </div>
+            <div class="pt-3.5 hairline-t text-xs text-snow/90 leading-relaxed">
+              <span class="font-mono text-[12px] tracking-wider text-ice block mb-1">Решение в продукте</span>
+              ${f.solution}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterFindings(filter) {
+      document.querySelectorAll('[data-finding-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.findingFilter === filter);
+      });
+      renderFindings(filter);
+    }
+
+    /* =========================================================================
+       2. ИНТЕРАКТИВНЫЙ РАЗБОР 4 КЛЮЧЕВЫХ МОДУЛЕЙ ПРИЛОЖЕНИЯ (#modules)
+       ========================================================================= */
+    const MODULES_DATA = {
+      card: {
+        title: 'Оформление дебетовой карты МИР',
+        subtitle: 'Двухколоночный экран: параметры продукта слева и живая сводка клиента справа',
+        badge: 'Экран 04 · Ключевой сценарий',
+        mock: `
+          <div class="rounded-xl p-4 sm:p-5 bg-[#101714] space-y-3.5 text-xs">
+            <div class="flex items-center justify-between pb-2.5 border-b border-emerald-400/15">
+              <span class="text-snow font-medium">Оформление карты · Шаг 3 из 5</span>
+              <span class="font-mono text-[10px] text-emerald-400 tnum">Павельев В. В. · 490-АКБ</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-7 space-y-2.5">
+                <div class="rounded-lg p-2.5 bg-emerald-500/15 border border-emerald-400/35">
+                  <div class="text-[11px] font-semibold text-snow">Тариф «Пенсионный»</div>
+                  <div class="text-[10px] text-emerald-300/90 mt-0.5">0 ₽ обслуживание · до 12% на остаток</div>
+                </div>
+                <div class="rounded-lg p-3 bg-gradient-to-br from-emerald-600 to-emerald-900 text-white space-y-3">
+                  <div class="flex justify-between text-[10px] font-bold"><span>АКБ</span><span>МИР · Пенсионная</span></div>
+                  <div class="w-7 h-5 rounded bg-slate-200/85"></div>
+                  <div class="flex items-center justify-between font-mono text-[11px] tnum">
+                    <span>•••• 5732 7382</span>
+                    <span class="px-2 py-0.5 rounded bg-white/20 text-[9px] font-sans font-semibold">Скан ID</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                  <div class="rounded-md px-2.5 py-2 bg-white/[0.04] text-snow/85">RUB, ₽</div>
+                  <div class="rounded-md px-2.5 py-2 bg-white/[0.04] font-mono text-snow/85 tnum">05/2025</div>
+                </div>
+              </div>
+              <div class="sm:col-span-5 space-y-2.5">
+                <div class="rounded-lg p-2.5 bg-white/[0.04] space-y-2">
+                  <div class="text-[10px] font-medium text-snow/85">Паспорт и биометрия</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <div class="h-12 rounded bg-rose-300/15 border border-rose-300/30 flex items-center justify-center text-[9px] text-rose-200">Паспорт РФ</div>
+                    <div class="h-12 rounded bg-emerald-400/15 border border-emerald-400/40 flex items-center justify-center text-[9px] text-emerald-200">Фото ✓</div>
+                  </div>
+                  <div class="text-[10px] text-emerald-400 font-medium text-center">Верифицирован</div>
+                </div>
+                <div class="rounded-lg p-2.5 bg-white/[0.04] text-[10px] space-y-1">
+                  <div class="text-muted">Мобильный телефон</div>
+                  <div class="font-mono text-snow tnum">+7 (996) 401-92-25 ✓</div>
+                  <div class="text-muted pt-1">Кодовое слово</div>
+                  <div class="text-snow">Канчурина1958</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        principles: [
+          { title: 'Контекст всегда на виду', desc: 'Разворот паспорта РФ, биометрическое фото и телефон клиента закреплены справа — менеджер отвечает на вопросы без ухода с экрана.' },
+          { title: 'Скан ID конверта с карты', desc: 'Кнопка считывания штрихкода встроена прямо в визуальный макет карты МИР, исключая ошибки ручного ввода 8 цифр.' },
+          { title: 'Прозрачный выбор тарифа', desc: 'Ключевые условия обслуживания и доходности отображаются прямо в селекторе, а закреплённый футер фиксирует итоговую стоимость выпуска.' }
+        ],
+        callouts: [
+          { label: 'Сетка 7 / 5', text: 'Оптимальное распределение ширины 10-дюймового планшета без пустых полей.' },
+          { label: 'Степпер', text: 'Прогресс 01–05 в шапке позволяет мгновенно вернуться к любому этапу.' },
+          { label: 'Моментальная выдача', text: 'Чекбокс привязки конверта позволяет выдать карту клиенту прямо на встрече.' }
+        ]
+      },
+      profile: {
+        title: 'Контакты, анкета и комплаенс',
+        subtitle: 'Объединение контактных данных, кодового слова и 6 признаков ИПДЛ/FATCA на одном экране',
+        badge: 'Экран 03 · Актуализация данных',
+        mock: `
+          <div class="rounded-xl p-4 sm:p-5 bg-[#101714] space-y-3.5 text-xs">
+            <div class="flex items-center justify-between pb-2.5 border-b border-emerald-400/15">
+              <span class="text-snow font-medium">Контакты и анкета · Шаг 2 из 5</span>
+              <span class="font-mono text-[10px] text-emerald-400">2 колонки без скролла</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-lg p-3 bg-white/[0.04] space-y-2.5">
+                <div class="text-[11px] font-semibold text-snow">Контактная информация</div>
+                <div class="rounded-md bg-white/[0.05] px-2.5 py-2 text-[10px] text-snow/85">jsr993@yandex.ru</div>
+                <div class="rounded-md bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-2 flex justify-between items-center text-[10px]">
+                  <span class="font-mono text-snow tnum">+7 (996) 401-92-25</span>
+                  <span class="text-emerald-400 font-semibold">✓</span>
+                </div>
+                <div class="rounded-md bg-emerald-500/15 px-2.5 py-1.5 text-[10px] text-emerald-300 text-center font-medium">+ Добавить номер телефона</div>
+              </div>
+              <div class="rounded-lg p-3 bg-white/[0.04] space-y-2">
+                <div class="text-[11px] font-semibold text-snow">Дополнительные сведения</div>
+                <div class="rounded-md bg-white/[0.05] px-2.5 py-1.5 text-[10px] flex justify-between">
+                  <span class="text-muted">Кодовое слово</span><span class="text-snow font-medium">Канчурина1958</span>
+                </div>
+                <div class="space-y-1.5 pt-1 text-[10px]">
+                  <div class="flex justify-between items-center px-1"><span class="text-snow/85">Признак ИПДЛ / ПДЛ</span><span class="w-7 h-3.5 rounded-full bg-white/20"></span></div>
+                  <div class="flex justify-between items-center px-1"><span class="text-snow/85">Бенефициарный владелец</span><span class="w-7 h-3.5 rounded-full bg-white/20"></span></div>
+                  <div class="flex justify-between items-center px-1"><span class="text-snow/85">Самосертификация FATCA</span><span class="w-7 h-3.5 rounded-full bg-white/20"></span></div>
+                </div>
+                <div class="text-[9.5px] text-emerald-400 pt-1 tnum">Согласие на ПД активно: 26.05.2020 — 26.05.2025</div>
+              </div>
+            </div>
+          </div>
+        `,
+        principles: [
+          { title: 'Двухколоночная анкета', desc: 'Контакты и комплаенс сведены на один экран, чтобы убрать переходы между разрозненными шагами.' },
+          { title: 'Явный статус верификации', desc: 'Подтверждённые телефоны отмечены зелёным щитом, а добавленные на встрече номера сразу получают янтарный бейдж «Новый».' },
+          { title: 'Сенсорные переключатели M3', desc: 'Тумблеры ИПДЛ, ПДЛ, банкротства и FATCA нажимаются всей строкой — удобно при работе одной рукой.' }
+        ],
+        callouts: [
+          { label: 'Минимум ввода', text: 'Все данные подтягиваются из единой базы ЕФР и редактируются только при изменениях.' },
+          { label: 'Контроль согласия ПД', text: 'Срок действия согласия на обработку персональных данных виден сразу.' },
+          { label: 'Сохранение в 1 касание', text: 'Анкета синхронизируется с АБС или ставится в локальную оффлайн-очередь.' }
+        ]
+      },
+      docs: {
+        title: 'Фотофиксация и подписание на экране',
+        subtitle: 'Галерея миниатюр документов и безбумажная роспись клиента пальцем или по SMS',
+        badge: 'Экран 05 · Безбумажная выдача',
+        mock: `
+          <div class="rounded-xl p-4 sm:p-5 bg-[#101714] space-y-3.5 text-xs">
+            <div class="flex items-center justify-between pb-2.5 border-b border-emerald-400/15">
+              <span class="text-snow font-medium">Документы, фото и подписание · Шаг 5 из 5</span>
+              <span class="font-mono text-[10px] text-emerald-400">Без бумаги</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-7 space-y-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="h-14 rounded-lg bg-emerald-400/15 border border-emerald-400/35 flex items-center justify-center text-[12px] text-emerald-200">Клиент ✓</div>
+                  <div class="h-14 rounded-lg bg-rose-300/15 border border-rose-300/30 flex items-center justify-center text-[12px] text-rose-200">Паспорт ✓</div>
+                  <div class="h-14 rounded-lg border border-dashed border-emerald-400/45 flex items-center justify-center text-[12px] text-emerald-300">+ Сделать фото</div>
+                </div>
+                <div class="rounded-lg bg-white/[0.04] px-3 py-2 flex justify-between text-[12px]">
+                  <span class="text-snow/85">Заявление на обслуживание карт</span>
+                  <span class="font-mono text-emerald-400 tnum">2 стр. ✓</span>
+                </div>
+                <div class="rounded-lg bg-white/[0.04] px-3 py-2 flex justify-between text-[12px]">
+                  <span class="text-snow/85">Ведомость о получении карты</span>
+                  <span class="font-mono text-muted">Готова к подписи</span>
+                </div>
+              </div>
+              <div class="sm:col-span-5 rounded-lg p-3 bg-white/[0.04] flex flex-col justify-between gap-2.5">
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="text-snow font-medium">Подпись клиента</span>
+                  <span class="text-emerald-400">На экране / SMS</span>
+                </div>
+                <div class="rounded-md bg-[#0B120F] border border-dashed border-white/15 px-3 py-2">
+                  <svg viewBox="0 0 120 36" class="w-full h-9">
+                    <path d="M8 26 C20 8, 30 30, 44 14 C56 6, 68 28, 84 14 C94 10, 102 22, 112 16" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="h-7 rounded-md bg-emerald-600 text-white text-[12px] font-semibold flex items-center justify-center">Завершить и выдать карту</div>
+              </div>
+            </div>
+          </div>
+        `,
+        principles: [
+          { title: 'Визуальный контроль снимков', desc: 'Живые миниатюры паспорта и фото клиента позволяют сразу заметить блик или смазывание и переснять кадр на месте.' },
+          { title: 'Два способа подписания', desc: 'Клиент расписывается прямо на сенсорном экране планшета либо подтверждает операцию 4-значным SMS-кодом.' },
+          { title: 'Экран подтверждения выдачи', desc: 'После подписания пакет фиксируется в АБС или оффлайн-очереди с быстрым переходом к следующему клиенту или открытию счёта.' }
+        ],
+        callouts: [
+          { label: '0 бумажных листов', text: 'Полный отказ от портативных принтеров и сканирования бумажных анкет в ДО.' },
+          { label: 'Меньше возвратов', text: 'Брак фото выявляется на встрече, а не при проверке в бэк-офисе.' },
+          { label: 'Поддержка печати', text: 'При необходимости в офисе сохранена кнопка отправки пакета на принтер.' }
+        ]
+      },
+      accounts: {
+        title: 'Накопительные счета, кредиты и оффлайн',
+        subtitle: 'Интерактивный подбор ставки «Моя копилка», калькулятор кредита и очередь синхронизации',
+        badge: 'Экран 06 · Продукты и автономность',
+        mock: `
+          <div class="rounded-xl p-4 sm:p-5 bg-[#101714] space-y-3.5 text-xs">
+            <div class="flex items-center justify-between pb-2.5 border-b border-emerald-400/15">
+              <span class="text-snow font-medium">Открыть счёт · ТП «Моя копилка»</span>
+              <span class="font-mono text-[12px] text-amber-300 tnum">Оффлайн · Очередь: 2</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-lg p-3 bg-white/[0.04] space-y-2.5">
+                <div class="flex gap-1.5 text-[12px]">
+                  <span class="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium">Накопительный</span>
+                  <span class="px-2.5 py-1 rounded bg-white/[0.06] text-muted">Текущий</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-[12px]">
+                    <span class="text-muted">Планируемый остаток</span>
+                    <span class="font-mono font-bold text-snow tnum">350 000 ₽</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div class="h-full w-1/3 bg-emerald-400 rounded-full"></div>
+                  </div>
+                </div>
+                <div class="flex justify-between text-[12px] pt-1 font-mono tnum">
+                  <span class="text-muted">Ставка: <strong class="text-emerald-400">4.55%</strong></span>
+                  <span class="text-emerald-300 font-semibold">+15 925 ₽/год</span>
+                </div>
+              </div>
+              <div class="rounded-lg p-3 bg-white/[0.04] space-y-1.5 font-mono text-[12px] tnum">
+                <div class="text-muted font-sans text-[12px] font-medium mb-1">Шкала ставок (% годовых)</div>
+                <div class="flex justify-between px-2 py-1 text-muted"><span>100 000.01 ₽</span><span>4.45 %</span></div>
+                <div class="flex justify-between px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold"><span>300 000.01 ₽</span><span>4.55 %</span></div>
+                <div class="flex justify-between px-2 py-1 text-muted"><span>500 000.01 ₽</span><span>4.65 %</span></div>
+                <div class="flex justify-between px-2 py-1 text-muted"><span>1 000 000.01 ₽</span><span>4.75 %</span></div>
+              </div>
+            </div>
+          </div>
+        `,
+        principles: [
+          { title: 'Живой расчёт доходности', desc: 'Ползунок планируемого остатка автоматически подсвечивает нужную строку шкалы и показывает доход клиента в рублях за год.' },
+          { title: 'Единый поток кредитных заявок', desc: 'На соседней вкладке встроен калькулятор ежемесячного платежа и отправка заявки на скоринг с трекингом статусов.' },
+          { title: 'Защищённая оффлайн-очередь', desc: 'Все открытые счета и заявки при обрыве LTE сохраняются локально и уходят в АБС сразу после восстановления сигнала.' }
+        ],
+        callouts: [
+          { label: 'Допродажа на встрече', text: 'Наглядная выгода помогает открыть накопительный счёт сразу при выдаче карты.' },
+          { label: 'Прозрачный оффлайн', text: 'Менеджер всегда видит счётчик несинхронизированных операций в сайдбаре.' },
+          { label: 'Дневная и ночная тема', text: 'Контрастные токены M3 под яркое солнце на улице и тёмные помещения.' }
+        ]
+      }
+    };
+
+    function selectModuleTab(tabKey) {
+      document.querySelectorAll('#moduleTabs [data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabKey);
+      });
+
+      const item = MODULES_DATA[tabKey] || MODULES_DATA.card;
+      const stage = document.getElementById('moduleStage');
+      if (!stage) return;
+
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Левая часть: семантическая UI-схема модуля -->
+          <div class="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-display font-medium text-base sm:text-lg text-snow">${item.title}</h3>
+                <p class="text-xs text-muted mt-0.5">${item.subtitle}</p>
+              </div>
+              <span class="font-mono text-[12px] tracking-wider text-ice shrink-0">${item.badge}</span>
+            </div>
+            ${item.mock}
+          </div>
+
+          <!-- Правая часть: ключевые дизайн-решения модуля (divide-y без внутренних рамок) -->
+          <div class="lg:col-span-5 card-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="font-mono text-[12px] tracking-[0.1em] text-ice mb-2">Архитектурные решения</div>
+            <div class="divide-y divide-snow/[0.085] my-auto">
+              ${item.principles.map((p, idx) => `
+                <div class="${idx === 0 ? 'pb-4' : idx === item.principles.length - 1 ? 'pt-4' : 'py-4'} space-y-1">
+                  <div class="text-sm font-medium text-snow">${p.title}</div>
+                  <p class="text-xs sm:text-sm text-muted leading-relaxed">${p.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 открытые выноски через divide-x -->
+        <div class="grid grid-cols-1 md:grid-cols-3 pt-2 hairline-t divide-y md:divide-y-0 md:divide-x divide-snow/[0.085]">
+          ${item.callouts.map((c, idx) => `
+            <div class="py-4 md:py-3 ${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'} space-y-1">
+              <div class="font-mono text-[12px] text-ice">${c.label}</div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">${c.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       3. ИНИЦИАЛИЗАЦИЯ И ВОЗВРАТ НА ГЛАВНУЮ С СОХРАНЕНИЕМ ПОЗИЦИИ СКРОЛЛА
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFindings('all');
+      selectModuleTab('card');
+
+      document.querySelectorAll('[data-nav-back]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (document.referrer) {
+            try {
+              const refUrl = new URL(document.referrer);
+              const curUrl = new URL(window.location.href);
+              if (refUrl.origin === curUrl.origin && !refUrl.pathname.includes('/cases/')) {
+                e.preventDefault();
+                window.history.back();
+              }
+            } catch (err) {}
+          }
+        });
+      });
+    });
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="Легкий Фронт" data-demo-summary="Планшетный АРМ 10″ · 6 экранов M3 · Биометрия и подпись на экране"></script>
+
+</body>
+</html>

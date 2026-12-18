@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/transactions.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      --hairline: rgba(255, 255, 255, 0.085);
+      --card-bg: rgba(255, 255, 255, 0.025);
+      --card-border: rgba(255, 255, 255, 0.085);
+    }
+
+    html {
+      background-color: #07080B;
+      color: #F5F7FA;
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      background-color: #07080B;
+      color: #F5F7FA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .card-surface {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    .header-blur-feather {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      pointer-events: none;
+      z-index: 29;
+      background: linear-gradient(to bottom, rgba(7, 8, 11, 0.72), rgba(7, 8, 11, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
+    }
+
+    .hero-illustration-mask {
+      mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .nav-anchor {
+      color: #8E96A8;
+      transition: color 0.18s ease;
+    }
+
+    .nav-anchor:hover,
+    .nav-anchor.active {
+      color: #F5F7FA;
+    }
+
+    .filter-pill,
+    .tab-pill {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--hairline);
+      color: #8E96A8;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-pill:hover,
+    .tab-pill:hover {
+      color: #F5F7FA;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .filter-pill.active,
+    .tab-pill.active {
+      background: rgba(109, 139, 255, 0.12);
+      border-color: rgba(109, 139, 255, 0.42);
+      color: #F5F7FA;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07080B; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин" />
+  <meta property="og:description" content="Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин" />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин" />
+  <meta name="twitter:description" content="Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин" />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-transactions.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ======================================================================
+       1. ФИКСИРОВАННАЯ 3-КОЛОНОЧНАЯ ШАПКА
+       ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-30 h-16 bg-[#07080B]/95 hairline-b">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <!-- Левая колонка: возврат + хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="../index.html#cases"
+          id="backToProjectsBtn"
+          class="inline-flex items-center justify-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/25 text-snow font-mono text-[12px] tracking-[0.06em] leading-none transition-colors shrink-0"
+        >
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" class="-ml-0.5 shrink-0" aria-hidden="true">
+            <path d="M10.5 3.5L6 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <span class="hidden sm:inline-block text-muted/45 font-mono text-xs select-none">/</span>
+        <span class="hidden sm:inline-block text-xs text-muted truncate">Т1 · Транзакционный мониторинг</span>
+      </div>
+
+      <!-- Центральная колонка: якоря разделов -->
+      <nav class="hidden lg:flex items-center justify-center gap-6 text-[13px]" aria-label="Разделы кейса">
+        <a href="#context" class="nav-anchor">Контекст</a>
+        <a href="#process" class="nav-anchor">Роль лида</a>
+        <a href="#insights" class="nav-anchor">Инсайты</a>
+        <a href="#modules" class="nav-anchor">Модули MVP</a>
+        <a href="#flow" class="nav-anchor">Сценарий</a>
+        <a href="#metrics" class="nav-anchor">Валидация</a>
+      </nav>
+
+      <!-- Правая колонка: переход в прототип -->
+      <div class="flex items-center justify-end">
+        <a
+          href="./transactions-demo.html"
+          class="inline-flex items-center justify-center gap-1.5 h-8 pl-3.5 pr-3 rounded-full border border-ice/40 bg-ice/10 hover:bg-ice/20 hover:border-ice/60 text-snow text-xs font-medium leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#F5F7FA" stroke-width="1.6" class="-mr-0.5 shrink-0" aria-hidden="true">
+            <path d="M5 11L11 5M6.5 5H11v4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="header-blur-feather" aria-hidden="true"></div>
+
+  <main class="pt-28 sm:pt-32 pb-20">
+
+    <!-- ====================================================================
+         2. HERO
+         ==================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Левая колонка -->
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-muted mb-5">
+            <span class="text-snow/90">Т1 · Бизнес-мониторинг</span>
+            <span class="text-white/25">/</span>
+            <span>Лид-дизайнер</span>
+            <span class="text-white/25">/</span>
+            <span class="tnum">MVP с нуля · 2024 — 2026</span>
+          </div>
+
+          <h1 class="font-display font-medium text-3xl sm:text-4xl lg:text-[46px] leading-[1.1] tracking-[-0.025em] text-snow">
+            Транзакционный мониторинг бизнес-сервисов
+          </h1>
+
+          <p class="mt-6 text-base sm:text-[17px] leading-[1.65] text-muted max-w-2xl">
+            В роли лид-дизайнера провёл серию интервью с администраторами мониторинга, владельцами бизнес-сервисов и аудиторами ИБ, после чего спроектировал MVP с нуля. Объединил в одном продукте настройку карточек мониторинга, полную трассировку транзакций и калибровку порогов по стандарту ЗСМ.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="./transactions-demo.html"
+              class="inline-flex items-center justify-center gap-2 h-11 pl-5 pr-4 rounded-full bg-snow text-obsidian hover:bg-white text-sm font-medium leading-none transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" class="-mr-0.5 shrink-0" aria-hidden="true">
+                <path d="M5 11L11 5M6.5 5H11v4.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+
+            <a
+              href="#modules"
+              class="inline-flex items-center justify-center gap-2 h-11 pl-5 pr-4 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/25 text-snow text-sm font-medium leading-none transition-colors"
+            >
+              <span>Ключевые модули MVP</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" class="-mr-0.5 shrink-0" aria-hidden="true">
+                <path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: бесшовная обложка + статичный цветной SVG-фолбэк -->
+        <div class="lg:col-span-5">
+          <div class="relative w-full aspect-[4/3] flex items-center justify-center">
+            <img
+              src="../assets/img/t1-transactions-1.webp"
+              alt="Схема трассировки транзакций, мостов склейки и гистограммы порогов"
+              class="w-full h-full object-contain hero-illustration-mask"
+              onerror="this.style.display='none'; document.getElementById('heroSvgFallback').classList.remove('hidden');"
+            />
+            <svg
+              id="heroSvgFallback"
+              class="hidden w-full h-full hero-illustration-mask"
+              viewBox="0 0 480 360"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <!-- Пунктирные дуги ключей склейки КИ сверху -->
+              <path d="M72 64 C108 26, 148 26, 184 64" stroke="#22C55E" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85" />
+              <path d="M184 64 C220 26, 260 26, 296 64" stroke="#526BF5" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.9" />
+              <path d="M296 64 C332 26, 372 26, 408 64" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85" />
+
+              <!-- Горизонтальная магистраль 4 КТ: ДБО -> Антифрод -> Процессинг -> АБС -->
+              <line x1="94" y1="84" x2="162" y2="84" stroke="#22C55E" stroke-width="2.2" />
+              <line x1="206" y1="84" x2="274" y2="84" stroke="#526BF5" stroke-width="2.2" />
+              <line x1="318" y1="84" x2="386" y2="84" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5 4" />
+
+              <!-- Узел КТ 1 (ДБО) -->
+              <rect x="48" y="60" width="48" height="48" rx="13" fill="#0E1016" stroke="#22C55E" stroke-width="1.8" />
+              <circle cx="72" cy="84" r="6" fill="#22C55E" />
+
+              <!-- Узел КТ 2 (Антифрод) -->
+              <rect x="160" y="60" width="48" height="48" rx="13" fill="#0E1016" stroke="#526BF5" stroke-width="1.8" />
+              <circle cx="184" cy="84" r="6" fill="#526BF5" />
+
+              <!-- Узел КТ 3 (Процессинг — деградация) -->
+              <rect x="272" y="60" width="48" height="48" rx="13" fill="rgba(239,68,68,0.14)" stroke="#EF4444" stroke-width="2" />
+              <circle cx="296" cy="84" r="7" fill="#EF4444" />
+
+              <!-- Узел КТ 4 (АБС) -->
+              <rect x="384" y="60" width="48" height="48" rx="13" fill="#0E1016" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 3" />
+              <circle cx="408" cy="84" r="6" fill="#F59E0B" opacity="0.7" />
+
+              <!-- Полосы водопада задержки (без рамок) -->
+              <rect x="52" y="144" width="66" height="9" rx="4.5" fill="#22C55E" opacity="0.88" />
+              <rect x="124" y="162" width="78" height="9" rx="4.5" fill="#22C55E" opacity="0.88" />
+              <rect x="208" y="180" width="194" height="11" rx="5.5" fill="#EF4444" />
+              <rect x="408" y="199" width="24" height="9" rx="4.5" fill="#526BF5" opacity="0.75" />
+              <!-- Пунктирная отсечка SLA -->
+              <line x1="274" y1="138" x2="274" y2="214" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
+
+              <!-- Мини-гистограмма порогов внизу (без рамок) -->
+              <rect x="56"  y="286" width="22" height="24" rx="4" fill="#22C55E" opacity="0.75" />
+              <rect x="86"  y="264" width="22" height="46" rx="4" fill="#22C55E" opacity="0.82" />
+              <rect x="116" y="246" width="22" height="64" rx="4" fill="#22C55E" opacity="0.9" />
+              <rect x="146" y="258" width="22" height="52" rx="4" fill="#22C55E" opacity="0.82" />
+              <rect x="176" y="274" width="22" height="36" rx="4" fill="#22C55E" opacity="0.78" />
+              <rect x="206" y="284" width="22" height="26" rx="4" fill="#F59E0B" opacity="0.85" />
+              <rect x="236" y="292" width="22" height="18" rx="4" fill="#F59E0B" opacity="0.85" />
+              <rect x="266" y="297" width="22" height="13" rx="4" fill="#F59E0B" opacity="0.82" />
+              <rect x="296" y="300" width="22" height="10" rx="4" fill="#EF4444" opacity="0.88" />
+              <rect x="326" y="302" width="22" height="8"  rx="4" fill="#EF4444" opacity="0.88" />
+              <rect x="356" y="304" width="22" height="6"  rx="4" fill="#EF4444" opacity="0.82" />
+              <rect x="386" y="306" width="22" height="4"  rx="4" fill="#EF4444" opacity="0.65" />
+
+              <!-- Пунктиры P95 / P99 -->
+              <line x1="201" y1="240" x2="201" y2="314" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 3" />
+              <line x1="291" y1="240" x2="291" y2="314" stroke="#EF4444" stroke-width="1.8" stroke-dasharray="4 3" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики через divide-x (ice только у первой) -->
+      <div class="mt-12 sm:mt-16 hairline-t hairline-b grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.085]">
+        <div class="py-6 lg:pr-6">
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-ice tnum">83 / 100</div>
+          <div class="mt-1.5 text-xs sm:text-[13px] leading-snug text-muted">
+            Индекс SUS пилотной валидации (цель ≥ 68)
+          </div>
+        </div>
+        <div class="py-6 lg:px-6">
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-snow tnum">4 шага</div>
+          <div class="mt-1.5 text-xs sm:text-[13px] leading-snug text-muted">
+            Путь от сигнала SLA до настройки КТ
+          </div>
+        </div>
+        <div class="py-6 lg:px-6">
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-snow tnum">98,4%</div>
+          <div class="mt-1.5 text-xs sm:text-[13px] leading-snug text-muted">
+            Полнота склейки цепочек на пилоте
+          </div>
+        </div>
+        <div class="py-6 lg:pl-6">
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-snow tnum">5 инсайтов</div>
+          <div class="mt-1.5 text-xs sm:text-[13px] leading-snug text-muted">
+            Ключевые выводы предпроектных интервью
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как проверяли:</span> предпроектные интервью; модерируемый тест на 12 участниках (3 роли), 5 сценариев S1–S5. Артефакты: MVP-прототип, JSON-конструктор, сводка сценариев.
+      </p>
+        </section>
+
+    <!-- ====================================================================
+         3. КОНТЕКСТ И ПРЕДПРОЕКТНАЯ ДИАГНОСТИКА
+         ==================================================================== -->
+    <section id="context" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Разрыв между настройкой, склейкой событий и парсингом JSON</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-[15px] leading-[1.65] text-muted">
+            На старте проекта проанализировал исходную спецификацию продукта и провёл серию интервью с будущими пользователями, чтобы выявить главные риски ещё до проектирования первых экранов MVP.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 открытые колонки вызовов -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t">
+          <h3 class="text-[15px] font-semibold text-snow">Разрыв между настройкой и эксплуатацией</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Исходные инженерные требования покрывали только конфигурацию карточек мониторинга, оставляя поддержку без экрана разбора «зависших» клиентских операций.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <h3 class="text-[15px] font-semibold text-snow">Непрозрачная склейка событий</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Ключевые идентификаторы (КИ) между ДБО, антифродом, процессингом и АБС настраивались без прогноза — обрыв цепочки проявлялся уже после запуска.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <h3 class="text-[15px] font-semibold text-snow">Высокий порог входа в парсинг JSON</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Ручное написание сложных JSONPath-выражений для вложенных массивов операций приводило к опечаткам и потере финансовых атрибутов.
+          </p>
+        </div>
+        <div class="pt-5 hairline-t">
+          <h3 class="text-[15px] font-semibold text-snow">Риск шума алертов в ЗСМ</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Установка порогов вычисляемых атрибутов без опоры на историческое распределение грозила завалить Зонтичный мониторинг ложными сигналами.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4-контурная информационная архитектура MVP -->
+      <div class="mt-12 card-surface p-6 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-5 hairline-b">
+          <h3 class="font-display font-medium text-lg text-snow">Четыре зоны информационной архитектуры MVP</h3>
+          <span class="font-mono text-xs text-muted">Единое рабочее окно · 3 роли</span>
+        </div>
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-white/[0.085]">
+          <div class="pb-5 lg:pb-0 lg:pr-5">
+            <div class="font-mono text-xs text-ice mb-2">Владелец БС · ИБ</div>
+            <div class="text-sm font-semibold text-snow">Обзор и транзакции</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Здоровье бизнес-сервисов, поток Kafka (<span class="tnum">1 420</span> соб/с), фильтрация обрывов и аномалий ИБ, водопад шагов КТ.
+            </p>
+          </div>
+          <div class="py-5 lg:py-0 lg:px-5">
+            <div class="font-mono text-xs text-ice mb-2">Администратор</div>
+            <div class="text-sm font-semibold text-snow">Карточки мониторинга</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Реестр и 6-шаговый мастер КМ, группировка КТ по ИС, визуальная карта склейки КИ и дифф версий с мастер-системой.
+            </p>
+          </div>
+          <div class="py-5 lg:py-0 lg:px-5">
+            <div class="font-mono text-xs text-ice mb-2">Администратор</div>
+            <div class="text-sm font-semibold text-snow">Источники данных</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Коннекторы Kafka/JSON, дедубликация и кликабельный конструктор атрибутов (<span class="font-mono">Coalesce / extractArray</span>).
+            </p>
+          </div>
+          <div class="pt-5 lg:pt-0 lg:pl-5">
+            <div class="font-mono text-xs text-ice mb-2">Администратор · СЦ</div>
+            <div class="text-sm font-semibold text-snow">Шаблоны и пороги ЗСМ</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Библиотека вычисляемых атрибутов, таблица условий в стандарте ЗСМ и Ассистент порогов с прогнозом срабатываний.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. РОЛЬ ЛИД-ДИЗАЙНЕРА И ПРОЦЕСС
+         ==================================================================== -->
+    <section id="process" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Интервью с тремя ролями, защита границ MVP и код-прототип</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-[15px] leading-[1.65] text-muted">
+            Вёл проект от предпроектных интервью до пилотной валидации на прототипе, синхронизируя решения с архитекторами и дизайн-системой Т1.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5">01 · Исследования</div>
+          <h3 class="text-base font-semibold text-snow">Интервью с тремя ролями</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Провёл интервью и разбор рабочих сценариев с администраторами мониторинга, владельцами БС, поддержкой и аудиторами ИБ. Зафиксировал 5 инсайтов, которые легли в основу архитектуры MVP.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5">02 · Архитектура и ДС</div>
+          <h3 class="text-base font-semibold text-snow">Защита границ MVP и стандарт ЗСМ</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Защитил включение экрана трассировки перед продуктовой командой и архитекторами. Переиспользовал паттерны дизайн-системы ЗСМ: таблицу порогов, Ассистент порогов и правые выдвижные панели.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5">03 · Валидация</div>
+          <h3 class="text-base font-semibold text-snow">Кодовый прототип и пилот</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">
+            Собрал интерактивный прототип с логикой склейки КИ, кликабельным JSON-конструктором и переключением ролей, после чего провёл модерируемый тест на 12 участниках по 5 рабочим сценариям.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. ИССЛЕДОВАТЕЛЬСКИЕ ИНСАЙТЫ В ОСНОВЕ MVP
+         ==================================================================== -->
+    <section id="insights" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Пять инсайтов: трассировка, склейка КИ, пороги и JSON</h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-muted max-w-2xl">
+            Пять ключевых находок из предпроектных интервью и анализа требований, определивших продуктовую структуру и сценарии прототипа.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0" role="tablist" aria-label="Фильтр инсайтов">
+          <button type="button" class="filter-pill active h-9 px-3.5 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center tnum" data-filter="all">
+            Все (5)
+          </button>
+          <button type="button" class="filter-pill h-9 px-3.5 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center tnum" data-filter="crit">
+            Критические (3)
+          </button>
+          <button type="button" class="filter-pill h-9 px-3.5 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center tnum" data-filter="major">
+            Значимые (2)
+          </button>
+        </div>
+      </div>
+
+      <div id="insightsGrid" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+        <!-- Инсайт 1 -->
+        <article class="insight-card card-surface p-6 flex flex-col justify-between gap-4 lg:col-span-3" data-severity="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold text-ice">Операционная зона</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/[0.06] text-snow/90 text-[12px] font-medium">Критический</span>
+            </div>
+            <h3 class="text-base font-semibold text-snow">Потребность в экране трассировки</h3>
+            <blockquote class="mt-3 text-xs italic leading-relaxed text-snow/80">
+              «Когда клиент жалуется на зависший QR-платёж, мне нужно сразу увидеть конкретный шаг задержки, а не выгружать логи из четырёх систем вручную»
+              <span class="not-italic block mt-1 text-[12px] text-muted">— Владелец бизнес-сервиса</span>
+            </blockquote>
+          </div>
+          <div class="pt-3.5 hairline-t text-xs leading-relaxed text-muted">
+            <span class="font-mono text-[12px] text-ice tracking-wider block mb-1">Решение в MVP</span>
+            Спроектирован раздел «Обзор и транзакции» с KPI-лентой Kafka/SLA, карточками здоровья бизнес-сервисов и водопадом контрольных точек.
+          </div>
+        </article>
+
+        <!-- Инсайт 2 -->
+        <article class="insight-card card-surface p-6 flex flex-col justify-between gap-4 lg:col-span-3" data-severity="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold text-ice">Склейка и версии</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/[0.06] text-snow/90 text-[12px] font-medium">Критический</span>
+            </div>
+            <h3 class="text-base font-semibold text-snow">Непрозрачная склейка КИ и расхождения версий КТ</h3>
+            <blockquote class="mt-3 text-xs italic leading-relaxed text-snow/80">
+              «Если в АБС и процессинге не совпал <span class="font-mono not-italic">operation_id</span> или в мастер-системе изменилась схема КТ, мы узнаём об обрыве цепочки уже после потери части событий»
+              <span class="not-italic block mt-1 text-[12px] text-muted">— Администратор мониторинга</span>
+            </blockquote>
+          </div>
+          <div class="pt-3.5 hairline-t text-xs leading-relaxed text-muted">
+            <span class="font-mono text-[12px] text-ice tracking-wider block mb-1">Решение в MVP</span>
+            Визуальная карта склейки на шаге 3 мастера КМ с мостами общих КИ, читаемое сравнение версий и пакетная синхронизация в 1 клик.
+          </div>
+        </article>
+
+        <!-- Инсайт 3 -->
+        <article class="insight-card card-surface p-6 flex flex-col justify-between gap-4 lg:col-span-2" data-severity="crit">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold text-ice">Пороги и ЗСМ</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/[0.06] text-snow/90 text-[12px] font-medium">Критический</span>
+            </div>
+            <h3 class="text-base font-semibold text-snow">Слепая настройка порогов и шум в ЗСМ</h3>
+            <blockquote class="mt-3 text-xs italic leading-relaxed text-snow/80">
+              «Когда порог длительности ставят наугад без истории за неделю, дежурная смена получает десятки ложных срабатываний в ЗСМ»
+              <span class="not-italic block mt-1 text-[12px] text-muted">— Дежурный ситуационного центра</span>
+            </blockquote>
+          </div>
+          <div class="pt-3.5 hairline-t text-xs leading-relaxed text-muted">
+            <span class="font-mono text-[12px] text-ice tracking-wider block mb-1">Решение в MVP</span>
+            Единая с ЗСМ таблица порогов (Базовый и Экспертный режимы) и «Ассистент порогов» с 7-дневной гистограммой, прогнозом событий и рекомендацией P95/P99.
+          </div>
+        </article>
+
+        <!-- Инсайт 4 -->
+        <article class="insight-card card-surface p-6 flex flex-col justify-between gap-4 lg:col-span-2" data-severity="major">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold text-ice">Источники данных</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/[0.04] text-muted text-[12px] font-medium">Значимый</span>
+            </div>
+            <h3 class="text-base font-semibold text-snow">Высокий порог входа в извлечение атрибутов из JSON</h3>
+            <blockquote class="mt-3 text-xs italic leading-relaxed text-snow/80">
+              «Составлять вложенные JSONPath-выражения руками по массиву проводок долго и рискованно — одна опечатка возвращает пустое значение»
+              <span class="not-italic block mt-1 text-[12px] text-muted">— Администратор мониторинга</span>
+            </blockquote>
+          </div>
+          <div class="pt-3.5 hairline-t text-xs leading-relaxed text-muted">
+            <span class="font-mono text-[12px] text-ice tracking-wider block mb-1">Решение в MVP</span>
+            Интерактивный split-конструктор с кликабельным примером JSON, подсветкой совпадений и мгновенным расчётом результата.
+          </div>
+        </article>
+
+        <!-- Инсайт 5 -->
+        <article class="insight-card card-surface p-6 flex flex-col justify-between gap-4 lg:col-span-2" data-severity="major">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold text-ice">Роли и масштаб</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/[0.04] text-muted text-[12px] font-medium">Значимый</span>
+            </div>
+            <h3 class="text-base font-semibold text-snow">Разные сценарии для трёх ролей и промышленный масштаб</h3>
+            <blockquote class="mt-3 text-xs italic leading-relaxed text-snow/80">
+              «Мне нужен быстрый фильтр аномалий по суммам и времени шага в режиме чтения, без риска случайно изменить настройки карточек»
+              <span class="not-italic block mt-1 text-[12px] text-muted">— Аудитор ИБ</span>
+            </blockquote>
+          </div>
+          <div class="pt-3.5 hairline-t text-xs leading-relaxed text-muted">
+            <span class="font-mono text-[12px] text-ice tracking-wider block mb-1">Решение в MVP</span>
+            Ролевая модель в шапке с режимом чтения, тёмная тема для ночных смен и переключение «Карточки ↔ Реестр».
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. КЛЮЧЕВЫЕ МОДУЛИ MVP (ИНТЕРАКТИВНЫЙ РАЗБОР)
+         ==================================================================== -->
+    <section id="modules" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="flex-1 min-w-0">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Четыре модуля MVP: обзор, мастер КМ, JSON-конструктор, шаблоны</h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-muted max-w-2xl">
+            Четыре взаимосвязанных модуля, которые объединяют операционную трассировку, настройку склейки, извлечение атрибутов и калибровку порогов.
+          </p>
+        </div>
+
+        <a
+          href="./transactions-demo.html"
+          class="inline-flex items-center justify-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full border border-ice/40 bg-ice/10 hover:bg-ice/20 hover:border-ice/60 text-snow text-xs font-medium leading-none transition-colors shrink-0 self-start sm:self-auto"
+        >
+          <span>Прототип</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#F5F7FA" stroke-width="1.6" class="-mr-0.5 shrink-0" aria-hidden="true">
+            <path d="M5 11L11 5M6.5 5H11v4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- 4 интерактивные вкладки модулей -->
+      <div class="mt-7 flex flex-wrap gap-2" id="moduleTabs" role="tablist">
+        <button type="button" class="tab-pill active h-9 px-4 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center" data-tab="0">
+          Обзор и водопад КТ
+        </button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center" data-tab="1">
+          Мастер КМ и карта склейки
+        </button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center" data-tab="2">
+          Кликабельный JSON-конструктор
+        </button>
+        <button type="button" class="tab-pill h-9 px-4 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center" data-tab="3">
+          Шаблоны и Ассистент порогов ЗСМ
+        </button>
+      </div>
+
+      <!-- Контейнер активного модуля -->
+      <div id="moduleStage" class="mt-6"></div>
+    </section>
+
+    <!-- ====================================================================
+         7. СКВОЗНОЙ СЦЕНАРИЙ РАБОТЫ В MVP
+         ==================================================================== -->
+    <section id="flow" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Рабочий сценарий: от отклонения SLA до калибровки порога</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-[15px] leading-[1.65] text-muted">
+            Четыре модуля складываются в единый замкнутый цикл — от сигнала деградации до настройки атрибута и калибровки порога без переключений между разными системами.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-surface p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block font-mono text-xs font-semibold text-ice bg-ice/10 px-2.5 py-1 rounded-md tnum mb-4">01</span>
+            <h3 class="text-base font-semibold text-snow">Обнаружение отклонения</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Сигнал SLA или обрыв склейки виден на стартовом экране «Обзора»; клик по транзакции сразу открывает водопад контрольных точек.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block font-mono text-xs font-semibold text-ice bg-ice/10 px-2.5 py-1 rounded-md tnum mb-4">02</span>
+            <h3 class="text-base font-semibold text-snow">Диагностика и правка КИ</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Прямой переход из транзакции на шаг 3 мастера КМ, проверка мостов склейки и пакетная синхронизация изменений с мастер-системой.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block font-mono text-xs font-semibold text-ice bg-ice/10 px-2.5 py-1 rounded-md tnum mb-4">03</span>
+            <h3 class="text-base font-semibold text-snow">Извлечение атрибута</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Выбор нужного поля кликом в JSON-конструкторе и мгновенная проверка выражения на реальном событии источника.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block font-mono text-xs font-semibold text-ice bg-ice/10 px-2.5 py-1 rounded-md tnum mb-4">04</span>
+            <h3 class="text-base font-semibold text-snow">Калибровка порога без шума</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Настройка условий в стандарте ЗСМ с прогнозом срабатываний на 7-дневной истории, рекомендацией P95/P99 и передачей в ЗСМ.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         8. ПИЛОТНАЯ ВАЛИДАЦИЯ MVP
+         ==================================================================== -->
+    <section id="metrics" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <h2 class="font-display font-medium text-2xl sm:text-3xl tracking-[-0.02em] text-snow">Тест на 12 участниках трёх ролей: SUS 83 из 100</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-[15px] leading-[1.65] text-muted">
+            Модерируемое тестирование интерактивного MVP-прототипа на <span class="tnum text-snow/90">12</span> участниках трёх ролей по <span class="tnum text-snow/90">5</span> рабочим сценариям подтвердило готовность архитектуры к разработке.
+          </p>
+        </div>
+      </div>
+
+      <!-- Верхний ряд: SUS по ролям + Сводка метрик -->
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Слева: цветной горизонтальный график SUS -->
+        <div class="lg:col-span-7 card-surface p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+            <div>
+              <h3 class="text-base font-semibold text-snow">Индекс удобства SUS по ролям пилота MVP</h3>
+              <p class="text-xs text-muted mt-0.5">Средний балл по MVP — <span class="font-mono text-emerald-400 font-semibold tnum">83 / 100</span> (<span class="tnum">+15</span> к отраслевой норме <span class="tnum">68</span>)</p>
+            </div>
+            <span class="font-mono text-[12px] text-amber-300 tnum">Норма · 68</span>
+          </div>
+
+          <div class="relative space-y-5 pt-1 pb-2">
+            <!-- Вертикальная пунктирная линия нормы 68 -->
+            <div class="pointer-events-none absolute top-0 bottom-0 left-[68%] border-l border-dashed border-amber-400/75 z-10"></div>
+
+            <!-- Администратор -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Администратор мониторинга</span>
+                <span class="font-mono text-emerald-400 font-semibold tnum">85 / 100</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-white/[0.05] overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-400" style="width: 85%;"></div>
+              </div>
+            </div>
+
+            <!-- Владелец БС -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Владелец БС и поддержка</span>
+                <span class="font-mono text-emerald-400 font-semibold tnum">82 / 100</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-white/[0.05] overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-400" style="width: 82%;"></div>
+              </div>
+            </div>
+
+            <!-- Аудитор ИБ -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Аудитор ИБ</span>
+                <span class="font-mono text-emerald-400 font-semibold tnum">81 / 100</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-white/[0.05] overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-400" style="width: 81%;"></div>
+              </div>
+            </div>
+
+            <!-- Средний индекс -->
+            <div class="pt-3 hairline-t">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-semibold">Средний индекс SUS по MVP</span>
+                <span class="font-mono text-ice font-semibold tnum">83 / 100</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-white/[0.05] overflow-hidden">
+                <div class="h-full rounded-full bg-indigo" style="width: 83%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 hairline-t flex justify-between font-mono text-[12px] text-muted/70 tnum">
+            <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+          </div>
+        </div>
+
+        <!-- Справа: сводка ключевых метрик валидации -->
+        <div class="lg:col-span-5 card-surface p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-semibold text-snow mb-4">Ключевые метрики пилота</h3>
+            <div class="divide-y divide-white/[0.085]">
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Успешность выполнения задач</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum whitespace-nowrap">93%</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Средний балл лёгкости SEQ</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum whitespace-nowrap">6,1 / 7</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Медиана поиска узкого места</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum whitespace-nowrap">1 мин 40 с</span>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <span class="text-sm text-muted">Точность настройки порогов без шума</span>
+                <span class="font-mono text-sm font-semibold text-snow tnum whitespace-nowrap">92%</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4 pt-4 hairline-t text-xs text-muted leading-relaxed">
+            Все три роли уверенно прошли сценарии без предварительного обучения и без обращений к инструкции дежурного.
+          </p>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 5 проверочных сценариев S1–S5 -->
+      <div class="mt-6 card-surface overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex items-center justify-between gap-4">
+          <h3 class="text-sm font-semibold text-snow">Сводка проверочных сценариев пилота MVP (S1–S5)</h3>
+          <span class="font-mono text-xs text-muted tnum">n = 12 участников</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="hairline-b text-[12px] font-mono tracking-wider text-muted">
+                <th class="py-3 pl-6 pr-4">Сценарий</th>
+                <th class="py-3 px-4 whitespace-nowrap">Успех</th>
+                <th class="py-3 px-4 whitespace-nowrap">Медиана времени</th>
+                <th class="py-3 px-4 whitespace-nowrap">SEQ (1–7)</th>
+                <th class="py-3 pl-4 pr-6">Ключевое наблюдение</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.085] text-sm">
+              <tr>
+                <td class="py-3.5 pl-6 pr-4 text-snow/90">Найти причину деградации SLA по оплате QR</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">12/12</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted tnum whitespace-nowrap">1 мин 25 с</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">6,4</td>
+                <td class="py-3.5 pl-4 pr-6 text-xs text-muted">Водопад КТ сразу указал на задержку 6,98 с в процессинге</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pl-6 pr-4 text-snow/90">Выявить обрыв склейки КИ и проверить цепочку на шаге 3</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">11/12</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted tnum whitespace-nowrap">2 мин 10 с</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">6,0</td>
+                <td class="py-3.5 pl-4 pr-6 text-xs text-muted">Визуальные мосты КИ помогли найти разрыв до публикации КМ</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pl-6 pr-4 text-snow/90">Сверить и синхронизировать обновлённые КТ из мастер-системы</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">12/12</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted tnum whitespace-nowrap">1 мин 50 с</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">6,2</td>
+                <td class="py-3.5 pl-4 pr-6 text-xs text-muted">Читаемый дифф показал все изменения схемы до публикации</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pl-6 pr-4 text-snow/90">Извлечь сумму операции в кликабельном JSON-конструкторе</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">10/12</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted tnum whitespace-nowrap">2 мин 45 с</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">5,8</td>
+                <td class="py-3.5 pl-4 pr-6 text-xs text-muted">Клик по строке JSON убрал ручные ошибки во вложенных путях</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pl-6 pr-4 text-snow/90">Настроить пороги шаблона с защитой от шума в ЗСМ</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">11/12</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-muted tnum whitespace-nowrap">2 мин 05 с</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-snow tnum whitespace-nowrap">6,1</td>
+                <td class="py-3.5 pl-4 pr-6 text-xs text-muted">Рекомендация P95/P99 и прогноз событий ускорили калибровку</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         9. FOOTER
+         ==================================================================== -->
+
+  </main>
+   <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./capacity.html" title="Предыдущий кейс: Сфера.Мощности" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">Сфера.Мощности</span>
+        </a>
+        <a href="./ai-support.html" title="Следующий кейс: ИИ для поддержки" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">ИИ для поддержки</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <!-- ======================================================================
+       ИНТЕРАКТИВНАЯ ЛОГИКА СТРАНИЦЫ
+       ====================================================================== -->
+  <script>
+    (function () {
+      // 1. Умный возврат к списку проектов
+      const backBtn = document.getElementById('backToProjectsBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+          if (document.referrer && document.referrer.indexOf(window.location.origin) === 0 && window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+          }
+        });
+      }
+
+      // 2. Фильтрация исследовательских инсайтов с динамическим пересчётом сетки
+      const filterButtons = Array.from(document.querySelectorAll('#insights .filter-pill'));
+      const insightCards = Array.from(document.querySelectorAll('.insight-card'));
+
+      function applyInsightFilter(mode) {
+        const visibleCards = [];
+        insightCards.forEach(card => {
+          const isVisible = mode === 'all' || card.dataset.severity === mode;
+          card.style.display = isVisible ? '' : 'none';
+          card.classList.remove('lg:col-span-3', 'lg:col-span-2');
+          if (isVisible) visibleCards.push(card);
+        });
+
+        visibleCards.forEach((card, index) => {
+          if (visibleCards.length === 5) {
+            card.classList.add(index < 2 ? 'lg:col-span-3' : 'lg:col-span-2');
+          } else if (visibleCards.length === 3) {
+            card.classList.add('lg:col-span-2');
+          } else {
+            card.classList.add('lg:col-span-3');
+          }
+        });
+      }
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+          applyInsightFilter(btn.dataset.filter);
+        });
+      });
+
+      // 3. Интерактивные вкладки 4 ключевых модулей MVP
+      const MODULES_DATA = [
+        {
+          title: 'Обзор бизнес-сервисов и водопад КТ',
+          insights: 'Операционная зона · Роли',
+          decisions: [
+            'Стартовый экран объединяет поток Kafka (1 420 соб/с), полноту склейки (98,4%) и карточки здоровья бизнес-сервисов.',
+            'Клик по транзакции TX-2026-98412 открывает правую панель с водопадом шагов КТ и сразу выделяет задержку 6,98 с на Процессинге.',
+            'Для обрывов (TX-2026-98409) показывается пустой ключ склейки и прямой переход в карту КИ карточки мониторинга.',
+            'Ролевой переключатель в шапке переводит Владельца БС и Аудитора ИБ в безопасный режим чтения.'
+          ],
+          schema: `
+            <div class="rounded-xl bg-[#0E1016] p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-xs font-medium text-snow">Шина Kafka · <span class="font-mono tnum">1 420 соб/с</span></span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-300 font-mono text-[12px] tnum">Оплата по QR · SLA 97,84%</span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono text-snow font-semibold">TX-2026-98412 · Водопад КТ</span>
+                  <span class="font-mono text-red-300 tnum">8,4 с / норма ≤ 3,0 с</span>
+                </div>
+                <div class="space-y-2 text-[12px]">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-24 text-muted truncate">КТ 1 · ДБО 2.0</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-white/[0.05] overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:14%"></div></div>
+                    <span class="font-mono text-muted tnum w-14 text-right">340 мс</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-24 text-muted truncate">КТ 2 · Антифрод</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-white/[0.05] overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:17%"></div></div>
+                    <span class="font-mono text-muted tnum w-14 text-right">420 мс</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-24 text-red-300 font-medium truncate">КТ 3 · Процессинг</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-white/[0.05] overflow-hidden"><div class="h-full rounded-full bg-red-400" style="width:88%"></div></div>
+                    <span class="font-mono text-red-300 font-semibold tnum w-14 text-right">6,98 с</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-24 text-muted truncate">КТ 4 · АБС Розница</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-white/[0.05] overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:22%"></div></div>
+                    <span class="font-mono text-muted tnum w-14 text-right">660 мс</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 hairline-t flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span class="text-muted">Событие передано в ЗСМ: <span class="font-mono text-red-300">ZSM-77412</span></span>
+                <span class="font-mono text-ice">Ключи: instruction_id · operation_id</span>
+              </div>
+            </div>
+          `,
+          callouts: [
+            ['Фокус на отклонениях', 'Кликабельные KPI-карточки в 1 клик фильтруют обрывы цепочек, нарушения SLA и аномалии ИБ.'],
+            ['Диагностика без логов', 'Водопад в правой панели заменяет ручную сверку журналов четырёх информационных систем.'],
+            ['Связь с настройкой', 'Из карточки транзакции можно сразу перейти к карте склейки нужного бизнес-сервиса.']
+          ]
+        },
+        {
+          title: '6-шаговый мастер КМ и визуальная карта склейки',
+          insights: 'Карточки мониторинга · Склейка КИ',
+          decisions: [
+            'Конфигурация разбита на 6 последовательных шагов: от выбора бизнес-сервиса и объектов до сводки готовности.',
+            'На шаге 3 визуальная карта показывает мосты общих ключей (instruction_id, operation_id) и подсвечивает разрыв до публикации.',
+            'Таблица контрольных точек сгруппирована по информационным системам без обрезанных заголовков.',
+            'Сравнение версий с мастер-системой подсвечивает новые и заменяемые значения с пакетной синхронизацией.'
+          ],
+          schema: `
+            <div class="rounded-xl bg-[#0E1016] p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+                <span class="text-xs font-medium text-snow">Шаг 3 · Группировка ключевых идентификаторов (КИ)</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[12px]">Склейка 100%</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] gap-2.5 items-center text-[12px]">
+                <div class="rounded-lg bg-white/[0.04] p-3">
+                  <div class="text-muted text-[12px]">КТ 1 · ДБО 2.0</div>
+                  <div class="text-snow font-medium mt-0.5">Инициация QR</div>
+                  <div class="mt-2 font-mono text-[12px] px-2 py-0.5 rounded bg-indigo/20 text-ice inline-block">instruction_id</div>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-1">
+                  <span class="font-mono text-[12px] text-emerald-400">instruction_id</span>
+                  <div class="w-10 h-0.5 bg-emerald-400"></div>
+                </div>
+                <div class="rounded-lg bg-white/[0.04] p-3">
+                  <div class="text-muted text-[12px]">КТ 2 · Антифрод</div>
+                  <div class="text-snow font-medium mt-0.5">Скоринг</div>
+                  <div class="mt-2 font-mono text-[12px] px-2 py-0.5 rounded bg-indigo/20 text-ice inline-block">operation_id</div>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-1">
+                  <span class="font-mono text-[12px] text-emerald-400">operation_id</span>
+                  <div class="w-10 h-0.5 bg-emerald-400"></div>
+                </div>
+                <div class="rounded-lg bg-white/[0.04] p-3">
+                  <div class="text-muted text-[12px]">КТ 3 · Процессинг</div>
+                  <div class="text-snow font-medium mt-0.5">Авторизация</div>
+                  <div class="mt-2 font-mono text-[12px] px-2 py-0.5 rounded bg-indigo/20 text-ice inline-block">operation_id</div>
+                </div>
+              </div>
+
+              <div class="pt-3 hairline-t flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span class="text-amber-300">Синхронизация с мастер-системой: 2 обновлённые КТ</span>
+                <span class="font-mono text-muted">Дифф версий · 1 клик</span>
+              </div>
+            </div>
+          `,
+          callouts: [
+            ['Защита от обрывов', 'Отключение ключа склейки мгновенно перекрашивает мост в красный статус «РАЗРЫВ».'],
+            ['Прозрачный дифф', 'Человекочитаемые названия полей рядом с системными ключами исключают ошибки синхронизации.'],
+            ['Контроль перед запуском', 'Шаг 6 «Сводка» автоматически проверяет целостность цепочки и наличие метрик.']
+          ]
+        },
+        {
+          title: 'Кликабельный JSON-конструктор атрибутов',
+          insights: 'Источники данных · Парсинг JSON',
+          decisions: [
+            'Split-экран объединяет визуальные блоки функций (Coalesce → extractArray / sum) слева и реальный пример JSON-события справа.',
+            'Клик по любой строке JSON подставляет путь в конструктор без ручного ввода и подсвечивает все совпадения в коде.',
+            'Мгновенная проверка выражения на примере события показывает итоговое значение (999998.0), тип данных и время расчёта (0,4 мс).',
+            'На вкладке технических атрибутов доступна дедубликация и автодобавление полей из примера.'
+          ],
+          schema: `
+            <div class="rounded-xl bg-[#0E1016] p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+                <span class="text-xs font-medium text-snow">Конструктор · <span class="font-mono text-ice">amount_summ</span></span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[12px] tnum">999998.0 · 0,4 мс</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+                <div class="rounded-lg bg-white/[0.03] p-3 space-y-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-indigo/25 text-ice font-mono text-[12px]">fx</span>
+                    <span class="text-snow font-semibold">Coalesce → extractArray</span>
+                  </div>
+                  <div class="rounded bg-obsidian/80 p-2 font-mono text-[12px] text-snow/85 leading-relaxed break-all">
+                    Object.Operations[*].Entries[?(@.Direction=="Increase")].Amount.Value
+                  </div>
+                  <div class="flex justify-between text-[12px] text-muted pt-1">
+                    <span>Тип: Число (Float)</span>
+                    <span class="text-emerald-400">2 совпадения</span>
+                  </div>
+                </div>
+
+                <div class="rounded-lg bg-obsidian/80 p-3 font-mono text-[12px] space-y-1 text-muted">
+                  <div>28  "Currency": "RUB",</div>
+                  <div class="px-1.5 py-0.5 rounded bg-indigo/25 text-snow">29  "Value": 650000.0</div>
+                  <div>33  "Amount": {</div>
+                  <div class="px-1.5 py-0.5 rounded bg-indigo/25 text-snow">34    "Value": 349998.0</div>
+                  <div>35  }</div>
+                </div>
+              </div>
+            </div>
+          `,
+          callouts: [
+            ['Нулевой порог входа', 'Клик по строке JSON заменяет ручной набор вложенных путей по массивам операций.'],
+            ['Мгновенная обратная связь', 'Результат вычисления и подсветка строк видны сразу, до сохранения источника.'],
+            ['Работа с потоком', 'Поддерживается проверка подключения Kafka-брокера и настройка дедубликации событий.']
+          ]
+        },
+        {
+          title: 'Шаблоны и Ассистент порогов в стандарте ЗСМ',
+          insights: 'Шаблоны · Стандарт ЗСМ',
+          decisions: [
+            'Таблица порогов полностью синхронизирована со стандартом ЗСМ: векторные иконки уровней, выбор операторов и флаг передачи в ЗСМ.',
+            'Поддерживаются Базовый режим (автопорог «Нормальный») и Экспертный режим с автогенерацией и гибкими условиями.',
+            'Ассистент порогов строит 7-дневную гистограмму распределения и в реальном времени пересчитывает прогноз срабатываний.',
+            'Кнопка «Применить рекомендацию P95 / P99» выставляет оптимальные границы без шума в 1 клик.'
+          ],
+          schema: `
+            <div class="rounded-xl bg-[#0E1016] p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+                <span class="text-xs font-medium text-snow">Ассистент порогов · распределение за 7 дней</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[12px]">Оптимально · P95 / P99</span>
+              </div>
+
+              <div class="flex items-end gap-1.5 h-16 px-1">
+                <div class="flex-1 bg-emerald-400/75 rounded-t" style="height:28%"></div>
+                <div class="flex-1 bg-emerald-400/85 rounded-t" style="height:64%"></div>
+                <div class="flex-1 bg-emerald-400/90 rounded-t" style="height:100%"></div>
+                <div class="flex-1 bg-emerald-400/85 rounded-t" style="height:68%"></div>
+                <div class="flex-1 bg-emerald-400/75 rounded-t" style="height:34%"></div>
+                <div class="flex-1 bg-amber-400/85 rounded-t" style="height:18%"></div>
+                <div class="flex-1 bg-amber-400/85 rounded-t" style="height:12%"></div>
+                <div class="flex-1 bg-red-400/85 rounded-t" style="height:8%"></div>
+                <div class="flex-1 bg-red-400/85 rounded-t" style="height:5%"></div>
+              </div>
+
+              <div class="space-y-1.5 text-[12px]">
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-amber-500/10 text-amber-300">
+                  <span class="font-medium">Предупреждение</span>
+                  <span class="font-mono tnum">&gt;= 3,2 сек · В ЗСМ</span>
+                </div>
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-red-500/10 text-red-300">
+                  <span class="font-medium">Критический</span>
+                  <span class="font-mono tnum">&gt;= 6,8 сек · В ЗСМ</span>
+                </div>
+              </div>
+            </div>
+          `,
+          callouts: [
+            ['Защита от шума', 'Прогноз количества критических и предупреждающих событий виден до сохранения шаблона.'],
+            ['Единый язык с ЗСМ', 'Инженеры ситуационного центра работают в знакомом паттерне без повторного обучения.'],
+            ['Масштабируемость', 'Шаблон переиспользуется сразу в нескольких бизнес-сервисах с единым кодом события ЗСМ.']
+          ]
+        }
+      ];
+
+      const moduleStage = document.getElementById('moduleStage');
+      const moduleTabs = Array.from(document.querySelectorAll('#moduleTabs .tab-pill'));
+
+      function renderModule(idx) {
+        const m = MODULES_DATA[idx] || MODULES_DATA[0];
+        moduleTabs.forEach((btn, i) => btn.classList.toggle('active', i === idx));
+
+        moduleStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 card-surface p-4 sm:p-5 flex flex-col justify-center">
+              ${m.schema}
+            </div>
+            <div class="lg:col-span-5 card-surface p-6 flex flex-col justify-between gap-5">
+              <div>
+                <div class="font-mono text-xs text-ice mb-2">${m.insights}</div>
+                <h3 class="text-lg font-semibold text-snow">${m.title}</h3>
+                <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-muted">
+                  ${m.decisions.map(d => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-ice/70 mt-2 shrink-0"></span><span>${d}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="pt-4 hairline-t">
+                <a href="./transactions-demo.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-snow hover:text-ice transition-colors">
+                  <span>Проверить в прототипе</span>
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M5 11L11 5M6.5 5H11v4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 hairline-t hairline-b grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.085]">
+            ${m.callouts.map((c, i) => `
+              <div class="py-5 ${i === 0 ? 'md:pr-6' : i === 1 ? 'md:px-6' : 'md:pl-6'}">
+                <div class="text-sm font-semibold text-snow">${c[0]}</div>
+                <p class="mt-1.5 text-xs leading-relaxed text-muted">${c[1]}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      moduleTabs.forEach(btn => {
+        btn.addEventListener('click', () => renderModule(Number(btn.dataset.tab)));
+      });
+      renderModule(0);
+    })();
+  </script>
+
+  <!-- ======================================================================
+       10. АВТОНОМНЫЙ МОДУЛЬ МОБИЛЬНОЙ ЗАЩИТЫ ДЕСКТОПНОГО ПРОТОТИПА (< 900 px)
+       ====================================================================== -->
+  <script id="desktop-demo-guard">
+    (function () {
+      const BREAKPOINT = 900;
+      let pendingHref = './transactions-demo.html';
+
+      function createSheet() {
+        if (document.getElementById('demoGuardBackdrop')) return;
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'demoGuardBackdrop';
+        backdrop.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(4,5,9,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:12px;';
+
+        const sheet = document.createElement('div');
+        sheet.id = 'demoGuardSheet';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.style.cssText = 'width:100%;max-width:440px;background:#0E1016;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;color:#F5F7FA;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
+
+        sheet.innerHTML = `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#6D8BFF;margin-bottom:6px;">Десктопный прототип</div>
+              <div style="font-family:Manrope,Inter,sans-serif;font-size:17px;font-weight:600;line-height:1.3;color:#F5F7FA;">Интерактивный прототип рассчитан на экран компьютера (от 1280 px)</div>
+            </div>
+            <button type="button" id="demoGuardClose" aria-label="Закрыть" style="width:32px;height:32px;border-radius:99px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#8E96A8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p style="margin:12px 0 18px;font-size:13.5px;line-height:1.55;color:#8E96A8;">Внутри — водопад контрольных точек, 6-шаговый мастер с картой склейки КИ, кликабельный JSON-конструктор и Ассистент порогов ЗСМ.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="demoGuardCopy" style="height:42px;border-radius:99px;border:none;background:#F5F7FA;color:#07080B;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+              Скопировать ссылку для ПК
+            </button>
+            <button type="button" id="demoGuardShare" style="display:none;height:42px;border-radius:99px;border:1px solid rgba(109,139,255,0.4);background:rgba(109,139,255,0.12);color:#F5F7FA;font-size:13.5px;font-weight:500;cursor:pointer;align-items:center;justify-content:center;gap:8px;">
+              Поделиться
+            </button>
+            <a id="demoGuardProceed" href="./transactions-demo.html" style="height:40px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#8E96A8;font-size:13px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">
+              Всё равно открыть прототип
+            </a>
+          </div>
+        `;
+
+        backdrop.appendChild(sheet);
+        document.body.appendChild(backdrop);
+
+        const closeSheet = () => { backdrop.style.display = 'none'; };
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSheet(); });
+        sheet.querySelector('#demoGuardClose').addEventListener('click', closeSheet);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && backdrop.style.display === 'flex') closeSheet(); });
+
+        const copyBtn = sheet.querySelector('#demoGuardCopy');
+        copyBtn.addEventListener('click', () => {
+          const fullUrl = new URL(pendingHref, window.location.href).href;
+          const tempInput = document.createElement('input');
+          tempInput.value = fullUrl;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            copyBtn.textContent = 'Ссылка скопирована';
+            setTimeout(() => { copyBtn.textContent = 'Скопировать ссылку для ПК'; }, 2200);
+          } catch (_) {
+            copyBtn.textContent = 'Не удалось скопировать';
+          }
+          tempInput.remove();
+        });
+
+        const shareBtn = sheet.querySelector('#demoGuardShare');
+        if (navigator.share) {
+          shareBtn.style.display = 'inline-flex';
+          shareBtn.addEventListener('click', () => {
+            const fullUrl = new URL(pendingHref, window.location.href).href;
+            navigator.share({
+              title: 'Транзакционный мониторинг — MVP-прототип',
+              text: 'Интерактивный прототип: водопад КТ, карта склейки, JSON-конструктор и Ассистент порогов.',
+              url: fullUrl
+            }).catch(() => {});
+          });
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[href*="transactions-demo.html"]');
+        if (!link || link.id === 'demoGuardProceed') return;
+        if (window.innerWidth >= BREAKPOINT) return;
+
+        e.preventDefault();
+        pendingHref = link.getAttribute('href') || './transactions-demo.html';
+        createSheet();
+        const proceed = document.getElementById('demoGuardProceed');
+        if (proceed) proceed.setAttribute('href', pendingHref);
+        const backdrop = document.getElementById('demoGuardBackdrop');
+        if (backdrop) backdrop.style.display = 'flex';
+      });
+    })();
+  </script>
+</body>
+</html>

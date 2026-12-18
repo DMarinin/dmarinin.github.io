@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сфера.Мощности — Кейс Дмитрия Маринина</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/capacity.html" />
+  <meta name="description" content="Кейс Lead UX/UI Designer: юзабилити-исследование и редизайн продукта «Сфера.Мощности». Пересборка графиков прогноза исчерпания, матрицы связности и сценария «Что если»." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+<style>
+    :root {
+      --bg-base: #07080B;
+      --bg-surface: #0D0F14;
+      --text-primary: #F2F5F9;
+      --text-muted: #8D95A5;
+      --accent-ice: #8AB4F8;
+      --hairline: rgba(242, 245, 249, 0.085);
+      --hairline-strong: rgba(242, 245, 249, 0.18);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Сбалансированные переносы заголовков без висячих коротких слов */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Табличные цифры для ровного вертикального строя метрик и таблиц */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Бесшовное растворение краёв Hero-иллюстрации по центру 50% 50% */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+    }
+
+    /* Оптическое стекло и поверхности карточек */
+    .card-surface {
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.05), 0 20px 44px -26px rgba(0, 0, 0, 0.8);
+    }
+
+    .optical-pill {
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Фиксированная шапка с мягким шлейфом размытия */
+    .site-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.52) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border-bottom: 1px solid rgba(242, 245, 249, 0.08);
+    }
+
+    .header-blur-feather {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 26px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.44) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+
+    /* Плавное появление секций при прокрутке */
+    .editorial-fade {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .editorial-fade.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07080B; }
+    ::-webkit-scrollbar-thumb { background: rgba(242, 245, 249, 0.16); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(138, 180, 248, 0.55); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .editorial-fade {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Сфера.Мощности — Кейс Дмитрия Маринина" />
+  <meta property="og:description" content="Кейс Lead UX/UI Designer: юзабилити-исследование и редизайн продукта «Сфера.Мощности». Пересборка графиков прогноза исчерпания, матрицы связности и сценария «Что если»." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Сфера.Мощности — Кейс Дмитрия Маринина" />
+  <meta name="twitter:description" content="Кейс Lead UX/UI Designer: юзабилити-исследование и редизайн продукта «Сфера.Мощности». Пересборка графиков прогноза исчерпания, матрицы связности и сценария «Что если»." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-capacity.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ================= 1. ФИКСИРОВАННАЯ ШАПКА (3-КОЛОНОЧНАЯ СЕТКА ДЛЯ ИСТИННОГО ЦЕНТРА) ================= -->
+  <header class="site-header fixed top-0 inset-x-0 z-40 h-16 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-7xl mx-auto h-full flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+      <!-- Левая колонка: возврат на главную и хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0 justify-self-start">
+        <a
+          href="../index.html#cases"
+          data-back-to-cases
+          class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35" aria-hidden="true">/</span>
+          <span class="truncate">Т1 · Сфера.Мощности</span>
+        </div>
+      </div>
+
+      <!-- Центральная колонка: навигация по разделам строго по центру -->
+      <nav class="hidden lg:flex items-center justify-center gap-1" aria-label="Разделы кейса">
+        <a href="#context" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Контекст</a>
+        <a href="#leadership" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Процесс</a>
+        <a href="#findings" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Находки</a>
+        <a href="#compare" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Было → Стало</a>
+        <a href="#metrics" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Правая колонка: переход в интерактивный прототип -->
+      <div class="flex items-center justify-end justify-self-end">
+        <a
+          href="./capacity-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="header-blur-feather" aria-hidden="true"></div>
+  </header>
+
+  <main class="pt-24 sm:pt-28 pb-16 px-5 sm:px-8 lg:px-12">
+
+    <!-- ================= 2. HERO ================= -->
+    <section class="max-w-7xl mx-auto pt-8 sm:pt-12 pb-16 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Левая колонка: метаданные, заголовок и лид -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] tracking-[0.1em]">
+            <span class="text-ice">Т1 · 2024 — 2026</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-snow/85">Lead UX/UI Designer</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-muted">Capacity Management</span>
+          </div>
+
+          <h1 class="font-display font-medium text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-[-0.03em] text-snow">
+            Сфера.<span class="text-ice">Мощности</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-snow/80 font-light leading-relaxed max-w-2xl">
+            Продукт для планирования ИТ-ресурсов: от бизнес-спроса до оборудования в CMDB. В роли <strong class="text-snow font-medium">Lead UX/UI Designer</strong> по итогам юзабилити-теста выявил 7 барьеров доверия к прогнозу (дату исчерпания ресурса нашли лишь 33% участников, доверие — 2,8 из 5) и пересобрал графики, матрицу связности и сценарий «Что если».
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="./capacity-demo.html"
+              class="inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full bg-snow text-obsidian hover:bg-ice font-sans text-xs sm:text-sm leading-none font-medium transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+              </svg>
+            </a>
+            <a
+              href="#compare"
+              class="optical-pill inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full text-xs sm:text-sm leading-none font-sans font-medium text-snow hover:border-ice/50 hover:text-ice transition-all"
+            >
+              <span>Сравнение «Было → Стало»</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: иллюстрация из ассетов (../assets/img/t1-capacity-1.webp) с бесшовным SVG-фолбэком -->
+        <div class="lg:col-span-5">
+          <div class="hero-illustration-mask aspect-[16/10] w-full select-none flex items-center justify-center">
+            <img
+              src="../assets/img/t1-capacity-1.webp"
+              alt="Иллюстрация прогноза мощностей с точкой исчерпания ресурса"
+              class="w-full h-full object-contain block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg
+              style="display:none;"
+              class="w-full h-full"
+              viewBox="0 0 480 300"
+              fill="none"
+              role="img"
+              aria-label="Схематичная иллюстрация прогноза мощностей с точкой исчерпания ресурса"
+            >
+              <defs>
+                <linearGradient id="capHistGrad" x1="0" y1="120" x2="0" y2="262" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8AB4F8" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#8AB4F8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="capExLine" x1="0" y1="42" x2="0" y2="262" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FB7185" stop-opacity="0" />
+                  <stop offset="38%" stop-color="#FB7185" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#FB7185" stop-opacity="0.18" />
+                </linearGradient>
+              </defs>
+
+              <!-- Фоновые столбцы исторической утилизации -->
+              <rect x="44" y="218" width="12" height="44" rx="3" fill="rgba(138,180,248,0.1)" />
+              <rect x="74" y="210" width="12" height="52" rx="3" fill="rgba(138,180,248,0.1)" />
+              <rect x="104" y="204" width="12" height="58" rx="3" fill="rgba(138,180,248,0.1)" />
+              <rect x="134" y="196" width="12" height="66" rx="3" fill="rgba(138,180,248,0.1)" />
+              <rect x="164" y="188" width="12" height="74" rx="3" fill="rgba(138,180,248,0.1)" />
+
+              <!-- Лимит оборудования и порог исчерпания -->
+              <line x1="24" y1="60" x2="456" y2="60" stroke="rgba(251,113,133,0.28)" stroke-width="1" />
+              <line x1="24" y1="118" x2="456" y2="118" stroke="rgba(251,113,133,0.55)" stroke-width="1.2" stroke-dasharray="5 5" />
+
+              <!-- Ось времени и вертикаль «Сегодня» -->
+              <line x1="24" y1="262" x2="456" y2="262" stroke="rgba(242,245,249,0.09)" stroke-width="1" />
+              <line x1="208" y1="40" x2="208" y2="262" stroke="rgba(141,149,165,0.34)" stroke-width="1.1" stroke-dasharray="4 4" />
+              <circle cx="208" cy="262" r="2.8" fill="rgba(141,149,165,0.65)" />
+
+              <!-- Заливка факта и двухцветный доверительный коридор -->
+              <path d="M24 232 C84 218 144 196 208 176 L208 262 L24 262 Z" fill="url(#capHistGrad)" />
+              <path d="M208 172 L326 104 L326 134 L208 182 Z" fill="rgba(124,107,255,0.17)" />
+              <path d="M326 104 L456 44 L456 106 L326 134 Z" fill="rgba(251,113,133,0.19)" />
+
+              <!-- Ручная поправка, кривая факта и автопрогноз -->
+              <path d="M208 176 C284 164 366 146 456 132" stroke="rgba(138,180,248,0.54)" stroke-width="1.4" stroke-dasharray="3 4" />
+              <path d="M24 232 C84 218 144 196 208 176" stroke="#8AB4F8" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M208 176 C268 152 326 118 456 72" stroke="#7C6BFF" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" />
+
+              <!-- Узел «Сегодня» -->
+              <circle cx="208" cy="176" r="4" fill="#7C6BFF" stroke="#07080B" stroke-width="1.5" />
+
+              <!-- Маркеры ITSM-событий на оси -->
+              <rect x="270" y="258.5" width="6.5" height="6.5" transform="rotate(45 273.25 261.75)" fill="rgba(192,132,252,0.72)" />
+              <rect x="384" y="258.5" width="6.5" height="6.5" transform="rotate(45 387.25 261.75)" fill="rgba(192,132,252,0.72)" />
+
+              <!-- Вертикаль и точка исчерпания ресурса -->
+              <line x1="326" y1="42" x2="326" y2="262" stroke="url(#capExLine)" stroke-width="1.2" stroke-dasharray="3 3" />
+              <circle cx="326" cy="118" r="18" stroke="rgba(251,113,133,0.22)" stroke-width="1" />
+              <circle cx="326" cy="118" r="10.5" fill="rgba(251,113,133,0.12)" stroke="rgba(251,113,133,0.55)" stroke-width="1.2" />
+              <circle cx="326" cy="118" r="4.2" fill="#FB7185" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики кейса (только главная цифра в ice, остальные в snow) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:gap-x-0 lg:divide-x lg:divide-[rgba(242,245,249,0.09)] mt-12 sm:mt-16 py-10 hairline-t hairline-b">
+        <div class="lg:pr-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">69 / 100</div>
+          <div class="text-[13px] font-medium text-snow/90">Индекс SUS базы</div>
+          <div class="text-xs text-muted tnum">Разброс 60–80; потенциал роста в задачах 3–5</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-ice tracking-tight">33 → ≥80%</div>
+          <div class="text-[13px] font-medium text-snow/90">Поиск даты дефицита</div>
+          <div class="text-xs text-muted">Факт теста vs цель после правок P1–P2</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">2,8 → ≥3,5</div>
+          <div class="text-[13px] font-medium text-snow/90">Доверие к прогнозу</div>
+          <div class="text-xs text-muted tnum">Шкала 1–5; главный фактор отказа от Excel</div>
+        </div>
+
+        <div class="lg:pl-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">≈ 45 млн ₽</div>
+          <div class="text-[13px] font-medium text-snow/90">Потенциал экономии</div>
+          <div class="text-xs text-muted tnum">В год при оптимизации 15% парка 5 000 vCPU</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> 6 модерируемых сессий по 60 минут (2 владельца ИС, 3 инженера инфраструктуры, 1 ИТ-аналитик), 7 задач; выборка мала (N = 6), поэтому доли — индикаторы приоритетов, а не оценка продукта. Артефакты: протокол сессий, обновлённый прототип.
+      </p>
+        </section>
+
+    <!-- ================= 3. КОНТЕКСТ И ДИАГНОСТИКА ================= -->
+    <section id="context" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Контекст и диагностика</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Команды не верили прогнозу и пересчитывали сроки <span class="text-ice font-normal sm:whitespace-nowrap">в Excel</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          «Сфера.Мощности» объединяет бизнес-спрос (ППС), планы информационных систем (ПМ ИС) и оборудование из CMDB (КЕ). Продукт уже давал ценность на уровне бюджетного отчёта, но ключевые графики и матрицы не считывались без пояснений модератора.
+        </p>
+      </div>
+
+      <!-- 4 открытые колонки системных болей -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Ключевой красный флаг</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">33% нашли дату исчерпания</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Без подсказки момент дефицита ресурса назвали лишь 2 из 6 участников — точку пересечения порога искали глазами и путали с обычным пиком нагрузки.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice tnum">Потеря доверия (2,8 / 5)</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">4 из 6 путали два прогноза</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Автоматический и ручной прогноз различались только цветом и пунктиром. Участники читали их как «версии одного прогноза» и отказывались верить обоим.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">«Чёрный ящик» диагностики</div>
+          <h3 class="font-display font-medium text-lg text-snow tnum">17% успешности в задаче 4</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed tnum">
+            Матрицу связности без легенды знаков поняли только 2 из 6; отрицательные значения («−100») дважды трактовали как сбой загрузки данных.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Скрытый сценарий</div>
+          <h3 class="font-display font-medium text-lg text-snow">Спрятанный «Что если» и термины</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed tnum">
+            Сценарий роста нагрузки ×2 искали рядом с графиком (нашли 33%), а нерасшифрованные аббревиатуры и статус «Неактуальный» усложняли вход.
+          </p>
+        </div>
+      </div>
+
+      <!-- Модель данных продукта (единая карточка с внутренними разделителями) -->
+      <div class="mt-12 card-surface rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 hairline-b">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Модель данных продукта</div>
+          <span class="font-mono text-[12px] text-muted">От бизнес-драйверов до конкретной даты исчерпания CPU / ОЗУ / Диска</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[rgba(242,245,249,0.08)] pt-6">
+          <div class="md:pr-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-wider text-ice">Уровень 1 · ППС (Бизнес)</div>
+            <div class="font-display font-medium text-base text-snow">Планы производительности сервиса</div>
+            <p class="text-xs text-muted leading-relaxed">Бизнес-метрики (TPS, клиенты ДБО) и плановые события бизнеса каскадируются в нагрузку на ИС.</p>
+          </div>
+          <div class="md:px-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-wider text-ice">Уровень 2 · ПМ ИС (Системы)</div>
+            <div class="font-display font-medium text-base text-snow">Планы мощностей ИС (ТМ / КМП)</div>
+            <p class="text-xs text-muted leading-relaxed">Технологические и ключевые метрики, авто- и ручной прогноз, ITSM-события из Naumen, версионирование.</p>
+          </div>
+          <div class="md:pl-7 space-y-2">
+            <div class="font-mono text-[12px] tracking-wider text-ice">Уровень 3 · КЕ (Инфраструктура)</div>
+            <div class="font-display font-medium text-base text-snow">Оборудование CMDB и общий отчёт</div>
+            <p class="text-xs text-muted leading-relaxed">Телеметрия Zabbix / vCenter, матрица связности, дата исчерпания и сводная потребность для бюджета.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. ИССЛЕДОВАНИЕ И ПРОЕКТИРОВАНИЕ ================= -->
+    <section id="leadership" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Исследование и проектирование</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Шесть модерируемых сессий и <span class="text-ice font-normal sm:whitespace-nowrap">обновлённый прототип</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Вместо субъективных споров о дизайне графиков поведение пользователей зафиксировали на 7 задачах, навигационную потерянность оцифровали, а приоритетные барьеры закрыли в интерактивном прототипе.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono tnum text-[12px] tracking-[0.09em] text-ice">
+            01 · 6 сессий × 60 минут
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Модерируемое UX-тестирование</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Провёл 6 индивидуальных сессий с целевыми ролями (2 владельца ИС, 3 инженера инфраструктуры с опытом Zabbix/vCenter и 1 ИТ-аналитик) по протоколу «думать вслух» и ретро-интервью. Каждая вынужденная подсказка фиксировалась, а навигация измерялась по индексу потерянности Лансера.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            02 · Приоритизация P1–P7
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Фокус на доверии к модели</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Анализ показал прямую связь между доверием к прогнозу и успехом в задачах 3–4. Базовые сценарии ориентации и бюджета уже работали (83–100%), поэтому дорожную карту сфокусировали на 5 приоритетах, которые раскрывают логику прогноза и убирают эффект «чёрного ящика».
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            03 · Интерактивный стенд
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Интерактивный прототип для проверки</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Обновлённый интерактивный прототип объединяет в единой дизайн-системе с ЗСМ пересчёт даты исчерпания по тумблерам ITSM и слайдеру «Что если», обновлённые графики, матрицу связности и калькулятор экономического эффекта.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. РЕЕСТР UX-НАХОДОК P1–P7 ================= -->
+    <section id="findings" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Диагностика · Реестр P1–P7</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Семь находок о доверии к прогнозу <span class="text-ice font-normal sm:whitespace-nowrap">(P1–P7)</span></h2>
+        </div>
+
+        <div id="findingFilters" class="flex flex-wrap gap-2 shrink-0" role="tablist" aria-label="Фильтр находок по критичности">
+          <button type="button" data-priority="all" class="finding-filter-btn card-surface inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 cursor-pointer transition-all">Все (7)</button>
+          <button type="button" data-priority="Высокая" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Высокая (3)</button>
+          <button type="button" data-priority="Средняя" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Средняя (3)</button>
+          <button type="button" data-priority="Низкая" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Низкая (1)</button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= 6. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» ================= -->
+    <section id="compare" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Сравнение интерфейсов</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">График исчерпания, матрица связности и «Что если»: <span class="text-ice font-normal">до и после</span></h2>
+        </div>
+
+        <a
+          href="./capacity-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors self-start lg:self-auto shrink-0"
+        >
+          <span>Открыть интерактивный прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Вкладки модулей -->
+      <div id="compareTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Выбор экрана для сравнения">
+        <button type="button" data-tab="forecast" class="compare-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">График и исчерпание (P1, P2)</button>
+        <button type="button" data-tab="matrix" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Матрица связности (P3)</button>
+        <button type="button" data-tab="whatif" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Сценарий «Что если» (P4)</button>
+        <button type="button" data-tab="lifecycle" class="compare-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Статусы, ввод, термины (P5–P7)</button>
+      </div>
+
+      <!-- Контейнер сравнения -->
+      <div id="compareStage" class="space-y-6">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= 7. ОПТИМИЗАЦИЯ СЦЕНАРИЯ (USER FLOW: 7 → 3 ШАГА) ================= -->
+    <section id="flow" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Оптимизация сценария</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Сценарий «Что если»: <span class="text-ice font-normal sm:whitespace-nowrap">три шага вместо семи</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Вынесение даты исчерпания, факторов влияния и стресс-теста в единую панель графика убрало переходы между справочником бизнес-метрик и карточкой оборудования.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Было: чистый нумерованный список с тонкими разделителями без внешней коробки -->
+        <div class="lg:col-span-6 space-y-2">
+          <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
+            <span class="font-mono text-xs tracking-wider text-muted tnum">Было · 7 шагов · потерянность 0,48–0,61</span>
+            <span class="font-mono text-[12px] text-muted tnum">6–7,5 мин · 3–4 подсказки</span>
+          </div>
+          <ol class="divide-y divide-[rgba(242,245,249,0.07)] text-xs sm:text-sm text-muted">
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">01</span><span>Открыть график КЕ и глазами искать точку пересечения с пределом</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">02</span><span>Разбираться, чем отличаются зелёная и синяя пунктирная линии</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">03</span><span>Искать источники отклонения в настройках графика (их там нет)</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">04</span><span>Пытаться понять отрицательные числа в матрице связности без легенды</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">05</span><span>Искать отдельный режим «Что если» на экране графика</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">06</span><span>Закрыть график, уйти в раздел бизнес-метрик и вручную менять ряд</span></li>
+            <li class="flex items-baseline gap-4 py-3.5"><span class="font-mono tnum text-[12px] text-muted shrink-0">07</span><span>Вернуться обратно на КЕ, чтобы проверить пересчитанную потребность</span></li>
+          </ol>
+        </div>
+
+        <!-- Стало: 3 самостоятельные карточки .card-surface -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
+            <span class="font-mono text-xs tracking-wider text-ice tnum">Стало · 3 шага · Без переходов</span>
+            <span class="font-mono text-[12px] text-muted">Единая панель прогноза</span>
+          </div>
+          <div class="space-y-3.5 pt-1">
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 1 · Считывание дефицита с первого экрана</div>
+              <div class="font-display font-medium text-base text-snow">Явная дата исчерпания и ролевая легенда</div>
+              <p class="text-xs text-muted leading-relaxed">Аннотация прямо на графике и баннер отвечают «ресурса хватит до 01.07.2026», а линии подписаны ролью: «прогноз по модели» и «моя поправка».</p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 2 · Прозрачная диагностика факторов</div>
+              <div class="font-display font-medium text-base text-snow">ITSM-события и матрица с легендой знаков под графиком</div>
+              <p class="text-xs text-muted leading-relaxed">Влияющие события из Naumen и бизнес-драйверы вынесены рядом с графиком, а тултипы матрицы объясняют знаки «+ / −» и коэффициент ATE.</p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-ice">Шаг 3 · Моделирование «Что если» и бюджет</div>
+              <div class="font-display font-medium text-base text-snow">Слайдер роста и тумблеры пересчитывают дату на лету</div>
+              <p class="text-xs text-muted leading-relaxed">Инженер проверяет стресс-сценарий прямо в панели графика и одним действием переходит в «Общий отчёт» с защищаемой потребностью организации.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8. МЕТРИКИ БАЗОВОГО СРЕЗА И ЦЕЛИ РЕДИЗАЙНА ================= -->
+    <section id="metrics" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Результаты UX-теста и дорожная карта</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Базовый срез и цели: SUS 69 из 100 и успех <span class="text-ice font-normal sm:whitespace-nowrap tnum">33 → ≥80%</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Количественный срез по 7 задачам определил приоритеты P1–P5 и задал проверяемые критерии приёмки для повторного раунда тестирования после внедрения правок.
+        </p>
+      </div>
+
+      <!-- Цветной график SUS по ролям + Критерии перепроверки -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+        <!-- Левая карточка: цветной график SUS с пунктирной линией нормы 68 -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Индекс удобства интерфейса · SUS</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1 tnum">Среднее 69/100 — разброс по ролям от 60 до 80</h3>
+          </div>
+
+          <div class="relative pt-6 pb-2 space-y-5">
+            <!-- Вертикальная пунктирная линия отраслевой нормы SUS = 68 -->
+            <div class="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-snow/35 z-10" style="left: 68%;" aria-hidden="true">
+              <span class="absolute -top-0.5 -translate-x-1/2 whitespace-nowrap font-mono text-[12px] text-muted bg-obsidian/90 px-1.5 py-0.5 rounded tnum">
+                Норма 68
+              </span>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Инженеры инфраструктуры (У2, У4, У6)</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">66,7–80</span> <span style="color:#34D399;">ср. 72,2</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width: 72.2%; background-color: #34D399;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Владельцы ИС (У1, У3)</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">60–72,5</span> <span style="color:#8AB4F8;">ср. 66,3</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width: 66.3%; background-color: #8AB4F8;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Аналитик ИТ — бюджетный профиль (У5)</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">норма 68</span> <span style="color:#FBBF24;">65,0</span></span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width: 65%; background-color: #FBBF24;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 hairline-t text-xs text-muted flex flex-wrap justify-between gap-2 tnum">
+            <span>NPS: <strong class="font-mono text-snow">0</strong> (2 промоутера / 2 нейтральных / 2 критика)</span>
+            <span>Доверие: <strong class="font-mono text-snow">2,8 / 5</strong></span>
+          </div>
+        </div>
+
+        <!-- Правая карточка: критерии перепроверки -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Критерии перепроверки после редизайна</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1">Ожидаемый эффект приоритетов P1–P5</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[rgba(242,245,249,0.08)]">
+            <div class="sm:pr-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Задача 3 · График</div>
+              <div class="font-display tnum text-2xl text-ice">33 → ≥80%</div>
+              <div class="text-[12px] text-muted leading-relaxed">Аннотация исчерпания и роли линий (P1, P2)</div>
+            </div>
+
+            <div class="sm:px-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Задача 4 · Матрица</div>
+              <div class="font-display tnum text-2xl text-snow">17 → ≥60%</div>
+              <div class="text-[12px] text-muted leading-relaxed">Легенда знаков «+ / −» и тултипы (P3)</div>
+            </div>
+
+            <div class="sm:pl-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Задача 5 · Что если</div>
+              <div class="font-display tnum text-2xl text-snow">33 → ≥83%</div>
+              <div class="text-[12px] text-muted leading-relaxed">Вход рядом с графиком у ≥5/6 (P4)</div>
+            </div>
+          </div>
+
+          <div class="pt-5 hairline-t text-xs text-muted leading-relaxed">
+            <strong class="text-snow">Следующие шаги:</strong> повторный тест задач 3–5 на 3 участниках через 1 неделю после правок P1–P2, проверка доверия на реальных метриках заказчика и проектирование детализации «из чего складывается потребность» для бюджетного профиля (У5).
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 7 задач юзабилити-теста -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-5 hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-display font-medium text-lg text-snow">Сводка 7 задач юзабилити-исследования (старый интерфейс)</h3>
+          <span class="font-mono text-[12px] text-muted tnum">Норма потерянности Лансера: ПП ≤ 0,40</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted bg-snow/[0.02]">
+                <th class="py-3.5 px-6">Задача</th>
+                <th class="py-3.5 px-4">Успех без подсказки</th>
+                <th class="py-3.5 px-4">Медиана времени</th>
+                <th class="py-3.5 px-4">Потерянность (ПП)</th>
+                <th class="py-3.5 px-4">Ошибки / SEQ (1–7)</th>
+                <th class="py-3.5 px-6">Проблемы / Цель</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[rgba(242,245,249,0.08)] text-xs sm:text-sm tnum">
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">1 · Ориентация: актуальные планы</td>
+                <td class="py-4 px-4 font-mono text-snow">83% (5/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">2:10</td>
+                <td class="py-4 px-4 font-mono text-muted">0,21</td>
+                <td class="py-4 px-4 font-mono text-muted">0 · 5,2</td>
+                <td class="py-4 px-6 font-mono text-muted">P7 · Сильная зона</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">2 · Создание метрики и прогноза</td>
+                <td class="py-4 px-4 font-mono text-snow">83% (5/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">6:40</td>
+                <td class="py-4 px-4 font-mono text-muted">0,33</td>
+                <td class="py-4 px-4 font-mono text-muted">2 · 4,1</td>
+                <td class="py-4 px-6 font-mono text-muted">P6 · Ошибки → 0, 100%</td>
+              </tr>
+              <tr class="hover:bg-ice/[0.05] transition-colors bg-ice/[0.03]">
+                <td class="py-4 px-6 text-snow font-medium">3 · Чтение графика: дата исчерпания</td>
+                <td class="py-4 px-4 font-mono text-ice">33% (2/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">5:55</td>
+                <td class="py-4 px-4 font-mono text-ice">0,52</td>
+                <td class="py-4 px-4 font-mono text-ice">3 · 3,2</td>
+                <td class="py-4 px-6 font-mono text-ice">P1, P2 · Цель ≥ 80%</td>
+              </tr>
+              <tr class="hover:bg-ice/[0.05] transition-colors bg-ice/[0.03]">
+                <td class="py-4 px-6 text-snow font-medium">4 · Диагностика отклонения прогноза</td>
+                <td class="py-4 px-4 font-mono text-ice">17% (1/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">7:30</td>
+                <td class="py-4 px-4 font-mono text-ice">0,61</td>
+                <td class="py-4 px-4 font-mono text-ice">4 · 2,8</td>
+                <td class="py-4 px-6 font-mono text-ice">P3 · Цель ≥ 60%</td>
+              </tr>
+              <tr class="hover:bg-ice/[0.05] transition-colors bg-ice/[0.03]">
+                <td class="py-4 px-6 text-snow font-medium">5 · Что если: рост пользователей ×2</td>
+                <td class="py-4 px-4 font-mono text-ice">33% (2/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">6:05</td>
+                <td class="py-4 px-4 font-mono text-ice">0,48</td>
+                <td class="py-4 px-4 font-mono text-ice">3 · 3,0</td>
+                <td class="py-4 px-6 font-mono text-ice">P4 · Цель ≥ 5/6</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">6 · Процесс: согласование и статусы</td>
+                <td class="py-4 px-4 font-mono text-snow">67% (4/6)</td>
+                <td class="py-4 px-4 font-mono text-snow">3:45</td>
+                <td class="py-4 px-4 font-mono text-muted">0,29</td>
+                <td class="py-4 px-4 font-mono text-muted">2 · 4,0</td>
+                <td class="py-4 px-6 font-mono text-muted">P5 · Трактовка ≥ 5/6</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">7 · Бюджетная: потребность организации*</td>
+                <td class="py-4 px-4 font-mono text-snow">100% (3/3*)</td>
+                <td class="py-4 px-4 font-mono text-snow">4:20</td>
+                <td class="py-4 px-4 font-mono text-muted">—</td>
+                <td class="py-4 px-4 font-mono text-muted">1 · 3,7</td>
+                <td class="py-4 px-6 font-mono text-muted">Сильная ценность (У5)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Примечание по ограничениям выборки -->
+      <p class="mt-4 text-xs text-muted leading-relaxed tnum">
+        * Задача 7 выполнялась подвыборкой из 3 участников (ИТ-аналитик и владельцы ИС). Из-за малой выборки (N = 6) и стенда с демо-данными количественные доли интерпретируются как индикаторы приоритетов, а перепроверка на реальных метриках заказчика вынесена в следующий спринт.
+      </p>
+    </section>
+  </main>
+
+  <!-- ================= ЕДИНАЯ НИЖНЯЯ НАВИГАЦИЯ ПО КЕЙСАМ ================= -->
+  <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex items-center">
+          <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span>Вернуться ко всем проектам</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+          <a href="./umbrella.html" title="Предыдущий кейс: Зонтичная система мониторинга" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="truncate">Зонтичная система мониторинга</span>
+          </a>
+          <a href="./transactions.html" title="Следующий кейс: Транзакционный мониторинг" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <span class="truncate">Транзакционный мониторинг</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. УМНЫЙ ВОЗВРАТ НА ГЛАВНУЮ С СОХРАНЕНИЕМ ПОЗИЦИИ СКРОЛЛА
+    // =========================================================================
+    document.querySelectorAll('[data-back-to-cases]').forEach((backLink) => {
+      backLink.addEventListener('click', (e) => {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const fromCasesList = Boolean(ref) && ref.origin === window.location.origin && /\/index\.html$|\/$/.test(ref.pathname);
+        if (fromCasesList && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+    });
+
+    // =========================================================================
+    // 2. ДАННЫЕ РЕЕСТРА UX-НАХОДОК (P1–P7) И ФИЛЬТРАЦИЯ
+    // =========================================================================
+    const FINDINGS = [
+      {
+        code: 'P1',
+        priority: 'Высокая',
+        meta: '4/6 · Понимание',
+        title: 'Автоматический и ручной прогноз не различаются по легенде',
+        solution: 'Ролевая легенда («прогноз по модели» и «моя поправка») с маркером источника данных у каждой кривой снимает путаницу между двумя линиями.',
+        quote: '«Синяя пунктирная — это прошлое? А зелёная — будущее? Не поняла разницу — значит, не верю ни одному» — У4, У3'
+      },
+      {
+        code: 'P2',
+        priority: 'Высокая',
+        meta: '4/6 · Понимание',
+        title: 'Дата исчерпания ресурса не подписана на графике',
+        solution: 'Вынес явную аннотацию «ресурса хватит до <дата>» прямо в точку пересечения на графике и продублировал её в баннере карточки метрики.',
+        quote: '«Вижу зелёную линию прогноза, но не понимаю, где конец — где именно „всё“, предел?» — Владелец ИС (У3)'
+      },
+      {
+        code: 'P3',
+        priority: 'Высокая',
+        meta: '4/6 · Понимание',
+        title: 'Матрица связности читается как «чёрный ящик»',
+        solution: 'Легенда знаков («+ рост влияния, − обратная связь») и интерактивные тултипы с человекочитаемой расшифровкой каждой ячейки снимают тревогу за корректность данных.',
+        quote: '«Минус сто пользователей — это у меня данные поехали или система так считает?» — Инженер инфраструктуры (У6)'
+      },
+      {
+        code: 'P4',
+        priority: 'Средняя',
+        meta: '4/6 · Поиск функции',
+        title: 'Сценарий «Что если» не находится без подсказки',
+        solution: 'Разместил точку входа «Что если» и слайдер стресс-теста прямо рядом с графиком КЕ с мгновенным пересчётом даты исчерпания.',
+        quote: '«Работает, но я до этого не дошёл бы сам — надо с графика ссылку» — Инженер инфраструктуры (У2)'
+      },
+      {
+        code: 'P5',
+        priority: 'Средняя',
+        meta: '3/6 · Понимание',
+        title: 'Статус «Неактуальный» трактуют как «ошибочный»',
+        solution: 'Прозрачная полоса жизненного цикла и пояснение «период действия истёк; история прошлых версий сохранена» показывают, что данные не пропадут.',
+        quote: '«Старая версия плана сохранится, если я её актуализирую?» — Владелец ИС (У1), Инженер (У4)'
+      },
+      {
+        code: 'P6',
+        priority: 'Средняя',
+        meta: '2/6 · Ввод данных',
+        title: 'Обязательные поля таблицы прогноза видны только при сохранении',
+        solution: 'Спроектировал подсветку обязательных полей до отправки, явную кнопку добавления периода и инлайн-подсказку к «Рост % (годовых)».',
+        quote: '«Я заполнила колонки, а система ругается — оказывается, надо было нажать плюс» — Владелец ИС (У3)'
+      },
+      {
+        code: 'P7',
+        priority: 'Низкая',
+        meta: '3/6 · Термины',
+        title: 'Терминологический барьер (КМП / ТМ / ППС / КЕ)',
+        solution: 'Встроил контекстный глоссарий (тултипы на аббревиатурах) и явную навигационную связку трёх уровней: ППС → ПМ ИС → КЕ.',
+        quote: '«По названию неочевидно, где ключевые метрики. КМП — это и есть ТМ, только важнее?» — У1, У6'
+      }
+    ];
+
+    const findingsGrid = document.getElementById('findingsGrid');
+
+    function renderFindings(priorityFilter = 'all') {
+      if (!findingsGrid) return;
+      const items = priorityFilter === 'all'
+        ? FINDINGS
+        : FINDINGS.filter(f => f.priority === priorityFilter);
+
+      findingsGrid.innerHTML = items.map(item => {
+        const badgeStyle = item.priority === 'Высокая'
+          ? 'text-ice border-ice/30 bg-ice/10'
+          : item.priority === 'Средняя'
+            ? 'text-snow/85 border-snow/15 bg-snow/[0.06]'
+            : 'text-muted border-snow/10 bg-snow/[0.03]';
+
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono tnum text-xs text-ice">${item.code}</span>
+                  <span class="font-mono tnum text-[12px] text-muted">${item.meta}</span>
+                </div>
+                <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full border font-mono text-[12px] leading-none tracking-wider ${badgeStyle}">${item.priority}</span>
+              </div>
+              <h3 class="font-display font-medium text-lg leading-snug text-snow">${item.title}</h3>
+              <p class="text-xs sm:text-sm text-snow/80 leading-relaxed">${item.solution}</p>
+            </div>
+            <blockquote class="pt-3 hairline-t text-xs italic text-muted leading-relaxed">
+              ${item.quote}
+            </blockquote>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.finding-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.finding-filter-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-ice', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-ice', 'border-ice/50');
+        renderFindings(btn.dataset.priority);
+      });
+    });
+
+    // =========================================================================
+    // 3. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» (СЕМАНТИЧЕСКИЕ ЦВЕТА В СХЕМАХ)
+    // =========================================================================
+    const COMPARE_DATA = {
+      forecast: {
+        beforeTitle: 'Безымянные линии прогноза без даты исчерпания',
+        afterTitle: 'Аннотация «ресурса хватит до» и ролевая легенда',
+        beforeMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-3.5 rounded-xl bg-snow/[0.03] space-y-2.5">
+              <div class="flex items-center justify-between text-muted">
+                <span>— Прогноз 1 (зелёная)</span>
+                <span>-- Прогноз 2 (синяя)</span>
+              </div>
+              <div class="h-12 rounded bg-snow/[0.025] flex items-end px-2 pb-1 gap-1.5 relative">
+                <span class="flex-1 bg-ice/35 rounded-sm" style="height:35%"></span>
+                <span class="flex-1 bg-ice/45 rounded-sm" style="height:48%"></span>
+                <span class="flex-1 bg-emerald-400/50 rounded-sm" style="height:64%"></span>
+                <span class="flex-1 bg-emerald-400/70 rounded-sm" style="height:88%"></span>
+                <span class="flex-1 bg-amber-400/75 rounded-sm" style="height:96%"></span>
+              </div>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              Успешность 33%: 4 из 6 не понимают, где предел ресурса и какой линии верить.
+            </div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="px-3.5 py-3 rounded-lg bg-rose-500/[0.1] flex items-center justify-between gap-2">
+              <span class="text-snow">Ресурса хватит до <strong class="text-rose-300">01.07.2026</strong></span>
+              <span class="text-rose-300 text-[12px] shrink-0">Порог 1 700</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-500/[0.1] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span class="text-emerald-300">— Прогноз по модели (ML / мониторинг)</span>
+                <span class="text-ice">-- Моя поправка (план архитектора)</span>
+              </div>
+              <div class="text-[12px] text-muted">Доверительный коридор меняет цвет на красный после даты исчерпания</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Прямой ответ на главный вопрос', text: 'Дата исчерпания вынесена в баннер и вертикальную аннотацию на графике — не нужно вычислять пересечение глазами.' },
+          { title: 'Роли вместо цветов', text: 'Подписи «прогноз по модели» и «моя поправка» с источником убирают конфликт интерпретаций и растят доверие до ≥3,5/5.' },
+          { title: 'Прозрачность порога', text: 'Лимит оборудования и порог исчерпания чётко разведены, а коридор доверия визуально подсвечивает зону дефицита.' }
+        ]
+      },
+      matrix: {
+        beforeTitle: 'Голые числа с минусом без пояснения знаков',
+        afterTitle: 'Легенда направления влияния и тултипы ячеек',
+        beforeMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="grid grid-cols-3 gap-2 p-3.5 rounded-xl bg-snow/[0.03] items-center">
+              <span class="text-muted">Storage</span>
+              <span class="px-2 py-1 rounded bg-amber-400/20 text-amber-200 text-center">−100</span>
+              <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-center">80</span>
+              <span class="text-muted">Memory</span>
+              <span class="px-2 py-1 rounded bg-amber-400/15 text-amber-200 text-center">−30</span>
+              <span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 text-center">50</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300">
+              Успешность 17%: «−100» дважды приняли за ошибку загрузки данных.
+            </div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="flex flex-wrap gap-3 text-[12px]">
+              <span class="text-emerald-300">+ прямая связь (рост ↑)</span>
+              <span class="text-muted/40">·</span>
+              <span class="text-amber-200">− обратная связь (не ошибка)</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-snow/[0.035] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-snow">Committed storage ↔ Пользователи</span>
+                <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-200 shrink-0">−100%</span>
+              </div>
+              <div class="text-[12px] text-muted">Тултип: обратная корреляция в модели — фактор влияет со знаком минус, данные корректны.</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Снятие тревоги за данные', text: 'Легенда над матрицей заранее объясняет смысл положительных и отрицательных коэффициентов.' },
+          { title: 'Тултип на каждую ячейку', text: 'Клик по числу расшифровывает направление зависимости простым инженерным языком.' },
+          { title: 'Факторы рядом с графиком', text: 'Влияющие ITSM-события (ATE) и бизнес-метрики вынесены прямо под график КЕ.' }
+        ]
+      },
+      whatif: {
+        beforeTitle: 'Пересчёт спрятан в справочнике бизнес-метрик',
+        afterTitle: 'Встроенный стресс-тест «Что если» у графика КЕ',
+        beforeMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-3.5 rounded-xl bg-snow/[0.03] text-muted space-y-1.5">
+              <div>1. Закрыть карточку КЕ и график CPU</div>
+              <div>2. Найти раздел «Бизнес-метрики»</div>
+              <div>3. Отредактировать входной ряд и вернуться</div>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-lg bg-amber-400/[0.09] text-amber-200">
+              Успешность 33%: участники искали отдельный режим «Что если» на графике.
+            </div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="p-4 rounded-xl bg-indigo-500/[0.11] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-snow">Стресс-тест бизнес-нагрузки</span>
+                <span class="text-indigo-300 font-medium shrink-0">+25% рост</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width: 72%; background-color: #7C6BFF;"></div>
+              </div>
+              <div class="flex justify-between text-[12px] text-muted gap-2">
+                <span>ITSM-события: 4/5 вкл.</span>
+                <span class="text-rose-300 shrink-0">Новая дата: 01.06.2026</span>
+              </div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Точка входа в контексте', text: 'Кнопка и панель «Что если» находятся прямо рядом с графиком, где возникает сам вопрос.' },
+          { title: 'Мгновенная обратная связь', text: 'Слайдер роста нагрузки и тумблеры ITSM-событий пересчитывают дату исчерпания и коридор доверия на лету.' },
+          { title: 'Эффект в отчёте', text: 'Выбранный сценарий «Что если» автоматически отражается в «Общем отчёте» для защиты бюджета.' }
+        ]
+      },
+      lifecycle: {
+        beforeTitle: 'Неясные статусы, скрытая валидация и аббревиатуры',
+        afterTitle: 'Прозрачное версионирование, инлайн-подсветка и глоссарий',
+        beforeMock: `
+          <div class="space-y-2.5 font-mono text-[12px]">
+            <div class="px-3.5 py-2.5 rounded-lg bg-rose-500/[0.09] text-rose-300 flex justify-between gap-2">
+              <span>Статус: Неактуальный</span><span class="shrink-0">«Ошибочный?»</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-snow/[0.03] divide-y divide-[rgba(242,245,249,0.07)] text-muted">
+              <div class="pb-2">Ошибка только при сохранении: не нажата ссылка «Добавить значение»</div>
+              <div class="pt-2">Аббревиатуры КМП / ТМ / ППС / КЕ без расшифровки</div>
+            </div>
+          </div>
+        `,
+        afterMock: `
+          <div class="space-y-2.5 font-mono text-[12px]">
+            <div class="flex flex-wrap items-center gap-2 text-[12px]">
+              <span class="text-emerald-300">Черновик</span>
+              <span class="text-muted/50">→</span>
+              <span class="text-snow font-medium">Актуальный v5</span>
+              <span class="text-muted/50">→</span>
+              <span class="text-ice">Архив (сохранён)</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-snow/[0.035] divide-y divide-[rgba(242,245,249,0.07)]">
+              <div class="pb-2 text-snow/85">Подпись статуса: «период действия истёк; история версий сохранена»</div>
+              <div class="pt-2 text-ice">Подсветка полей * до отправки + тултипы-глоссарий КМП/ТМ/ППС/КЕ</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Безопасная актуализация', text: 'Степпер жизненного цикла и подсказка показывают, что история версий сохраняется при обновлении.' },
+          { title: 'Ноль ошибок на вводе', text: 'Обязательные поля таблицы прогноза подсвечиваются заранее, а «+ Добавить период» заметно выделена.' },
+          { title: 'Быстрый онбординг', text: 'Контекстный глоссарий прямо в заголовках разделов убирает терминологический барьер для новых ролей.' }
+        ]
+      }
+    };
+
+    const compareStage = document.getElementById('compareStage');
+
+    function renderCompare(tabKey = 'forecast') {
+      if (!compareStage || !COMPARE_DATA[tabKey]) return;
+      const data = COMPARE_DATA[tabKey];
+
+      compareStage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card-surface rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[12px] tracking-wider text-muted">Было</span>
+              <span class="font-mono text-[12px] text-muted">Старый интерфейс (UX-тест)</span>
+            </div>
+            <h3 class="font-display font-medium text-lg text-snow">${data.beforeTitle}</h3>
+            <div class="pt-1">${data.beforeMock}</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 space-y-4 border-ice/30">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[12px] tracking-wider text-ice">Стало</span>
+              <span class="font-mono text-[12px] text-ice">Обновлённая версия</span>
+            </div>
+            <h3 class="font-display font-medium text-lg text-snow">${data.afterTitle}</h3>
+            <div class="pt-1">${data.afterMock}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[rgba(242,245,249,0.08)] pt-6 hairline-t">
+          ${data.callouts.map((c, idx) => `
+            <div class="${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'} space-y-1.5">
+              <div class="font-display font-medium text-sm text-snow">${c.title}</div>
+              <p class="text-xs text-muted leading-relaxed">${c.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.compare-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.compare-tab-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-snow', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-snow', 'border-ice/50');
+        renderCompare(btn.dataset.tab);
+      });
+    });
+
+    // =========================================================================
+    // 4. REVEAL-АНИМАЦИЯ СЕКЦИЙ И ПЕРВИЧНЫЙ РЕНДЕР
+    // =========================================================================
+    renderFindings('all');
+    renderCompare('forecast');
+
+    const fadeEls = document.querySelectorAll('.editorial-fade');
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '60px 0px 60px 0px' });
+      fadeEls.forEach(el => obs.observe(el));
+    } else {
+      fadeEls.forEach(el => el.classList.add('is-visible'));
+    }
+  </script>
+  <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="Сфера.Мощности" data-demo-summary="Прогнозы исчерпания · Матрица связности · Стресс-тест «Что если»"></script>
+</body>
+</html>

@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>МТСД · Интерактивный Android-прототип (Material Design 3) · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/mtsd-demo.html" />
+  <meta name="description" content="Интерактивный Android-прототип терминала проводника МТСД по гайдам Google Material Design 3: 6 сквозных экранов, 2D-сканер со светофором, схема 36 мест, ночная тема и оффлайн-очередь." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Tailwind CSS для адаптивной сцены и утилит -->
+  <!-- Шрифты: Manrope & Inter (портфолио), Roboto (Android Material Design 3), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. БАЗОВЫЕ СТИЛИ СЦЕНЫ (СИНХРОНИЗИРОВАНЫ С ОСНОВНЫМ ПОРТФОЛИО #07080B)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #07080B;
+      color: #F4F6FA;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-panel-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .demo-screen-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      color: #9AA3B5;
+      transition: all 0.16s ease;
+    }
+    .demo-screen-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F6FA;
+    }
+    .demo-screen-btn.active {
+      background: rgba(76, 141, 246, 0.16);
+      border-color: rgba(147, 197, 253, 0.42);
+      color: #F4F6FA;
+    }
+
+    /* =========================================================================
+       2. ТОКЕНЫ GOOGLE MATERIAL DESIGN 3 (DAY / NIGHT WAGON MODE)
+       ========================================================================= */
+    .m3-device {
+      --md-primary: #1B5EBF;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #D8E6FF;
+      --md-on-primary-container: #072047;
+
+      --md-secondary-container: #E2EAF6;
+      --md-on-secondary-container: #152236;
+
+      --md-surface: #F7F9FC;
+      --md-surface-container-low: #EFF3FA;
+      --md-surface-container: #FFFFFF;
+      --md-surface-container-high: #E5ECF7;
+      --md-on-surface: #121721;
+      --md-on-surface-variant: #525D70;
+      --md-outline: #C4CEDE;
+      --md-outline-variant: #DCE3EE;
+
+      --md-valid-bg: #DCF6E8;
+      --md-valid-text: #0A4D2A;
+      --md-valid-accent: #14804A;
+
+      --md-warn-bg: #FFF0CC;
+      --md-warn-text: #593B00;
+      --md-warn-accent: #C77D00;
+
+      --md-err-bg: #FFE2E5;
+      --md-err-text: #690C19;
+      --md-err-accent: #C92A3E;
+
+      font-family: 'Roboto', 'Inter', system-ui, sans-serif;
+      background-color: var(--md-surface);
+      color: var(--md-on-surface);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .m3-device.dark-m3 {
+      --md-primary: #A6C8FF;
+      --md-on-primary: #002F6C;
+      --md-primary-container: #193A72;
+      --md-on-primary-container: #DCE8FF;
+
+      --md-secondary-container: #263144;
+      --md-on-secondary-container: #D7E2F4;
+
+      --md-surface: #10131A;
+      --md-surface-container-low: #171B24;
+      --md-surface-container: #1D222D;
+      --md-surface-container-high: #262C3A;
+      --md-on-surface: #E9EEF7;
+      --md-on-surface-variant: #A0ACBF;
+      --md-outline: #3B4457;
+      --md-outline-variant: #2A3140;
+
+      --md-valid-bg: #113626;
+      --md-valid-text: #9CF0C2;
+      --md-valid-accent: #34D399;
+
+      --md-warn-bg: #3B2B08;
+      --md-warn-text: #FDE08D;
+      --md-warn-accent: #FBBF24;
+
+      --md-err-bg: #45151E;
+      --md-err-text: #FFB8C1;
+      --md-err-accent: #FB7185;
+    }
+
+    /* =========================================================================
+       3. КОРПУС ANDROID-ТЕРМИНАЛА И ВНУТРЕННИЕ АНИМАЦИИ
+       ========================================================================= */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: calc(100vh - 54px);
+      background: #14171F;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-frame {
+        width: 392px;
+        height: min(812px, calc(100vh - 44px));
+        border-radius: 44px;
+        padding: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(76, 141, 246, 0.08),
+          inset 0 1px 1px rgba(255, 255, 255, 0.16);
+      }
+    }
+
+    .phone-screen {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-screen {
+        border-radius: 34px;
+      }
+    }
+
+    /* Аппаратная синяя кнопка 2D-сканера на правой грани терминала */
+    .hw-scan-btn {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .hw-scan-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        right: -8px;
+        top: 230px;
+        width: 7px;
+        height: 64px;
+        border-radius: 0 5px 5px 0;
+        background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+        box-shadow: 2px 0 14px rgba(59, 130, 246, 0.55);
+        cursor: pointer;
+        border: none;
+        padding: 0;
+        transition: transform 0.12s ease, filter 0.15s ease;
+        z-index: 30;
+      }
+      .hw-scan-btn:hover {
+        filter: brightness(1.18);
+      }
+      .hw-scan-btn:active {
+        transform: translateX(-2px);
+      }
+    }
+
+    /* Скрытие системных полос прокрутки внутри телефона */
+    .app-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .app-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Лазерная линия 2D-сканера */
+    @keyframes scanLaser {
+      0%   { transform: translateY(0px); opacity: 0.9; }
+      50%  { transform: translateY(156px); opacity: 1; }
+      100% { transform: translateY(0px); opacity: 0.9; }
+    }
+    .scan-laser-line {
+      animation: scanLaser 2.2s ease-in-out infinite;
+    }
+
+    /* Пульсация NFC-круга */
+    @keyframes nfcPulse {
+      0%   { transform: scale(0.92); opacity: 0.55; }
+      70%  { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .nfc-ring {
+      animation: nfcPulse 2s ease-out infinite;
+    }
+
+    /* Анимация выезда Bottom Sheet */
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .sheet-animate {
+      animation: sheetUp 0.22s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Оверлей зоны большого пальца (Thumb Zone) для презентации эргономики */
+    .thumb-zone-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .thumb-zone-overlay.visible {
+      opacity: 1;
+    }
+
+    /* M3 состояния нажатия */
+    .m3-tap {
+      transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .m3-tap:active {
+      transform: scale(0.97);
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-mtsd-demo.css" />
+</head>
+<body class="antialiased selection:bg-blue-500/30">
+
+  <!-- =========================================================================
+       МОБИЛЬНАЯ ШАПКА УПРАВЛЕНИЯ (ВИДНА НА ЭКРАНАХ < 1024px)
+       ========================================================================= -->
+  <div class="lg:hidden sticky top-0 z-50 h-[54px] px-3 flex items-center justify-between gap-2 bg-[#07080B]/95 border-b border-white/[0.085] backdrop-blur-md">
+    <div class="flex items-center gap-2 min-w-0">
+      <a
+        href="./mtsd.html"
+        onclick="return handleBackToCase(event)"
+        class="inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] font-medium text-[#F4F6FA] leading-none shrink-0 transition"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Кейс</span>
+      </a>
+      <span class="text-xs font-semibold tracking-wide text-[#F4F6FA] truncate">МТСД · M3</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="toggleTheme()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileThemeBtn">Ночь</button>
+      <button onclick="toggleOfflineMode()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileOfflineBtn">Онлайн</button>
+      <button onclick="openScanner()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-[#4C8DF6] text-[11px] font-semibold text-white leading-none active:scale-95">Скан</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ОСНОВНАЯ ДЕМОНСТРАЦИОННАЯ СЦЕНА
+       ========================================================================= -->
+  <main class="min-h-[calc(100vh-54px)] lg:min-h-screen w-full max-w-[1280px] mx-auto px-0 sm:px-6 lg:px-8 py-0 sm:py-5 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10">
+
+    <!-- ЛЕВАЯ ПАНЕЛЬ ПРЕЗЕНТАЦИИ КЕЙСА (ДЕСКТОП) -->
+    <aside class="hidden lg:flex flex-col gap-3.5 w-[380px] shrink-0">
+      <!-- Возврат на страницу кейса и к общему списку проектов -->
+      <div class="flex items-center justify-between gap-2">
+        <a
+          href="./mtsd.html"
+          onclick="return handleBackToCase(event)"
+          class="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-[#F4F6FA]/90 leading-none transition"
+        >
+          <span aria-hidden="true">←</span>
+          <span>К кейсу</span>
+        </a>
+        <a
+          href="../index.html#cases"
+          class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-[#8E96A8] hover:text-[#F4F6FA] leading-none transition"
+        >
+          <span>Все проекты</span>
+        </a>
+      </div>
+
+      <!-- Паспорт прототипа -->
+      <div class="demo-panel-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 text-[11px] font-mono font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+            ANDROID · MATERIAL DESIGN 3
+          </span>
+          <span class="text-[11px] font-mono text-slate-400">6 сквозных экранов</span>
+        </div>
+        <h1 class="text-xl font-bold text-[#F4F6FA] tracking-tight leading-snug" style="font-family: 'Manrope', 'Inter', sans-serif;">
+          Терминал проводника МТСД
+        </h1>
+        <p class="text-xs text-[#8E96A8] leading-relaxed mt-2">
+          Кликабельный прототип промышленного Android-приложения с единым состоянием вагона, светофорным 2D-сканером, оффлайн-очередью и эргономикой одной руки.
+        </p>
+
+        <!-- Быстрые переключатели полевых условий -->
+        <div class="mt-4 pt-4 border-t border-white/[0.08] space-y-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Полевые условия теста</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="toggleTheme()"
+              id="desktopThemeBtn"
+              class="inline-flex items-center justify-center gap-2 h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-medium text-[#F4F6FA] leading-none transition cursor-pointer"
+            >
+              <span id="desktopThemeDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span id="desktopThemeLabel">Дневная тема</span>
+            </button>
+
+            <button
+              onclick="toggleOfflineMode()"
+              id="desktopOfflineBtn"
+              class="inline-flex items-center justify-center gap-2 h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-medium text-[#F4F6FA] leading-none transition cursor-pointer"
+            >
+              <span id="desktopOfflineDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="desktopOfflineLabel">Сеть: Онлайн</span>
+            </button>
+          </div>
+
+          <button
+            onclick="toggleThumbZone()"
+            id="thumbZoneBtn"
+            class="w-full inline-flex items-center justify-between h-9 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.085] text-xs font-medium text-[#9AA3B5] hover:text-[#F4F6FA] leading-none transition cursor-pointer"
+          >
+            <span>Показать зону большого пальца (Thumb Zone)</span>
+            <span id="thumbZoneBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">ВЫКЛ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Быстрый переход по 6 экранам кейса -->
+      <div class="demo-panel-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Навигация по 6 экранам</span>
+          <span class="text-[10px] font-mono text-blue-300" id="panelQueueHint">Очередь АСУ: 0</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2" id="desktopScreenNav">
+          <button onclick="goToScreen('auth')" data-screen="auth" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">01</div>
+            <div class="text-xs font-medium mt-0.5">Вход NFC / PIN</div>
+          </button>
+          <button onclick="goToScreen('dashboard')" data-screen="dashboard" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">02</div>
+            <div class="text-xs font-medium mt-0.5">Дашборд рейса</div>
+          </button>
+          <button onclick="openScanner()" data-screen="scanner" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">03</div>
+            <div class="text-xs font-medium mt-0.5">2D-сканер</div>
+          </button>
+          <button onclick="goToScreen('passengers')" data-screen="passengers" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">04</div>
+            <div class="text-xs font-medium mt-0.5">Пассажиры</div>
+          </button>
+          <button onclick="goToScreen('wagon')" data-screen="wagon" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">05</div>
+            <div class="text-xs font-medium mt-0.5">Схема 36 мест</div>
+          </button>
+          <button onclick="goToScreen('services')" data-screen="services" class="demo-screen-btn rounded-xl px-3 py-2.5 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">06</div>
+            <div class="text-xs font-medium mt-0.5">Сервисы и смена</div>
+          </button>
+        </div>
+
+        <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center gap-2.5 text-[11px] text-[#8E96A8]">
+          <span class="w-2.5 h-6 rounded-sm bg-blue-500 shrink-0"></span>
+          <span>Синяя кнопка на правой грани терминала мгновенно запускает 2D-сканер с любого экрана.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================================================
+         ANDROID-ТЕРМИНАЛ (M3 ПРОТОТИП)
+         ========================================================================= -->
+    <section class="relative flex items-center justify-center w-full sm:w-auto">
+      <div class="phone-frame">
+        <!-- Аппаратная кнопка 2D-сканера на правой грани -->
+        <button
+          class="hw-scan-btn"
+          onclick="openScanner()"
+          title="Аппаратная кнопка 2D-сканера МТСД"
+          aria-label="Запустить 2D-сканер"
+        ></button>
+
+        <!-- Экран Android-приложения -->
+        <div id="m3Device" class="phone-screen m3-device">
+
+          <!-- Системный статус-бар Android -->
+          <div class="h-8 px-5 flex items-center justify-between text-[11px] font-medium shrink-0 select-none z-20" style="background-color: var(--md-surface); color: var(--md-on-surface);">
+            <span id="statusTime" class="font-mono font-semibold">14:22</span>
+            <!-- Вырез фронтальной камеры -->
+            <div class="hidden sm:block w-3.5 h-3.5 rounded-full bg-black/85 border border-white/10"></div>
+            <div class="flex items-center gap-2" id="statusIcons">
+              <span id="statusNetLabel" class="font-mono text-[10px] opacity-80">LTE</span>
+              <!-- Сигнал -->
+              <svg id="statusNetIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M2 22h20V2L2 22z"/>
+              </svg>
+              <!-- Батарея -->
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-[10px]">86%</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="2" y="7" width="17" height="10" rx="2"/>
+                  <rect x="4.5" y="9.5" width="11" height="5" rx="0.5" fill="currentColor" stroke="none"/>
+                  <path d="M22 10v4" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Основной динамический контейнер приложения -->
+          <div id="appRoot" class="flex-1 flex flex-col min-h-0 relative overflow-hidden">
+            <!-- Рендерится через JS -->
+          </div>
+
+          <!-- Визуальный слой Thumb Zone (включается с левой панели) -->
+          <div id="thumbZoneOverlay" class="thumb-zone-overlay" aria-hidden="true">
+            <svg viewBox="0 0 390 790" preserveAspectRatio="none" class="w-full h-full">
+              <defs>
+                <radialGradient id="thumbArc" cx="85%" cy="88%" r="68%">
+                  <stop offset="0%" stop-color="#34D399" stop-opacity="0.34" />
+                  <stop offset="55%" stop-color="#4C8DF6" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#4C8DF6" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="390" height="790" fill="url(#thumbArc)" />
+              <path d="M 38 790 A 340 340 0 0 1 390 430" fill="none" stroke="#34D399" stroke-width="2.5" stroke-dasharray="8 6" />
+              <rect x="18" y="456" width="214" height="30" rx="15" fill="#0B1220" fill-opacity="0.88" stroke="#34D399" stroke-opacity="0.6" />
+              <text x="125" y="475" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace">Зона большого пальца · 48–56 dp</text>
+            </svg>
+          </div>
+
+          <!-- Модальная шторка M3 (Bottom Sheet) -->
+          <div id="sheetContainer" class="hidden absolute inset-0 z-40 flex flex-col justify-end">
+            <div onclick="closeSheet()" class="absolute inset-0 bg-black/55 backdrop-blur-[2px]"></div>
+            <div id="sheetContent" class="relative z-10 rounded-t-[28px] max-h-[86%] flex flex-col sheet-animate shadow-2xl overflow-hidden" style="background-color: var(--md-surface-container); color: var(--md-on-surface);">
+              <!-- Рендерится через JS -->
+            </div>
+          </div>
+
+          <!-- M3 Snackbar для обратной связи (без alert/confirm) -->
+          <div id="snackbar" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute left-3 right-3 bottom-24 z-50 rounded-2xl px-4 py-3 text-xs font-medium shadow-xl flex items-center justify-between gap-3" style="background-color: #1F2633; color: #F4F6FA;">
+            <span id="snackbarText">Сохранено</span>
+          </div>
+
+          <!-- Нижняя системная полоска жестов Android -->
+          <div class="h-5 flex items-center justify-center shrink-0" style="background-color: var(--md-surface-container);">
+            <div class="w-28 h-1 rounded-full opacity-25" style="background-color: var(--md-on-surface);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И МОКОВЫЕ ДАННЫЕ ВАГОНА №06 (36 МЕСТ)
+       Все данные обезличены (NDA-safe)
+       ========================================================================= */
+    const INITIAL_PASSENGERS = [
+      { id: 'P01', seat: 1,  name: 'Смирнов Алексей Викторович',   passport: '4512 882104', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4401-01' },
+      { id: 'P02', seat: 2,  name: 'Смирнова Елена Павловна',      passport: '4514 912033', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4402-02' },
+      { id: 'P03', seat: 3,  name: 'Кузнецов Игорь Сергеевич',     passport: '4018 552190', from: 'Москва',  to: 'Муром-1',   status: 'boarded',  exitNext: true,  benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4408-03' },
+      { id: 'P04', seat: 4,  name: 'Волкова Анна Дмитриевна',      passport: '4519 774211', from: 'Москва',  to: 'Арзамас-2', status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: true,  warned: false, ticketNo: '7192-4410-04' },
+      { id: 'P05', seat: 5,  name: 'Морозов Павел Николаевич',     passport: '2211 309812', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4414-05' },
+      { id: 'P06', seat: 6,  name: 'Лебедева Мария Игоревна',      passport: '4521 612098', from: 'Муром-1', to: 'Казань',    status: 'awaiting', exitNext: false, benefit: null,                         linen: false, child: false, baggage: false, warned: false, ticketNo: '7192-4490-06' },
+      { id: 'P07', seat: 7,  name: 'Козлов Даниил Иванович',       passport: 'Св-во III-МЮ 8841', from: 'Муром-1', to: 'Казань', status: 'awaiting', exitNext: false, benefit: 'Школьный тариф (−50%)', docReq: 'Справка учащегося №8841', docVerified: false, linen: true, child: true, baggage: false, warned: false, ticketNo: '7192-4491-07' },
+      { id: 'P08', seat: 8,  name: 'Новикова Ольга Андреевна',     passport: '4509 441209', from: 'Москва',  to: 'Муром-1',   status: 'boarded',  exitNext: true,  benefit: null,                         linen: true,  child: false, baggage: false, warned: true,  ticketNo: '7192-4418-08' },
+      { id: 'P09', seat: 9,  name: 'Петров Владимир Олегович',     passport: '4615 290841', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: 'Ветеран труда (льгота)',     docReq: 'Удостоверение №40122', docVerified: true, linen: true, child: false, baggage: false, warned: false, ticketNo: '7192-4422-09' },
+      { id: 'P10', seat: 11, name: 'Соколова Татьяна Петровна',    passport: '4516 783120', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4427-11' },
+      { id: 'P11', seat: 12, name: 'Михайлов Роман Евгеньевич',    passport: '4522 104922', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: false, child: false, baggage: false, warned: false, ticketNo: '7192-4430-12' },
+      { id: 'P12', seat: 13, name: 'Фёдорова Светлана Юрьевна',    passport: '4511 667432', from: 'Москва',  to: 'Муром-1',   status: 'boarded',  exitNext: true,  benefit: null,                         linen: true,  child: false, baggage: true,  warned: false, ticketNo: '7192-4435-13' },
+      { id: 'P13', seat: 14, name: 'Орлов Артём Станиславович',    passport: '4518 773412', from: 'Муром-1', to: 'Казань',    status: 'awaiting', exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4495-14' },
+      { id: 'P14', seat: 15, name: 'Зайцева Наталья Сергеевна',    passport: '4517 229845', from: 'Москва',  to: 'Арзамас-2', status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4440-15' },
+      { id: 'P15', seat: 17, name: 'Павлов Кирилл Алексеевич',     passport: '4619 901277', from: 'Муром-1', to: 'Казань',    status: 'awaiting', exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4501-17' },
+      { id: 'P16', seat: 18, name: 'Голубев Максим Юрьевич',       passport: '4520 509184', from: 'Муром-1', to: 'Казань',    status: 'awaiting', exitNext: false, benefit: null,                         linen: false, child: false, baggage: false, warned: false, ticketNo: '7192-4502-18' },
+      { id: 'P17', seat: 19, name: 'Виноградова Ксения Олеговна',  passport: '9218 119204', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: 'Студенческий тариф (−25%)',  docReq: 'Студенческий билет №192', docVerified: true, linen: true, child: false, baggage: false, warned: false, ticketNo: '7192-4451-19' },
+      { id: 'P18', seat: 21, name: 'Богданов Сергей Анатольевич',  passport: '4508 331902', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4455-21' },
+      { id: 'P19', seat: 22, name: 'Воробьёва Дарья Максимовна',   passport: '4523 884510', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4459-22' },
+      { id: 'P20', seat: 25, name: 'Григорьев Денис Васильевич',   passport: '4515 710293', from: 'Москва',  to: 'Арзамас-2', status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4464-25' },
+      { id: 'P21', seat: 29, name: 'Ковалёва Ирина Владимировна',  passport: '4513 558201', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: false, warned: false, ticketNo: '7192-4471-29' },
+      { id: 'P22', seat: 33, name: 'Тарасов Евгений Михайлович',   passport: '4612 904411', from: 'Москва',  to: 'Казань',    status: 'boarded',  exitNext: false, benefit: null,                         linen: true,  child: false, baggage: true,  warned: false, ticketNo: '7192-4478-33' }
+    ];
+
+    const SERVICES_CATALOG = [
+      { id: 'tea',     title: 'Чай в подстаканнике', desc: 'Чёрный / зелёный + сахар',  price: 90 },
+      { id: 'coffee',  title: 'Кофе зерновой',       desc: 'Американо / капучино 200 мл', price: 160 },
+      { id: 'linen',   title: 'Комплект белья',      desc: 'Запечатанный комплект (купе)', price: 240 },
+      { id: 'baggage', title: 'Багажная квитанция',  desc: 'Ручная кладь сверх нормы',   price: 350 }
+    ];
+
+    const state = {
+      screen: 'dashboard',      // auth | dashboard | scanner | passengers | wagon | services
+      authStep: 'pin',          // pin | confirm
+      pinInput: '',
+      darkTheme: false,
+      offlineMode: false,
+      showThumbZone: false,
+      flashlight: false,
+      passengerFilter: 'all',   // all | awaiting | boarded | exitNext | benefit
+      passengerSearch: '',
+      wagonFilter: 'all',       // all | exitNext | awaiting | free | benefit
+      selectedServiceSeat: 12,
+      shiftSales: [
+        { id: 'S1', time: '12:40', seat: 1, title: 'Чай в подстаканнике', price: 90, synced: true },
+        { id: 'S2', time: '13:15', seat: 5, title: 'Кофе зерновой',       price: 160, synced: true }
+      ],
+      syncQueue: [],
+      passengers: JSON.parse(JSON.stringify(INITIAL_PASSENGERS)),
+      scannerVerdict: null,     // null | 'valid' | 'benefit' | 'wrong'
+      benefitChecked: false,
+      manualSearchQuery: ''
+    };
+
+    let snackbarTimer = null;
+
+    /* =========================================================================
+       2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И ИКОНКИ (ТОЛЬКО ЧИСТЫЕ SVG)
+       ========================================================================= */
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function showSnackbar(message) {
+      const el = document.getElementById('snackbar');
+      const txt = document.getElementById('snackbarText');
+      if (!el || !txt) return;
+      txt.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function enqueueSync(label) {
+      if (state.offlineMode) {
+        state.syncQueue.unshift({
+          id: 'Q' + Date.now(),
+          time: getCurrentTimeStr(),
+          label
+        });
+      }
+      updateExternalPanels();
+    }
+
+    function getCounts() {
+      const boarded = state.passengers.filter(p => p.status === 'boarded').length;
+      const awaiting = state.passengers.filter(p => p.status === 'awaiting').length;
+      const exitNext = state.passengers.filter(p => p.exitNext && p.status === 'boarded').length;
+      const exitWarned = state.passengers.filter(p => p.exitNext && p.status === 'boarded' && p.warned).length;
+      const benefits = state.passengers.filter(p => Boolean(p.benefit)).length;
+      const total = state.passengers.length;
+      const revenue = state.shiftSales.reduce((acc, s) => acc + s.price, 0);
+      return { boarded, awaiting, exitNext, exitWarned, benefits, total, revenue };
+    }
+
+    /* =========================================================================
+       3. ПЕРЕКЛЮЧАТЕЛИ ВНЕШНЕЙ СЦЕНЫ (ТЕМА, ОФФЛАЙН, THUMB ZONE, НАВИГАЦИЯ)
+       ========================================================================= */
+    function toggleTheme() {
+      state.darkTheme = !state.darkTheme;
+      const dev = document.getElementById('m3Device');
+      if (dev) dev.classList.toggle('dark-m3', state.darkTheme);
+      updateExternalPanels();
+      renderApp();
+      showSnackbar(state.darkTheme ? 'Включена ночная тема M3 (для тёмного вагона)' : 'Включена дневная тема M3 (высокий контраст)');
+    }
+
+    function toggleOfflineMode() {
+      state.offlineMode = !state.offlineMode;
+      if (!state.offlineMode && state.syncQueue.length > 0) {
+        const cnt = state.syncQueue.length;
+        state.syncQueue = [];
+        state.shiftSales.forEach(s => { s.synced = true; });
+        showSnackbar(`Сеть восстановлена · отправлено в АСУ: ${cnt}`);
+      } else if (state.offlineMode) {
+        showSnackbar('Оффлайн-режим на перегоне · события пишутся локально');
+      } else {
+        showSnackbar('Соединение с АСУ рейса активно');
+      }
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function toggleThumbZone() {
+      state.showThumbZone = !state.showThumbZone;
+      const overlay = document.getElementById('thumbZoneOverlay');
+      if (overlay) overlay.classList.toggle('visible', state.showThumbZone);
+      updateExternalPanels();
+    }
+
+    function goToScreen(screenName, opts = {}) {
+      closeSheet();
+      state.screen = screenName;
+      if (opts.passengerFilter) state.passengerFilter = opts.passengerFilter;
+      if (opts.wagonFilter) state.wagonFilter = opts.wagonFilter;
+      if (screenName === 'auth') {
+        state.authStep = 'pin';
+        state.pinInput = '';
+      }
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function openScanner() {
+      closeSheet();
+      state.screen = 'scanner';
+      state.scannerVerdict = null;
+      state.benefitChecked = false;
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function updateExternalPanels() {
+      // Кнопка темы на десктопе и мобильном
+      const dThemeDot = document.getElementById('desktopThemeDot');
+      const dThemeLbl = document.getElementById('desktopThemeLabel');
+      const mThemeBtn = document.getElementById('mobileThemeBtn');
+      if (dThemeDot) dThemeDot.className = 'w-2 h-2 rounded-full ' + (state.darkTheme ? 'bg-blue-400' : 'bg-amber-300');
+      if (dThemeLbl) dThemeLbl.textContent = state.darkTheme ? 'Ночная тема' : 'Дневная тема';
+      if (mThemeBtn) mThemeBtn.textContent = state.darkTheme ? 'День' : 'Ночь';
+
+      // Кнопка оффлайна
+      const dOffDot = document.getElementById('desktopOfflineDot');
+      const dOffLbl = document.getElementById('desktopOfflineLabel');
+      const mOffBtn = document.getElementById('mobileOfflineBtn');
+      const sNetLbl = document.getElementById('statusNetLabel');
+      if (dOffDot) dOffDot.className = 'w-2 h-2 rounded-full ' + (state.offlineMode ? 'bg-amber-400' : 'bg-emerald-400');
+      if (dOffLbl) dOffLbl.textContent = state.offlineMode ? 'Режим: Оффлайн' : 'Сеть: Онлайн';
+      if (mOffBtn) mOffBtn.textContent = state.offlineMode ? `Оффлайн (${state.syncQueue.length})` : 'Онлайн';
+      if (sNetLbl) sNetLbl.textContent = state.offlineMode ? 'НЕТ СЕТИ' : 'LTE';
+
+      // Thumb Zone бейдж
+      const tzBadge = document.getElementById('thumbZoneBadge');
+      if (tzBadge) {
+        tzBadge.textContent = state.showThumbZone ? 'ВКЛ' : 'ВЫКЛ';
+        tzBadge.className = state.showThumbZone
+          ? 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300'
+          : 'font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300';
+      }
+
+      // Счётчик очереди на левой панели
+      const qHint = document.getElementById('panelQueueHint');
+      if (qHint) {
+        qHint.textContent = state.syncQueue.length > 0
+          ? `Очередь АСУ: ${state.syncQueue.length} (оффлайн)`
+          : 'Очередь АСУ: синхр.';
+        qHint.className = state.syncQueue.length > 0
+          ? 'text-[10px] font-mono text-amber-300'
+          : 'text-[10px] font-mono text-emerald-300';
+      }
+
+      // Подсветка активного экрана на левой панели
+      document.querySelectorAll('#desktopScreenNav [data-screen]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.screen === state.screen);
+      });
+    }
+
+    /* =========================================================================
+       4. ОБЩИЕ ЭЛЕМЕНТЫ M3: TOP APP BAR И BOTTOM NAVIGATION BAR
+       ========================================================================= */
+    function renderTopBar(title, subtitle) {
+      const qCount = state.syncQueue.length;
+      const syncChip = state.offlineMode
+        ? `<button onclick="openSyncSheet()" class="m3-tap inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[11px] font-semibold cursor-pointer" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+             <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--md-warn-accent);"></span>
+             <span>Оффлайн${qCount > 0 ? ' · ' + qCount : ''}</span>
+           </button>`
+        : `<button onclick="openSyncSheet()" class="m3-tap inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[11px] font-medium cursor-pointer" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">
+             <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--md-valid-accent);"></span>
+             <span>Онлайн</span>
+           </button>`;
+
+      const themeIcon = state.darkTheme
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+      return `
+        <header class="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0" style="background-color: var(--md-surface);">
+          <div class="min-w-0">
+            <div class="text-[16px] font-bold leading-tight truncate">${title}</div>
+            ${subtitle ? `<div class="text-[11px] truncate mt-0.5" style="color: var(--md-on-surface-variant);">${subtitle}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${syncChip}
+            <button onclick="toggleTheme()" aria-label="Переключить тему" class="m3-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--md-surface-container-high); color: var(--md-on-surface);">
+              ${themeIcon}
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderBottomNav() {
+      const items = [
+        {
+          id: 'dashboard',
+          label: 'Рейс',
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3M8 15h.01M16 15h.01"/></svg>`
+        },
+        {
+          id: 'passengers',
+          label: 'Пассажиры',
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+        },
+        {
+          id: 'wagon',
+          label: 'Вагон',
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`
+        },
+        {
+          id: 'services',
+          label: 'Сервисы',
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`
+        }
+      ];
+
+      return `
+        <nav class="h-[68px] px-2 flex items-center justify-around shrink-0 border-t" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);" aria-label="Навигация МТСД">
+          ${items.map(item => {
+            const active = state.screen === item.id;
+            return `
+              <button onclick="goToScreen('${item.id}')" class="m3-tap flex-1 flex flex-col items-center justify-center gap-1 py-1 cursor-pointer">
+                <div class="w-14 h-8 rounded-full flex items-center justify-center transition-colors" style="${active ? 'background-color: var(--md-primary-container); color: var(--md-on-primary-container);' : 'color: var(--md-on-surface-variant);'}">
+                  ${item.icon}
+                </div>
+                <span class="text-[11px] leading-none ${active ? 'font-semibold' : 'font-medium'}" style="color: ${active ? 'var(--md-on-surface)' : 'var(--md-on-surface-variant)'};">${item.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    function renderExtendedFab() {
+      return `
+        <button
+          onclick="openScanner()"
+          class="m3-tap absolute right-4 bottom-[82px] z-20 h-14 px-5 rounded-[18px] shadow-lg flex items-center gap-2.5 font-semibold text-[14px] cursor-pointer"
+          style="background-color: var(--md-primary); color: var(--md-on-primary); box-shadow: 0 8px 24px rgba(27, 94, 191, 0.38);"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+          </svg>
+          <span>Сканировать</span>
+        </button>
+      `;
+    }
+
+    /* =========================================================================
+       5. ЭКРАН 01 · АВТОРИЗАЦИЯ (NFC / PIN-ПАД + ПОДТВЕРЖДЕНИЕ СМЕНЫ)
+       ========================================================================= */
+    function renderAuthScreen() {
+      if (state.authStep === 'confirm') {
+        return `
+          <div class="flex-1 flex flex-col justify-between p-5 app-scroll" style="background-color: var(--md-surface);">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">NFC подтверждён ✓</span>
+                <button onclick="state.authStep='pin'; state.pinInput=''; renderApp();" class="text-xs font-medium cursor-pointer" style="color: var(--md-primary);">Сменить</button>
+              </div>
+
+              <h2 class="text-[22px] font-bold mt-4 leading-tight">Подтвердите смену</h2>
+              <p class="text-xs mt-1" style="color: var(--md-on-surface-variant);">Проверьте рейс и готовность локальной базы билетов.</p>
+
+              <!-- Карточка сотрудника -->
+              <div class="mt-5 rounded-[22px] p-4 flex items-center gap-3.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-base shrink-0" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">СА</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">Соколов Алексей Викторович</div>
+                  <div class="text-xs mt-0.5" style="color: var(--md-on-surface-variant);">Проводник · Таб. №4082</div>
+                </div>
+              </div>
+
+              <!-- Карточка рейса -->
+              <div class="mt-3 rounded-[24px] p-4" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                <div class="text-[11px] font-mono uppercase opacity-80">Назначенный рейс</div>
+                <div class="text-lg font-bold mt-1">Поезд №042А · Москва — Казань</div>
+                <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl p-2.5" style="background-color: rgba(255,255,255,0.22);">
+                    <div class="opacity-75 text-[10px]">Вагон</div>
+                    <div class="font-bold text-sm mt-0.5">№06 · Купе (36)</div>
+                  </div>
+                  <div class="rounded-xl p-2.5" style="background-color: rgba(255,255,255,0.22);">
+                    <div class="opacity-75 text-[10px]">Отправление</div>
+                    <div class="font-bold text-sm mt-0.5">11:10 · В пути</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Статус оффлайн-кэша -->
+              <div class="mt-3 rounded-[20px] p-3.5 flex items-center gap-3" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div class="text-xs">
+                  <div class="font-bold">Оффлайн-кэш загружен (22 билета)</div>
+                  <div class="opacity-85 mt-0.5">Готов к посадке на перегонах без связи</div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onclick="goToScreen('dashboard'); showSnackbar('Смена открыта · Вагон №06 готов к работе');"
+              class="m3-tap w-full h-14 rounded-full font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer mt-6"
+              style="background-color: var(--md-primary); color: var(--md-on-primary);"
+            >
+              <span>Начать смену</span>
+              <span>→</span>
+            </button>
+          </div>
+        `;
+      }
+
+      // Шаг ввода PIN или прикладывания NFC
+      const dots = [0, 1, 2, 3].map(i => `
+        <div class="w-3.5 h-3.5 rounded-full transition-all" style="${i < state.pinInput.length ? 'background-color: var(--md-primary); transform: scale(1.1);' : 'border: 2px solid var(--md-outline);'}"></div>
+      `).join('');
+
+      const keys = ['1','2','3','4','5','6','7','8','9'];
+
+      return `
+        <div class="flex-1 flex flex-col justify-between p-5 app-scroll" style="background-color: var(--md-surface);">
+          <div class="text-center pt-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-semibold" style="background-color: var(--md-surface-container-high); color: var(--md-on-surface-variant);">
+              МТСД · Терминал №14
+            </div>
+            <h2 class="text-[22px] font-bold mt-3">Вход в смену</h2>
+            <p class="text-xs mt-1" style="color: var(--md-on-surface-variant);">Приложите служебную NFC-карту или введите PIN</p>
+
+            <!-- Кнопка симуляции NFC -->
+            <button
+              onclick="simulateNfcLogin()"
+              class="m3-tap mt-4 w-full rounded-[24px] p-4 flex items-center gap-3.5 text-left cursor-pointer relative overflow-hidden"
+              style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);"
+            >
+              <div class="relative w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                <span class="nfc-ring absolute inset-0 rounded-2xl border-2" style="border-color: var(--md-primary);"></span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold">Приложить NFC-пропуск</div>
+                <div class="text-[11px] opacity-80 mt-0.5">Нажмите для симуляции входа за 1 касание</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Индикатор PIN + крупная клавиатура M3 -->
+          <div class="mt-4">
+            <div class="flex items-center justify-center gap-4 mb-4">${dots}</div>
+            <div class="grid grid-cols-3 gap-2.5 max-w-[276px] mx-auto">
+              ${keys.map(k => `
+                <button onclick="enterPinDigit('${k}')" class="m3-tap h-14 rounded-2xl text-xl font-semibold flex items-center justify-center cursor-pointer" style="background-color: var(--md-surface-container); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant);">
+                  ${k}
+                </button>
+              `).join('')}
+              <button onclick="state.pinInput='2406'; state.authStep='confirm'; renderApp();" class="m3-tap h-14 rounded-2xl text-[11px] font-semibold flex items-center justify-center cursor-pointer" style="color: var(--md-primary);">
+                Авто
+              </button>
+              <button onclick="enterPinDigit('0')" class="m3-tap h-14 rounded-2xl text-xl font-semibold flex items-center justify-center cursor-pointer" style="background-color: var(--md-surface-container); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant);">
+                0
+              </button>
+              <button onclick="backspacePin()" class="m3-tap h-14 rounded-2xl flex items-center justify-center cursor-pointer" style="color: var(--md-on-surface-variant);" aria-label="Удалить цифру">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function simulateNfcLogin() {
+      state.authStep = 'confirm';
+      renderApp();
+    }
+
+    function enterPinDigit(d) {
+      if (state.pinInput.length >= 4) return;
+      state.pinInput += d;
+      if (state.pinInput.length === 4) {
+        renderApp();
+        setTimeout(() => {
+          state.authStep = 'confirm';
+          renderApp();
+        }, 180);
+      } else {
+        renderApp();
+      }
+    }
+
+    function backspacePin() {
+      state.pinInput = state.pinInput.slice(0, -1);
+      renderApp();
+    }
+
+    /* =========================================================================
+       6. ЭКРАН 02 · ДАШБОРД РЕЙСА
+       ========================================================================= */
+    function renderDashboardScreen() {
+      const c = getCounts();
+      const progressPct = Math.round((c.boarded / c.total) * 100);
+      const exitList = state.passengers.filter(p => p.exitNext && p.status === 'boarded');
+
+      return `
+        ${renderTopBar('Поезд №042А · Ваг. 06', 'Москва — Казань · Купе')}
+        <div class="flex-1 app-scroll px-4 pb-24 space-y-3.5">
+
+          <!-- Главная карточка ближайшей станции -->
+          <div class="rounded-[24px] p-4 relative overflow-hidden" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-wide opacity-80">Ближайшая станция</div>
+                <div class="text-[22px] font-bold leading-tight mt-0.5">Муром-1</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[15px] font-bold font-mono">14:36</div>
+                <div class="text-[11px] opacity-80">через 14 мин</div>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between text-xs opacity-90">
+              <span>Стоянка: <strong>4 мин</strong> · Платформа 2</span>
+              <span class="font-mono font-semibold">${c.boarded}/${c.total} в вагоне</span>
+            </div>
+
+            <!-- M3 Linear Progress -->
+            <div class="mt-2 h-2 rounded-full overflow-hidden" style="background-color: rgba(0, 0, 0, 0.14);">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${progressPct}%; background-color: var(--md-primary);"></div>
+            </div>
+          </div>
+
+          <!-- 3 интерактивные плитки станции -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="goToScreen('passengers', { passengerFilter: 'awaiting' })" class="m3-tap rounded-[20px] p-3 text-left cursor-pointer" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="text-[10px] font-medium" style="color: var(--md-on-surface-variant);">Посадка</div>
+              <div class="text-[22px] font-bold font-mono mt-1" style="color: var(--md-primary);">+${c.awaiting}</div>
+              <div class="text-[10px] mt-0.5" style="color: var(--md-on-surface-variant);">ожидают</div>
+            </button>
+
+            <button onclick="goToScreen('wagon', { wagonFilter: 'exitNext' })" class="m3-tap rounded-[20px] p-3 text-left cursor-pointer" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+              <div class="text-[10px] font-medium opacity-85">Выход</div>
+              <div class="text-[22px] font-bold font-mono mt-1">−${c.exitNext}</div>
+              <div class="text-[10px] mt-0.5 opacity-85">в Муроме</div>
+            </button>
+
+            <button onclick="goToScreen('passengers', { passengerFilter: 'benefit' })" class="m3-tap rounded-[20px] p-3 text-left cursor-pointer" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="text-[10px] font-medium" style="color: var(--md-on-surface-variant);">Льготы</div>
+              <div class="text-[22px] font-bold font-mono mt-1">${c.benefits}</div>
+              <div class="text-[10px] mt-0.5" style="color: var(--md-on-surface-variant);">контроль</div>
+            </button>
+          </div>
+
+          <!-- Выходят на ближайшей станции (подготовка к высадке без бумажного листка) -->
+          <div class="rounded-[22px] p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <div class="text-[13px] font-bold">Подготовка к высадке · Муром-1</div>
+                <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Предупреждено: ${c.exitWarned} из ${c.exitNext}</div>
+              </div>
+              <button onclick="goToScreen('wagon', { wagonFilter: 'exitNext' })" class="text-[11px] font-semibold cursor-pointer" style="color: var(--md-primary);">На схеме →</button>
+            </div>
+
+            <div class="space-y-2">
+              ${exitList.map(p => `
+                <div onclick="openPassengerSheet('${p.id}')" class="m3-tap rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer" style="background-color: var(--md-surface-container-low);">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">${String(p.seat).padStart(2,'0')}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold truncate">${p.name}</div>
+                      <div class="text-[10px]" style="color: var(--md-on-surface-variant);">${p.seat % 2 === 1 ? 'Нижнее' : 'Верхнее'} · до ст. ${p.to}</div>
+                    </div>
+                  </div>
+                  <button onclick="event.stopPropagation(); toggleWarned('${p.id}');" class="m3-tap h-7 px-2.5 rounded-full text-[10px] font-semibold shrink-0 cursor-pointer" style="${p.warned ? 'background-color: var(--md-valid-bg); color: var(--md-valid-text);' : 'background-color: var(--md-surface-container-high); color: var(--md-on-surface);'}">
+                    ${p.warned ? 'Предупреждён ✓' : 'Отметить'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Быстрые действия смены -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openManualSearchSheet()" class="m3-tap rounded-[20px] p-3.5 flex items-center gap-2.5 text-left cursor-pointer" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Ручной поиск</div>
+                <div class="text-[10px]" style="color: var(--md-on-surface-variant);">Если нет QR</div>
+              </div>
+            </button>
+
+            <button onclick="goToScreen('services')" class="m3-tap rounded-[20px] p-3.5 flex items-center gap-2.5 text-left cursor-pointer" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Выручка ${c.revenue} ₽</div>
+                <div class="text-[10px]" style="color: var(--md-on-surface-variant);">Чай, бельё, багаж</div>
+              </div>
+            </button>
+          </div>
+        </div>
+        ${renderExtendedFab()}
+        ${renderBottomNav()}
+      `;
+    }
+
+    /* =========================================================================
+       7. ЭКРАН 03 · 2D-СКАНЕР СО «СВЕТОФОРОМ»
+       ========================================================================= */
+    function renderScannerScreen() {
+      let verdictHtml = '';
+
+      if (state.scannerVerdict === 'valid') {
+        const p = state.passengers.find(x => x.id === 'P13') || state.passengers[0];
+        const alreadyBoarded = p.status === 'boarded';
+        verdictHtml = `
+          <div class="rounded-t-[28px] p-4 space-y-3 sheet-animate shadow-2xl" style="background-color: var(--md-surface-container); color: var(--md-on-surface);">
+            <div class="rounded-[20px] p-3.5 flex items-center justify-between gap-3" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">
+              <div class="min-w-0">
+                <div class="text-[11px] font-mono font-bold uppercase tracking-wider">Билет действителен · Вагон №06</div>
+                <div class="text-lg font-bold mt-0.5 truncate">Место ${String(p.seat).padStart(2,'0')} · ${p.seat % 2 === 1 ? 'Нижнее' : 'Верхнее'}</div>
+              </div>
+              <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--md-valid-accent); color: #fff;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+
+            <div class="px-1 space-y-1">
+              <div class="text-sm font-bold">${p.name}</div>
+              <div class="text-xs flex items-center justify-between" style="color: var(--md-on-surface-variant);">
+                <span>Паспорт: <strong class="font-mono">${p.passport}</strong></span>
+                <span>${p.from} → ${p.to}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="state.scannerVerdict=null; renderApp();" class="m3-tap h-13 px-4 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--md-surface-container-high); color: var(--md-on-surface);">
+                Сброс
+              </button>
+              <button
+                onclick="boardFromScanner('${p.id}')"
+                class="m3-tap flex-1 h-[52px] rounded-full text-sm font-semibold cursor-pointer"
+                style="background-color: var(--md-valid-accent); color: #fff;"
+              >
+                ${alreadyBoarded ? 'Уже в вагоне · След. скан' : `Посадить на место ${String(p.seat).padStart(2,'0')}`}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.scannerVerdict === 'benefit') {
+        const p = state.passengers.find(x => x.id === 'P07');
+        const alreadyBoarded = p && p.status === 'boarded';
+        verdictHtml = `
+          <div class="rounded-t-[28px] p-4 space-y-3 sheet-animate shadow-2xl" style="background-color: var(--md-surface-container); color: var(--md-on-surface);">
+            <div class="rounded-[20px] p-3.5 flex items-center justify-between gap-3" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+              <div class="min-w-0">
+                <div class="text-[11px] font-mono font-bold uppercase tracking-wider">Проверьте документ на льготу</div>
+                <div class="text-lg font-bold mt-0.5 truncate">Место 07 · Школьный (−50%)</div>
+              </div>
+              <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-bold text-lg" style="background-color: var(--md-warn-accent); color: #fff;">!</div>
+            </div>
+
+            <div class="px-1">
+              <div class="text-sm font-bold">${p.name}</div>
+              <div class="text-xs mt-0.5" style="color: var(--md-on-surface-variant);">${p.passport} · ${p.from} → ${p.to}</div>
+            </div>
+
+            <!-- Обязательный чек-лист проверки оригинала справки -->
+            <button
+              onclick="state.benefitChecked = !state.benefitChecked; renderApp();"
+              class="m3-tap w-full rounded-2xl p-3 flex items-center gap-3 text-left cursor-pointer"
+              style="background-color: var(--md-surface-container-low); border: 1.5px solid ${state.benefitChecked ? 'var(--md-valid-accent)' : 'var(--md-warn-accent)'};"
+            >
+              <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="${state.benefitChecked ? 'background-color: var(--md-valid-accent); color: #fff;' : 'border: 2px solid var(--md-warn-accent);'}">
+                ${state.benefitChecked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+              <div class="text-xs leading-snug">
+                <div class="font-semibold">Оригинал справки учащегося №8841 проверен</div>
+                <div class="text-[10px]" style="color: var(--md-on-surface-variant);">Отметьте перед посадкой по льготному тарифу</div>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="state.scannerVerdict=null; renderApp();" class="m3-tap h-[52px] px-4 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--md-surface-container-high); color: var(--md-on-surface);">
+                Отмена
+              </button>
+              <button
+                onclick="${state.benefitChecked || alreadyBoarded ? `boardFromScanner('P07', true)` : `showSnackbar('Сначала отметьте проверку справки на льготу')`}"
+                class="m3-tap flex-1 h-[52px] rounded-full text-sm font-semibold cursor-pointer transition-opacity"
+                style="background-color: var(--md-primary); color: var(--md-on-primary); opacity: ${state.benefitChecked || alreadyBoarded ? '1' : '0.45'};"
+              >
+                ${alreadyBoarded ? 'Льгота проверена · След. скан' : 'Подтвердить и посадить'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.scannerVerdict === 'wrong') {
+        verdictHtml = `
+          <div class="rounded-t-[28px] p-4 space-y-3 sheet-animate shadow-2xl" style="background-color: var(--md-surface-container); color: var(--md-on-surface);">
+            <div class="rounded-[20px] p-3.5 flex items-center justify-between gap-3" style="background-color: var(--md-err-bg); color: var(--md-err-text);">
+              <div class="min-w-0">
+                <div class="text-[11px] font-mono font-bold uppercase tracking-wider">Чужой вагон · Посадка запрещена</div>
+                <div class="text-lg font-bold mt-0.5">Билет в Вагон №08 · Место 22</div>
+              </div>
+              <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--md-err-accent); color: #fff;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3 text-xs leading-relaxed" style="background-color: var(--md-surface-container-low);">
+              <div class="font-bold">Подсказка для пассажира:</div>
+              <div class="mt-0.5" style="color: var(--md-on-surface-variant);">Ваш вагон <strong>№08</strong> находится на <strong>2 вагона вперёд</strong> по ходу поезда (к голове состава).</div>
+            </div>
+
+            <button onclick="state.scannerVerdict=null; renderApp();" class="m3-tap w-full h-[52px] rounded-full text-sm font-semibold cursor-pointer" style="background-color: var(--md-err-accent); color: #fff;">
+              Понятно · Сканировать следующий
+            </button>
+          </div>
+        `;
+      } else {
+        // Нижняя панель симуляции и ручного поиска (в Thumb Zone)
+        verdictHtml = `
+          <div class="rounded-t-[28px] p-4 space-y-3" style="background-color: var(--md-surface-container); color: var(--md-on-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--md-on-surface-variant);">Симуляция 2D-сканера (тест светофора)</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="triggerScan('valid')" class="m3-tap rounded-2xl p-2.5 text-center cursor-pointer" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">
+                <div class="text-xs font-bold">Валидный</div>
+                <div class="text-[10px] opacity-80 mt-0.5">Место 14</div>
+              </button>
+              <button onclick="triggerScan('benefit')" class="m3-tap rounded-2xl p-2.5 text-center cursor-pointer" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+                <div class="text-xs font-bold">Льгота</div>
+                <div class="text-[10px] opacity-80 mt-0.5">Место 07</div>
+              </button>
+              <button onclick="triggerScan('wrong')" class="m3-tap rounded-2xl p-2.5 text-center cursor-pointer" style="background-color: var(--md-err-bg); color: var(--md-err-text);">
+                <div class="text-xs font-bold">Ошибка</div>
+                <div class="text-[10px] opacity-80 mt-0.5">Вагон №08</div>
+              </button>
+            </div>
+
+            <button
+              onclick="openManualSearchSheet()"
+              class="m3-tap w-full h-12 rounded-full text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>QR не читается · Ручной поиск по фамилии / паспорту</span>
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col justify-between relative overflow-hidden" style="background: radial-gradient(circle at 50% 34%, #1A2334 0%, #090C12 100%); color: #F4F6FA;">
+          <!-- Верхняя панель сканера -->
+          <div class="px-4 py-3 flex items-center justify-between z-10">
+            <button onclick="goToScreen('dashboard')" class="m3-tap h-10 px-3.5 rounded-full bg-white/10 text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+              <span>←</span>
+              <span>К рейсу</span>
+            </button>
+            <span class="font-mono text-xs text-slate-300">Вагон №06 · Муром-1</span>
+            <button
+              onclick="state.flashlight=!state.flashlight; renderApp(); showSnackbar(state.flashlight ? 'Подсветка сканера включена' : 'Подсветка выключена');"
+              class="m3-tap w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
+              style="background-color: ${state.flashlight ? '#FBBF24' : 'rgba(255,255,255,0.12)'}; color: ${state.flashlight ? '#0B0F17' : '#F4F6FA'};"
+              aria-label="Фонарик"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </button>
+          </div>
+
+          <!-- Область видоискателя 2D-сканера -->
+          <div class="flex-1 flex flex-col items-center justify-center px-6">
+            <div class="relative w-[220px] h-[176px] flex items-center justify-center">
+              <!-- Уголки видоискателя -->
+              <div class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-blue-400 rounded-tl-xl"></div>
+              <div class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-blue-400 rounded-tr-xl"></div>
+              <div class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-blue-400 rounded-bl-xl"></div>
+              <div class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-blue-400 rounded-br-xl"></div>
+
+              <!-- Лазерная полоса -->
+              ${!state.scannerVerdict ? `<div class="scan-laser-line absolute top-2 left-2 right-2 h-[2.5px] rounded-full bg-blue-400 shadow-[0_0_12px_#60A5FA]"></div>` : ''}
+
+              <!-- Стилизованный QR-ориентир -->
+              <div class="opacity-30 text-center">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" class="mx-auto">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 20h3"/>
+                </svg>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300/80 mt-4 text-center">
+              ${state.scannerVerdict ? 'Результат проверки билета' : 'Наведите 2D-сканер на штрихкод билета или нажмите кнопку ниже'}
+            </p>
+          </div>
+
+          <!-- Нижний контейнер вердикта / симуляции -->
+          <div class="z-10">
+            ${verdictHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerScan(type) {
+      state.scannerVerdict = type;
+      state.benefitChecked = false;
+      renderApp();
+    }
+
+    function boardFromScanner(id, verifiedBenefit = false) {
+      const p = state.passengers.find(x => x.id === id);
+      if (p && p.status !== 'boarded') {
+        p.status = 'boarded';
+        if (verifiedBenefit) p.docVerified = true;
+        enqueueSync(`Посадка · Место ${String(p.seat).padStart(2,'0')} (${p.name.split(' ')[0]})`);
+        showSnackbar(state.offlineMode
+          ? `Место ${String(p.seat).padStart(2,'0')} посажен · сохранено в очередь АСУ`
+          : `Место ${String(p.seat).padStart(2,'0')} · посадка подтверждена ✓`
+        );
+      } else {
+        showSnackbar('Готов к следующему сканированию');
+      }
+      state.scannerVerdict = null;
+      state.benefitChecked = false;
+      renderApp();
+    }
+
+    /* =========================================================================
+       8. ЭКРАН 04 · СПИСОК ПАССАЖИРОВ С M3 FILTER CHIPS
+       ========================================================================= */
+    function renderPassengersScreen() {
+      const c = getCounts();
+      const q = state.passengerSearch.trim().toLowerCase();
+
+      const filtered = state.passengers.filter(p => {
+        if (state.passengerFilter === 'awaiting' && p.status !== 'awaiting') return false;
+        if (state.passengerFilter === 'boarded' && p.status !== 'boarded') return false;
+        if (state.passengerFilter === 'exitNext' && !(p.exitNext && p.status === 'boarded')) return false;
+        if (state.passengerFilter === 'benefit' && !p.benefit) return false;
+
+        if (q) {
+          const hay = `${p.name} ${p.passport} ${p.seat} ${p.to} ${p.from}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      const chips = [
+        { id: 'all',      label: `Все (${c.total})` },
+        { id: 'awaiting', label: `Ожидают (${c.awaiting})` },
+        { id: 'exitNext', label: `Выход Муром (${c.exitNext})` },
+        { id: 'boarded',  label: `В вагоне (${c.boarded})` },
+        { id: 'benefit',  label: `Льготы (${c.benefits})` }
+      ];
+
+      return `
+        ${renderTopBar('Пассажиры', `Вагон №06 · ${c.boarded} в пути, ${c.awaiting} ждут`)}
+
+        <!-- Поиск M3 Search Bar -->
+        <div class="px-4 pb-2 shrink-0">
+          <div class="h-11 rounded-full px-3.5 flex items-center gap-2.5" style="background-color: var(--md-surface-container-high);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--md-on-surface-variant);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              value="${state.passengerSearch}"
+              oninput="state.passengerSearch=this.value; renderPassengerListOnly();"
+              placeholder="Фамилия, место или 4 цифры паспорта..."
+              class="flex-1 bg-transparent text-xs outline-none"
+              style="color: var(--md-on-surface);"
+            />
+            ${state.passengerSearch ? `<button onclick="state.passengerSearch=''; renderApp();" class="text-xs px-1 cursor-pointer" style="color: var(--md-on-surface-variant);">✕</button>` : ''}
+          </div>
+        </div>
+
+        <!-- M3 Filter Chips -->
+        <div class="px-4 pb-2.5 flex items-center gap-1.5 chip-scroll shrink-0">
+          ${chips.map(ch => {
+            const active = state.passengerFilter === ch.id;
+            return `
+              <button
+                onclick="state.passengerFilter='${ch.id}'; renderApp();"
+                class="m3-tap h-8 px-3 rounded-xl text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer"
+                style="${active ? 'background-color: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 600;' : 'background-color: var(--md-surface-container); color: var(--md-on-surface-variant); border: 1px solid var(--md-outline-variant);'}"
+              >
+                ${active ? '✓ ' : ''}${ch.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Список пассажиров -->
+        <div id="passengersListBody" class="flex-1 app-scroll px-4 pb-24 space-y-2">
+          ${renderPassengerRowsHtml(filtered)}
+        </div>
+
+        ${renderExtendedFab()}
+        ${renderBottomNav()}
+      `;
+    }
+
+    function renderPassengerRowsHtml(list) {
+      if (list.length === 0) {
+        return `
+          <div class="rounded-[22px] p-6 text-center mt-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="text-sm font-bold">Никого не найдено</div>
+            <div class="text-xs mt-1" style="color: var(--md-on-surface-variant);">Попробуйте изменить фильтр или запрос поиска</div>
+          </div>
+        `;
+      }
+
+      return list.map(p => {
+        let badgeStyle = 'background-color: var(--md-valid-bg); color: var(--md-valid-text);';
+        let statusTag = 'В вагоне';
+        if (p.status === 'awaiting') {
+          badgeStyle = 'background-color: var(--md-primary-container); color: var(--md-on-primary-container);';
+          statusTag = 'Ожидает';
+        } else if (p.exitNext) {
+          badgeStyle = 'background-color: var(--md-warn-bg); color: var(--md-warn-text);';
+          statusTag = p.warned ? 'Выход ✓' : 'Выход след.';
+        }
+
+        return `
+          <div onclick="openPassengerSheet('${p.id}')" class="m3-tap rounded-[20px] p-3 flex items-center justify-between gap-2.5 cursor-pointer" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl font-mono text-sm font-bold flex items-center justify-center shrink-0" style="${badgeStyle}">
+                ${String(p.seat).padStart(2,'0')}
+              </div>
+              <div class="min-w-0">
+                <div class="text-[13px] font-semibold truncate">${p.name}</div>
+                <div class="text-[11px] flex flex-wrap items-center gap-x-2 mt-0.5" style="color: var(--md-on-surface-variant);">
+                  <span>${p.from} → ${p.to}</span>
+                  ${p.benefit ? `<span class="font-semibold" style="color: var(--md-warn-accent);">· Льгота</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            ${p.status === 'awaiting'
+              ? `<button onclick="event.stopPropagation(); quickBoard('${p.id}');" class="m3-tap h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">Посадить</button>`
+              : `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0" style="${badgeStyle}">${statusTag}</span>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPassengerListOnly() {
+      const el = document.getElementById('passengersListBody');
+      if (!el) return;
+      const q = state.passengerSearch.trim().toLowerCase();
+      const filtered = state.passengers.filter(p => {
+        if (state.passengerFilter === 'awaiting' && p.status !== 'awaiting') return false;
+        if (state.passengerFilter === 'boarded' && p.status !== 'boarded') return false;
+        if (state.passengerFilter === 'exitNext' && !(p.exitNext && p.status === 'boarded')) return false;
+        if (state.passengerFilter === 'benefit' && !p.benefit) return false;
+        if (q) {
+          const hay = `${p.name} ${p.passport} ${p.seat} ${p.to} ${p.from}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+      el.innerHTML = renderPassengerRowsHtml(filtered);
+    }
+
+    /* =========================================================================
+       9. ЭКРАН 05 · ИНТЕРАКТИВНАЯ СХЕМА ВАГОНА (36 МЕСТ · 9 КУПЕ)
+       ========================================================================= */
+    function renderWagonScreen() {
+      const c = getCounts();
+      const freeCount = 36 - c.total;
+      const bySeat = {};
+      state.passengers.forEach(p => { bySeat[p.seat] = p; });
+
+      const chips = [
+        { id: 'all',      label: 'Все (36)' },
+        { id: 'exitNext', label: `Выход Муром (${c.exitNext})` },
+        { id: 'awaiting', label: `Ожидают (${c.awaiting})` },
+        { id: 'free',     label: `Свободные (${freeCount})` },
+        { id: 'benefit',  label: `Льготы (${c.benefits})` }
+      ];
+
+      const coupesHtml = Array.from({ length: 9 }, (_, idx) => {
+        const start = idx * 4 + 1;
+        const seats = [start, start + 1, start + 2, start + 3];
+
+        const seatCells = seats.map(num => {
+          const p = bySeat[num];
+          let matches = true;
+          if (state.wagonFilter === 'exitNext') matches = Boolean(p && p.exitNext && p.status === 'boarded');
+          if (state.wagonFilter === 'awaiting') matches = Boolean(p && p.status === 'awaiting');
+          if (state.wagonFilter === 'free')     matches = !p;
+          if (state.wagonFilter === 'benefit')  matches = Boolean(p && p.benefit);
+
+          let cellStyle = 'background-color: var(--md-surface-container-low); color: var(--md-on-surface-variant); border: 1px dashed var(--md-outline);';
+          let subLbl = 'Своб.';
+
+          if (p) {
+            if (p.status === 'awaiting') {
+              cellStyle = 'background-color: var(--md-primary-container); color: var(--md-on-primary-container); border: 1px solid transparent;';
+              subLbl = 'Ждёт';
+            } else if (p.exitNext) {
+              cellStyle = 'background-color: var(--md-warn-bg); color: var(--md-warn-text); border: 1.5px solid var(--md-warn-accent);';
+              subLbl = p.warned ? 'Выход ✓' : 'Выход!';
+            } else {
+              cellStyle = 'background-color: var(--md-valid-bg); color: var(--md-valid-text); border: 1px solid transparent;';
+              subLbl = p.benefit ? 'Льгота' : 'В пути';
+            }
+          }
+
+          const dimCls = matches ? 'opacity-100' : 'opacity-25';
+          const isLower = num % 2 === 1;
+
+          return `
+            <button
+              onclick="${p ? `openPassengerSheet('${p.id}')` : `openFreeSeatSheet(${num})`}"
+              class="m3-tap ${dimCls} rounded-2xl p-2 text-left transition-opacity cursor-pointer"
+              style="${cellStyle}"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold">${String(num).padStart(2,'0')}</span>
+                <span class="text-[9px] opacity-75">${isLower ? 'Н' : 'В'}</span>
+              </div>
+              <div class="text-[10px] font-medium truncate mt-1">${subLbl}</div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-[22px] p-3" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="flex items-center justify-between mb-2 px-0.5">
+              <span class="text-[11px] font-bold">Купе ${idx + 1}</span>
+              <span class="font-mono text-[10px]" style="color: var(--md-on-surface-variant);">Места ${String(start).padStart(2,'0')}–${String(start + 3).padStart(2,'0')}</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${seatCells}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${renderTopBar('Схема вагона №06', '36 мест · Купе · Н — нижнее, В — верхнее')}
+
+        <!-- Фильтры подсветки схемы -->
+        <div class="px-4 pb-2.5 flex items-center gap-1.5 chip-scroll shrink-0">
+          ${chips.map(ch => {
+            const active = state.wagonFilter === ch.id;
+            return `
+              <button
+                onclick="state.wagonFilter='${ch.id}'; renderApp();"
+                class="m3-tap h-8 px-3 rounded-xl text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer"
+                style="${active ? 'background-color: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 600;' : 'background-color: var(--md-surface-container); color: var(--md-on-surface-variant); border: 1px solid var(--md-outline-variant);'}"
+              >
+                ${active ? '✓ ' : ''}${ch.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Легенда -->
+        <div class="px-4 pb-2 flex items-center gap-3 text-[10px] shrink-0" style="color: var(--md-on-surface-variant);">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--md-valid-accent);"></span>В пути</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--md-warn-accent);"></span>Выход след.</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--md-primary);"></span>Ожидает</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-dashed" style="border-color: var(--md-outline);"></span>Свободно</span>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-24 space-y-2.5">
+          ${coupesHtml}
+        </div>
+
+        ${renderExtendedFab()}
+        ${renderBottomNav()}
+      `;
+    }
+
+    /* =========================================================================
+       10. ЭКРАН 06 · СЕРВИСЫ В ПУТИ, ОЧЕРЕДЬ АСУ И ЗАКРЫТИЕ СМЕНЫ
+       ========================================================================= */
+    function renderServicesScreen() {
+      const c = getCounts();
+      const boardedSeats = state.passengers.filter(p => p.status === 'boarded').map(p => p.seat).sort((a, b) => a - b);
+
+      return `
+        ${renderTopBar('Сервисы и смена', `Выручка за рейс: ${c.revenue} ₽`)}
+        <div class="flex-1 app-scroll px-4 pb-24 space-y-3.5">
+
+          <!-- Блок привязки к месту -->
+          <div class="rounded-[22px] p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="text-xs font-bold">Быстрое оформление услуги</div>
+                <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Выберите место и нажмите на позицию</div>
+              </div>
+              <select
+                onchange="state.selectedServiceSeat = Number(this.value);"
+                class="h-9 px-2.5 rounded-xl font-mono text-xs font-bold outline-none cursor-pointer"
+                style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);"
+              >
+                ${boardedSeats.map(s => `<option value="${s}" ${s === state.selectedServiceSeat ? 'selected' : ''}>Место ${String(s).padStart(2,'0')}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${SERVICES_CATALOG.map(srv => `
+                <button
+                  onclick="sellService('${srv.id}')"
+                  class="m3-tap rounded-2xl p-3 text-left cursor-pointer flex flex-col justify-between"
+                  style="background-color: var(--md-surface-container-low);"
+                >
+                  <div>
+                    <div class="text-xs font-bold leading-snug">${srv.title}</div>
+                    <div class="text-[10px] mt-0.5 leading-tight" style="color: var(--md-on-surface-variant);">${srv.desc}</div>
+                  </div>
+                  <div class="mt-2.5 flex items-center justify-between">
+                    <span class="font-mono text-xs font-bold" style="color: var(--md-primary);">${srv.price} ₽</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">+</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Очередь синхронизации с АСУ -->
+          <div class="rounded-[22px] p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold">Очередь синхронизации АСУ</div>
+                <div class="text-[11px]" style="color: var(--md-on-surface-variant);">
+                  ${state.syncQueue.length > 0 ? `Ожидает отправки: ${state.syncQueue.length} событий` : 'Все данные переданы в АСУ рейса'}
+                </div>
+              </div>
+              <button
+                onclick="syncQueueNow()"
+                class="m3-tap h-8 px-3 rounded-full text-[11px] font-semibold cursor-pointer"
+                style="${state.syncQueue.length > 0 ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'background-color: var(--md-valid-bg); color: var(--md-valid-text);'}"
+              >
+                ${state.syncQueue.length > 0 ? 'Отправить' : 'Синхр. ✓'}
+              </button>
+            </div>
+
+            ${state.syncQueue.length > 0 ? `
+              <div class="mt-3 space-y-1.5">
+                ${state.syncQueue.slice(0, 4).map(q => `
+                  <div class="rounded-xl px-3 py-2 flex items-center justify-between text-[11px]" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+                    <span class="truncate pr-2">${q.label}</span>
+                    <span class="font-mono shrink-0">${q.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Последние чеки -->
+          <div class="rounded-[22px] p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+            <div class="text-xs font-bold mb-2">Чеки за смену (${state.shiftSales.length})</div>
+            <div class="space-y-1.5">
+              ${state.shiftSales.slice(0, 4).map(s => `
+                <div class="rounded-xl px-3 py-2 flex items-center justify-between text-xs" style="background-color: var(--md-surface-container-low);">
+                  <div class="min-w-0">
+                    <div class="font-medium truncate">${s.title} · Место ${String(s.seat).padStart(2,'0')}</div>
+                    <div class="text-[10px]" style="color: var(--md-on-surface-variant);">${s.time} · ${s.synced ? 'Отправлено ✓' : 'Локально (оффлайн)'}</div>
+                  </div>
+                  <span class="font-mono font-bold shrink-0">${s.price} ₽</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Закрытие смены -->
+          <button
+            onclick="openShiftCloseSheet()"
+            class="m3-tap w-full h-12 rounded-full text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            style="background-color: var(--md-surface-container-high); color: var(--md-on-surface);"
+          >
+            <span>Сформировать отчёт и закрыть смену</span>
+          </button>
+        </div>
+
+        ${renderBottomNav()}
+      `;
+    }
+
+    function sellService(serviceId) {
+      const srv = SERVICES_CATALOG.find(s => s.id === serviceId);
+      if (!srv) return;
+      const seat = state.selectedServiceSeat;
+      state.shiftSales.unshift({
+        id: 'S' + Date.now(),
+        time: getCurrentTimeStr(),
+        seat,
+        title: srv.title,
+        price: srv.price,
+        synced: !state.offlineMode
+      });
+      enqueueSync(`Чек ${srv.price} ₽ · ${srv.title} (М.${String(seat).padStart(2,'0')})`);
+      showSnackbar(state.offlineMode
+        ? `${srv.title} (Место ${seat}) · сохранено в оффлайн-очередь`
+        : `Оформлено: ${srv.title} · ${srv.price} ₽ (Место ${seat})`
+      );
+      renderApp();
+    }
+
+    function syncQueueNow() {
+      if (state.syncQueue.length === 0) {
+        showSnackbar('Все данные уже синхронизированы с АСУ');
+        return;
+      }
+      if (state.offlineMode) {
+        state.offlineMode = false;
+      }
+      const cnt = state.syncQueue.length;
+      state.syncQueue = [];
+      state.shiftSales.forEach(s => { s.synced = true; });
+      updateExternalPanels();
+      renderApp();
+      showSnackbar(`Синхронизация завершена · передано событий: ${cnt}`);
+    }
+
+    /* =========================================================================
+       11. МОДАЛЬНЫЕ ШТОРКИ M3 (BOTTOM SHEETS): ПАССАЖИР, ПОИСК, ОЧЕРЕДЬ, СМЕНА
+       ========================================================================= */
+    function openSheet(innerHtml) {
+      const container = document.getElementById('sheetContainer');
+      const content = document.getElementById('sheetContent');
+      if (!container || !content) return;
+      content.innerHTML = `
+        <div class="pt-3 pb-1 flex justify-center shrink-0">
+          <div class="w-9 h-1 rounded-full opacity-25" style="background-color: var(--md-on-surface);"></div>
+        </div>
+        <div class="app-scroll px-5 pb-6 pt-2">
+          ${innerHtml}
+        </div>
+      `;
+      container.classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      const container = document.getElementById('sheetContainer');
+      if (container) container.classList.add('hidden');
+    }
+
+    function openPassengerSheet(id) {
+      const p = state.passengers.find(x => x.id === id);
+      if (!p) return;
+
+      const isBoarded = p.status === 'boarded';
+      const statusPill = isBoarded
+        ? (p.exitNext
+            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">Выход на ст. Муром-1</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">В вагоне</span>`)
+        : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">Ожидает посадку</span>`;
+
+      openSheet(`
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-base font-bold">Место ${String(p.seat).padStart(2,'0')}</span>
+              ${statusPill}
+            </div>
+            <h3 class="text-base font-bold mt-1.5 leading-snug">${p.name}</h3>
+          </div>
+          <button onclick="closeSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background-color: var(--md-surface-container-high);">✕</button>
+        </div>
+
+        <div class="mt-4 rounded-2xl p-3.5 space-y-2 text-xs" style="background-color: var(--md-surface-container-low);">
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Маршрут</span><span class="font-semibold">${p.from} → ${p.to}</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Документ</span><span class="font-mono font-semibold">${p.passport}</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Билет №</span><span class="font-mono">${p.ticketNo}</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Полка / Бельё</span><span>${p.seat % 2 === 1 ? 'Нижнее' : 'Верхнее'} · ${p.linen ? 'Оплачено ✓' : 'Без белья'}</span></div>
+        </div>
+
+        ${p.benefit ? `
+          <div class="mt-3 rounded-2xl p-3 text-xs" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">
+            <div class="font-bold">${p.benefit}</div>
+            <div class="mt-0.5 opacity-90">${p.docReq || 'Требуется документ'} · ${p.docVerified ? 'Проверено ✓' : 'Не проверено'}</div>
+          </div>
+        ` : ''}
+
+        <div class="mt-4 space-y-2">
+          ${!isBoarded ? `
+            <button onclick="quickBoard('${p.id}'); closeSheet();" class="m3-tap w-full h-12 rounded-full text-sm font-semibold cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+              Подтвердить посадку на место ${String(p.seat).padStart(2,'0')}
+            </button>
+          ` : `
+            ${p.exitNext ? `
+              <button onclick="toggleWarned('${p.id}'); openPassengerSheet('${p.id}');" class="m3-tap w-full h-12 rounded-full text-xs font-semibold cursor-pointer" style="${p.warned ? 'background-color: var(--md-valid-bg); color: var(--md-valid-text);' : 'background-color: var(--md-warn-accent); color: #fff;'}">
+                ${p.warned ? 'Пассажир предупреждён о высадке ✓' : 'Отметить: предупреждён о прибытии'}
+              </button>
+            ` : ''}
+            <button onclick="state.selectedServiceSeat=${p.seat}; goToScreen('services');" class="m3-tap w-full h-11 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+              Оформить услугу на место ${String(p.seat).padStart(2,'0')}
+            </button>
+          `}
+        </div>
+      `);
+    }
+
+    function openFreeSeatSheet(seatNum) {
+      openSheet(`
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono text-xs" style="color: var(--md-on-surface-variant);">Вагон №06 · Купе ${Math.ceil(seatNum / 4)}</div>
+            <h3 class="text-lg font-bold mt-0.5">Место ${String(seatNum).padStart(2,'0')} свободно</h3>
+          </div>
+          <button onclick="closeSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background-color: var(--md-surface-container-high);">✕</button>
+        </div>
+        <p class="text-xs mt-3 leading-relaxed" style="color: var(--md-on-surface-variant);">
+          По данным локального кэша на участке Москва — Казань билеты на это место (${seatNum % 2 === 1 ? 'нижняя полка' : 'верхняя полка'}) не оформлены.
+        </p>
+        <button onclick="closeSheet();" class="m3-tap mt-4 w-full h-11 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+          Закрыть
+        </button>
+      `);
+    }
+
+    function openManualSearchSheet() {
+      state.manualSearchQuery = '';
+      renderManualSearchSheetContent();
+    }
+
+    function renderManualSearchSheetContent() {
+      const q = state.manualSearchQuery.trim().toLowerCase();
+      const awaiting = state.passengers.filter(p => p.status === 'awaiting');
+      const matches = awaiting.filter(p => !q || `${p.name} ${p.passport} ${p.seat}`.toLowerCase().includes(q));
+
+      openSheet(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-base font-bold">Ручной поиск (если нет QR)</div>
+            <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Введите 3 буквы фамилии или 4 цифры паспорта</div>
+          </div>
+          <button onclick="closeSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background-color: var(--md-surface-container-high);">✕</button>
+        </div>
+
+        <input
+          id="manualSearchInput"
+          type="text"
+          value="${state.manualSearchQuery}"
+          oninput="updateManualSearch(this.value)"
+          placeholder="Например: Орлов, Козлов или 3412..."
+          class="w-full h-11 px-4 rounded-2xl text-xs outline-none"
+          style="background-color: var(--md-surface-container-high); color: var(--md-on-surface);"
+        />
+
+        <div id="manualSearchResults" class="mt-3 space-y-2">
+          ${renderManualSearchRows(matches)}
+        </div>
+      `);
+
+      setTimeout(() => {
+        const inp = document.getElementById('manualSearchInput');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function renderManualSearchRows(list) {
+      if (list.length === 0) {
+        return `<div class="text-xs text-center py-4" style="color: var(--md-on-surface-variant);">Среди ожидающих посадку совпадений нет</div>`;
+      }
+      return list.map(p => `
+        <div class="rounded-2xl p-3 flex items-center justify-between gap-2" style="background-color: var(--md-surface-container-low);">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">Место ${String(p.seat).padStart(2,'0')} · ${p.name}</div>
+            <div class="text-[10px] font-mono mt-0.5" style="color: var(--md-on-surface-variant);">${p.passport}${p.benefit ? ' · Льгота' : ''}</div>
+          </div>
+          <button onclick="quickBoard('${p.id}'); closeSheet();" class="m3-tap h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+            Посадить
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateManualSearch(val) {
+      state.manualSearchQuery = val;
+      const box = document.getElementById('manualSearchResults');
+      if (!box) return;
+      const q = val.trim().toLowerCase();
+      const awaiting = state.passengers.filter(p => p.status === 'awaiting');
+      const matches = awaiting.filter(p => !q || `${p.name} ${p.passport} ${p.seat}`.toLowerCase().includes(q));
+      box.innerHTML = renderManualSearchRows(matches);
+    }
+
+    function openSyncSheet() {
+      openSheet(`
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-base font-bold">Статус связи и АСУ рейса</div>
+            <div class="text-[11px]" style="color: var(--md-on-surface-variant);">
+              ${state.offlineMode ? 'Терминал работает в оффлайн-режиме на перегоне' : 'Прямой канал с АСУ рейса активен'}
+            </div>
+          </div>
+          <button onclick="closeSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background-color: var(--md-surface-container-high);">✕</button>
+        </div>
+
+        <div class="mt-4 rounded-2xl p-3.5" style="background-color: var(--md-surface-container-low);">
+          ${state.syncQueue.length === 0 ? `
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--md-valid-bg); color: var(--md-valid-text);">✓</div>
+              <div class="text-[13px]">
+                <div class="font-semibold">Очередь пуста</div>
+                <div class="text-[12px] mt-0.5" style="color: var(--md-on-surface-variant);">Все отметки посадки и чеки переданы в АСУ рейса.</div>
+              </div>
+            </div>
+          ` : `
+            <div class="text-xs font-bold mb-2">В локальной очереди: ${state.syncQueue.length}</div>
+            <div class="space-y-1.5">
+              ${state.syncQueue.map(q => `
+                <div class="flex justify-between text-xs py-1">
+                  <span class="truncate pr-2">${q.label}</span>
+                  <span class="font-mono opacity-70 shrink-0">${q.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="mt-4 flex gap-2">
+          <button onclick="toggleOfflineMode(); closeSheet();" class="m3-tap flex-1 h-11 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+            ${state.offlineMode ? 'Вернуть сеть и отправить' : 'Симулировать оффлайн'}
+          </button>
+        </div>
+      `);
+    }
+
+    function openShiftCloseSheet() {
+      const c = getCounts();
+      openSheet(`
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-base font-bold">Итоги смены · Вагон №06</div>
+            <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Поезд №042А · Проводник Соколов А.В.</div>
+          </div>
+          <button onclick="closeSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background-color: var(--md-surface-container-high);">✕</button>
+        </div>
+
+        <div class="mt-4 rounded-2xl p-3.5 space-y-2 text-xs" style="background-color: var(--md-surface-container-low);">
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Посажено пассажиров</span><span class="font-mono font-bold">${c.boarded} из ${c.total}</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Продано услуг (чеков)</span><span class="font-mono font-bold">${state.shiftSales.length} · ${c.revenue} ₽</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Очередь АСУ</span><span class="font-mono font-bold">${state.syncQueue.length === 0 ? 'Синхронизирована ✓' : state.syncQueue.length + ' не отправлено'}</span></div>
+        </div>
+
+        <button
+          onclick="syncQueueNow(); closeSheet(); goToScreen('auth'); showSnackbar('Отчёт отправлен · смена закрыта');"
+          class="m3-tap mt-4 w-full h-12 rounded-full text-sm font-semibold cursor-pointer"
+          style="background-color: var(--md-primary); color: var(--md-on-primary);"
+        >
+          Отправить отчёт и закрыть смену
+        </button>
+      `);
+    }
+
+    /* =========================================================================
+       12. МУТАЦИИ ДАННЫХ ПАССАЖИРОВ И ГЛАВНЫЙ РЕНДЕР
+       ========================================================================= */
+    function quickBoard(id) {
+      const p = state.passengers.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'boarded';
+      if (p.benefit) p.docVerified = true;
+      enqueueSync(`Посадка · Место ${String(p.seat).padStart(2,'0')} (${p.name.split(' ')[0]})`);
+      showSnackbar(state.offlineMode
+        ? `Место ${String(p.seat).padStart(2,'0')} · записано в оффлайн-очередь`
+        : `Место ${String(p.seat).padStart(2,'0')} · посадка подтверждена ✓`
+      );
+      renderApp();
+    }
+
+    function toggleWarned(id) {
+      const p = state.passengers.find(x => x.id === id);
+      if (!p) return;
+      p.warned = !p.warned;
+      showSnackbar(p.warned ? `Место ${String(p.seat).padStart(2,'0')} · предупреждён о высадке` : `Отметка снята`);
+      renderApp();
+    }
+
+    function renderApp() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      switch (state.screen) {
+        case 'auth':       root.innerHTML = renderAuthScreen(); break;
+        case 'dashboard':  root.innerHTML = renderDashboardScreen(); break;
+        case 'scanner':    root.innerHTML = renderScannerScreen(); break;
+        case 'passengers': root.innerHTML = renderPassengersScreen(); break;
+        case 'wagon':      root.innerHTML = renderWagonScreen(); break;
+        case 'services':   root.innerHTML = renderServicesScreen(); break;
+        default:           root.innerHTML = renderDashboardScreen();
+      }
+      updateExternalPanels();
+    }
+
+    // Возврат на страницу кейса МТСД (с сохранением истории браузера)
+    function handleBackToCase(event) {
+      try {
+        if (document.referrer && document.referrer.includes('mtsd.html')) {
+          event.preventDefault();
+          window.history.back();
+          return false;
+        }
+      } catch (e) {
+        // Откат на прямую ссылку ./mtsd.html
+      }
+      return true;
+    }
+
+    function updateClock() {
+      const el = document.getElementById('statusTime');
+      if (el) el.textContent = getCurrentTimeStr();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      renderApp();
+    });
+  </script>
+</body>
+</html>

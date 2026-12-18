@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Дмитрий Маринин">
+  <rect width="64" height="64" rx="14" fill="#07080B"/>
+  <path d="M15 47V17h6.4L32 34.2 42.6 17H49v30h-6.2V28.4L32 45.2 21.2 28.4V47Z" fill="#F2F5F9"/>
+  <circle cx="49" cy="47" r="3.2" fill="#8AB4F8"/>
+</svg>

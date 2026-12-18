@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Страница не найдена — Дмитрий Маринин</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080B'/%3E%3Cpath d='M15 47V17h6.4L32 34.2 42.6 17H49v30h-6.2V28.4L32 45.2 21.2 28.4V47Z' fill='%23F2F5F9'/%3E%3Ccircle cx='49' cy='47' r='3.2' fill='%238AB4F8'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#07080B" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(ellipse 60% 50% at 70% 10%, rgba(138,180,248,0.12), transparent 70%), #07080B;
+      color: #F2F5F9; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
+    }
+    main { max-width: 560px; width: 100%; }
+    .eyebrow { font: 500 11px/1.4 'JetBrains Mono', 'Consolas', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8AB4F8; }
+    h1 { font-size: clamp(64px, 14vw, 120px); line-height: 0.9; letter-spacing: -0.06em; margin: 18px 0 22px; font-weight: 600; }
+    p { color: #8D95A5; line-height: 1.65; margin: 0 0 30px; font-size: 16px; }
+    a { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: #F2F5F9; color: #07080B; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+    a:hover { background: #8AB4F8; }
+    .line { width: 64px; height: 1px; background: rgba(242,245,249,0.18); margin: 34px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Ошибка 404 · маршрут не найден</div>
+    <h1>404</h1>
+    <p>Похоже, этой страницы больше нет или в ссылке опечатка. Вернитесь на главную — там 13 кейсов и живые прототипы.</p>
+    <a id="homeLink" href="./index.html">← На главную</a>
+    <div class="line"></div>
+  </main>
+  <script>
+    /* GitHub Pages отдаёт 404.html для любого несуществующего адреса, в том числе вложенного.
+       Определяем корень сайта: для project pages это /REPO/, для user pages, своего домена и
+       локального сервера — /. */
+    (function () {
+      var link = document.getElementById('homeLink');
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      var parts = location.pathname.split('/').filter(Boolean);
+      link.href = '/';
+      if (parts.length > 1) {
+        var candidate = '/' + parts[0] + '/';
+        fetch(candidate, { method: 'HEAD' }).then(function (r) {
+          if (r.ok) link.href = candidate;
+        }).catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

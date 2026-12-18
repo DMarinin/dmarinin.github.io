@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Легкий Фронт · Интерактивный Android-прототип планшета (M3) · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/light-front-demo.html" />
+  <meta name="description" content="Интерактивный Android-прототип планшетного АРМ мобильного менеджера «Легкий Фронт» (АКБ): 6 сквозных экранов, оформление карт и счетов, фотофиксация, подпись на экране и оффлайн-очередь." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Tailwind CSS для адаптивной сцены и утилит -->
+  <!-- Шрифты: Manrope & Inter (портфолио), Roboto (Android Material Design 3), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. БАЗОВЫЕ СТИЛИ СЦЕНЫ ПОРТФОЛИО (#07080B)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #07080B;
+      color: #F4F6FA;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .opt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      line-height: 1;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .opt-btn:active {
+      transform: scale(0.985);
+    }
+
+    .demo-panel-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .demo-screen-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      color: #9AA3B5;
+      transition: all 0.16s ease;
+    }
+    .demo-screen-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F6FA;
+    }
+    .demo-screen-btn.active {
+      background: rgba(20, 128, 74, 0.22);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #F4F6FA;
+    }
+
+    /* =========================================================================
+       2. ТОКЕНЫ MATERIAL DESIGN 3 + ПАЛИТРА «ЛЕГКИЙ ФРОНТ» (DAY / NIGHT)
+       ========================================================================= */
+    .m3-tablet {
+      --md-primary: #14804A;
+      --md-primary-hover: #0F6A3C;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #E7F6EE;
+      --md-on-primary-container: #0B4D2B;
+
+      --md-secondary-container: #EDF2EF;
+      --md-on-secondary-container: #1C2E24;
+
+      --md-surface: #F3F6F4;
+      --md-surface-container-low: #F7F9F8;
+      --md-surface-container: #FFFFFF;
+      --md-surface-container-high: #E8EFEA;
+      --md-on-surface: #141C17;
+      --md-on-surface-variant: #5B6B62;
+      --md-outline: #C8D4CD;
+      --md-outline-variant: #E1E8E4;
+
+      --md-valid-bg: #E5F6EC;
+      --md-valid-text: #0E6237;
+      --md-valid-accent: #14804A;
+
+      --md-warn-bg: #FEF3C7;
+      --md-warn-text: #78350F;
+      --md-warn-accent: #D97706;
+
+      --md-err-bg: #FEE2E2;
+      --md-err-text: #7F1D1D;
+      --md-err-accent: #DC2626;
+
+      font-family: 'Roboto', 'Inter', system-ui, sans-serif;
+      background-color: var(--md-surface);
+      color: var(--md-on-surface);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .m3-tablet.dark-m3 {
+      --md-primary: #22C574;
+      --md-primary-hover: #16A35D;
+      --md-on-primary: #042414;
+      --md-primary-container: #0F3523;
+      --md-on-primary-container: #A7F3D0;
+
+      --md-secondary-container: #1D2822;
+      --md-on-secondary-container: #D0E3D8;
+
+      --md-surface: #111614;
+      --md-surface-container-low: #161D1A;
+      --md-surface-container: #1B231F;
+      --md-surface-container-high: #24302A;
+      --md-on-surface: #ECF3EF;
+      --md-on-surface-variant: #95A89E;
+      --md-outline: #384940;
+      --md-outline-variant: #28352E;
+
+      --md-valid-bg: #0E3322;
+      --md-valid-text: #86EFAC;
+      --md-valid-accent: #22C574;
+
+      --md-warn-bg: #3D2B07;
+      --md-warn-text: #FDE68A;
+      --md-warn-accent: #F59E0B;
+
+      --md-err-bg: #45161B;
+      --md-err-text: #FCA5A5;
+      --md-err-accent: #F87171;
+    }
+
+    /* =========================================================================
+       3. КОРПУС ANDROID-ПЛАНШЕТА (АККУРАТНЫЕ СКРУГЛЕНИЯ 22px / 14px)
+       ========================================================================= */
+    .tablet-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1060px;
+      height: calc(100vh - 54px);
+      background: #161A1E;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .tablet-frame {
+        height: min(742px, calc(100vh - 40px));
+        border-radius: 22px;
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 28px 86px rgba(0, 0, 0, 0.78),
+          0 0 0 1px rgba(20, 128, 74, 0.1),
+          inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    .tablet-screen {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .tablet-screen {
+        border-radius: 14px;
+      }
+    }
+
+    /* Глубокий изумрудно-хвойный сайдбар по референсу */
+    .lf-sidebar {
+      background: linear-gradient(180deg, #138446 0%, #0E613D 55%, #0A3F37 100%);
+      color: #FFFFFF;
+    }
+
+    /* Реалистичный гильошированный бланк паспорта РФ */
+    .passport-spread {
+      background:
+        radial-gradient(circle at 25% 30%, rgba(219, 134, 152, 0.14), transparent 60%),
+        radial-gradient(circle at 75% 70%, rgba(190, 118, 136, 0.12), transparent 60%),
+        linear-gradient(180deg, #FAF1F3 0%, #F5E6EA 49%, #DEC6CD 50%, #F7ECEF 51%, #F2E2E6 100%);
+      color: #3D282E;
+    }
+
+    .app-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 140, 130, 0.28) transparent;
+    }
+    .app-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 140, 130, 0.28);
+      border-radius: 6px;
+    }
+
+    .ergo-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .ergo-overlay.visible {
+      opacity: 1;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalIn 0.18s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* M3 Switch */
+    .m3-switch {
+      width: 42px;
+      height: 22px;
+      border-radius: 999px;
+      position: relative;
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+    .m3-switch-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .m3-switch.on .m3-switch-knob {
+      transform: translateX(20px);
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-light-front-demo.css" />
+</head>
+<body class="antialiased selection:bg-emerald-500/30">
+
+  <!-- =========================================================================
+       МОБИЛЬНАЯ / ПЛАНШЕТНАЯ ШАПКА УПРАВЛЕНИЯ (ЭКРАНЫ < 1280px)
+       ========================================================================= -->
+  <div class="xl:hidden sticky top-0 z-50 h-[54px] px-3 flex items-center justify-between gap-2 bg-[#07080B]/95 border-b border-white/[0.085] backdrop-blur-md">
+    <div class="flex items-center gap-2 min-w-0">
+      <a
+        href="./light-front.html"
+        onclick="return handleBackToCase(event)"
+        class="opt-btn h-8 pl-2.5 pr-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] text-[#F4F6FA] shrink-0"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span>Кейс</span>
+      </a>
+      <span class="text-xs font-semibold tracking-wide text-[#F4F6FA] truncate">Легкий Фронт · M3</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <select
+        id="mobileScreenSelect"
+        onchange="goToScreen(this.value)"
+        aria-label="Выбор экрана"
+        class="h-8 px-2 rounded-lg bg-white/[0.07] border border-white/[0.09] text-[11px] font-medium text-slate-200 outline-none"
+      >
+        <option value="auth" class="bg-[#0E1117]">01 · Авторизация</option>
+        <option value="clients" class="bg-[#0E1117]">02 · Поиск и задачи</option>
+        <option value="profile" class="bg-[#0E1117]">03 · Контакты и анкета</option>
+        <option value="card" class="bg-[#0E1117]" selected>04 · Оформление карты</option>
+        <option value="docs" class="bg-[#0E1117]">05 · Документы и подпись</option>
+        <option value="accounts" class="bg-[#0E1117]">06 · Счета и кредиты</option>
+      </select>
+      <button onclick="toggleTheme()" class="opt-btn h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] text-slate-200" id="mobileThemeBtn">Ночь</button>
+      <button onclick="toggleOfflineMode()" class="opt-btn h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] text-slate-200" id="mobileOfflineBtn">Онлайн</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ОСНОВНАЯ ДЕМОНСТРАЦИОННАЯ СЦЕНА
+       ========================================================================= -->
+  <main class="min-h-[calc(100vh-54px)] xl:min-h-screen w-full max-w-[1440px] mx-auto px-0 md:px-5 xl:px-6 py-0 md:py-4 flex flex-col xl:flex-row items-center justify-center gap-5 xl:gap-6">
+
+    <!-- ЛЕВАЯ ПРЕЗЕНТАЦИОННАЯ ПАНЕЛЬ (ДЕСКТОП xl:flex, 320px) -->
+    <aside class="hidden xl:flex flex-col gap-3 w-[320px] shrink-0">
+      <!-- Возврат к кейсу и всем проектам -->
+      <div class="flex items-center justify-between gap-2">
+        <a
+          href="./light-front.html"
+          onclick="return handleBackToCase(event)"
+          class="opt-btn h-9 pl-3 pr-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs text-[#F4F6FA]/90"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>К кейсу</span>
+        </a>
+        <a
+          href="../index.html#cases"
+          class="opt-btn h-9 px-3.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs text-[#8E96A8] hover:text-[#F4F6FA]"
+        >
+          <span>Все проекты</span>
+        </a>
+      </div>
+
+      <!-- Паспорт прототипа -->
+      <div class="demo-panel-card rounded-xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-mono font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            ANDROID TABLET · M3
+          </span>
+          <span class="text-[10px] font-mono text-slate-400 tnum">6 экранов</span>
+        </div>
+        <h1 class="text-lg font-bold text-[#F4F6FA] tracking-tight leading-snug" style="font-family: 'Manrope', 'Inter', sans-serif;">
+          Легкий Фронт (АКБ)
+        </h1>
+        <p class="text-[11.5px] text-[#8E96A8] leading-relaxed mt-1.5">
+          Интерактивный прототип планшетного АРМ мобильного менеджера: оформление дебетовых карт и счетов, верификация фото и паспорта, подписание на экране и оффлайн-очередь.
+        </p>
+
+        <!-- Полевые условия теста -->
+        <div class="mt-3.5 pt-3.5 border-t border-white/[0.08] space-y-2">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Полевые условия теста</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="toggleTheme()"
+              id="desktopThemeBtn"
+              class="opt-btn h-9 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] text-[#F4F6FA] cursor-pointer"
+            >
+              <span id="desktopThemeDot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+              <span id="desktopThemeLabel">Дневная тема</span>
+            </button>
+
+            <button
+              onclick="toggleOfflineMode()"
+              id="desktopOfflineBtn"
+              class="opt-btn h-9 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] text-[#F4F6FA] cursor-pointer"
+            >
+              <span id="desktopOfflineDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="desktopOfflineLabel">Сеть: Онлайн</span>
+            </button>
+          </div>
+
+          <button
+            onclick="toggleErgoOverlay()"
+            id="ergoBtn"
+            class="w-full h-9 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.085] text-[11px] font-medium text-[#9AA3B5] hover:text-[#F4F6FA] flex items-center justify-between transition cursor-pointer"
+          >
+            <span>Зоны хвата планшета</span>
+            <span id="ergoBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/10 text-slate-300">ВЫКЛ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Навигация по 6 экранам -->
+      <div class="demo-panel-card rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Навигация по 6 экранам</span>
+          <span class="text-[10px] font-mono text-emerald-300 tnum" id="panelQueueHint">Очередь: 0</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2" id="desktopScreenNav">
+          <button onclick="goToScreen('auth')" data-screen="auth" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">01</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Авторизация</div>
+          </button>
+          <button onclick="goToScreen('clients')" data-screen="clients" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">02</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Поиск и задачи</div>
+          </button>
+          <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">03</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Контакты и анкета</div>
+          </button>
+          <button onclick="goToScreen('card')" data-screen="card" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">04</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Оформление карты</div>
+          </button>
+          <button onclick="goToScreen('docs')" data-screen="docs" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">05</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Документы и подпись</div>
+          </button>
+          <button onclick="goToScreen('accounts')" data-screen="accounts" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65 tnum">06</div>
+            <div class="text-[11px] font-medium mt-0.5 leading-tight">Счета и кредиты</div>
+          </button>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-white/[0.08] text-[10.5px] text-[#8E96A8] leading-relaxed">
+          Активный клиент: <span id="panelActiveClient" class="text-[#F4F6FA] font-medium">Павельев В. В.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================================================
+         КОРПУС ANDROID-ПЛАНШЕТА
+         ========================================================================= -->
+    <section class="relative flex items-center justify-center w-full flex-1 min-w-0">
+      <div class="tablet-frame">
+        <!-- Камера планшета -->
+        <div class="hidden md:block absolute top-[3px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-800 border border-white/10 z-20"></div>
+
+        <!-- Экран планшета -->
+        <div id="m3Tablet" class="tablet-screen m3-tablet">
+
+          <!-- Системный статус-бар Android (как на референсе: слева зелёный, справа белый/тема) -->
+          <div class="h-6 px-3.5 flex items-center justify-between text-[11px] font-medium shrink-0 select-none z-20" style="background-color: #127C43; color: #FFFFFF;">
+            <div class="flex items-center gap-2">
+              <span id="statusTime" class="font-mono font-semibold tnum">08:33</span>
+              <span class="opacity-75 text-[10px] hidden sm:inline">Легкий Фронт · АКБ</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="statusNetLabel" class="font-mono text-[10px] opacity-90">LTE</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+              </svg>
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-[10px] tnum">92%</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="2" y="7" width="17" height="10" rx="2"/>
+                  <rect x="4.5" y="9.5" width="11.5" height="5" rx="0.5" fill="currentColor" stroke="none"/>
+                  <path d="M22 10v4" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Динамический контейнер приложения -->
+          <div id="appRoot" class="flex-1 flex min-h-0 relative overflow-hidden">
+            <!-- Рендерится через JS -->
+          </div>
+
+          <!-- Оверлей зон хвата планшета -->
+          <div id="ergoOverlay" class="ergo-overlay" aria-hidden="true">
+            <svg viewBox="0 0 1020 680" preserveAspectRatio="none" class="w-full h-full">
+              <defs>
+                <radialGradient id="leftThumb" cx="0%" cy="62%" r="42%">
+                  <stop offset="0%" stop-color="#14804A" stop-opacity="0.34" />
+                  <stop offset="65%" stop-color="#14804A" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#14804A" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="rightThumb" cx="100%" cy="65%" r="44%">
+                  <stop offset="0%" stop-color="#14804A" stop-opacity="0.34" />
+                  <stop offset="65%" stop-color="#14804A" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#14804A" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="1020" height="680" fill="url(#leftThumb)" />
+              <rect width="1020" height="680" fill="url(#rightThumb)" />
+              <path d="M 0 180 A 260 260 0 0 1 250 680" fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="8 6" />
+              <path d="M 1020 180 A 280 280 0 0 0 740 680" fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="8 6" />
+              <rect x="24" y="600" width="224" height="28" rx="6" fill="#0B1310" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.6" />
+              <text x="136" y="618" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace">Левая рука · Сайдбар 44 dp</text>
+              <rect x="756" y="600" width="240" height="28" rx="6" fill="#0B1310" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.6" />
+              <text x="876" y="618" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace">Правая рука · CTA и выбор 44 dp</text>
+            </svg>
+          </div>
+
+          <!-- Модальное окно / шторка -->
+          <div id="modalContainer" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4">
+            <div onclick="closeModal()" class="absolute inset-0 bg-black/55 backdrop-blur-[2px]"></div>
+            <div id="modalContent" class="relative z-10 w-full max-w-[500px] max-h-[86%] rounded-xl flex flex-col modal-animate shadow-2xl overflow-hidden" style="background-color: var(--md-surface-container); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant);">
+              <!-- Рендерится через JS -->
+            </div>
+          </div>
+
+          <!-- Toast / Snackbar -->
+          <div id="snackbar" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute left-1/2 -translate-x-1/2 bottom-8 z-50 rounded-lg px-4 py-2.5 text-xs font-medium shadow-xl flex items-center gap-2.5 whitespace-nowrap" style="background-color: #16201B; color: #F4F6FA; border: 1px solid rgba(52, 211, 153, 0.3);">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="snackbarText">Сохранено</span>
+          </div>
+
+          <!-- Нижняя системная полоска жестов Android -->
+          <div class="h-3.5 flex items-center justify-center shrink-0" style="background-color: var(--md-surface-container);">
+            <div class="w-28 h-1 rounded-full opacity-20" style="background-color: var(--md-on-surface);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. ДАННЫЕ, ФОТО (С SVG-ФОЛБЭКАМИ) И ЕДИНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+       ========================================================================= */
+    function makeAvatarFallback(initials, bg = '#14804A', fg = '#FFFFFF') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Inter,sans-serif" font-size="96" font-weight="700">${initials}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Двойной фолбэк: локальный файл -> Unsplash (для Preview) -> SVG-инициалы
+    function handleImgError(img, remoteUrl, fallbackSvg) {
+      if (!img.dataset.triedRemote && remoteUrl) {
+        img.dataset.triedRemote = '1';
+        img.src = remoteUrl;
+      } else {
+        img.onerror = null;
+        img.src = fallbackSvg;
+      }
+    }
+
+    const MANAGER = {
+      name: 'Владимирский О. М.',
+      role: 'Мобильный менеджер',
+      photo: '../assets/img/light-front/manager-vladimirsky.webp',
+      remotePhoto: '../assets/img/avatars/photo-1560250097-0b93528c311a.webp',
+      fallback: makeAvatarFallback('ВО', '#0E613D', '#E7F6EE')
+    };
+
+    const TARIFFS = [
+      {
+        id: 'pension',
+        name: 'Тариф «Пенсионный»',
+        shortName: 'Пенсионный',
+        subtitle: '0 ₽ обслуживание, до 12% на остаток',
+        cardLabel: 'Пенсионная',
+        gradient: 'linear-gradient(135deg, #1A8A4A 0%, #126939 55%, #0C4A2B 100%)'
+      },
+      {
+        id: 'personal',
+        name: 'Тариф «Персональный»',
+        shortName: 'Персональный',
+        subtitle: 'Кэшбэк до 5% в категориях, СБП 0 ₽',
+        cardLabel: 'Персональная',
+        gradient: 'linear-gradient(135deg, #1E7A50 0%, #115338 55%, #0A3424 100%)'
+      },
+      {
+        id: 'own',
+        name: 'Тариф «Своя карта»',
+        shortName: 'Своя карта',
+        subtitle: '0 ₽ без условий, снятие без комиссии',
+        cardLabel: 'Своя карта',
+        gradient: 'linear-gradient(135deg, #157D58 0%, #0D5540 55%, #08362B 100%)'
+      }
+    ];
+
+    const SAVINGS_RATES = [
+      { min: 0,          rate: 0.01 },
+      { min: 100.01,     rate: 4.25 },
+      { min: 100000.01,  rate: 4.45 },
+      { min: 300000.01,  rate: 4.55 },
+      { min: 500000.01,  rate: 4.65 },
+      { min: 1000000.01, rate: 4.75 },
+      { min: 1500000.01, rate: 4.55 }
+    ];
+
+    const state = {
+      screen: 'card',           // auth | clients | profile | card | docs | accounts
+      darkTheme: false,
+      offlineMode: false,
+      showErgo: false,
+      showPassword: false,
+      clientSearch: '',
+      clientsTab: 'database',   // database | tasks
+      accountsTab: 'open',      // open | credits
+      activeClientId: 'C1',
+      syncQueue: [],
+      cardIssuedSuccess: false,
+      tariffDropdownOpen: false,
+
+      cardForm: {
+        tariffId: 'pension',
+        cardType: 'instant',    // instant | named
+        cardId: '57327382',
+        currency: 'Российский рубль (RUB, ₽)',
+        expiry: '05/2025',
+        instantIssue: true
+      },
+
+      signingMethod: 'canvas',  // canvas | sms
+      smsCode: '',
+      hasSignature: false,
+
+      accountForm: {
+        type: 'savings',        // savings | current
+        tariff: 'Накопительный счёт ТП «Моя копилка»',
+        currency: 'RUB',
+        balance: 350000
+      },
+
+      creditCalc: {
+        amount: 650000,
+        months: 36,
+        rate: 16.9
+      },
+
+      clients: [
+        {
+          id: 'C1',
+          name: 'Павельев Валерий Викторович',
+          shortName: 'Павельев В. В.',
+          code: '490-АКБ',
+          passport: '4512 884210',
+          birthDate: '14.08.1984',
+          email: 'jsr993@yandex.ru',
+          verified: true,
+          codeword: 'Канчурина1958',
+          pdFrom: '26.05.2020',
+          pdTo: '26.05.2025',
+          pdSigned: true,
+          productsCount: 2,
+          photo: '../assets/img/light-front/client-pavelev.webp',
+          remotePhoto: '../assets/img/avatars/photo-1507003211169-0a1dd7228f2d.webp',
+          fallback: makeAvatarFallback('ПВ', '#14804A', '#FFFFFF'),
+          phones: [
+            { type: 'Мобильный', props: 'Основной · SMS', number: '+7 (996) 401-92-25', verified: true }
+          ],
+          compliance: { ipdl: false, pdl: false, beneficiary: false, payee: false, bankruptcy: false, fatca: false }
+        },
+        {
+          id: 'C2',
+          name: 'Смирнова Ольга Николаевна',
+          shortName: 'Смирнова О. Н.',
+          code: '512-АКБ',
+          passport: '4018 552190',
+          birthDate: '22.03.1988',
+          email: 'o.smirnova@mail.ru',
+          verified: true,
+          codeword: 'Берег2024',
+          pdFrom: '11.02.2023',
+          pdTo: '11.02.2028',
+          pdSigned: true,
+          productsCount: 3,
+          photo: '../assets/img/light-front/client-smirnova.webp',
+          remotePhoto: '../assets/img/avatars/photo-1494790108377-be9c29b29330.webp',
+          fallback: makeAvatarFallback('СО', '#0E613D', '#FFFFFF'),
+          phones: [
+            { type: 'Мобильный', props: 'Основной · SMS', number: '+7 (916) 284-11-09', verified: true }
+          ],
+          compliance: { ipdl: false, pdl: false, beneficiary: false, payee: false, bankruptcy: false, fatca: false }
+        },
+        {
+          id: 'C3',
+          name: 'Кузнецов Игорь Сергеевич',
+          shortName: 'Кузнецов И. С.',
+          code: '604-АКБ',
+          passport: '4519 774211',
+          birthDate: '05.11.1977',
+          email: 'kuznetsov.is@bk.ru',
+          verified: true,
+          codeword: 'Сокол77',
+          pdFrom: '04.09.2022',
+          pdTo: '04.09.2027',
+          pdSigned: true,
+          productsCount: 1,
+          photo: '../assets/img/light-front/client-kuznetsov.webp',
+          remotePhoto: '../assets/img/avatars/photo-1500648767791-00dcc994a43e.webp',
+          fallback: makeAvatarFallback('КИ', '#166534', '#FFFFFF'),
+          phones: [
+            { type: 'Мобильный', props: 'Основной · SMS', number: '+7 (925) 608-44-72', verified: true }
+          ],
+          compliance: { ipdl: false, pdl: false, beneficiary: false, payee: false, bankruptcy: false, fatca: false }
+        },
+        {
+          id: 'C4',
+          name: 'Волкова Анна Дмитриевна',
+          shortName: 'Волкова А. Д.',
+          code: '718-АКБ',
+          passport: '4521 612098',
+          birthDate: '19.06.1991',
+          email: 'a.volkova@inbox.ru',
+          verified: false,
+          codeword: 'Лето1991',
+          pdFrom: '12.11.2024',
+          pdTo: '12.11.2029',
+          pdSigned: true,
+          productsCount: 0,
+          photo: '../assets/img/light-front/client-volkova.webp',
+          remotePhoto: '../assets/img/avatars/photo-1438761681033-6461ffad8d80.webp',
+          fallback: makeAvatarFallback('ВА', '#0D6E48', '#FFFFFF'),
+          phones: [
+            { type: 'Мобильный', props: 'Основной · SMS', number: '+7 (903) 715-80-14', verified: false }
+          ],
+          compliance: { ipdl: false, pdl: false, beneficiary: false, payee: false, bankruptcy: false, fatca: false }
+        }
+      ],
+
+      tasks: [
+        { id: 'T1', clientId: 'C1', title: 'Выездная выдача карты МИР «Пенсионная»', address: 'ул. Садовая, д. 14 · 10:30', targetScreen: 'card', done: false },
+        { id: 'T2', clientId: 'C2', title: 'Открытие накопительного счёта «Моя копилка»', address: 'Офис ДО №04 · 11:45', targetScreen: 'accounts', done: false },
+        { id: 'T3', clientId: 'C4', title: 'Актуализация анкеты и фото паспорта РФ', address: 'пр. Мира, д. 82 · 13:15', targetScreen: 'profile', done: false },
+        { id: 'T4', clientId: 'C3', title: 'Подписание заявки на потребительский кредит', address: 'Офис ДО №04 · 15:00', targetScreen: 'accounts', done: false }
+      ],
+
+      documents: [
+        { group: 'passport', id: 'D1', title: 'Клиент с паспортом', pages: ['Страница 1 (Добавлено 09.06.2020 14:54)'] },
+        { group: 'passport', id: 'D2', title: 'Паспорт гражданина РФ, стр. 1-2', pages: ['Страница 1 (Добавлено 09.06.2020 14:54)', 'Страница 2 (Добавлено 09.06.2020 14:54)'] },
+        { group: 'card', id: 'D3', title: 'Заявление на обслуживание держателей карт', pages: ['Страница 1 (Добавлено 09.06.2020 14:54)', 'Страница 2 (Добавлено 09.06.2020 14:54)'] },
+        { group: 'card', id: 'D4', title: 'Ведомость о получении карты клиентом', pages: [] }
+      ],
+
+      creditApplications: [
+        { id: 'CR-4821', client: 'Павельев В. В.', product: 'Потребительский кредит', amount: 650000, term: '36 мес.', rate: '16.9%', status: 'Одобрена', statusType: 'valid' },
+        { id: 'CR-4815', client: 'Кузнецов И. С.', product: 'Рефинансирование', amount: 1200000, term: '60 мес.', rate: '15.4%', status: 'На проверке', statusType: 'warn' }
+      ],
+
+      messages: [
+        { id: 'M1', from: 'Координатор выездов', time: '08:15', text: 'Клиент Павельев В. В. подтвердил встречу на 10:30, конверт с картой МИР №57327382 в комплекте.' },
+        { id: 'M2', from: 'Поддержка Легкий Фронт', time: 'Вчера', text: 'Обновлены тарифные ставки по накопительному счёту «Моя копилка» (сборка 3.4.2).' }
+      ]
+    };
+
+    let snackbarTimer = null;
+
+    /* =========================================================================
+       2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И SVG-ИКОНКИ
+       ========================================================================= */
+    const ICO = {
+      arrowLeft:  `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`,
+      arrowRight: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+      close:      `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      check:      `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      chevronDown:`<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      info:       `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+      calendar:   `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      plus:       `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      printer:    `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      camera:     `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+      shieldCheck:`<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#14804A" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>`
+    };
+
+    function getActiveClient() {
+      return state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
+    }
+
+    function getActiveTariff() {
+      return TARIFFS.find(t => t.id === state.cardForm.tariffId) || TARIFFS[0];
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function formatRub(num) {
+      return new Intl.NumberFormat('ru-RU').format(Math.round(num)) + ' ₽';
+    }
+
+    function calcMonthlyPayment(amount, months, rate) {
+      const r = (rate / 100) / 12;
+      if (!r) return Math.round(amount / months);
+      return Math.round(amount * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+    }
+
+    function showSnackbar(message) {
+      const el = document.getElementById('snackbar');
+      const txt = document.getElementById('snackbarText');
+      if (!el || !txt) return;
+      txt.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function enqueueSync(label) {
+      if (state.offlineMode) {
+        state.syncQueue.unshift({ id: 'Q' + Date.now(), time: getCurrentTimeStr(), label });
+      }
+      updateExternalPanels();
+    }
+
+    function getActiveTasksCount() {
+      return state.tasks.filter(t => !t.done).length;
+    }
+
+    /* =========================================================================
+       3. ПЕРЕКЛЮЧАТЕЛИ ВНЕШНЕЙ СЦЕНЫ
+       ========================================================================= */
+    function toggleTheme() {
+      state.darkTheme = !state.darkTheme;
+      const dev = document.getElementById('m3Tablet');
+      if (dev) dev.classList.toggle('dark-m3', state.darkTheme);
+      updateExternalPanels();
+      renderApp();
+      showSnackbar(state.darkTheme ? 'Включена ночная тема M3' : 'Включена дневная тема M3');
+    }
+
+    function toggleOfflineMode() {
+      state.offlineMode = !state.offlineMode;
+      if (!state.offlineMode && state.syncQueue.length > 0) {
+        const cnt = state.syncQueue.length;
+        state.syncQueue = [];
+        showSnackbar(`Сеть восстановлена · отправлено в АБС: ${cnt}`);
+      } else if (state.offlineMode) {
+        showSnackbar('Оффлайн-режим на выезде · события пишутся в очередь');
+      } else {
+        showSnackbar('Соединение с сервером АКБ активно');
+      }
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function toggleErgoOverlay() {
+      state.showErgo = !state.showErgo;
+      const el = document.getElementById('ergoOverlay');
+      if (el) el.classList.toggle('visible', state.showErgo);
+      updateExternalPanels();
+    }
+
+    function goToScreen(screenName, opts = {}) {
+      closeModal();
+      state.tariffDropdownOpen = false;
+      state.screen = screenName;
+      if (opts.clientsTab) state.clientsTab = opts.clientsTab;
+      if (opts.accountsTab) state.accountsTab = opts.accountsTab;
+      if (screenName !== 'docs') state.cardIssuedSuccess = false;
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function updateExternalPanels() {
+      const dThemeDot = document.getElementById('desktopThemeDot');
+      const dThemeLbl = document.getElementById('desktopThemeLabel');
+      const mThemeBtn = document.getElementById('mobileThemeBtn');
+      if (dThemeDot) dThemeDot.className = 'w-2 h-2 rounded-full shrink-0 ' + (state.darkTheme ? 'bg-emerald-400' : 'bg-amber-300');
+      if (dThemeLbl) dThemeLbl.textContent = state.darkTheme ? 'Ночная тема' : 'Дневная тема';
+      if (mThemeBtn) mThemeBtn.textContent = state.darkTheme ? 'День' : 'Ночь';
+
+      const dOffDot = document.getElementById('desktopOfflineDot');
+      const dOffLbl = document.getElementById('desktopOfflineLabel');
+      const mOffBtn = document.getElementById('mobileOfflineBtn');
+      const sNetLbl = document.getElementById('statusNetLabel');
+      if (dOffDot) dOffDot.className = 'w-2 h-2 rounded-full shrink-0 ' + (state.offlineMode ? 'bg-amber-400' : 'bg-emerald-400');
+      if (dOffLbl) dOffLbl.textContent = state.offlineMode ? 'Сеть: Оффлайн' : 'Сеть: Онлайн';
+      if (mOffBtn) mOffBtn.textContent = state.offlineMode ? `Оффлайн (${state.syncQueue.length})` : 'Онлайн';
+      if (sNetLbl) sNetLbl.textContent = state.offlineMode ? 'НЕТ СЕТИ' : 'LTE';
+
+      const ergoBadge = document.getElementById('ergoBadge');
+      if (ergoBadge) {
+        ergoBadge.textContent = state.showErgo ? 'ВКЛ' : 'ВЫКЛ';
+        ergoBadge.className = state.showErgo
+          ? 'font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300'
+          : 'font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/10 text-slate-300';
+      }
+
+      const qHint = document.getElementById('panelQueueHint');
+      if (qHint) {
+        qHint.textContent = state.syncQueue.length > 0 ? `Очередь: ${state.syncQueue.length}` : 'Очередь: 0';
+        qHint.className = state.syncQueue.length > 0 ? 'text-[10px] font-mono text-amber-300 tnum' : 'text-[10px] font-mono text-emerald-300 tnum';
+      }
+
+      const pClient = document.getElementById('panelActiveClient');
+      if (pClient) pClient.textContent = getActiveClient().shortName;
+
+      const mSelect = document.getElementById('mobileScreenSelect');
+      if (mSelect) mSelect.value = state.screen;
+
+      document.querySelectorAll('#desktopScreenNav [data-screen]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.screen === state.screen);
+      });
+    }
+
+    /* =========================================================================
+       4. ЛОГОТИП «ЛЕГКИЙ ФРОНТ» (РОСТОК) И ЛЕВЫЙ САЙДБАР ПО РЕФЕРЕНСУ
+       ========================================================================= */
+    function renderLightFrontLogo() {
+      return `
+        <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shadow-sm shrink-0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 20V11" stroke="#14804A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 13C12 8.5 8.5 5 4 5C4 9.5 7.5 13 12 13Z" fill="#22A958"/>
+            <path d="M12 11C12 6.8 15.5 3.5 20 3.5C20 7.8 16.5 11 12 11Z" fill="#14804A"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderSidebar() {
+      const tasksCount = getActiveTasksCount();
+      const navItems = [
+        {
+          id: 'clients',
+          sub: 'database',
+          label: 'Поиск клиента',
+          active: state.screen === 'clients' && state.clientsTab === 'database',
+          icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+        },
+        {
+          id: 'clients',
+          sub: 'tasks',
+          label: 'Мои задачи',
+          badge: tasksCount > 0 ? tasksCount : null,
+          active: state.screen === 'clients' && state.clientsTab === 'tasks',
+          icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="m9 13 2 2 4-4"/><path d="M8 3v4M16 3v4"/></svg>`
+        },
+        {
+          id: 'accounts',
+          sub: 'credits',
+          label: 'Заявки на кредиты',
+          active: state.screen === 'accounts',
+          icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+        },
+        {
+          id: 'card',
+          label: 'Оформление карт',
+          active: state.screen === 'card' || state.screen === 'profile',
+          icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`
+        },
+        {
+          id: 'docs',
+          label: 'Документы и фото',
+          active: state.screen === 'docs',
+          icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="10" cy="14" r="2"/><path d="m20 19-3.5-3.5a1.5 1.5 0 0 0-2.1 0L11 19"/></svg>`
+        }
+      ];
+
+      return `
+        <aside class="lf-sidebar w-[224px] shrink-0 hidden md:flex flex-col justify-between p-3.5 select-none">
+          <div>
+            <!-- Логотип «Легкий Фронт» -->
+            <div class="flex items-center gap-2.5 px-1 pt-0.5 pb-4">
+              ${renderLightFrontLogo()}
+              <div class="min-w-0">
+                <div class="text-[15px] font-bold leading-tight tracking-tight text-white">Легкий Фронт</div>
+                <div class="text-[11px] text-emerald-200/85 leading-tight mt-0.5">Включайся!</div>
+              </div>
+            </div>
+
+            <!-- Карточка менеджера с реальным фото -->
+            <div class="rounded-lg p-2.5 bg-white/10 border border-white/10 flex items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="${MANAGER.photo}"
+                  onerror="handleImgError(this, '${MANAGER.remotePhoto}', '${MANAGER.fallback}')"
+                  alt="${MANAGER.name}"
+                  class="w-9 h-9 rounded-full object-cover border border-white/30 shrink-0"
+                />
+                <div class="min-w-0">
+                  <div class="text-[12px] font-semibold text-white truncate leading-tight">${MANAGER.name}</div>
+                  <div class="text-[10px] text-emerald-100/75 truncate leading-tight mt-0.5">${MANAGER.role}</div>
+                </div>
+              </div>
+              <button
+                onclick="goToScreen('auth')"
+                title="Выйти из смены"
+                aria-label="Выйти из смены"
+                class="opt-btn w-7 h-7 rounded-md hover:bg-white/15 text-white/90 shrink-0 cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </button>
+            </div>
+
+            <!-- Пункты меню -->
+            <nav class="space-y-1">
+              ${navItems.map(item => `
+                <button
+                  onclick="goToScreen('${item.id}', ${item.sub ? (item.id === 'clients' ? `{ clientsTab: '${item.sub}' }` : `{ accountsTab: '${item.sub}' }`) : '{}'})"
+                  class="w-full h-9 px-3 rounded-lg flex items-center justify-between gap-2 text-left text-[12.5px] font-medium cursor-pointer transition ${item.active ? 'bg-white/15 text-white' : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'}"
+                >
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="shrink-0 opacity-90">${item.icon}</span>
+                    <span class="truncate leading-none">${item.label}</span>
+                  </span>
+                  ${item.badge ? `<span class="w-5 h-5 rounded-full bg-white text-[#0E613D] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 tnum">${item.badge}</span>` : ''}
+                </button>
+              `).join('')}
+
+              <button onclick="openMessagesModal()" class="w-full h-9 px-3 rounded-lg flex items-center justify-between gap-2 text-[12.5px] font-medium text-emerald-50/85 hover:bg-white/10 hover:text-white cursor-pointer transition">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <svg class="w-4 h-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="truncate leading-none">Сообщения</span>
+                </span>
+                <span class="w-5 h-5 rounded-full bg-white text-[#0E613D] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 tnum">${state.messages.length}</span>
+              </button>
+
+              <button onclick="openAboutModal()" class="w-full h-9 px-3 rounded-lg flex items-center gap-2.5 text-[12.5px] font-medium text-emerald-50/85 hover:bg-white/10 hover:text-white cursor-pointer transition">
+                <svg class="w-4 h-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span class="truncate leading-none">О приложении</span>
+              </button>
+            </nav>
+          </div>
+
+          <!-- Нижний статус синхронизации -->
+          <div class="pt-3 border-t border-white/15">
+            <button
+              onclick="openSyncModal()"
+              class="w-full px-2 py-1.5 rounded-lg hover:bg-white/10 flex items-center gap-2 text-[11px] text-left cursor-pointer transition"
+            >
+              <span class="w-2 h-2 rounded-full shrink-0 ${state.offlineMode ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+              <span class="truncate text-emerald-50/90 font-medium tnum">
+                ${state.offlineMode ? `Оффлайн · Очередь: ${state.syncQueue.length}` : 'В сети · Смена открыта'}
+              </span>
+            </button>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderStepper(activeStep) {
+      const steps = [
+        { num: 1, code: '01', label: 'Данные',     screen: 'clients' },
+        { num: 2, code: '02', label: 'Контакты',   screen: 'profile' },
+        { num: 3, code: '03', label: 'Карта',      screen: 'card' },
+        { num: 4, code: '04', label: 'Фото',       screen: 'docs' },
+        { num: 5, code: '05', label: 'Подписание', screen: 'docs' }
+      ];
+
+      return `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${steps.map((st, idx) => {
+            const isCurrent = st.num === activeStep;
+            const isDone = st.num < activeStep;
+            const pillStyle = isCurrent
+              ? 'background-color: var(--md-primary); color: var(--md-on-primary);'
+              : isDone
+                ? 'background-color: var(--md-valid-bg); color: var(--md-valid-text);'
+                : 'background-color: var(--md-surface-container-high); color: var(--md-on-surface-variant);';
+            return `
+              <button onclick="goToScreen('${st.screen}')" class="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-85 transition">
+                <span class="w-5 h-5 rounded-md text-[10px] font-mono font-bold flex items-center justify-center tnum" style="${pillStyle}">${st.code}</span>
+                <span class="text-[11px] leading-none ${isCurrent ? 'font-bold' : 'font-medium'}" style="color: ${isCurrent ? 'var(--md-on-surface)' : 'var(--md-on-surface-variant)'};">${st.label}</span>
+              </button>
+              ${idx < steps.length - 1 ? `<svg class="w-3 h-3 opacity-35 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>` : ''}
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       5. ЭКРАН 01 · АВТОРИЗАЦИЯ
+       ========================================================================= */
+    function renderAuthScreen() {
+      return `
+        <div class="flex-1 flex flex-col md:flex-row min-h-0">
+          <!-- Левая изумрудная панель -->
+          <div class="lf-sidebar md:w-[256px] shrink-0 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2.5 pb-6">
+                ${renderLightFrontLogo()}
+                <div>
+                  <div class="text-[15px] font-bold leading-tight">Легкий Фронт</div>
+                  <div class="text-[11px] text-emerald-200/85">Включайся!</div>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="h-9 px-3 rounded-lg bg-white/15 flex items-center gap-2.5 text-xs font-semibold">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                  <span>Страница входа</span>
+                </div>
+                <button onclick="openMessagesModal()" class="w-full h-9 px-3 rounded-lg hover:bg-white/10 flex items-center justify-between text-xs text-emerald-50/90 cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Сообщения</span>
+                  </span>
+                  <span class="w-5 h-5 rounded-full bg-white text-[#0E613D] font-mono text-[10px] font-bold flex items-center justify-center tnum">${state.messages.length}</span>
+                </button>
+                <button onclick="openAboutModal()" class="w-full h-9 px-3 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-xs text-emerald-50/90 cursor-pointer">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  <span>О приложении</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-emerald-100/70 hidden md:block">
+              АгроКапитал Банк · Планшетный АРМ · v3.4.2
+            </div>
+          </div>
+
+          <!-- Форма авторизации -->
+          <div class="flex-1 flex items-center justify-center p-6 app-scroll" style="background-color: var(--md-surface);">
+            <div class="w-full max-w-[380px] rounded-xl p-6 shadow-sm" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="text-center mb-5">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold mb-2" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                  ДОМЕН: GO · ПЛАНШЕТ №18
+                </span>
+                <h2 class="text-xl font-bold">Авторизация</h2>
+                <p class="text-xs mt-1" style="color: var(--md-on-surface-variant);">Введите учётные данные для открытия смены</p>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-medium mb-1" style="color: var(--md-on-surface-variant);">Логин</label>
+                  <input type="text" value="go_efr_oper_akb" class="w-full h-10 px-3 rounded-lg text-sm font-medium outline-none" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); color: var(--md-on-surface);" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium mb-1" style="color: var(--md-on-surface-variant);">Пароль</label>
+                  <div class="relative">
+                    <input type="${state.showPassword ? 'text' : 'password'}" value="AkbShift2026" class="w-full h-10 pl-3 pr-10 rounded-lg text-sm font-medium outline-none" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); color: var(--md-on-surface);" />
+                    <button onclick="state.showPassword=!state.showPassword; renderApp();" class="opt-btn absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md cursor-pointer" style="color: var(--md-on-surface-variant);" aria-label="Показать пароль">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 space-y-2.5">
+                <button onclick="goToScreen('card'); showSnackbar('Смена открыта · Владимирский О. М.');" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                  <span>Вход</span>
+                </button>
+                <button onclick="goToScreen('clients'); showSnackbar('Открыт демо-режим');" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="border: 1px solid var(--md-primary); color: var(--md-primary);">
+                  <span>Демо</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. ЭКРАН 02 · ПОИСК КЛИЕНТА И МОИ ЗАДАЧИ
+       ========================================================================= */
+    function renderClientsScreen() {
+      const q = state.clientSearch.trim().toLowerCase();
+      const filteredClients = state.clients.filter(c =>
+        !q || `${c.name} ${c.passport} ${c.code} ${c.phones[0]?.number || ''}`.toLowerCase().includes(q)
+      );
+      const activeTasks = getActiveTasksCount();
+
+      return `
+        ${renderSidebar()}
+        <div class="flex-1 flex flex-col min-w-0 min-h-0" style="background-color: var(--md-surface);">
+          <!-- Шапка -->
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-b shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div>
+              <h2 class="text-[15px] font-bold leading-tight">Поиск клиента и задачи</h2>
+              <div class="text-[11px] mt-0.5" style="color: var(--md-on-surface-variant);">Единая база АКБ · выберите клиента для продолжения работы</div>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-lg" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);">
+              <button onclick="state.clientsTab='database'; renderApp();" class="opt-btn h-8 px-3 rounded-md text-xs cursor-pointer" style="${state.clientsTab === 'database' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                <span class="tnum">Единая база (${state.clients.length})</span>
+              </button>
+              <button onclick="state.clientsTab='tasks'; renderApp();" class="opt-btn h-8 px-3 rounded-md text-xs cursor-pointer" style="${state.clientsTab === 'tasks' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                <span class="tnum">Мои задачи (${activeTasks})</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 app-scroll p-5 space-y-4">
+            ${state.clientsTab === 'database' ? `
+              <!-- Поиск -->
+              <div class="h-10 rounded-lg px-3.5 flex items-center gap-2.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--md-on-surface-variant);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  type="text"
+                  value="${state.clientSearch}"
+                  oninput="state.clientSearch=this.value; renderApp();"
+                  placeholder="Поиск по ФИО, серии/номеру паспорта или телефону..."
+                  class="flex-1 bg-transparent text-xs outline-none"
+                  style="color: var(--md-on-surface);"
+                />
+                ${state.clientSearch ? `<button onclick="state.clientSearch=''; renderApp();" class="opt-btn w-6 h-6 rounded-md cursor-pointer" style="color: var(--md-on-surface-variant);">${ICO.close}</button>` : ''}
+              </div>
+
+              <!-- Карточки клиентов с реальными фото -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                ${filteredClients.map(c => {
+                  const isActive = c.id === state.activeClientId;
+                  return `
+                    <div class="rounded-xl p-4 flex flex-col justify-between gap-3 transition" style="background-color: var(--md-surface-container); border: 1.5px solid ${isActive ? 'var(--md-primary)' : 'var(--md-outline-variant)'};">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <img
+                            src="${c.photo}"
+                            onerror="handleImgError(this, '${c.remotePhoto}', '${c.fallback}')"
+                            alt="${c.name}"
+                            class="w-11 h-11 rounded-lg object-cover shrink-0 border"
+                            style="border-color: var(--md-outline-variant);"
+                          />
+                          <div class="min-w-0">
+                            <div class="text-[13px] font-bold truncate">${c.name}</div>
+                            <div class="text-[11px] font-mono mt-0.5 tnum" style="color: var(--md-on-surface-variant);">
+                              ${c.code} · ${c.passport}
+                            </div>
+                          </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold shrink-0" style="${c.verified ? 'background-color: var(--md-valid-bg); color: var(--md-valid-text);' : 'background-color: var(--md-warn-bg); color: var(--md-warn-text);'}">
+                          ${c.verified ? ICO.check : ''}
+                          <span>${c.verified ? 'Верифицирован' : 'Нужна сверка'}</span>
+                        </span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2 pt-2.5 border-t" style="border-color: var(--md-outline-variant);">
+                        <span class="text-[11px] font-mono tnum" style="color: var(--md-on-surface-variant);">${c.phones[0]?.number || ''}</span>
+                        <div class="flex items-center gap-1.5">
+                          <button onclick="selectClient('${c.id}', 'profile')" class="opt-btn h-8 px-3 rounded-lg text-[11px] cursor-pointer" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+                            <span>Анкета</span>
+                          </button>
+                          <button onclick="selectClient('${c.id}', 'card')" class="opt-btn h-8 px-3 rounded-lg text-[11px] cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                            <span>Оформить карту</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <!-- Список задач -->
+              <div class="space-y-2.5">
+                ${state.tasks.map(t => {
+                  const cl = state.clients.find(x => x.id === t.clientId);
+                  return `
+                    <div class="rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant); opacity: ${t.done ? '0.6' : '1'};">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="toggleTaskDone('${t.id}')" class="opt-btn w-6 h-6 rounded-md shrink-0 cursor-pointer" style="${t.done ? 'background-color: var(--md-valid-accent); color: #fff;' : 'border: 1.5px solid var(--md-outline);'}">
+                          ${t.done ? ICO.check : ''}
+                        </button>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold ${t.done ? 'line-through' : ''}">${t.title}</div>
+                          <div class="text-[11px] mt-0.5" style="color: var(--md-on-surface-variant);">${cl ? cl.name : ''} · ${t.address}</div>
+                        </div>
+                      </div>
+                      <button onclick="selectClient('${t.clientId}', '${t.targetScreen}')" class="opt-btn h-8 pl-3 pr-2.5 rounded-lg text-[11px] cursor-pointer" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                        <span>Перейти</span>
+                        ${ICO.arrowRight}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectClient(clientId, targetScreen) {
+      state.activeClientId = clientId;
+      showSnackbar(`Выбран клиент: ${getActiveClient().shortName}`);
+      goToScreen(targetScreen);
+    }
+
+    function toggleTaskDone(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      enqueueSync(`Задача ${t.done ? 'выполнена' : 'в работе'}: ${t.title}`);
+      showSnackbar(t.done ? 'Задача отмечена выполненной' : 'Задача возвращена в работу');
+      renderApp();
+    }
+
+    /* =========================================================================
+       7. ЭКРАН 03 · КОНТАКТЫ И ДОПОЛНИТЕЛЬНЫЕ СВЕДЕНИЯ
+       ========================================================================= */
+    function renderProfileScreen() {
+      const cl = getActiveClient();
+      const complianceItems = [
+        { key: 'ipdl',        label: 'Признак ИПДЛ (иностранное публичное лицо)' },
+        { key: 'pdl',         label: 'Признак ПДЛ / родственник ИПДЛ и ПДЛ' },
+        { key: 'beneficiary', label: 'Наличие бенефициарного владельца' },
+        { key: 'payee',       label: 'Наличие выгодоприобретателя' },
+        { key: 'bankruptcy',  label: 'Сведения о банкротстве' },
+        { key: 'fatca',       label: 'Форма самосертификации FATCA' }
+      ];
+
+      return `
+        ${renderSidebar()}
+        <div class="flex-1 flex flex-col min-w-0 min-h-0" style="background-color: var(--md-surface);">
+          <!-- Шапка -->
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goToScreen('clients')" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="background-color: var(--md-surface-container-low);" aria-label="Назад">
+                ${ICO.arrowLeft}
+              </button>
+              <div>
+                <h2 class="text-[15px] font-bold leading-tight">Контакты и анкета клиента</h2>
+                <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Клиент: ${cl.name} · ${cl.code}</div>
+              </div>
+            </div>
+            ${renderStepper(2)}
+          </div>
+
+          <div class="flex-1 app-scroll p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Контакты -->
+              <div class="rounded-xl p-4 space-y-3.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                <div class="text-xs font-bold">Контактная информация</div>
+                <div>
+                  <label class="block text-[11px] font-medium mb-1" style="color: var(--md-on-surface-variant);">E-mail</label>
+                  <input
+                    type="email"
+                    value="${cl.email}"
+                    onchange="updateClientField('email', this.value)"
+                    class="w-full h-10 px-3 rounded-lg text-xs font-medium outline-none"
+                    style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); color: var(--md-on-surface);"
+                  />
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-[11px] font-medium" style="color: var(--md-on-surface-variant);">Телефоны</div>
+                  ${cl.phones.map((ph, idx) => `
+                    <div class="rounded-lg p-2.5 flex items-center justify-between gap-2" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);">
+                      <div class="min-w-0 flex-1">
+                        <div class="text-[10px]" style="color: var(--md-on-surface-variant);">${ph.type} · ${ph.props}</div>
+                        <input
+                          type="text"
+                          value="${ph.number}"
+                          onchange="updateClientPhone(${idx}, this.value)"
+                          class="bg-transparent text-xs font-mono font-semibold outline-none w-full mt-0.5 tnum"
+                          style="color: var(--md-on-surface);"
+                        />
+                      </div>
+                      ${ph.verified ? ICO.shieldCheck : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background-color: var(--md-warn-bg); color: var(--md-warn-text);">Новый</span>`}
+                    </div>
+                  `).join('')}
+
+                  <button onclick="addPhoneField()" class="opt-btn h-9 pl-3 pr-4 rounded-lg text-xs cursor-pointer" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                    ${ICO.plus}
+                    <span>Добавить номер телефона</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Доп. сведения -->
+              <div class="rounded-xl p-4 space-y-3.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                <div class="text-xs font-bold">Дополнительные сведения и комплаенс</div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-medium mb-1" style="color: var(--md-on-surface-variant);">Кодовое слово</label>
+                    <input
+                      type="text"
+                      value="${cl.codeword}"
+                      onchange="updateClientField('codeword', this.value)"
+                      class="w-full h-10 px-3 rounded-lg text-xs font-semibold outline-none"
+                      style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); color: var(--md-on-surface);"
+                    />
+                  </div>
+                  <div class="rounded-lg px-3 py-2 flex flex-col justify-center" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);">
+                    <div class="text-[10px]" style="color: var(--md-on-surface-variant);">Согласие на ПД</div>
+                    <div class="text-[11px] font-mono font-semibold mt-0.5 tnum">${cl.pdFrom} — ${cl.pdTo}</div>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  ${complianceItems.map(item => {
+                    const isOn = cl.compliance[item.key];
+                    return `
+                      <div onclick="toggleCompliance('${item.key}')" class="rounded-lg px-3 py-2 flex items-center justify-between gap-3 cursor-pointer" style="background-color: var(--md-surface-container-low);">
+                        <span class="text-xs font-medium leading-snug">${item.label}</span>
+                        <div class="m3-switch ${isOn ? 'on' : ''}" style="background-color: ${isOn ? 'var(--md-primary)' : 'var(--md-outline)'};">
+                          <div class="m3-switch-knob"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Футер -->
+          <div class="px-5 py-3 border-t flex items-center justify-between gap-3 shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <button onclick="saveProfileChanges()" class="opt-btn h-10 px-4 rounded-lg text-xs cursor-pointer" style="border: 1px solid var(--md-outline); color: var(--md-on-surface);">
+              <span>Сохранить анкету</span>
+            </button>
+            <button onclick="saveProfileChanges(true)" class="opt-btn h-10 pl-4 pr-3 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+              <span>Перейти к оформлению карты</span>
+              ${ICO.arrowRight}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateClientField(field, val) {
+      getActiveClient()[field] = val;
+    }
+
+    function updateClientPhone(idx, val) {
+      const cl = getActiveClient();
+      if (cl.phones[idx]) cl.phones[idx].number = val;
+    }
+
+    function addPhoneField() {
+      getActiveClient().phones.push({ type: 'Мобильный', props: 'Дополнительный', number: '+7 (999) ___-__-__', verified: false });
+      renderApp();
+      showSnackbar('Добавлено поле для дополнительного телефона');
+    }
+
+    function toggleCompliance(key) {
+      const cl = getActiveClient();
+      cl.compliance[key] = !cl.compliance[key];
+      renderApp();
+    }
+
+    function saveProfileChanges(goNext = false) {
+      enqueueSync(`Анкета обновлена · ${getActiveClient().shortName}`);
+      showSnackbar(state.offlineMode ? 'Анкета сохранена в оффлайн-очередь' : 'Изменения анкеты сохранены');
+      if (goNext) goToScreen('card');
+    }
+
+    /* =========================================================================
+       8. ЭКРАН 04 · ОФОРМЛЕНИЕ ДЕБЕТОВОЙ КАРТЫ (СТАРТОВЫЙ, ПО РЕФЕРЕНСУ)
+       ========================================================================= */
+    function renderCardScreen() {
+      const cl = getActiveClient();
+      const tariff = getActiveTariff();
+      const idFormatted = (state.cardForm.cardId || '57327382').replace(/(\d{4})(\d{4})/, '$1 $2');
+      const shortExpiry = state.cardForm.expiry.replace('/20', '/');
+
+      return `
+        ${renderSidebar()}
+        <div class="flex-1 flex flex-col min-w-0 min-h-0" style="background-color: var(--md-surface);">
+          <!-- Шапка рабочей области -->
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goToScreen('profile')" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="color: var(--md-primary);" aria-label="Назад">
+                ${ICO.arrowLeft}
+              </button>
+              <div>
+                <h2 class="text-[15px] font-bold leading-tight">Оформление дебетовой карты</h2>
+                <div class="text-[11px] mt-0.5" style="color: var(--md-on-surface-variant);">Клиент: ${cl.name} · ${cl.code}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10.5px] font-semibold mb-1 tnum" style="color: var(--md-on-surface);">Шаг 3 из 7: Тарифный план и параметры карты</div>
+              ${renderStepper(3)}
+            </div>
+          </div>
+
+          <!-- Двухколоночная сетка контента -->
+          <div class="flex-1 app-scroll p-4 md:p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+              <!-- ЛЕВАЯ КОЛОНКА (7 из 12) -->
+              <div class="lg:col-span-7 rounded-xl p-4 space-y-3.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+
+                <!-- Тарифный план (кликабельный селект как на референсе) -->
+                <div class="relative">
+                  <div class="text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Тарифный план</div>
+                  <button
+                    onclick="state.tariffDropdownOpen=!state.tariffDropdownOpen; renderApp();"
+                    class="w-full rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer transition"
+                    style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline);"
+                  >
+                    <div class="min-w-0">
+                      <div class="text-[13px] font-semibold leading-snug">${tariff.name}</div>
+                      <div class="text-[11px] mt-0.5 tnum" style="color: var(--md-on-surface-variant);">${tariff.subtitle}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0" style="color: var(--md-on-surface-variant);">
+                      ${ICO.info}
+                      ${ICO.chevronDown}
+                    </div>
+                  </button>
+
+                  ${state.tariffDropdownOpen ? `
+                    <div class="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-lg p-1.5 shadow-xl space-y-1" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline);">
+                      ${TARIFFS.map(t => `
+                        <button
+                          onclick="selectTariff('${t.id}')"
+                          class="w-full rounded-md px-3 py-2 text-left cursor-pointer transition"
+                          style="background-color: ${t.id === tariff.id ? 'var(--md-primary-container)' : 'transparent'};"
+                        >
+                          <div class="text-xs font-bold">${t.name}</div>
+                          <div class="text-[11px] tnum" style="color: var(--md-on-surface-variant);">${t.subtitle}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- Тип карты -->
+                <div>
+                  <div class="text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Тип карты</div>
+                  <div class="rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3" style="background-color: var(--md-primary-container); border: 1.5px solid var(--md-primary);">
+                    <div class="flex items-center gap-3">
+                      <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0" style="border-color: var(--md-primary);">
+                        <span class="w-2 h-2 rounded-full" style="background-color: var(--md-primary);"></span>
+                      </span>
+                      <div>
+                        <div class="text-[13px] font-semibold leading-snug">Карта МИР</div>
+                        <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Моментального выпуска</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-sm font-extrabold tracking-tight" style="color: var(--md-primary);">МИР</span>
+                  </div>
+                </div>
+
+                <!-- Визуальный макет банковской карты АКБ МИР -->
+                <div class="flex justify-center py-1">
+                  <div class="w-full max-w-[300px] rounded-xl p-4 text-white relative overflow-hidden shadow-md aspect-[1.6/1] flex flex-col justify-between" style="background: ${tariff.gradient};">
+                    <!-- Мягкие растительные листья на фоне -->
+                    <svg class="absolute -right-3 -bottom-3 w-36 h-36 opacity-25 pointer-events-none" viewBox="0 0 120 120" fill="none">
+                      <path d="M62 112V48" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M62 66C62 40 42 20 18 20C18 46 38 66 62 66Z" fill="#4ADE80"/>
+                      <path d="M62 56C62 32 82 14 106 14C106 38 86 56 62 56Z" fill="#22C55E"/>
+                    </svg>
+
+                    <div class="flex items-start justify-between relative z-10">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-md bg-white/15 border border-white/25 flex items-center justify-center">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M12 20V8"/><path d="M12 12C12 8.5 9 6 6 6c0 3.5 3 6 6 6z"/><path d="M12 10c0-3.5 3-6 6-6 0 3.5-3 6-6 6z"/></svg>
+                        </span>
+                        <span class="text-xs font-bold tracking-wide">АКБ</span>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-sm font-extrabold tracking-wider leading-none">МИР</div>
+                        <div class="text-[10px] text-emerald-100/90 mt-0.5">${tariff.cardLabel}</div>
+                      </div>
+                    </div>
+
+                    <!-- Реалистичный серебристый EMV-чип -->
+                    <div class="w-9 h-7 rounded-md bg-gradient-to-br from-slate-100 via-slate-300 to-slate-400 border border-white/50 relative z-10 overflow-hidden">
+                      <div class="absolute inset-x-0 top-1/2 h-[1px] bg-slate-500/40"></div>
+                      <div class="absolute inset-y-0 left-1/3 w-[1px] bg-slate-500/40"></div>
+                      <div class="absolute inset-y-0 right-1/3 w-[1px] bg-slate-500/40"></div>
+                    </div>
+
+                    <div class="relative z-10 flex items-end justify-between">
+                      <div>
+                        <div class="font-mono text-[13px] tracking-widest tnum">•••• ${idFormatted}</div>
+                        <div class="font-mono text-[11px] text-emerald-100/90 mt-0.5 tnum">${shortExpiry}</div>
+                      </div>
+                      <button
+                        onclick="scanEnvelopeBarcode()"
+                        class="opt-btn h-6 px-2 rounded-md bg-white/15 hover:bg-white/25 text-[10px] text-white cursor-pointer"
+                        title="Считать новый ID с конверта"
+                      >
+                        <span>Скан ID</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Валюта карты и Срок действия -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Валюта карты</label>
+                    <select
+                      onchange="state.cardForm.currency=this.value;"
+                      class="w-full h-10 px-3 rounded-lg text-xs font-medium outline-none cursor-pointer"
+                      style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);"
+                    >
+                      <option value="Российский рубль (RUB, ₽)" ${state.cardForm.currency.includes('RUB') ? 'selected' : ''}>Российский рубль (RUB, ₽)</option>
+                      <option value="Китайский юань (CNY, ¥)" ${state.cardForm.currency.includes('CNY') ? 'selected' : ''}>Китайский юань (CNY, ¥)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Срок действия</label>
+                    <div class="relative">
+                      <input
+                        type="text"
+                        value="${state.cardForm.expiry}"
+                        onchange="state.cardForm.expiry=this.value; renderApp();"
+                        class="w-full h-10 pl-3 pr-9 rounded-lg font-mono text-xs font-medium outline-none tnum"
+                        style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);"
+                      />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--md-on-surface-variant);">
+                        ${ICO.calendar}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Чекбокс -->
+                <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+                  <input type="checkbox" ${state.cardForm.instantIssue ? 'checked' : ''} onchange="state.cardForm.instantIssue=this.checked;" class="w-4 h-4 accent-[#14804A] rounded" />
+                  <span class="text-xs font-medium">Выдать моментально в отделении / на выезде</span>
+                </label>
+              </div>
+
+              <!-- ПРАВАЯ КОЛОНКА (5 из 12): 3 белые карточки -->
+              <div class="lg:col-span-5 space-y-3">
+
+                <!-- 1. Паспортные данные и фото -->
+                <div class="rounded-xl p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="text-[13px] font-bold mb-3">Паспортные данные и фото</div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <!-- Разворот паспорта РФ -->
+                    <div>
+                      <div class="passport-spread rounded-lg p-2.5 aspect-[1.08/1] flex flex-col justify-between border border-rose-200/80 shadow-inner">
+                        <div class="text-center">
+                          <div class="text-[6.5px] font-bold tracking-widest uppercase text-rose-950/70">Российская Федерация</div>
+                          <div class="h-[1px] bg-rose-900/15 my-1"></div>
+                          <div class="flex items-center justify-between px-1">
+                            <div class="space-y-0.5 w-2/3">
+                              <div class="h-1 bg-rose-950/20 rounded w-full"></div>
+                              <div class="h-1 bg-rose-950/15 rounded w-4/5"></div>
+                            </div>
+                            <div class="w-5 h-5 rounded-full border border-rose-500/40 flex items-center justify-center text-[5px] text-rose-700/70 font-bold">УФМС</div>
+                          </div>
+                        </div>
+                        <div class="flex items-end gap-2 pt-1.5 border-t border-rose-900/15">
+                          <img
+                            src="${cl.photo}"
+                            onerror="handleImgError(this, '${cl.remotePhoto}', '${cl.fallback}')"
+                            alt="Фото в паспорте"
+                            class="w-7 h-9 rounded-sm object-cover grayscale contrast-110 border border-rose-900/20 shrink-0"
+                          />
+                          <div class="min-w-0 flex-1 space-y-0.5">
+                            <div class="text-[7px] font-bold truncate">${cl.name.split(' ')[0].toUpperCase()}</div>
+                            <div class="text-[6.5px] truncate opacity-80">${cl.name.split(' ')[1] || ''}</div>
+                            <div class="text-[6.5px] font-mono font-bold text-rose-900 tnum">${cl.passport}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-[10px] leading-snug mt-2 text-center" style="color: var(--md-on-surface-variant);">
+                        <div class="font-medium" style="color: var(--md-on-surface);">Паспорт гражданина РФ, стр. 1-2,</div>
+                        <div class="tnum">добавлен 09.06.2020 14:54</div>
+                      </div>
+                    </div>
+
+                    <!-- Живое фото клиента в рамке биометрической верификации -->
+                    <div>
+                      <div class="relative rounded-lg overflow-hidden aspect-[1.08/1] bg-slate-200">
+                        <img
+                          src="${cl.photo}"
+                          onerror="handleImgError(this, '${cl.remotePhoto}', '${cl.fallback}')"
+                          alt="${cl.name}"
+                          class="w-full h-full object-cover"
+                        />
+                        <!-- Белые уголки видоискателя -->
+                        <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-white/90 rounded-tl-sm"></div>
+                        <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-white/90 rounded-tr-sm"></div>
+                        <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-white/90 rounded-bl-sm"></div>
+                        <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-white/90 rounded-br-sm"></div>
+                      </div>
+                      <div class="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold" style="color: ${cl.verified ? 'var(--md-valid-text)' : 'var(--md-warn-text)'};">
+                        ${cl.verified ? ICO.shieldCheck : ''}
+                        <span>${cl.verified ? 'Верифицирован' : 'Требует сверки'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Контактная информация -->
+                <div class="rounded-xl p-4 space-y-2.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="text-[13px] font-bold">Контактная информация</div>
+                  <div>
+                    <div class="text-[10.5px]" style="color: var(--md-on-surface-variant);">E-mail</div>
+                    <div class="text-xs font-medium mt-0.5">${cl.email}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10.5px]" style="color: var(--md-on-surface-variant);">Мобильный телефон</div>
+                    <div class="text-xs font-mono font-semibold mt-0.5 flex items-center gap-1.5 tnum">
+                      <span>${cl.phones[0]?.number || '—'}</span>
+                      ${ICO.shieldCheck}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Дополнительные сведения -->
+                <div class="rounded-xl p-4 space-y-2.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="text-[13px] font-bold">Дополнительные сведения</div>
+                  <div>
+                    <div class="text-[10.5px]" style="color: var(--md-on-surface-variant);">Кодовое слово</div>
+                    <div class="text-xs font-semibold mt-0.5">${cl.codeword}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10.5px]" style="color: var(--md-on-surface-variant);">Согласие на обработку ПД</div>
+                    <div class="text-xs font-semibold mt-0.5">Подписано</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижний закреплённый футер (строго по референсу) -->
+          <div class="px-5 py-3 border-t flex flex-wrap items-center justify-between gap-3 shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div class="text-xs font-bold tnum">
+              Тариф: ${tariff.shortName} · <span class="font-semibold" style="color: var(--md-on-surface-variant);">Выпуск: 0 ₽</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="goToScreen('profile')" class="opt-btn h-10 px-4 rounded-lg text-xs font-semibold cursor-pointer" style="border: 1px solid var(--md-outline); color: var(--md-primary);">
+                <span>Назад к контактам</span>
+              </button>
+              <button onclick="goToScreen('docs'); showSnackbar('Переход к фотофиксации и подписанию');" class="opt-btn h-10 pl-4 pr-3 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                <span>Оформить и перейти к подписанию</span>
+                ${ICO.arrowRight}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTariff(tariffId) {
+      state.cardForm.tariffId = tariffId;
+      state.tariffDropdownOpen = false;
+      renderApp();
+      showSnackbar(`Выбран ${getActiveTariff().name}`);
+    }
+
+    function scanEnvelopeBarcode() {
+      const randomId = String(Math.floor(50000000 + Math.random() * 49999999));
+      state.cardForm.cardId = randomId;
+      renderApp();
+      showSnackbar(`Штрихкод конверта считан · ID ${randomId}`);
+    }
+
+    /* =========================================================================
+       9. ЭКРАН 05 · ДОКУМЕНТЫ, ФОТО И ПОДПИСАНИЕ
+       ========================================================================= */
+    function renderDocsScreen() {
+      const cl = getActiveClient();
+      const tariff = getActiveTariff();
+
+      if (state.cardIssuedSuccess) {
+        return `
+          ${renderSidebar()}
+          <div class="flex-1 flex items-center justify-center p-6" style="background-color: var(--md-surface);">
+            <div class="max-w-[440px] w-full rounded-xl p-6 text-center space-y-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+              <div class="w-12 h-12 rounded-lg mx-auto flex items-center justify-center" style="background-color: var(--md-valid-bg); color: var(--md-valid-accent);">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold">Карта оформлена и выдана</h2>
+                <p class="text-xs mt-1 tnum" style="color: var(--md-on-surface-variant);">
+                  ${tariff.name} · ID ${state.cardForm.cardId} · ${cl.name}
+                </p>
+              </div>
+              <div class="rounded-lg p-3 text-xs" style="background-color: var(--md-surface-container-low);">
+                ${state.offlineMode
+                  ? 'Операция записана в локальную оффлайн-очередь и будет отправлена в АБС при восстановлении сети.'
+                  : 'Пакет документов и электронная подпись успешно переданы в АБС АКБ.'}
+              </div>
+              <div class="flex items-center justify-center gap-2 pt-1">
+                <button onclick="state.cardIssuedSuccess=false; goToScreen('clients');" class="opt-btn h-10 px-4 rounded-lg text-xs cursor-pointer" style="border: 1px solid var(--md-outline); color: var(--md-on-surface);">
+                  <span>К списку клиентов</span>
+                </button>
+                <button onclick="state.cardIssuedSuccess=false; goToScreen('accounts');" class="opt-btn h-10 px-4 rounded-lg text-xs font-bold cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                  <span>Открыть счёт</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderSidebar()}
+        <div class="flex-1 flex flex-col min-w-0 min-h-0" style="background-color: var(--md-surface);">
+          <!-- Шапка -->
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goToScreen('card')" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="color: var(--md-primary);" aria-label="Назад">
+                ${ICO.arrowLeft}
+              </button>
+              <div>
+                <h2 class="text-[15px] font-bold leading-tight">Документы, фото и подписание</h2>
+                <div class="text-[11px] tnum" style="color: var(--md-on-surface-variant);">${cl.name} · ID карты ${state.cardForm.cardId}</div>
+              </div>
+            </div>
+            ${renderStepper(5)}
+          </div>
+
+          <div class="flex-1 app-scroll p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Галерея документов -->
+              <div class="lg:col-span-7 space-y-3">
+                <div class="rounded-xl p-4 space-y-3" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold">Фотофиксация клиента и документов</span>
+                    <button onclick="showSnackbar('Пакет отправлен на печать');" class="opt-btn h-8 pl-2.5 pr-3 rounded-lg text-[11px] cursor-pointer" style="background-color: var(--md-secondary-container); color: var(--md-on-secondary-container);">
+                      ${ICO.printer}
+                      <span>Печать</span>
+                    </button>
+                  </div>
+
+                  <!-- Мини-превью реальных снимков -->
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-lg overflow-hidden border" style="border-color: var(--md-outline-variant);">
+                      <img src="${cl.photo}" onerror="handleImgError(this, '${cl.remotePhoto}', '${cl.fallback}')" alt="Клиент с паспортом" class="w-full h-20 object-cover" />
+                      <div class="px-2 py-1 text-[10px] font-medium truncate" style="background-color: var(--md-surface-container-low);">Клиент с паспортом</div>
+                    </div>
+                    <div class="rounded-lg overflow-hidden border" style="border-color: var(--md-outline-variant);">
+                      <div class="passport-spread w-full h-20 p-2 flex flex-col justify-between">
+                        <div class="text-[6px] uppercase font-bold text-center opacity-70">Паспорт РФ</div>
+                        <div class="text-[8px] font-mono font-bold text-center tnum">${cl.passport}</div>
+                      </div>
+                      <div class="px-2 py-1 text-[10px] font-medium truncate" style="background-color: var(--md-surface-container-low);">Паспорт стр. 1-2</div>
+                    </div>
+                    <button onclick="addDocumentPhoto('D4')" class="rounded-lg border border-dashed flex flex-col items-center justify-center gap-1 h-full min-h-[100px] cursor-pointer hover:opacity-80 transition" style="border-color: var(--md-primary); color: var(--md-primary); background-color: var(--md-primary-container);">
+                      ${ICO.camera}
+                      <span class="text-[10px] font-semibold">Сделать фото</span>
+                    </button>
+                  </div>
+
+                  <div class="space-y-2 pt-1">
+                    ${state.documents.map(doc => `
+                      <div class="rounded-lg p-3 flex items-center justify-between gap-2" style="background-color: var(--md-surface-container-low);">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">${doc.title}</div>
+                          <div class="text-[10.5px] mt-0.5 tnum" style="color: var(--md-on-surface-variant);">
+                            ${doc.pages.length > 0 ? `Снимков: ${doc.pages.length} · ${doc.pages[doc.pages.length - 1]}` : 'Снимки ещё не добавлены'}
+                          </div>
+                        </div>
+                        <button onclick="addDocumentPhoto('${doc.id}')" class="opt-btn h-8 pl-2.5 pr-3 rounded-lg text-[11px] shrink-0 cursor-pointer" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                          ${ICO.plus}
+                          <span>Фото</span>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Подписание -->
+              <div class="lg:col-span-5 rounded-xl p-4 flex flex-col justify-between gap-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold">Подписание документов</div>
+
+                  <div class="grid grid-cols-2 gap-1 p-1 rounded-lg" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);">
+                    <button onclick="state.signingMethod='canvas'; renderApp();" class="opt-btn h-8 rounded-md text-[11px] cursor-pointer" style="${state.signingMethod === 'canvas' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                      <span>На экране</span>
+                    </button>
+                    <button onclick="state.signingMethod='sms'; renderApp();" class="opt-btn h-8 rounded-md text-[11px] cursor-pointer" style="${state.signingMethod === 'sms' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                      <span>SMS-код</span>
+                    </button>
+                  </div>
+
+                  ${state.signingMethod === 'canvas' ? `
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px]" style="color: var(--md-on-surface-variant);">Роспись клиента пальцем или стилусом</span>
+                        <button onclick="clearSignaturePad()" class="text-[11px] font-semibold cursor-pointer" style="color: var(--md-primary);">Очистить</button>
+                      </div>
+                      <canvas id="signatureCanvas" class="w-full h-[154px] rounded-lg cursor-crosshair touch-none" style="background-color: var(--md-surface-container-low); border: 1.5px dashed var(--md-outline);"></canvas>
+                    </div>
+                  ` : `
+                    <div class="space-y-2.5 pt-1">
+                      <div class="text-xs" style="color: var(--md-on-surface-variant);">Код отправлен на <strong class="font-mono tnum">${cl.phones[0]?.number || ''}</strong></div>
+                      <input
+                        type="text"
+                        maxlength="4"
+                        value="${state.smsCode}"
+                        oninput="state.smsCode=this.value;"
+                        placeholder="Введите 4 цифры"
+                        class="w-full h-11 px-3 rounded-lg font-mono text-sm font-bold tracking-widest text-center outline-none tnum"
+                        style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);"
+                      />
+                    </div>
+                  `}
+                </div>
+
+                <button onclick="completeCardIssuance()" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                  <span>Завершить выпуск и выдать карту</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addDocumentPhoto(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      const n = doc.pages.length + 1;
+      doc.pages.push(`Страница ${n} (Сегодня ${getCurrentTimeStr()})`);
+      enqueueSync(`Фото документа: ${doc.title} (стр. ${n})`);
+      renderApp();
+      showSnackbar(`Добавлен снимок: ${doc.title}`);
+    }
+
+    function completeCardIssuance() {
+      const cl = getActiveClient();
+      cl.productsCount += 1;
+      enqueueSync(`Выпуск карты МИР · ${cl.shortName}`);
+      state.cardIssuedSuccess = true;
+      renderApp();
+      showSnackbar(state.offlineMode ? 'Выдача карты сохранена в оффлайн-очередь' : 'Карта оформлена и выдана');
+    }
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 300;
+      canvas.height = rect.height || 154;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = state.darkTheme ? '#22C574' : '#141C17';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      let drawing = false;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); state.hasSignature = true; };
+      const end = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      state.hasSignature = false;
+    }
+
+    /* =========================================================================
+       10. ЭКРАН 06 · СЧЕТА И КРЕДИТЫ
+       ========================================================================= */
+    function getActiveRateRowIndex(balance) {
+      let idx = 0;
+      for (let i = 0; i < SAVINGS_RATES.length; i++) {
+        if (balance >= SAVINGS_RATES[i].min) idx = i;
+      }
+      return idx;
+    }
+
+    function renderAccountsScreen() {
+      const cl = getActiveClient();
+      const activeIdx = getActiveRateRowIndex(state.accountForm.balance);
+      const currentRate = SAVINGS_RATES[activeIdx].rate;
+      const yearlyIncome = Math.round(state.accountForm.balance * (currentRate / 100));
+      const monthlyPayment = calcMonthlyPayment(state.creditCalc.amount, state.creditCalc.months, state.creditCalc.rate);
+
+      return `
+        ${renderSidebar()}
+        <div class="flex-1 flex flex-col min-w-0 min-h-0" style="background-color: var(--md-surface);">
+          <!-- Шапка -->
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b shrink-0" style="background-color: var(--md-surface-container); border-color: var(--md-outline-variant);">
+            <div>
+              <h2 class="text-[15px] font-bold leading-tight">Счета и заявки на кредит</h2>
+              <div class="text-[11px]" style="color: var(--md-on-surface-variant);">Клиент: ${cl.name} · ${cl.code}</div>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-lg" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);">
+              <button onclick="state.accountsTab='open'; renderApp();" class="opt-btn h-8 px-3 rounded-md text-xs cursor-pointer" style="${state.accountsTab === 'open' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                <span>Открыть счёт</span>
+              </button>
+              <button onclick="state.accountsTab='credits'; renderApp();" class="opt-btn h-8 px-3 rounded-md text-xs cursor-pointer" style="${state.accountsTab === 'credits' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'color: var(--md-on-surface-variant);'}">
+                <span class="tnum">Заявки на кредит (${state.creditApplications.length})</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 app-scroll p-5">
+            ${state.accountsTab === 'open' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-6 rounded-xl p-4 space-y-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div>
+                    <div class="text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface-variant);">Тип счёта</div>
+                    <div class="flex gap-2">
+                      <button onclick="state.accountForm.type='savings'; renderApp();" class="opt-btn h-9 px-3.5 rounded-lg text-xs cursor-pointer" style="${state.accountForm.type === 'savings' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'background-color: var(--md-surface-container-low); color: var(--md-on-surface-variant);'}">
+                        <span>Накопительный счёт</span>
+                      </button>
+                      <button onclick="state.accountForm.type='current'; renderApp();" class="opt-btn h-9 px-3.5 rounded-lg text-xs cursor-pointer" style="${state.accountForm.type === 'current' ? 'background-color: var(--md-primary); color: var(--md-on-primary);' : 'background-color: var(--md-surface-container-low); color: var(--md-on-surface-variant);'}">
+                        <span>Текущий счёт</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface-variant);">Тарифный план</label>
+                    <select onchange="state.accountForm.tariff=this.value;" class="w-full h-10 px-3 rounded-lg text-xs font-semibold outline-none" style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);">
+                      <option value="Накопительный счёт ТП «Моя копилка»">Накопительный счёт ТП «Моя копилка»</option>
+                      <option value="Накопительный счёт ТП «Доходный+»">Накопительный счёт ТП «Доходный+»</option>
+                    </select>
+                  </div>
+
+                  <div class="rounded-lg p-3.5 space-y-2" style="background-color: var(--md-surface-container-low);">
+                    <div class="flex items-center justify-between text-xs">
+                      <span style="color: var(--md-on-surface-variant);">Планируемый остаток</span>
+                      <span class="font-mono font-bold tnum">${formatRub(state.accountForm.balance)}</span>
+                    </div>
+                    <input type="range" min="0" max="1800000" step="50000" value="${state.accountForm.balance}" oninput="state.accountForm.balance=Number(this.value); renderApp();" class="w-full accent-[#14804A] cursor-pointer" />
+                    <div class="flex items-center justify-between pt-1 text-xs tnum">
+                      <span style="color: var(--md-on-surface-variant);">Ставка: <strong class="font-mono" style="color: var(--md-primary);">${currentRate.toFixed(2)}%</strong></span>
+                      <span>Доход за год: <strong class="font-mono" style="color: var(--md-valid-text);">+${formatRub(yearlyIncome)}</strong></span>
+                    </div>
+                  </div>
+
+                  <button onclick="openNewAccount()" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                    <span>Открыть счёт</span>
+                  </button>
+                </div>
+
+                <!-- Таблица ставок ТП «Моя копилка» -->
+                <div class="lg:col-span-6 rounded-xl p-4" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="text-xs font-bold mb-3">Шкала ставок · ТП «Моя копилка»</div>
+                  <div class="rounded-lg overflow-hidden border" style="border-color: var(--md-outline-variant);">
+                    <div class="grid grid-cols-2 px-3 py-2 text-[11px] font-semibold" style="background-color: var(--md-surface-container-low); color: var(--md-on-surface-variant);">
+                      <span>Минимальный остаток</span>
+                      <span class="text-right">Ставка (% годовых)</span>
+                    </div>
+                    ${SAVINGS_RATES.map((row, idx) => {
+                      const isHit = idx === activeIdx;
+                      return `
+                        <div class="grid grid-cols-2 px-3 py-2.5 text-xs border-t tnum" style="border-color: var(--md-outline-variant); ${isHit ? 'background-color: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 700;' : ''}">
+                          <span class="font-mono">${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: row.min === 0 ? 0 : 2 }).format(row.min)} ₽</span>
+                          <span class="font-mono text-right">${row.rate.toFixed(2)} %</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- Заявка на кредит + калькулятор -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-6 rounded-xl p-4 space-y-3.5" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                  <div class="text-xs font-bold">Калькулятор новой заявки</div>
+                  <div class="space-y-2">
+                    <div class="flex justify-between text-xs">
+                      <span style="color: var(--md-on-surface-variant);">Сумма кредита</span>
+                      <span class="font-mono font-bold tnum">${formatRub(state.creditCalc.amount)}</span>
+                    </div>
+                    <input type="range" min="100000" max="3000000" step="50000" value="${state.creditCalc.amount}" oninput="state.creditCalc.amount=Number(this.value); renderApp();" class="w-full accent-[#14804A] cursor-pointer" />
+                  </div>
+                  <div class="space-y-2">
+                    <div class="flex justify-between text-xs">
+                      <span style="color: var(--md-on-surface-variant);">Срок кредита</span>
+                      <span class="font-mono font-bold tnum">${state.creditCalc.months} мес.</span>
+                    </div>
+                    <input type="range" min="12" max="60" step="6" value="${state.creditCalc.months}" oninput="state.creditCalc.months=Number(this.value); renderApp();" class="w-full accent-[#14804A] cursor-pointer" />
+                  </div>
+                  <div class="rounded-lg p-3 flex items-center justify-between" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);">
+                    <span class="text-xs font-medium">Ежемесячный платёж (${state.creditCalc.rate}%)</span>
+                    <span class="font-mono text-base font-bold tnum">${formatRub(monthlyPayment)}</span>
+                  </div>
+                  <button onclick="submitQuickCredit()" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wide cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+                    <span>Отправить заявку на скоринг</span>
+                  </button>
+                </div>
+
+                <div class="lg:col-span-6 space-y-2.5">
+                  ${state.creditApplications.map(app => `
+                    <div class="rounded-xl p-4 flex items-center justify-between gap-3" style="background-color: var(--md-surface-container); border: 1px solid var(--md-outline-variant);">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono text-xs font-bold" style="color: var(--md-primary);">${app.id}</span>
+                          <span class="text-xs font-bold">${app.product}</span>
+                        </div>
+                        <div class="text-[11px] mt-1 tnum" style="color: var(--md-on-surface-variant);">
+                          ${app.client} · <strong>${formatRub(app.amount)}</strong> · ${app.term} · ${app.rate}
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0" style="${app.statusType === 'valid' ? 'background-color: var(--md-valid-bg); color: var(--md-valid-text);' : 'background-color: var(--md-warn-bg); color: var(--md-warn-text);'}">
+                        ${app.status}
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openNewAccount() {
+      const cl = getActiveClient();
+      cl.productsCount += 1;
+      enqueueSync(`Открыт счёт · ${cl.shortName}`);
+      showSnackbar(state.offlineMode ? 'Открытие счёта записано в очередь' : `Счёт открыт для ${cl.shortName}`);
+      renderApp();
+    }
+
+    function submitQuickCredit() {
+      const cl = getActiveClient();
+      const id = 'CR-' + Math.floor(4830 + Math.random() * 150);
+      state.creditApplications.unshift({
+        id,
+        client: cl.shortName,
+        product: 'Потребительский кредит',
+        amount: state.creditCalc.amount,
+        term: `${state.creditCalc.months} мес.`,
+        rate: `${state.creditCalc.rate}%`,
+        status: 'На проверке',
+        statusType: 'warn'
+      });
+      enqueueSync(`Кредитная заявка ${id} · ${formatRub(state.creditCalc.amount)}`);
+      renderApp();
+      showSnackbar(`Заявка ${id} отправлена на скоринг`);
+    }
+
+    /* =========================================================================
+       11. МОДАЛЬНЫЕ ОКНА
+       ========================================================================= */
+    function openModal(html) {
+      const container = document.getElementById('modalContainer');
+      const content = document.getElementById('modalContent');
+      if (!container || !content) return;
+      content.innerHTML = `<div class="app-scroll p-5">${html}</div>`;
+      container.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const container = document.getElementById('modalContainer');
+      if (container) container.classList.add('hidden');
+    }
+
+    function openMessagesModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold tnum">Сообщения (${state.messages.length})</h3>
+          <button onclick="closeModal()" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="background-color: var(--md-surface-container-high);" aria-label="Закрыть">${ICO.close}</button>
+        </div>
+        <div class="space-y-2.5">
+          ${state.messages.map(m => `
+            <div class="rounded-lg p-3" style="background-color: var(--md-surface-container-low);">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="font-bold">${m.from}</span>
+                <span class="font-mono opacity-70 tnum">${m.time}</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--md-on-surface-variant);">${m.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openAboutModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold">О приложении</h3>
+          <button onclick="closeModal()" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="background-color: var(--md-surface-container-high);" aria-label="Закрыть">${ICO.close}</button>
+        </div>
+        <div class="rounded-lg p-3.5 space-y-2 text-xs" style="background-color: var(--md-surface-container-low);">
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Продукт</span><span class="font-bold">Легкий Фронт (АКБ)</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Версия</span><span class="font-mono font-semibold tnum">3.4.2 · Android M3</span></div>
+          <div class="flex justify-between"><span style="color: var(--md-on-surface-variant);">Оффлайн-очередь</span><span class="font-mono font-semibold tnum">${state.syncQueue.length} событий</span></div>
+        </div>
+      `);
+    }
+
+    function openSyncModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold">Синхронизация с АБС АКБ</h3>
+            <div class="text-[11px]" style="color: var(--md-on-surface-variant);">${state.offlineMode ? 'Выездной оффлайн-режим активен' : 'Соединение стабильно'}</div>
+          </div>
+          <button onclick="closeModal()" class="opt-btn w-8 h-8 rounded-lg cursor-pointer" style="background-color: var(--md-surface-container-high);" aria-label="Закрыть">${ICO.close}</button>
+        </div>
+        <div class="rounded-lg p-3.5 mb-4" style="background-color: var(--md-surface-container-low);">
+          ${state.syncQueue.length === 0 ? `
+            <div class="text-xs font-semibold flex items-center gap-1.5" style="color: var(--md-valid-text);">${ICO.check}<span>Очередь пуста — все операции синхронизированы.</span></div>
+          ` : `
+            <div class="text-xs font-bold mb-2 tnum">В очереди: ${state.syncQueue.length}</div>
+            <div class="space-y-1.5">
+              ${state.syncQueue.map(q => `
+                <div class="flex justify-between text-xs py-1">
+                  <span class="truncate pr-2">${q.label}</span>
+                  <span class="font-mono opacity-70 shrink-0 tnum">${q.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+        <button onclick="toggleOfflineMode(); closeModal();" class="opt-btn w-full h-10 px-4 rounded-lg text-xs font-bold cursor-pointer" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+          <span>${state.offlineMode ? 'Вернуться в онлайн и синхронизировать' : 'Переключить в оффлайн-режим'}</span>
+        </button>
+      `);
+    }
+
+    /* =========================================================================
+       12. ГЛАВНЫЙ РЕНДЕР И ИНИЦИАЛИЗАЦИЯ
+       ========================================================================= */
+    function renderApp() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      switch (state.screen) {
+        case 'auth':     root.innerHTML = renderAuthScreen(); break;
+        case 'clients':  root.innerHTML = renderClientsScreen(); break;
+        case 'profile':  root.innerHTML = renderProfileScreen(); break;
+        case 'card':     root.innerHTML = renderCardScreen(); break;
+        case 'docs':     root.innerHTML = renderDocsScreen(); break;
+        case 'accounts': root.innerHTML = renderAccountsScreen(); break;
+        default:         root.innerHTML = renderCardScreen();
+      }
+
+      if (state.screen === 'docs' && state.signingMethod === 'canvas' && !state.cardIssuedSuccess) {
+        setTimeout(initSignaturePad, 20);
+      }
+      updateExternalPanels();
+    }
+
+    function handleBackToCase(event) {
+      try {
+        if (document.referrer && document.referrer.includes('light-front.html')) {
+          event.preventDefault();
+          window.history.back();
+          return false;
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    function updateClock() {
+      const el = document.getElementById('statusTime');
+      if (el) el.textContent = getCurrentTimeStr();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      renderApp();
+    });
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Легкий Фронт" data-demo-summary="Планшетный АРМ 10″ · 6 экранов M3 · Биометрия и подпись на экране" data-case-url="./light-front.html"></script>
+
+</body>
+</html>

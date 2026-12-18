@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViPNet Connect — редизайн защищённого корпоративного мессенджера · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet-connect.html" />
+  <meta name="description" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера для iOS, Android и ПК: эвристический аудит 30 экранов, серия юзабилити-тестов, видимое шифрование ViPNet Client и рост SUS с 62 до 84." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Tailwind CSS -->
+  <!-- Шрифты основного портфолио: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+      --bg: #07080B;
+      --surface: #0D0F14;
+      --text-primary: #F2F5F9;
+      --text-muted: #8D95A5;
+      --accent: #8AB4F8;
+      --hairline: rgba(242, 245, 249, 0.085);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Сбалансированные переносы в заголовках без «висячих» коротких слов */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Табличные цифры для ровного вертикального строя метрик и таблиц */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Фиксированная стеклянная шапка и мягкий градиентный шлейф размытия под ней */
+    .glass-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.52) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-blur-feather {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      pointer-events: none;
+      z-index: 39;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.48) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+    }
+
+    /* Единая сдержанная поверхность карточек */
+    .card-surface {
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.04);
+    }
+
+    .optical-pill {
+      background: rgba(13, 15, 20, 0.7);
+      border: 1px solid var(--hairline);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Бесшовное растворение Hero-иллюстрации по краям в цвет фона (строго по центру 50% 50%) */
+    .hero-illustration-mask {
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+    }
+
+    /* Кнопки фильтров и вкладок */
+    .pill-tab {
+      background: rgba(13, 15, 20, 0.7);
+      border: 1px solid var(--hairline);
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .pill-tab:hover {
+      border-color: rgba(242, 245, 249, 0.2);
+      color: var(--text-primary);
+    }
+    .pill-tab.active {
+      background: rgba(13, 15, 20, 0.85);
+      border-color: rgba(138, 180, 248, 0.5);
+      color: var(--accent);
+    }
+
+    /* Плавное появление секций */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: rgba(242, 245, 249, 0.03);
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(242, 245, 249, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера · Дмитрий Маринин" />
+  <meta property="og:description" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера для iOS, Android и ПК: эвристический аудит 30 экранов, серия юзабилити-тестов, видимое шифрование ViPNet Client и рост SUS с 62 до 84." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера · Дмитрий Маринин" />
+  <meta name="twitter:description" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера для iOS, Android и ПК: эвристический аудит 30 экранов, серия юзабилити-тестов, видимое шифрование ViPNet Client и рост SUS с 62 до 84." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet-connect.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ФИКСИРОВАННАЯ ШАПКА ПОРТФОЛИО (3-КОЛОНОЧНАЯ СЕТКА ДЛЯ ИСТИННОГО ЦЕНТРИРОВАНИЯ МЕНЮ) -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-16 glass-header">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+      <!-- Возврат ко всем проектам + хлебная крошка -->
+      <div class="flex items-center justify-start gap-3 min-w-0">
+        <a
+          href="../index.html#cases"
+          onclick="return handleBackToPortfolio(event)"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35" aria-hidden="true">/</span>
+          <span class="truncate">ИнфоТеКС · ViPNet Connect</span>
+        </div>
+      </div>
+
+      <!-- Навигация по разделам кейса (строго по центру экрана на lg+) -->
+      <nav class="hidden md:flex items-center justify-center gap-6 text-xs font-medium text-muted leading-none" aria-label="Разделы кейса">
+        <a href="#context" class="hover:text-snow transition py-1">Контекст</a>
+        <a href="#findings" class="hover:text-snow transition py-1">Находки</a>
+        <a href="#compare" class="hover:text-snow transition py-1">Было → Стало</a>
+        <a href="#platforms" class="hover:text-snow transition py-1">Платформы</a>
+        <a href="#metrics" class="hover:text-snow transition py-1">Метрики</a>
+      </nav>
+
+      <!-- Прямой переход к интерактивному iOS-прототипу -->
+      <div class="flex items-center justify-end">
+        <a
+          href="./vipnet-connect-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="header-blur-feather" aria-hidden="true"></div>
+
+  <main class="pt-28 sm:pt-32 pb-20">
+
+    <!-- ========================================================================
+         HERO: ЗАГОЛОВОК, БЕСШОВНАЯ ИЛЛЮСТРАЦИЯ, 4 ЯКОРНЫЕ МЕТРИКИ НА ВСЮ ШИРИНУ И NDA
+         ======================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+        <!-- Левая колонка -->
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] sm:text-xs tracking-wide text-muted flex flex-wrap items-center gap-x-2 gap-y-1 leading-none">
+            <span class="text-ice">ИнфоТеКС</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>UX/UI Designer</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>iOS · Android · ПК</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>Аудит и юзабилити-тесты</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-[52px] font-medium tracking-[-0.03em] leading-[1.08] text-snow mt-5">
+            ViPNet Connect — редизайн защищённого мессенджера
+          </h1>
+
+          <p class="text-sm sm:text-base text-snow/75 font-light leading-relaxed mt-5 max-w-2xl">
+            Я провёл юзабилити-аудит 30 экранов и перепроектировал интерфейс корпоративного мессенджера поверх криптографии ViPNet Client: сделал защиту канала прозрачной в каждом чате, разделил статусы голосовых вызовов, устранил риск случайного удаления файлов и унифицировал логику для iOS, Android и десктопа.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 mt-7">
+            <a
+              href="./vipnet-connect-demo.html"
+              class="inline-flex items-center justify-center gap-2 h-11 pl-6 pr-5 rounded-full bg-snow text-obsidian hover:bg-ice text-xs sm:text-sm font-medium leading-none transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+              </svg>
+            </a>
+            <a
+              href="#compare"
+              class="card-surface inline-flex items-center justify-center gap-2 h-11 pl-6 pr-5 rounded-full text-snow hover:border-ice/50 hover:text-ice text-xs sm:text-sm font-medium leading-none transition"
+            >
+              <span>Сравнение «Было → Стало»</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: обложка из ассетов (../assets/img/infotecs-vipnet-connect-cover.webp) с бесшовным SVG-фолбэком -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="w-full max-w-[460px] aspect-[16/10] hero-illustration-mask select-none flex items-center justify-center">
+            <img
+              src="../assets/img/infotecs-vipnet-connect-cover.webp"
+              alt="Схема защищённого интерфейса ViPNet Connect"
+              class="w-full h-full object-contain block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg style="display:none;" viewBox="0 0 704 440" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" role="img" aria-label="Схема защищённого интерфейса ViPNet Connect">
+              <rect width="704" height="440" fill="#07080B"/>
+              <g transform="translate(121, 0)">
+                <circle cx="230" cy="220" r="186" stroke="rgba(138,180,248,0.12)" stroke-width="1" stroke-dasharray="4 6"/>
+                <circle cx="230" cy="220" r="136" stroke="rgba(52,211,153,0.12)" stroke-width="1"/>
+                <g transform="translate(24, 128)">
+                  <rect width="84" height="58" rx="14" fill="#0E131D" stroke="rgba(52,211,153,0.38)" stroke-width="1.2"/>
+                  <path d="M42 14 54 19v9c0 6.5-4.6 12-12 14-7.4-2-12-7.5-12-14v-9l12-5Z" fill="rgba(52,211,153,0.16)" stroke="#34D399" stroke-width="1.5"/>
+                  <path d="m37.5 28 3 3 6-6" stroke="#34D399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="20" y="47" width="44" height="4" rx="2" fill="rgba(244,246,250,0.45)"/>
+                </g>
+                <path d="M108 157 C132 157, 132 132, 150 132" stroke="#34D399" stroke-width="1.6"/>
+                <path d="M108 166 C132 166, 132 232, 150 232" stroke="rgba(138,180,248,0.45)" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <g transform="translate(150, 44)">
+                  <rect width="176" height="352" rx="30" fill="#0F1522" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+                  <rect x="64" y="10" width="48" height="10" rx="5" fill="#07080B"/>
+                  <circle cx="28" cy="40" r="11" fill="#2357D6"/>
+                  <circle cx="36" cy="48" r="3.5" fill="#34D399" stroke="#0F1522" stroke-width="1.5"/>
+                  <rect x="46" y="33" width="68" height="6" rx="3" fill="#F4F6FA"/>
+                  <rect x="46" y="43" width="36" height="4" rx="2" fill="#34D399"/>
+                  <rect x="14" y="60" width="148" height="24" rx="8" fill="rgba(52,211,153,0.14)" stroke="rgba(52,211,153,0.35)" stroke-width="1"/>
+                  <circle cx="25" cy="72" r="3" fill="#34D399"/>
+                  <rect x="34" y="70" width="96" height="4.5" rx="2.25" fill="#A7F3D0"/>
+                  <rect x="14" y="94" width="128" height="54" rx="12" fill="#161E2E" stroke="rgba(255,255,255,0.1)"/>
+                  <rect x="22" y="102" width="22" height="22" rx="6" fill="rgba(251,113,133,0.18)"/>
+                  <rect x="50" y="105" width="76" height="5" rx="2.5" fill="#F4F6FA"/>
+                  <rect x="50" y="114" width="48" height="4" rx="2" fill="#8E96A8"/>
+                  <line x1="22" y1="131" x2="134" y2="131" stroke="rgba(255,255,255,0.08)"/>
+                  <rect x="22" y="137" width="92" height="4" rx="2" fill="rgba(244,246,250,0.65)"/>
+                  <rect x="14" y="158" width="134" height="36" rx="11" fill="#161E2E" stroke="rgba(52,211,153,0.28)"/>
+                  <circle cx="30" cy="176" r="8" fill="rgba(52,211,153,0.18)"/>
+                  <rect x="44" y="170" width="66" height="4.5" rx="2.25" fill="#F4F6FA"/>
+                  <rect x="44" y="179" width="44" height="4" rx="2" fill="#34D399"/>
+                  <rect x="14" y="202" width="134" height="36" rx="11" fill="#161E2E" stroke="rgba(251,113,133,0.32)"/>
+                  <circle cx="30" cy="220" r="8" fill="rgba(251,113,133,0.18)"/>
+                  <rect x="44" y="214" width="74" height="4.5" rx="2.25" fill="#FDA4AF"/>
+                  <rect x="44" y="223" width="52" height="4" rx="2" fill="#8E96A8"/>
+                  <rect x="42" y="248" width="120" height="34" rx="12" fill="#2357D6"/>
+                  <rect x="52" y="258" width="96" height="4.5" rx="2.25" fill="#FFFFFF"/>
+                  <rect x="52" y="267" width="64" height="4" rx="2" fill="rgba(255,255,255,0.72)"/>
+                  <rect x="14" y="302" width="148" height="28" rx="14" fill="#161E2E" stroke="rgba(255,255,255,0.1)"/>
+                  <circle cx="28" cy="316" r="5" fill="#8E96A8"/>
+                  <rect x="40" y="314" width="64" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+                  <circle cx="148" cy="316" r="8" fill="#2357D6"/>
+                </g>
+                <path d="M326 144 C346 144, 346 122, 364 122" stroke="#8AB4F8" stroke-width="1.5"/>
+                <path d="M326 248 C346 248, 346 274, 364 274" stroke="rgba(244,246,250,0.3)" stroke-width="1.4"/>
+                <g transform="translate(364, 96)">
+                  <rect width="74" height="52" rx="12" fill="#0E131D" stroke="rgba(138,180,248,0.35)" stroke-width="1.2"/>
+                  <rect x="12" y="14" width="50" height="5" rx="2.5" fill="#8AB4F8"/>
+                  <rect x="12" y="25" width="34" height="4" rx="2" fill="rgba(244,246,250,0.5)"/>
+                  <rect x="12" y="35" width="42" height="4" rx="2" fill="#34D399"/>
+                </g>
+                <g transform="translate(364, 248)">
+                  <rect width="74" height="52" rx="12" fill="#0E131D" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+                  <rect x="10" y="12" width="18" height="28" rx="3" fill="rgba(138,180,248,0.2)"/>
+                  <rect x="33" y="12" width="31" height="12" rx="3" fill="rgba(52,211,153,0.22)"/>
+                  <rect x="33" y="28" width="31" height="12" rx="3" fill="rgba(255,255,255,0.08)"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 ЯКОРНЫЕ МЕТРИКИ ЧЕРЕЗ DIVIDE-X (ТОЧНО КАК В MTSD.HTML) -->
+      <div class="mt-14 pt-8 pb-8 hairline-t hairline-b grid grid-cols-2 lg:grid-cols-4 gap-y-8 lg:gap-y-0 lg:divide-x divide-[rgba(242,245,249,0.085)]">
+        <div class="pr-4 lg:pr-8">
+          <div class="font-display tnum text-3xl sm:text-4xl font-light text-ice tracking-tight">0 → 100%</div>
+          <div class="text-xs sm:text-sm text-snow/90 font-medium mt-1.5">Видимость защиты канала</div>
+          <div class="font-mono tnum text-[12px] text-muted mt-1">в чате, группах и файлах</div>
+        </div>
+        <div class="pl-4 lg:px-8">
+          <div class="font-display tnum text-3xl sm:text-4xl font-light text-snow tracking-tight">62 → 84</div>
+          <div class="text-xs sm:text-sm text-snow/90 font-medium mt-1.5">Индекс юзабилити SUS</div>
+          <div class="font-mono tnum text-[12px] text-muted mt-1">рост на +22 балла (порог ≥ 68)</div>
+        </div>
+        <div class="pr-4 lg:px-8">
+          <div class="font-display tnum text-3xl sm:text-4xl font-light text-snow tracking-tight">30 → 90%</div>
+          <div class="text-xs sm:text-sm text-snow/90 font-medium mt-1.5">Успех в сценарии профиля</div>
+          <div class="font-mono tnum text-[12px] text-muted mt-1">разделение «О себе» и присутствия</div>
+        </div>
+        <div class="pl-4 lg:pl-8">
+          <div class="font-display tnum text-3xl sm:text-4xl font-light text-snow tracking-tight">3 ОС</div>
+          <div class="text-xs sm:text-sm text-snow/90 font-medium mt-1.5">Единый UX-контракт</div>
+          <div class="font-mono tnum text-[12px] text-muted mt-1">iOS, Android и ПК (Windows / Linux)</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как проверяли:</span> эвристический аудит 30 экранов и модерируемые сессии; повторная проверка на 10 участниках (7 сотрудников, 2 техподдержка, 1 руководитель), 9 сценариев. Артефакты: прототип и UX-контракт для iOS, Android и ПК.
+      </p>
+        </section>
+
+    <!-- ========================================================================
+         КОНТЕКСТ, 4 СИСТЕМНЫЕ БОЛИ И АРХИТЕКТУРА
+         ======================================================================== -->
+    <section id="context" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Контекст и аудит</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Шифрование, статусы звонков и файлы в <span class="text-ice font-normal sm:whitespace-nowrap">корпоративном мессенджере</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          ViPNet Connect заменяет сотрудникам публичные мессенджеры в закрытых корпоративных и государственных сетях: криптографию по ГОСТ 28147-89 обеспечивает локальный модуль ViPNet Client. Аудит ~30 экранов и серия тестов выявили 20 проблем (P1–P20) в 4 ключевых зонах.
+        </p>
+      </div>
+
+      <!-- 4 системные боли -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Невидимая ценность</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Шифрование скрыто в чате</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Подпись «Защищённая сеть» встречалась только на экране вызова. В переписке 1:1, группах и при отправке файлов 0 из 10 участников смогли определить, защищён ли канал.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Опасные действия</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Удаление без пояснения объёма</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Диалог «Вы действительно хотите удалить этот файл?» не пояснял, исчезнет ли документ только у себя, у собеседника или необратимо в секретном чате — 4 из 10 отказались продолжать.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Локализация</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Смешение языков и артефакты</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Рядом с русскими кнопками «Поделиться» и «Отменить» стояли системные строки «TDS, Ivanov Ivan», «Group_1», «Text», «return», а на локскрине бренд был написан с ошибкой («VIPNet»).
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Статусы и профиль</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Неразличимые звонки и стомпер</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            У отменённых и неудавшихся звонков стояла фиктивная длительность «(4:20)», а в профиле 7 из 10 участников путали системный «Статус: В сети» со свободным «Статусным сообщением».
+          </p>
+        </div>
+      </div>
+
+      <!-- Архитектура каналов и ролей -->
+      <div class="mt-14 card-surface rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 hairline-b">
+          <div>
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Обновлённая архитектура общения</div>
+            <h3 class="font-display text-lg sm:text-xl font-medium mt-1.5 text-snow">Явная индикация режима шифрования и 4 опорных раздела навигации</h3>
+          </div>
+          <div class="font-mono text-xs text-muted shrink-0">5 ролей · CJM из 8 этапов</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0 lg:divide-x divide-[rgba(242,245,249,0.085)] pt-6">
+          <!-- Контур А -->
+          <div class="lg:pr-8">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-ice tracking-wider">ЗОНА А · ЛИЧНЫЕ И СЕКРЕТНЫЕ ЧАТЫ</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">Точка–точка</span>
+            </div>
+            <div class="mt-4 space-y-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Прямой обмен через ViPNet Client</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Личные сообщения, документы и голосовые вызовы идут напрямую между абонентами без промежуточных серверов. Шторка безопасности показывает алгоритм ГОСТ 28147-89 и срок действия ключей.
+                </p>
+              </div>
+              <div>
+                <div class="text-sm font-medium text-snow">Секретный чат без синхронизации</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Прикладное шифрование в рамках одного устройства: в сценарии удаления локальный вариант автоматически блокируется, предупреждая о необратимом удалении у обоих собеседников.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Контур Б -->
+          <div class="lg:pl-8">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-ice tracking-wider">ЗОНА Б · ГРУППЫ И АДРЕСНАЯ КНИГА</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">ConServer / CPNS</span>
+            </div>
+            <div class="mt-4 space-y-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Рабочие группы до 100 участников</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Единый 3-шаговый мастер создания группы («Имя» → «Участники» → «Готово»), мгновенный поиск по списку из 92 сотрудников и изолированная зона выхода с сохранением локальной истории.
+                </p>
+              </div>
+              <div>
+                <div class="text-sm font-medium text-snow">Избранные контакты и диагностика связи</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Раздел «Избранные» вынесен в нижнюю панель навигации, а различимые карточки вызовов в ленте позволяют и сотрудникам, и первой линии техподдержки мгновенно понять причину сбоя звонка.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ФИЛЬТРУЕМЫЙ РЕЕСТР НАХОДОК АУДИТА И ТЕСТОВ
+         ======================================================================== -->
+    <section id="findings" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Реестр инсайтов</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Двадцать находок аудита и модерируемых сессий <span class="text-ice font-normal sm:whitespace-nowrap">(P1–P20)</span></h2>
+          <p class="text-sm text-muted mt-2.5 leading-relaxed max-w-2xl">
+            Каждая проблема из эвристической оценки и модерируемых сессий переведена в конкретное решение в прототипе.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0" id="findingsFilterBar">
+          <button onclick="filterFindings('all')" data-filter="all" class="pill-tab active inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Все (6)
+          </button>
+          <button onclick="filterFindings('critical')" data-filter="critical" class="pill-tab inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Критические (3)
+          </button>
+          <button onclick="filterFindings('major')" data-filter="major" class="pill-tab inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Значимые (3)
+          </button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО»
+         ======================================================================== -->
+    <section id="compare" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Сравнение интерфейсов</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Четыре сценария: <span class="text-ice font-normal sm:whitespace-nowrap">старые экраны и прототип</span></h2>
+          <p class="text-sm text-muted mt-2.5 leading-relaxed max-w-2xl">
+            Переключайте сценарии, чтобы сравнить исходный iOS-макет с обновлённым интерфейсом ViPNet Connect.
+          </p>
+        </div>
+
+        <a
+          href="./vipnet-connect-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors self-start lg:self-auto shrink-0"
+        >
+          <span>Открыть прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Переключатель 4 сценариев -->
+      <div class="flex flex-wrap items-center gap-2 mt-7" id="compareTabs">
+        <!-- Рендерится через JS -->
+      </div>
+
+      <!-- Контейнер сравнения Было / Стало -->
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6" id="comparePanels">
+        <!-- Рендерится через JS -->
+      </div>
+
+      <!-- 3 архитектурные выноски под сравнением -->
+      <div id="compareCallouts" class="mt-8 pt-6 hairline-t grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x divide-[rgba(242,245,249,0.085)]">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         МАСШТАБИРОВАНИЕ НА 3 ПЛАТФОРМЫ: IOS, ANDROID И ПК
+         ======================================================================== -->
+    <section id="platforms" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Кросс-платформенная система</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Один UX-контракт <span class="text-ice font-normal sm:whitespace-nowrap">для iOS, Android и ПК</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          Сотрудники пользуются ViPNet Connect и со смартфонов в командировках, и с рабочих станций в офисе. Сохранил общую терминологию, статусы криптографии и правила безопасности, адаптировав паттерны навигации под каждую платформу.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-10">
+        <!-- iOS -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-base font-medium text-snow">iOS · Apple HIG</span>
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full font-mono text-[12px] font-medium leading-none bg-ice/[0.12] text-ice">В прототипе</span>
+            </div>
+
+            <div class="mt-4 rounded-xl bg-snow/[0.03] p-4">
+              <div class="w-28 mx-auto rounded-2xl p-2 bg-[#0D111A] border border-snow/15 space-y-1.5">
+                <div class="h-1.5 w-8 mx-auto rounded-full bg-snow/20"></div>
+                <div class="h-3 rounded bg-emerald-400/20 border border-emerald-400/35"></div>
+                <div class="h-8 rounded bg-snow/[0.05]"></div>
+                <div class="h-6 rounded bg-blue-500/60 ml-4"></div>
+                <div class="grid grid-cols-4 gap-1 pt-1 border-t border-snow/10">
+                  <div class="h-2 rounded bg-ice"></div>
+                  <div class="h-2 rounded bg-snow/20"></div>
+                  <div class="h-2 rounded bg-snow/20"></div>
+                  <div class="h-2 rounded bg-snow/20"></div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-4 space-y-2 text-xs sm:text-sm text-muted leading-relaxed">
+              <li>• Нижняя панель из 4 вкладок («Чаты», «Избранные», «Контакты», «Профиль»).</li>
+              <li>• Модальные шторки для выбора вложений и деталей шифрования.</li>
+              <li>• Встроенная камера с сохранением кадров только в защищённый контейнер приложения.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Android -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-base font-medium text-snow">Android · Material Design 3</span>
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full font-mono text-[12px] font-medium leading-none bg-snow/[0.06] text-muted">Адаптация</span>
+            </div>
+
+            <div class="mt-4 rounded-xl bg-snow/[0.03] p-4">
+              <div class="w-28 mx-auto rounded-xl p-2 bg-[#0D111A] border border-snow/15 space-y-1.5">
+                <div class="h-3 rounded-full bg-snow/10"></div>
+                <div class="h-3 rounded bg-emerald-400/20 border border-emerald-400/35"></div>
+                <div class="h-7 rounded-xl bg-snow/[0.05]"></div>
+                <div class="h-7 rounded-xl bg-snow/[0.05]"></div>
+                <div class="w-6 h-6 rounded-lg bg-blue-500 ml-auto"></div>
+                <div class="grid grid-cols-4 gap-1 pt-1 border-t border-snow/10">
+                  <div class="h-2 rounded-full bg-ice"></div>
+                  <div class="h-2 rounded-full bg-snow/20"></div>
+                  <div class="h-2 rounded-full bg-snow/20"></div>
+                  <div class="h-2 rounded-full bg-snow/20"></div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-4 space-y-2 text-xs sm:text-sm text-muted leading-relaxed">
+              <li>• Плавающая кнопка действия для создания чата и группы в зоне большого пальца.</li>
+              <li>• Корректная обработка системного жеста «Назад» для закрытия шторок и предпросмотра.</li>
+              <li>• Индикация фонового сервиса ViPNet Client и push-доставки через CPNS.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ПК (Windows / Linux) -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-base font-medium text-snow">ПК · Windows / Astra Linux</span>
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full font-mono text-[12px] font-medium leading-none bg-snow/[0.06] text-muted">Десктоп</span>
+            </div>
+
+            <div class="mt-4 rounded-xl bg-snow/[0.03] p-4">
+              <div class="w-full h-[106px] rounded-xl p-2 bg-[#0D111A] border border-snow/15 grid grid-cols-12 gap-1.5">
+                <div class="col-span-4 border-r border-snow/10 pr-1.5 space-y-1.5">
+                  <div class="h-3 rounded bg-snow/10"></div>
+                  <div class="h-4 rounded bg-blue-500/40"></div>
+                  <div class="h-4 rounded bg-snow/[0.04]"></div>
+                  <div class="h-4 rounded bg-snow/[0.04]"></div>
+                </div>
+                <div class="col-span-5 flex flex-col justify-between">
+                  <div class="h-3 rounded bg-emerald-400/20 border border-emerald-400/35"></div>
+                  <div class="space-y-1">
+                    <div class="h-5 rounded bg-snow/[0.06] w-4/5"></div>
+                    <div class="h-5 rounded bg-blue-500/70 w-4/5 ml-auto"></div>
+                  </div>
+                  <div class="h-3.5 rounded bg-snow/10"></div>
+                </div>
+                <div class="col-span-3 border-l border-snow/10 pl-1.5 space-y-1.5">
+                  <div class="w-6 h-6 rounded-full bg-blue-500/60 mx-auto"></div>
+                  <div class="h-2 rounded bg-snow/20"></div>
+                  <div class="h-2 rounded bg-snow/10"></div>
+                  <div class="h-2 rounded bg-emerald-400/35"></div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-4 space-y-2 text-xs sm:text-sm text-muted leading-relaxed">
+              <li>• 3-колоночная раскладка: список чатов, лента переписки и инспектор группы на 92 участника.</li>
+              <li>• Перетаскивание документов (Drag &amp; Drop) с мгновенной подписью и проверкой объёма.</li>
+              <li>• Компактное мини-окно голосового вызова поверх рабочих программ.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         МЕТРИКИ ВАЛИДАЦИИ (ЦВЕТНОЙ ГРАФИК SUS + СВОДНАЯ ТАБЛИЦА СЦЕНАРИЕВ)
+         ======================================================================== -->
+    <section id="metrics" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Доказательная база</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Повторный тест на 10 участниках: <span class="text-ice font-normal sm:whitespace-nowrap tnum">SUS 62 → 84, SEQ 3,8 → 6,4</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          Повторная проверка кликабельного прототипа на 10 участниках (7 сотрудников, 2 специалиста техподдержки, 1 руководитель больших групп) по 9 сценариям подтвердила устранение критических барьеров и рост индекса SUS выше целевого порога 80 баллов.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Левый блок: график динамики SUS с цветными шкалами и порогом 68 -->
+        <div class="lg:col-span-7 card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Шкала системной юзабилити (SUS)</div>
+              <h3 class="font-display text-lg font-medium mt-1 text-snow">Динамика по ролям участников</h3>
+            </div>
+            <div class="flex items-center gap-3 font-mono tnum text-[12px] text-muted pt-1 shrink-0">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400/75"></span>Было</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Стало</span>
+              <span class="hidden sm:inline text-amber-300/85">Порог ≥ 68</span>
+            </div>
+          </div>
+
+          <div class="mt-6 flex-1 flex flex-col justify-between gap-5">
+            <div class="space-y-5">
+              <!-- Сотрудники -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                  <span class="text-snow/90 font-medium">Сотрудники (ежедневная переписка и файлы, n = 7)</span>
+                  <span class="font-mono tnum shrink-0"><span class="text-muted">64</span> → <span class="text-snow font-semibold">85</span> <span class="text-emerald-400 text-[12px]">(+21)</span></span>
+                </div>
+                <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                  <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500/80 to-emerald-400 rounded-full" style="width: 85%;"></div>
+                  <div class="absolute inset-y-0 left-0 bg-amber-400/55 rounded-full" style="width: 64%;"></div>
+                  <div class="absolute inset-y-0 w-px bg-amber-300/70" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+                </div>
+              </div>
+
+              <!-- Техподдержка и руководитель -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                  <span class="text-snow/90 font-medium">Техподдержка и руководители групп (n = 3)</span>
+                  <span class="font-mono tnum shrink-0"><span class="text-muted">58</span> → <span class="text-snow font-semibold">82</span> <span class="text-emerald-400 text-[12px]">(+24)</span></span>
+                </div>
+                <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                  <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500/80 to-emerald-400 rounded-full" style="width: 82%;"></div>
+                  <div class="absolute inset-y-0 left-0 bg-rose-400/55 rounded-full" style="width: 58%;"></div>
+                  <div class="absolute inset-y-0 w-px bg-amber-300/70" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Медиана -->
+            <div class="pt-4 hairline-t">
+              <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                <span class="text-snow font-semibold">Средний индекс SUS по выборке</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">62</span> → <span class="text-emerald-400 font-semibold">84 / 100</span> <span class="text-emerald-400/80 text-[12px]">(+22)</span></span>
+              </div>
+              <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-ice to-emerald-400 rounded-full" style="width: 84%;"></div>
+                <div class="absolute inset-y-0 left-0 bg-rose-400/50 rounded-full" style="width: 62%;"></div>
+                <div class="absolute inset-y-0 w-px bg-amber-300/80" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правый блок: операционные показатели -->
+        <div class="lg:col-span-5 card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div>
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Ключевой эффект</div>
+            <h3 class="font-display text-lg font-medium mt-1 text-snow">Безопасность и доверие к продукту</h3>
+          </div>
+
+          <div class="mt-6 flex-1 flex flex-col justify-between divide-y divide-[rgba(242,245,249,0.08)]">
+            <div class="pb-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Распознавание защиты канала</div>
+                <div class="text-xs text-muted mt-0.5">в переписке и при отправке файлов</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-ice">0 → 100%</div>
+                <div class="font-mono tnum text-[12px] text-muted">10 из 10 участников</div>
+              </div>
+            </div>
+
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Отказы при удалении файлов</div>
+                <div class="text-xs text-muted mt-0.5">осознанный выбор «у себя / у всех»</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-snow">40% → 0%</div>
+                <div class="font-mono tnum text-[12px] text-muted">0 критических ошибок</div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Точность чтения статусов звонков</div>
+                <div class="text-xs text-muted mt-0.5">разбор истории в чате (Т2)</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-snow">40% → 90%</div>
+                <div class="font-mono tnum text-[12px] text-muted">SEQ 3,8 → 6,4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица проблемных сценариев -->
+      <div class="mt-6 card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="font-display text-base font-medium text-snow">Сводка по проблемным сценариям (До → После)</div>
+          <div class="font-mono tnum text-[12px] text-muted">Выборка n = 10 · 7 сотрудников + 2 техподдержка + 1 руководитель</div>
+        </div>
+
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="hairline-b text-[12px] font-mono tracking-wider text-muted">
+                <th class="py-3.5 px-6 font-medium w-16">Код</th>
+                <th class="py-3.5 px-4 font-medium">Сценарий тестирования</th>
+                <th class="py-3.5 px-4 font-medium whitespace-nowrap">Успех (Было → Стало)</th>
+                <th class="py-3.5 px-4 font-medium whitespace-nowrap">Закрыто</th>
+                <th class="py-3.5 px-6 font-medium text-right whitespace-nowrap">SEQ (1–7)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[rgba(242,245,249,0.06)] text-xs sm:text-sm">
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">Т2</td>
+                <td class="py-4 px-4 text-snow/90">Найти в переписке статус звонка и объяснить, что произошло</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">40%</span> → <span class="text-snow font-semibold">90%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">P3</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,8</span> → <span class="text-snow font-semibold">6,4</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">Т4</td>
+                <td class="py-4 px-4 text-snow/90">Отправить документ с подписью и осознанно удалить его из чата</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">60%</span> → <span class="text-snow font-semibold">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">P2, P4, P12</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">4,4</span> → <span class="text-snow font-semibold">6,5</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">Т7</td>
+                <td class="py-4 px-4 text-snow/90">Найти участника в группе (92 чел.), отключить уведомления и выйти</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">50%</span> → <span class="text-snow font-semibold">90%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">P6, P16</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">4,2</span> → <span class="text-snow font-semibold">6,1</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">Т8</td>
+                <td class="py-4 px-4 text-snow/90">Совершить звонок, вернуться в чат во время разговора и завершить вызов</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">60%</span> → <span class="text-snow font-semibold">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">P15, P19</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">4,6</span> → <span class="text-snow font-semibold">6,6</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">Т9</td>
+                <td class="py-4 px-4 text-snow/90">Стомпер: различить «О себе» и системный статус «Присутствие» в профиле</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">30%</span> → <span class="text-snow font-semibold">90%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">P8, P9</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,1</span> → <span class="text-snow font-semibold">6,2</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ПОДВАЛ КЕЙСА И НАВИГАЦИЯ К СЛЕДУЮЩИМ КЕЙСАМ
+         ======================================================================== -->
+    
+  </main>
+<nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./mtsd.html" title="Предыдущий кейс: Терминал проводника МТСД" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">Терминал проводника МТСД</span>
+        </a>
+        <a href="./vipnet-qphone.html" title="Следующий кейс: ViPNet Quantum Phone" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">ViPNet Quantum Phone</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <script>
+    /* ==========================================================================
+       1. НАВИГАЦИЯ НАЗАД В ОСНОВНОЕ ПОРТФОЛИО (СОХРАНЕНИЕ ПОЗИЦИИ СКРОЛЛА)
+       ========================================================================== */
+    function handleBackToPortfolio(event) {
+      try {
+        if (document.referrer && (document.referrer.includes('index.html') || document.referrer.endsWith('/'))) {
+          event.preventDefault();
+          window.history.back();
+          return false;
+        }
+      } catch (e) {
+        // Откат на стандартную ссылку ../index.html#cases
+      }
+      return true;
+    }
+
+    /* ==========================================================================
+       2. ДАННЫЕ РЕЕСТРА НАХОДОК АУДИТА И ТЕСТОВ
+       ========================================================================== */
+    const FINDINGS = [
+      {
+        code: 'P2',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Защищённость канала не видна в переписке и файлах',
+        observation: 'Подпись «Защищённая сеть» встречалась только на экране звонка. В переписке 1:1, группах и при отправке документов 0 из 10 участников смогли определить, защищён ли канал.',
+        quote: '«Написано, что мессенджер защищённый, а внутри чата я этого не вижу — непонятно, чем он отличается от обычного». — У-03, сотрудник',
+        solution: 'Добавил постоянный индикатор шифрования в шапку чата и на предпросмотр отправки с детализацией маршрута («точка–точка», ConServer или Секретный чат).'
+      },
+      {
+        code: 'P4, P6, P9',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Удаление файлов и выход из группы без последствий',
+        observation: 'Диалог «Вы действительно хотите удалить этот файл?» не пояснял, у кого исчезнет документ — 4 из 10 отказались продолжать Т4. Выход из группы стоял вплотную к нейтральным настройкам.',
+        quote: '«Если я нажму „Удалить“, файл пропадёт только у меня или у коллеги тоже? Не хочу рисковать рабочим актом». — У-07, сотрудник',
+        solution: 'Ввёл выбор «Только у себя» / «Удалить у всех (необратимо)», заблокировал локальное удаление в секретных чатах и изолировал выход из группы с пояснением про историю.'
+      },
+      {
+        code: 'P1, P20',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Смешение языков и артефакты локализации',
+        observation: 'Рядом с русскими кнопками «Поделиться» и «Отменить» стояли системные строки «TDS, Ivanov Ivan», «Group_1», «Text», «return», а на локскрине бренд был написан с ошибкой («VIPNet»).',
+        quote: '«Почему у коллеги в профиле написано „System Administrator“, а кнопки вокруг на русском? Выглядит как сырая сборка». — У-02, сотрудник',
+        solution: 'Привёл все экраны и заглушки к единому русскому словарю интерфейса и закрепил правила написания бренда ViPNet Connect.'
+      },
+      {
+        code: 'P3, P19',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Неразличимые статусы звонков в ленте переписки',
+        observation: '«Не удалось дозвониться» и «Звонок отменён» оформлялись одинаково и оба показывали длительность «(4:20)» — 6 из 10 перепутали статусы в Т2 (SEQ 3,8).',
+        quote: '«Если я не дозвонился, откуда здесь четыре минуты двадцать секунд? По истории невозможно понять, был ли разговор». — У-09, техподдержка',
+        solution: 'Разделил 4 статуса вызовов по цвету, иконке и подписи: длительность оставил только у состоявшихся звонков и добавил кнопку перезвона на пропущенных.'
+      },
+      {
+        code: 'P8',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Стомпер в профиле: «Статус» и «Статусное сообщение»',
+        observation: 'Похожие названия рядом в профиле сбивали сотрудников: 7 из 10 участников неверно истолковали назначение поля «Статусное сообщение» в контрольной задаче Т9 (успех 3/10).',
+        quote: '«Думал, что „Статусное сообщение“ — это причина, почему я не в сети, и оно само выключит входящие звонки». — У-05, сотрудник',
+        solution: 'Переименовал поля в «О себе» (свободная подпись в карточке) и «Присутствие» (системный статус доступности для звонков) с поясняющими подсказками.'
+      },
+      {
+        code: 'P5, P7, P16, P18',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Слепой поиск, скачущие кнопки и группы на 92 человека',
+        observation: 'Пустой поиск не давал подсказок, мастер создания группы менял кнопки («Добавить» → «Далее» → «Создать»), список из 92 участников не имел поиска, а «Избранные» отсутствовали в меню.',
+        quote: '«В группе 92 человека — листать весь список пальцем, чтобы проверить одного коллегу, слишком долго». — У-10, руководитель группы',
+        solution: 'Добавил область поиска и подсказки при пустом результате, единый 3-шаговый мастер групп, поиск по 92 участникам и вкладку «Избранные».'
+      }
+    ];
+
+    let activeFindingsFilter = 'all';
+
+    function renderFindings() {
+      const grid = document.getElementById('findingsGrid');
+      if (!grid) return;
+
+      const list = FINDINGS.filter(f => activeFindingsFilter === 'all' || f.severity === activeFindingsFilter);
+
+      grid.innerHTML = list.map(f => {
+        const isCrit = f.severity === 'critical';
+        const pillCls = isCrit
+          ? 'bg-ice/[0.12] text-ice'
+          : 'bg-snow/[0.06] text-muted';
+
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono tnum text-xs font-medium text-ice leading-none">${f.code}</span>
+                <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full font-mono text-[12px] font-medium leading-none ${pillCls}">${f.severityLabel}</span>
+              </div>
+              <h3 class="font-display text-base font-medium text-snow mt-3.5 leading-snug">${f.title}</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2.5">${f.observation}</p>
+              <p class="text-xs text-snow/70 italic leading-relaxed mt-3.5 pt-3.5 hairline-t">${f.quote}</p>
+            </div>
+            <div class="mt-4 pt-3.5 hairline-t">
+              <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Решение в редизайне</div>
+              <p class="text-xs text-snow/85 leading-relaxed mt-1">${f.solution}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterFindings(level) {
+      activeFindingsFilter = level;
+      document.querySelectorAll('#findingsFilterBar [data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === level);
+      });
+      renderFindings();
+    }
+
+    /* ==========================================================================
+       3. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО»
+       ========================================================================== */
+    const COMPARE_MODULES = [
+      {
+        id: 'security',
+        tab: '01 · Защита канала (P2)',
+        beforeTitle: 'Ни одного признака шифрования в чате',
+        beforeNote: 'Подпись «Защищённая сеть» встречалась только на экране звонка; 0 из 10 участников видели защиту в переписке.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-3">
+            <div class="flex items-center gap-2.5 pb-2.5 hairline-b">
+              <div class="w-7 h-7 rounded-full bg-sky-500/30 flex items-center justify-center text-[12px] font-semibold text-snow">КО</div>
+              <div>
+                <div class="text-xs font-medium text-snow">Коврова Оксана</div>
+                <div class="text-[12px] text-muted">В сети</div>
+              </div>
+            </div>
+            <div class="rounded-lg bg-snow/[0.02] border border-dashed border-snow/15 p-3 text-xs text-muted leading-relaxed">
+              В ленте чата 1:1, в группах и при отправке документов отсутствует индикатор шифрования и маршрут передачи данных.
+            </div>
+          </div>
+        `,
+        afterTitle: 'Постоянный индикатор и шторка криптографии',
+        afterNote: 'В шапке чата и при отправке файлов виден статус ViPNet Client с детализацией маршрута по тапу.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-blue-500 relative flex items-center justify-center text-[12px] font-semibold text-white">
+                КО
+                <span class="absolute -right-0.5 -bottom-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-snow">Коврова Оксана</div>
+                <div class="text-[12px] text-emerald-400">В сети</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-emerald-400/[0.14] border border-emerald-400/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <span class="text-emerald-200 font-medium">Защищённый канал · точка–точка</span>
+              <span class="font-mono text-[12px] text-emerald-300">ГОСТ · 256 бит</span>
+            </div>
+            <div class="text-[12px] text-muted leading-relaxed">
+              Различаются 3 режима: «точка–точка» (1:1), ConServer (группы) и Секретный чат (без синхронизации).
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: '100% распознавание', text: 'Все 10 участников повторного теста без подсказок определили статус защиты канала в чате и при отправке файлов.' },
+          { label: 'Прозрачный маршрут', text: 'Сотрудник видит разницу между прямым каналом 1:1 и групповым чатом через корпоративный сервер ConServer.' },
+          { label: 'Контроль ключей', text: 'В шторке безопасности отображается активность ключей ViPNet Client и дата плановой смены.' }
+        ]
+      },
+      {
+        id: 'calls',
+        tab: '02 · Статусы вызовов (P3, P19)',
+        beforeTitle: 'Одинаковые плашки и фиктивная длительность',
+        beforeNote: 'У отменённых и неудавшихся вызовов отображалось «(4:20)» — 6 из 10 перепутали статусы в сценарии Т2.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-2.5">
+            <div class="px-3 py-2 rounded-full bg-snow/[0.08] text-xs text-snow/80 font-mono tnum">Не удалось дозвониться (4:20)</div>
+            <div class="px-3 py-2 rounded-full bg-rose-500/[0.22] text-xs text-rose-200 font-mono tnum">Звонок отменен (4:20)</div>
+            <div class="text-[12px] text-muted pt-1 leading-relaxed">
+              Несостоявшиеся звонки выглядят как состоявшиеся разговоры; на экране вызова нет микрофона и громкой связи.
+            </div>
+          </div>
+        `,
+        afterTitle: '4 различимых статуса и полный пульт вызова',
+        afterNote: 'Длительность показывается только у состоявшихся звонков; добавлены перезвон и плашка возврата из чата.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-2">
+            <div class="rounded-xl bg-emerald-400/[0.12] px-3 py-2 flex items-center justify-between text-xs">
+              <span class="text-snow font-medium">Исходящий вызов</span>
+              <span class="font-mono tnum text-emerald-300">Состоялся · 4:20</span>
+            </div>
+            <div class="rounded-xl bg-rose-400/[0.14] px-3 py-2 flex items-center justify-between text-xs">
+              <span class="text-rose-300 font-medium">Пропущенный вызов</span>
+              <span class="text-ice font-semibold">Перезвонить</span>
+            </div>
+            <div class="rounded-xl bg-amber-400/[0.12] px-3 py-2 flex items-center justify-between text-xs">
+              <span class="text-amber-200 font-medium">Звонок отменён</span>
+              <span class="text-muted text-[12px]">вы отменили до ответа</span>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Рост понимания 40 → 90%', text: 'Разделение по цвету, направлению стрелки и подписи устранило путаницу в истории переписки.' },
+          { label: 'Помощь техподдержке', text: 'Первая линия поддержки по одной карточке в ленте отличает отмену звонка от недоступности абонента.' },
+          { label: 'Возврат в разговор (P15)', text: 'При переходе в чат во время звонка сверху закрепляется живая плашка с таймером и кнопкой «К вызову».' }
+        ]
+      },
+      {
+        id: 'delete',
+        tab: '03 · Удаление и выход (P4, P6)',
+        beforeTitle: 'Слепой диалог без объяснения последствий',
+        beforeNote: '4 из 10 участников отказались удалять документ в сценарии Т4, опасаясь потерять файл у собеседника.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-3 text-center">
+            <div class="text-xs font-medium text-snow pt-1">Вы действительно хотите удалить этот файл?</div>
+            <div class="text-[12px] text-muted leading-relaxed">
+              Неясно, удалится ли файл только на устройстве или у всех; тот же текст использовался при удалении фото профиля.
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+              <span class="py-1.5 rounded-lg bg-snow/[0.06] text-muted">Отмена</span>
+              <span class="py-1.5 rounded-lg bg-rose-500/[0.2] text-rose-300">Удалить</span>
+            </div>
+          </div>
+        `,
+        afterTitle: 'Осознанный выбор объёма и изоляция опасных зон',
+        afterNote: 'Явный выбор «Только у себя» или «Удалить у всех (необратимо)» с учётом режима секретного чата.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-2.5">
+            <div class="rounded-xl bg-snow/[0.04] p-2.5 text-xs">
+              <div class="font-medium text-snow">Только у себя</div>
+              <div class="text-[12px] text-muted mt-0.5">У Ковровой О. Д. файл сохранится, у вас исчезнет из переписки</div>
+            </div>
+            <div class="rounded-xl bg-rose-500/[0.14] border border-rose-400/35 p-2.5 text-xs">
+              <div class="font-semibold text-rose-300">Удалить у всех (необратимо)</div>
+              <div class="text-[12px] text-rose-200/80 mt-0.5">Исчезнет у обоих собеседников без возможности восстановления</div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Ноль отказов в Т4', text: 'После пояснения объёма удаления 10 из 10 участников уверенно завершили сценарий без потери данных.' },
+          { label: 'Логика секретных чатов', text: 'В секретном чате опция «Только у себя» автоматически скрывается, чтобы не создавать ложных ожиданий.' },
+          { label: 'Защита от случайного выхода', text: 'Кнопка «Выйти из группы» вынесена в отдельный красный блок с пояснением, что локальная история сохранится.' }
+        ]
+      },
+      {
+        id: 'profile',
+        tab: '04 · Профиль и группы (P8, P16)',
+        beforeTitle: 'Стомпер в профиле и группы без поиска',
+        beforeNote: '7 из 10 неверно истолковали поле «Статусное сообщение» (Т9); в группе на 92 участника не было поиска.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-2 text-xs">
+            <div class="rounded-lg bg-snow/[0.04] px-3 py-2 text-muted font-mono text-[12px]">TDS, Ivanov Ivan · System Administrator</div>
+            <div class="rounded-lg bg-snow/[0.04] px-3 py-2 text-snow/80">Статусное сообщение: ...</div>
+            <div class="rounded-lg bg-snow/[0.04] px-3 py-2 text-snow/80">Статус: В сети</div>
+            <div class="text-[12px] text-muted pt-1">УЧАСТНИКИ (2/92) без поиска · раздел «Избранные» скрыт</div>
+          </div>
+        `,
+        afterTitle: 'Разделение «О себе» и «Присутствие» + поиск по 92 чел.',
+        afterNote: 'Единый русский словарь, 3-шаговый мастер групп и быстрый доступ к избранным коллегам.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-2.5 text-xs">
+            <div class="rounded-xl bg-snow/[0.04] p-2.5">
+              <div class="text-[12px] font-mono text-muted">О себе (свободная подпись)</div>
+              <div class="text-snow/90 mt-0.5">Работаю над проектом «Альфа». Пишите в чат.</div>
+            </div>
+            <div class="rounded-xl bg-snow/[0.04] p-2.5 flex items-center justify-between">
+              <div>
+                <div class="text-[12px] font-mono text-muted">Присутствие (системный статус)</div>
+                <div class="text-emerald-400 font-medium mt-0.5">В сети · звонки доступны</div>
+              </div>
+              <span class="font-mono text-[12px] text-ice">Поиск · 92 уч.</span>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Успех в стомпере 30 → 90%', text: 'Разделение понятий «О себе» и «Присутствие» полностью сняло путаницу с доступностью для звонков.' },
+          { label: 'Мастер групп (P7)', text: 'Вместо скачущих кнопок «Добавить / Далее / Создать» введён прозрачный степпер из 3 шагов.' },
+          { label: 'Навигация к избранным (P18)', text: 'Раздел «Избранные» вынесен на нижнюю панель рядом с чатами и адресной книгой организации.' }
+        ]
+      }
+    ];
+
+    let activeCompareId = 'security';
+
+    function renderCompare() {
+      const tabsEl = document.getElementById('compareTabs');
+      const panelsEl = document.getElementById('comparePanels');
+      const calloutsEl = document.getElementById('compareCallouts');
+      if (!tabsEl || !panelsEl || !calloutsEl) return;
+
+      tabsEl.innerHTML = COMPARE_MODULES.map(m => `
+        <button
+          onclick="selectCompare('${m.id}')"
+          class="pill-tab ${m.id === activeCompareId ? 'active' : ''} inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none cursor-pointer"
+        >
+          ${m.tab}
+        </button>
+      `).join('');
+
+      const item = COMPARE_MODULES.find(m => m.id === activeCompareId) || COMPARE_MODULES[0];
+
+      panelsEl.innerHTML = `
+        <!-- Было -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 leading-none">
+              <span class="font-mono text-[12px] tracking-wider text-muted">Было · Исходный макет</span>
+              <span class="font-mono text-[12px] text-muted/70 shrink-0">До редизайна</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mt-2.5">${item.beforeTitle}</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">${item.beforeNote}</p>
+          </div>
+          <div class="mt-5">${item.beforeHtml}</div>
+        </div>
+
+        <!-- Стало -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between" style="border-color: rgba(138, 180, 248, 0.28);">
+          <div>
+            <div class="flex items-center justify-between gap-2 leading-none">
+              <span class="font-mono text-[12px] tracking-wider text-ice">Стало · ViPNet Connect</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">Новый стандарт</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mt-2.5">${item.afterTitle}</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">${item.afterNote}</p>
+          </div>
+          <div class="mt-5">${item.afterHtml}</div>
+        </div>
+      `;
+
+      calloutsEl.innerHTML = item.callouts.map((c, idx) => `
+        <div class="${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'}">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">${c.label}</div>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-1.5">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectCompare(id) {
+      activeCompareId = id;
+      renderCompare();
+    }
+
+    /* ==========================================================================
+       4. ИНИЦИАЛИЗАЦИЯ И ПЛАВНОЕ ПОЯВЛЕНИЕ СЕКЦИЙ
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFindings();
+      renderCompare();
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.04, rootMargin: '60px 0px 60px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>

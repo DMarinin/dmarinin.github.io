@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViPNet Quantum Phone — Кейс Дмитрия Маринина</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet-qphone.html" />
+  <meta name="description" content="Кейс UX/UI Designer: проектирование интерфейса настольного квантового телефона ViPNet Quantum Phone, UX-аудит P1–P20 и юзабилити-исследование на 10 сессиях." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+<style>
+    :root {
+      --bg-base: #07080B;
+      --bg-surface: #0E1016;
+      --text-primary: #F2F5F9;
+      --text-muted: #8D95A5;
+      --accent-ice: #8AB4F8;
+      --hairline: rgba(242, 245, 249, 0.085);
+      --hairline-strong: rgba(242, 245, 249, 0.18);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Сбалансированные переносы заголовков */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Табличные цифры для ровного строя метрик и таблиц */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Бесшовное растворение краёв Hero-иллюстрации строго по центру */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000000 58%, transparent 100%);
+    }
+
+    /* Оптическое стекло и поверхности карточек */
+    .card-surface {
+      background: rgba(14, 16, 22, 0.72);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.05), 0 20px 44px -26px rgba(0, 0, 0, 0.8);
+    }
+
+    .optical-pill {
+      background: rgba(14, 16, 22, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Фиксированная шапка с мягким шлейфом размытия */
+    .site-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.52) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border-bottom: 1px solid rgba(242, 245, 249, 0.08);
+    }
+
+    .header-blur-feather {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 26px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.44) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+
+    /* Плавное появление секций при прокрутке */
+    .editorial-fade {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .editorial-fade.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07080B; }
+    ::-webkit-scrollbar-thumb { background: rgba(242, 245, 249, 0.16); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(138, 180, 248, 0.55); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .editorial-fade {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="ViPNet Quantum Phone — Кейс Дмитрия Маринина" />
+  <meta property="og:description" content="Кейс UX/UI Designer: проектирование интерфейса настольного квантового телефона ViPNet Quantum Phone, UX-аудит P1–P20 и юзабилити-исследование на 10 сессиях." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ViPNet Quantum Phone — Кейс Дмитрия Маринина" />
+  <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование интерфейса настольного квантового телефона ViPNet Quantum Phone, UX-аудит P1–P20 и юзабилити-исследование на 10 сессиях." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet-qphone.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ================= ФИКСИРОВАННАЯ ШАПКА (3-КОЛОНОЧНАЯ СЕТКА) ================= -->
+  <header class="site-header fixed top-0 inset-x-0 z-40 h-16 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-7xl mx-auto h-full flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+      <!-- Левая колонка: возврат на главную и хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0 justify-self-start">
+        <a
+          href="../index.html#cases"
+          data-back-to-cases
+          class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35" aria-hidden="true">/</span>
+          <span class="truncate">ИнфоТеКС · Quantum Phone</span>
+        </div>
+      </div>
+
+      <!-- Центральная колонка: навигация по разделам строго по центру -->
+      <nav class="hidden lg:flex items-center justify-center gap-1" aria-label="Разделы кейса">
+        <a href="#context" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Контекст</a>
+        <a href="#process" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Процесс</a>
+        <a href="#findings" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Находки</a>
+        <a href="#modules" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Модули</a>
+        <a href="#metrics" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Правая колонка: переход в интерактивный прототип -->
+      <div class="flex items-center justify-end justify-self-end">
+        <a
+          href="./vipnet_quantum_phone_prototype.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="header-blur-feather" aria-hidden="true"></div>
+  </header>
+
+  <main class="pt-24 sm:pt-28 pb-16 px-5 sm:px-8 lg:px-12">
+
+    <!-- ================= СЕКЦИЯ 1: HERO ================= -->
+    <section class="max-w-7xl mx-auto pt-8 sm:pt-12 pb-16 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Левая колонка: метаданные, заголовок и лид -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] tracking-[0.1em]">
+            <span class="text-ice">ИнфоТеКС · 2019 — 2020</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-snow/85">UX/UI Designer</span>
+            <span class="text-muted/40" aria-hidden="true">/</span>
+            <span class="text-muted">Quantum Security · Hardware UI</span>
+          </div>
+
+          <h1 class="font-display font-medium text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-[-0.03em] text-snow">
+            ViPNet <span class="text-ice sm:whitespace-nowrap">Quantum Phone</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-snow/80 font-light leading-relaxed max-w-2xl">
+            Спроектировал интерфейс настольного аппарата квантово-защищённой связи для кабинетов топ-руководителей: квадратный OLED-экран, 12 быстрых клавиш BLF без физической цифровой клавиатуры, выделенный экран квантовой защиты вызова и полный цикл UX-аудита и юзабилити-исследования.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="./vipnet_quantum_phone_prototype.html"
+              class="inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full bg-snow text-obsidian hover:bg-ice font-sans text-xs sm:text-sm leading-none font-medium transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+              </svg>
+            </a>
+            <a
+              href="#modules"
+              class="optical-pill inline-flex items-center justify-center gap-1.5 h-11 pl-6 pr-5 rounded-full text-xs sm:text-sm leading-none font-sans font-medium text-snow hover:border-ice/50 hover:text-ice transition-all"
+            >
+              <span>Ключевые модули</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: бесшовная иллюстрация из ассетов с векторным SVG-фолбэком -->
+        <div class="lg:col-span-5">
+          <div class="hero-illustration-mask aspect-[16/10] w-full select-none flex items-center justify-center">
+            <img
+              src="../assets/img/infotecs-qphone-cover.webp"
+              alt="Иллюстрация настольного аппарата ViPNet Quantum Phone и оптического тракта QSS"
+              class="w-full h-full object-contain block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg
+              style="display:none;"
+              class="w-full h-full"
+              viewBox="0 0 480 300"
+              fill="none"
+              role="img"
+              aria-label="Схематичная иллюстрация ViPNet Quantum Phone и квантового канала QKD"
+            >
+              <defs>
+                <linearGradient id="qpOpticGrad" x1="20" y1="150" x2="460" y2="150" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2DD4A0" stop-opacity="0" />
+                  <stop offset="22%" stop-color="#2DD4A0" stop-opacity="0.55" />
+                  <stop offset="50%" stop-color="#D4B47C" stop-opacity="0.85" />
+                  <stop offset="78%" stop-color="#2DD4A0" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#2DD4A0" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="qpScreenBg" x1="150" y1="54" x2="330" y2="246" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#151C28" />
+                  <stop offset="100%" stop-color="#0A0E16" />
+                </linearGradient>
+                <filter id="qpGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Оптическая магистраль QSS Point -> QSS Server -->
+              <path d="M16 150 C96 150 112 118 158 118" stroke="url(#qpOpticGrad)" stroke-width="1.4" stroke-dasharray="4 5" />
+              <path d="M16 150 C96 150 112 182 158 182" stroke="url(#qpOpticGrad)" stroke-width="1.2" />
+              <path d="M322 118 C368 118 384 150 464 150" stroke="url(#qpOpticGrad)" stroke-width="1.4" stroke-dasharray="4 5" />
+              <path d="M322 182 C368 182 384 150 464 150" stroke="url(#qpOpticGrad)" stroke-width="1.2" />
+
+              <!-- Внешний силуэт настольного корпуса -->
+              <rect x="92" y="42" width="296" height="216" rx="24" fill="#12161F" stroke="rgba(212,180,124,0.34)" stroke-width="1.2" />
+
+              <!-- Левая колонка: эргономичная трубка и светодиоды BLF -->
+              <rect x="108" y="60" width="32" height="72" rx="16" fill="#1B212C" stroke="rgba(242,245,249,0.12)" stroke-width="1" />
+              <circle cx="116" cy="152" r="3" fill="#2DD4A0" filter="url(#qpGlow)" />
+              <circle cx="132" cy="152" r="3" fill="#2DD4A0" />
+              <circle cx="116" cy="170" r="3" fill="#F5B74F" />
+              <circle cx="132" cy="170" r="3" fill="#2DD4A0" />
+              <circle cx="116" cy="188" r="3" fill="#60A5FA" />
+              <circle cx="132" cy="188" r="3" fill="#EF5A5A" />
+              <circle cx="116" cy="206" r="3" fill="#2DD4A0" />
+              <circle cx="132" cy="206" r="3" fill="#60A5FA" />
+
+              <!-- Центральный квадратный OLED-экран -->
+              <rect x="154" y="56" width="172" height="188" rx="12" fill="url(#qpScreenBg)" stroke="rgba(242,245,249,0.14)" stroke-width="1" />
+
+              <!-- Строка состояния экрана -->
+              <line x1="164" y1="74" x2="316" y2="74" stroke="rgba(242,245,249,0.08)" stroke-width="1" />
+              <circle cx="170" cy="65" r="2.5" fill="#2DD4A0" />
+              <rect x="178" y="63" width="38" height="4" rx="2" fill="rgba(212,180,124,0.65)" />
+              <rect x="276" y="62" width="36" height="6" rx="3" fill="rgba(45,212,160,0.22)" stroke="rgba(45,212,160,0.55)" stroke-width="0.8" />
+
+              <!-- Центральное кольцо квантового шифрования на экране -->
+              <circle cx="240" cy="134" r="36" stroke="rgba(45,212,160,0.18)" stroke-width="4" />
+              <path d="M240 98 A36 36 0 1 1 206 146" stroke="#2DD4A0" stroke-width="4" stroke-linecap="round" filter="url(#qpGlow)" />
+              <path d="M240 118 L252 123 V133 C252 141 247 146 240 149 C233 146 228 141 228 133 V123 Z" stroke="#D4B47C" stroke-width="1.6" fill="rgba(212,180,124,0.12)" />
+
+              <!-- Индикатор ротации ключа и кнопки управления на экране -->
+              <rect x="174" y="186" width="132" height="14" rx="7" fill="rgba(45,212,160,0.12)" stroke="rgba(45,212,160,0.35)" stroke-width="0.9" />
+              <rect x="184" y="191" width="76" height="4" rx="2" fill="#2DD4A0" />
+              <rect x="174" y="210" width="38" height="18" rx="6" fill="rgba(242,245,249,0.06)" />
+              <rect x="221" y="210" width="38" height="18" rx="6" fill="rgba(242,245,249,0.06)" />
+              <rect x="268" y="210" width="38" height="18" rx="6" fill="rgba(239,90,90,0.28)" stroke="rgba(239,90,90,0.5)" stroke-width="0.8" />
+
+              <!-- Правая колонка: аппаратные клавиши управления -->
+              <rect x="340" y="64" width="32" height="22" rx="6" fill="#1B212C" stroke="rgba(242,245,249,0.09)" />
+              <rect x="340" y="94" width="32" height="22" rx="6" fill="#1B212C" stroke="rgba(242,245,249,0.09)" />
+              <rect x="340" y="124" width="32" height="22" rx="6" fill="#1B212C" stroke="rgba(242,245,249,0.09)" />
+              <rect x="340" y="154" width="32" height="22" rx="6" fill="rgba(245,183,79,0.14)" stroke="rgba(245,183,79,0.4)" />
+              <rect x="340" y="184" width="32" height="22" rx="6" fill="rgba(212,180,124,0.14)" stroke="rgba(212,180,124,0.4)" />
+              <rect x="340" y="214" width="32" height="22" rx="6" fill="rgba(239,90,90,0.16)" stroke="rgba(239,90,90,0.4)" />
+
+              <!-- Фотонные импульсы на оптических узлах -->
+              <circle cx="62" cy="150" r="3.5" fill="#2DD4A0" filter="url(#qpGlow)" />
+              <circle cx="418" cy="150" r="3.5" fill="#D4B47C" filter="url(#qpGlow)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики (строго сдержанные: только главная цифра в ice) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:gap-x-0 lg:divide-x lg:divide-[rgba(242,245,249,0.09)] mt-12 sm:mt-16 py-10 hairline-t hairline-b">
+        <div class="lg:pr-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-ice tracking-tight">82%</div>
+          <div class="text-[13px] font-medium text-snow/90">Задач без помощи</div>
+          <div class="text-xs text-muted tnum">Ориентир ≥ 80% · 10 сессий, 9 задач</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">71 / 100</div>
+          <div class="text-[13px] font-medium text-snow/90">Индекс ШСЮ (SUS)</div>
+          <div class="text-xs text-muted tnum">Выше порога нормы 68 · 6 ролей</div>
+        </div>
+
+        <div class="lg:px-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">20 → 7</div>
+          <div class="text-[13px] font-medium text-snow/90">Реестр находок</div>
+          <div class="text-xs text-muted">7 критических и высоких подтвердились</div>
+        </div>
+
+        <div class="lg:pl-8 space-y-1.5">
+          <div class="font-display tnum font-light text-3xl sm:text-4xl text-snow tracking-tight">12 BLF</div>
+          <div class="text-[13px] font-medium text-snow/90">Аппаратная платформа</div>
+          <div class="text-xs text-muted">OLED 7–10″ без цифровой клавиатуры</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как проверяли:</span> 10 модерируемых сессий (6 ролей, 60 минут, сенсорный монитор 7–10″), 9 задач Т1–Т9. Отчёт модельный: макет не подключён к боевой сети QSS, ключи и оптические линии имитируются.
+      </p>
+        </section>
+
+    <!-- ================= СЕКЦИЯ 2: КОНТЕКСТ И ВЫЗОВЫ ================= -->
+    <section id="context" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Контекст и задача</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Интерфейс квантового телефона, <span class="text-ice font-normal sm:whitespace-nowrap">понятный без обучения</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          ViPNet Quantum Phone шифрует голос и текстовые сообщения на ключах, вырабатываемых по протоколу квантового распределения (QKD) между точкой QSS Point и сервером QSS Server. Главный вызов — убрать техническую тревожность для руководителя и сохранить прозрачность для ИБ.
+        </p>
+      </div>
+
+      <!-- 4 открытые колонки без коробок -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Квантовая защита</div>
+          <h3 class="font-display font-medium text-lg text-snow">Связь зависит от запаса ключей</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Ключи сменяются автоматически по оптоволокну, но если у собеседника запас исчерпан, защищённый звонок невозможен — интерфейс должен предупреждать об этом заранее.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Форм-фактор аппарата</div>
+          <h3 class="font-display font-medium text-lg text-snow">Без физической цифровой клавиатуры</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            На столе топ-руководителя стоят трубка, 12 быстрых клавиш BLF со светодиодами, 12 клавиш управления вызовом и квадратный сенсорный OLED-экран 7–10 дюймов.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Шесть ролей пользователей</div>
+          <h3 class="font-display font-medium text-lg text-snow">От руководителя до аудитора ИБ</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Руководитель и секретарь звонят в одно касание без опыта в ИБ, а администратор QSS, инженер эксплуатации и аудитор контролируют каналы, журналы и выработку ключей.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-2.5">
+          <div class="font-mono text-[12px] tracking-wider text-ice">Доверие в разговоре</div>
+          <h3 class="font-display font-medium text-lg text-snow">Видимый статус защиты канала</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            Сотрудник должен с первого взгляда отличать квантовый вызов от резервного классического канала, видеть ротацию сеансового ключа и не путать «Удержание» с «Без звука».
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 3: РОЛЬ И ПРОЦЕСС ================= -->
+    <section id="process" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Роль UX/UI Designer</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Восемь этапов эксплуатации, аудит 12 зон аппарата и <span class="text-ice font-normal sm:whitespace-nowrap">прототип</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Работа над продуктом шла итеративно: от картирования 8 этапов эксплуатации и эвристического аудита 12 зон аппарата до модерируемых сессий на сенсорном мониторе и пересборки прототипа.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            01 · Архитектура и CJM
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">8 этапов пути и 12 зон аппарата</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Описал жизненный цикл устройства от установки инженером и привязки к точке QSS до ежедневных звонков, ручного пополнения ключей и разбора инцидентов. Развёл повседневные сценарии руководителя и инженерные настройки по правам доступа.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            02 · Эвристический аудит
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">Реестр 20 рисков (P1–P20)</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Провел ревью первого интерактивного макета по эвристикам Нильсена и ранжировал 20 зон риска: 3 критические (P1–P3), 5 высоких (P4–P7, P19), 8 средних и 4 низких. Сформировал гипотезы для проверки на пользователях.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">
+            03 · Исследование и прототип
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow">10 сессий, 9 задач и редизайн</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Подготовил протокол 60-минутных сессий на сенсорном мониторе 7–10″ (протокол «думай вслух», шкалы ШСЮ и ОПЗ) для 6 ролей. По итогам отчёта закрыл подтверждённые проблемы в обновлённом прототипе и вынес режим квантовой защиты на отдельный экран.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 4: РЕЕСТР НАХОДОК P1–P20 ================= -->
+    <section id="findings" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">UX-аудит и валидация · P1–P20</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Находки, изменившие логику звонков и <span class="text-ice font-normal sm:whitespace-nowrap">режим квантовой защиты</span></h2>
+        </div>
+
+        <div id="findingFilters" class="flex flex-wrap gap-2 shrink-0" role="tablist" aria-label="Фильтр находок по приоритету">
+          <button type="button" data-priority="all" class="finding-filter-btn card-surface inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 cursor-pointer transition-all">Все (9)</button>
+          <button type="button" data-priority="critical" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Критические</button>
+          <button type="button" data-priority="high" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Высокие</button>
+          <button type="button" data-priority="medium" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Средние</button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 5: КЛЮЧЕВЫЕ МОДУЛИ ПРОДУКТА ================= -->
+    <section id="modules" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Архитектура интерфейса</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Экраны и модули <span class="text-ice font-normal sm:whitespace-nowrap">прототипа Quantum Phone</span></h2>
+        </div>
+
+        <a
+          href="./vipnet_quantum_phone_prototype.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors self-start lg:self-auto shrink-0"
+        >
+          <span>Открыть прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Вкладки модулей -->
+      <div id="moduleTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Выбор модуля интерфейса">
+        <button type="button" data-tab="quantum" class="module-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">Квантовая защита вызова</button>
+        <button type="button" data-tab="home" class="module-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Экран ожидания и BLF</button>
+        <button type="button" data-tab="dial" class="module-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Набор, контакты и журнал</button>
+        <button type="button" data-tab="keys" class="module-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Ключи QSS и сообщения</button>
+      </div>
+
+      <!-- Контейнер разбора модуля -->
+      <div id="moduleStage" class="space-y-6">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ================= СЕКЦИЯ 6: МЕТРИКИ ИССЛЕДОВАНИЯ И ЗАДАЧИ Т1–Т9 ================= -->
+    <section id="metrics" class="scroll-mt-24 max-w-7xl mx-auto pt-16 sm:pt-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Юзабилити-исследование</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Десять сессий, девять задач: <span class="text-ice font-normal sm:whitespace-nowrap">что показал модельный отчёт</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Модельный отчёт по 10 сессиям (6 ролей, сенсорный монитор 7–10″, 60 минут на участника) показал, какие именно сценарии требуют первоочередной доработки до пилотного внедрения.
+        </p>
+      </div>
+
+      <!-- График ШСЮ (SUS) и ориентиры исследования -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+        <!-- Левая карточка: цветная шкала ШСЮ (SUS) с линией порога 68 -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Шкала субъективной удовлетворённости · ШСЮ (SUS)</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1">Итог 71 / 100 — приемлемо, слабые места в согласованности</h3>
+          </div>
+
+          <div class="relative pt-6 pb-2 space-y-5">
+            <!-- Вертикальная пунктирная линия порога нормы 68 -->
+            <div class="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-snow/30 z-10" style="left: 68%;" aria-hidden="true">
+              <span class="absolute -top-0.5 -translate-x-1/2 whitespace-nowrap font-mono text-[12px] text-muted bg-obsidian/90 px-1.5 py-0.5 rounded tnum">
+                Порог нормы · 68
+              </span>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Быстрота обучения и готовность пользоваться</span>
+                <span class="font-mono tnum text-emerald-400 shrink-0">81 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-400" style="width: 81%;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Общий балл ШСЮ (10 утверждений)</span>
+                <span class="font-mono tnum text-ice shrink-0">71 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full bg-ice" style="width: 71%;"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 relative z-0">
+              <div class="flex justify-between text-xs gap-2">
+                <span class="text-snow">Согласованность и отсутствие запутанности (P4–P6, P20)</span>
+                <span class="font-mono tnum text-amber-300 shrink-0">61 / 100</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-snow/10 overflow-hidden">
+                <div class="h-full rounded-full bg-amber-300" style="width: 61%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 hairline-t flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] text-muted">
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Сильные стороны</span>
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Зона доработки</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 border-t border-dashed border-snow/40"></span>Ориентир ШСЮ ≥ 68</span>
+          </div>
+        </div>
+
+        <!-- Правая карточка: сводные ориентиры и профиль респондентов -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="font-mono text-[12px] tracking-wider text-ice">Сводка 10 сессий</div>
+            <h3 class="font-display font-medium text-xl text-snow mt-1">Фактические значения против целевых ориентиров</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[rgba(242,245,249,0.08)]">
+            <div class="sm:pr-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Успешность</div>
+              <div class="font-display tnum text-2xl text-ice">82%</div>
+              <div class="text-[12px] text-muted leading-relaxed">Цель ≥ 80% · на границе нормы</div>
+            </div>
+
+            <div class="sm:px-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Сложность ОПЗ</div>
+              <div class="font-display tnum text-2xl text-snow">4,3 / 7</div>
+              <div class="text-[12px] text-muted leading-relaxed">Цель ≤ 4,0 (1 — легко, 7 — сложно)</div>
+            </div>
+
+            <div class="sm:pl-5 space-y-1.5">
+              <div class="font-mono text-[12px] tracking-wider text-muted">Участники</div>
+              <div class="font-display tnum text-2xl text-snow">10 / 10</div>
+              <div class="text-[12px] text-muted leading-relaxed">4 рук., 2 секр., дисп., QSS, инж., ауд.</div>
+            </div>
+          </div>
+
+          <div class="pt-5 hairline-t text-xs text-muted leading-relaxed">
+            <strong class="text-snow">Главный инсайт теста:</strong> простыми оказались звонки по BLF (10/10, 12 с) и настройка громкости (10/10, 22 с), а главными препятствиями — отсутствие ключей у абонента (Т9: 5/10, ОПЗ 5,4) и чтение статусов журнала (Т5: 6/10, ОПЗ 4,8).
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 9 задач тестирования Т1–Т9 -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-5 hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-display font-medium text-lg text-snow">Результаты по задачам тестирования (Т1–Т9)</h3>
+          <span class="font-mono text-[12px] text-muted">Модельный отчёт · шкала ОПЗ: 1 (легко) — 7 (сложно)</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted bg-snow/[0.02]">
+                <th class="py-3.5 px-6">Задача</th>
+                <th class="py-3.5 px-4">Успешность</th>
+                <th class="py-3.5 px-4">Среднее время</th>
+                <th class="py-3.5 px-4">ОПЗ (1–7)</th>
+                <th class="py-3.5 px-6">Ключевое наблюдение</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[rgba(242,245,249,0.08)] text-xs sm:text-sm">
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т1 · Статус защиты и запас ключей</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">9 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">34 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">3,2</td>
+                <td class="py-4 px-6 text-muted">Один участник принял «Кв. ключи: %» за уровень сигнала</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т2 · Вызов по быстрой клавише BLF</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">10 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">12 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">2,1</td>
+                <td class="py-4 px-6 text-muted">Светодиоды читаются интуитивно, но легенду просили все</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т3 · Набор добавочного номера (402)</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">8 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">41 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">4,6</td>
+                <td class="py-4 px-6 text-muted">Подсказка о ключах замечена только после полного набора</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т4 · Удержание и завершение вызова</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">9 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">38 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">4,0</td>
+                <td class="py-4 px-6 text-muted">Смешение «Удержание» и «Без звука» у двоих участников</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т5 · Разбор статусов журнала</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">6 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">52 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">4,8</td>
+                <td class="py-4 px-6 text-muted">Путали «Абонент занят» и «Абонент не отвечает» без причины</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т6 · Отправка сообщения и защита</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">9 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">29 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">3,5</td>
+                <td class="py-4 px-6 text-muted">Индикатор защиты нашли, но квантовый и обычный ключ не различали</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т7 · Проверка запаса и ручной запрос</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">7 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">63 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">5,0</td>
+                <td class="py-4 px-6 text-muted">Ручной запрос нажимали «на всякий случай» при запасе 86%</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т8 · Громкость звонка и мелодия</td>
+                <td class="py-4 px-4 font-mono tnum text-ice">10 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">22 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">2,4</td>
+                <td class="py-4 px-6 text-muted">Аппаратные клавиши громкости понятны, добавлен экранный HUD</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 px-6 text-snow font-medium">Т9 · Нет ключей у абонента (431)</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">5 из 10</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">74 с</td>
+                <td class="py-4 px-4 font-mono tnum text-snow">5,4</td>
+                <td class="py-4 px-6 text-muted">Ожидали дозвон; добавлена блокировка и кнопка QSS-оператора (900)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ЕДИНАЯ НИЖНЯЯ НАВИГАЦИЯ ПО КЕЙСАМ ================= -->
+  <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex items-center">
+          <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span>Вернуться ко всем проектам</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+          <a href="./vipnet.html" title="Предыдущий кейс: ViPNet Endpoint Protection" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="truncate">ViPNet Endpoint Protection</span>
+          </a>
+          <a href="./mtsd.html" title="Следующий кейс: МТСД" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <span class="truncate">МТСД</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. УМНЫЙ ВОЗВРАТ НА ГЛАВНУЮ С СОХРАНЕНИЕМ ПОЗИЦИИ СКРОЛЛА
+    // =========================================================================
+    document.querySelectorAll('[data-back-to-cases]').forEach((backLink) => {
+      backLink.addEventListener('click', (e) => {
+        try {
+          const ref = document.referrer ? new URL(document.referrer) : null;
+          const fromCasesList = Boolean(ref) && ref.origin === window.location.origin && /\/index\.html$|\/$/.test(ref.pathname);
+          if (fromCasesList && window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+          }
+        } catch (err) {
+          // Фолбэк на стандартный переход по href
+        }
+      });
+    });
+
+    // =========================================================================
+    // 2. ДАННЫЕ РЕЕСТРА UX-НАХОДОК (P1–P20) И ФИЛЬТРАЦИЯ
+    // =========================================================================
+    const FINDINGS = [
+      {
+        code: 'P1',
+        priority: 'critical',
+        label: 'Критический',
+        title: 'Запас ключей показан «голым» процентом',
+        solution: 'Заменил процент на шкалу со сроком до исчерпания (~14 ч / ~56 вызовов), понятными последствиями и прямой кнопкой «Запросить» при уровне ниже 25%.',
+        note: 'Подтверждено в Т1: один участник принял «Кв. ключи: %» за уровень сигнала.'
+      },
+      {
+        code: 'P2',
+        priority: 'critical',
+        label: 'Критический',
+        title: 'Четыре состояния LED быстрых клавиш без легенды',
+        solution: 'Вынес компактную легенду светодиодов на экран ожидания и подробную расшифровку в раздел «Ключи QSS».',
+        note: 'Подтверждено в Т2: все 10 участников запросили расшифровку цветов LED.'
+      },
+      {
+        code: 'P3',
+        priority: 'critical',
+        label: 'Критический',
+        title: 'Подсказка о ключах приходит только после полного номера',
+        solution: 'Реализовал мгновенную выдачу совпадений и статуса ключей с первой цифры; для абонента без ключей (431) добавил быстрый вызов QSS-оператора (900).',
+        note: 'Подтверждено в Т3 и Т9: успешность Т9 составила 5 из 10 (ОПЗ 5,4).'
+      },
+      {
+        code: 'P4',
+        priority: 'high',
+        label: 'Высокий',
+        title: 'Двусмысленность кнопки ручного запроса ключей',
+        solution: 'Развёл автоматическое обновление по расписанию и ручной запрос: при нормальном запасе кнопка спокойная с пометкой «Не требуется», при < 25% — акцентная.',
+        note: 'Подтверждено в Т7: пользователи нажимали запрос «на всякий случай» (ОПЗ 5,0).'
+      },
+      {
+        code: 'P5',
+        priority: 'high',
+        label: 'Высокий',
+        title: 'Статусы журнала вызовов путают без расшифровки',
+        solution: 'Разделил статусы значком, цветом и одной строкой причины («Абонент занят · линия занята», «Не отвечает · трубку не сняли», «Отменён · нет квантовых ключей»).',
+        note: 'Подтверждено в Т5: только 6 из 10 верно объяснили причину несостоявшегося вызова.'
+      },
+      {
+        code: 'P6',
+        priority: 'high',
+        label: 'Высокий',
+        title: 'В сообщениях не различается тип ключа шифрования',
+        solution: 'Добавил явные раздельные метки в списке диалогов и шапке чата: «Квантовый ключ QKD» (QSS-04) и «Классический ключ ViPNet» (ГОСТ).',
+        note: 'Подтверждено в Т6: индикатор защиты находили, но тип ключа не различали.'
+      },
+      {
+        code: 'P7',
+        priority: 'high',
+        label: 'Высокий',
+        title: 'Мелкий счётчик смены ключа во время разговора',
+        solution: 'Внедрил квантовое рукопожатие при дозвоне, крупную карточку шифрования на экране звонка и отдельный полноэкранный режим «Квантовая защита вызова».',
+        note: 'Подтверждено в аудите: участники не замечали ротацию сеансового ключа.'
+      },
+      {
+        code: 'P19',
+        priority: 'high',
+        label: 'Высокий',
+        title: 'На входящем вызове не виден тип защищённого канала',
+        solution: 'Вынес крупный верхний бейдж канала («Квантовый канал QKD» или «Резервный канал») над портретом звонящего ещё до нажатия «Принять».',
+        note: 'Критично при работе с двумя каналами связи в одном аппарате.'
+      },
+      {
+        code: 'P8–P16',
+        priority: 'medium',
+        label: 'Средний',
+        title: 'Разрыв между корпусными и экранными состояниями',
+        solution: 'Синхронизировал аппаратные клавиши со статусом на OLED: добавил HUD громкости, отдельные баннеры «Удержание» / «Без звука», фильтр «Без кв. ключа» и защиту «Инженерного режима».',
+        note: 'Закрывает смешение «Удержание» и «Без звука» (Т4) и аудит журналов (P10).'
+      }
+    ];
+
+    const findingsGrid = document.getElementById('findingsGrid');
+
+    function renderFindings(priorityFilter = 'all') {
+      if (!findingsGrid) return;
+      const items = priorityFilter === 'all'
+        ? FINDINGS
+        : FINDINGS.filter(f => f.priority === priorityFilter);
+
+      findingsGrid.innerHTML = items.map(item => {
+        const badgeStyle = item.priority === 'critical'
+          ? 'text-ice border-ice/30 bg-ice/10'
+          : item.priority === 'high'
+            ? 'text-snow/85 border-snow/15 bg-snow/[0.06]'
+            : 'text-muted border-snow/10 bg-snow/[0.03]';
+
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono tnum text-xs text-ice">${item.code}</span>
+                <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full border font-mono text-[12px] leading-none tracking-wider ${badgeStyle}">${item.label}</span>
+              </div>
+              <h3 class="font-display font-medium text-lg leading-snug text-snow">${item.title}</h3>
+              <p class="text-xs sm:text-sm text-snow/80 leading-relaxed">${item.solution}</p>
+            </div>
+            <div class="pt-3 hairline-t text-xs text-muted leading-relaxed">
+              ${item.note}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.finding-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.finding-filter-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-ice', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-ice', 'border-ice/50');
+        renderFindings(btn.dataset.priority);
+      });
+    });
+
+    // =========================================================================
+    // 3. КЛЮЧЕВЫЕ МОДУЛИ ИНТЕРФЕЙСА (СЕМАНТИЧЕСКИЕ ЦВЕТА В СХЕМАХ)
+    // =========================================================================
+    const MODULES_DATA = {
+      quantum: {
+        tag: 'Отдельный режим · P7, P19',
+        title: 'Квантовое рукопожатие и экран защиты вызова',
+        desc: 'Чтобы руководитель был уверен в защищённости переговоров, статус криптографии вынесен из мелкой подписи в полноценный сценарий: 1,5-секундное рукопожатие при дозвоне, живая карточка шифрования и отдельный экран оптического канала.',
+        visual: `
+          <div class="space-y-3.5 font-mono text-[12px] tnum">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.12] text-emerald-300">
+              <span>Квантовая защита вызова · QKD активен</span>
+              <span class="text-amber-200">04:12</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center text-[12px]">
+              <div class="p-2.5 rounded-lg bg-snow/[0.04] text-snow">QPH-1024<div class="text-muted mt-0.5">Аппарат</div></div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/[0.1] text-emerald-300">QSS Point-04<div class="text-emerald-300/70 mt-0.5">Оптика</div></div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/[0.1] text-emerald-300">QSS Server<div class="text-emerald-300/70 mt-0.5">QKD</div></div>
+              <div class="p-2.5 rounded-lg bg-snow/[0.04] text-snow">Соколов<div class="text-muted mt-0.5">доб. 401</div></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-snow/[0.03] space-y-2">
+              <div class="flex justify-between"><span class="text-muted">Сеансовый ключ</span><span class="text-snow">#QKD-A47F · смена через 03:48</span></div>
+              <div class="flex justify-between"><span class="text-muted">Целостность (QBER)</span><span class="text-emerald-400">0,8% · Перехват не обнаружен</span></div>
+              <div class="h-1.5 rounded-full bg-snow/10 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width: 76%;"></div></div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Рукопожатие при дозвоне', text: 'Короткий экран верификации ключа #QKD-A47F наглядно подтверждает установку квантового канала без задержки работы.' },
+          { title: 'Отдельный экран защиты', text: 'Открывается в 1 тап во время разговора: схема оптического пути, QBER, алгоритм ГОСТ + QKD и кнопка ручной ротации ключа.' },
+          { title: 'Чёткое различие с резервом', text: 'При звонке по резервному каналу янтарный бейдж и предупреждение сразу сигнализируют об отсутствии QKD.' }
+        ]
+      },
+      home: {
+        tag: 'Первый контакт · P1, P2, P11',
+        title: 'Экран ожидания и 12 аппаратных клавиш BLF',
+        desc: 'Аппарат лишён физической цифровой клавиатуры: слева расположены трубка и 12 клавиш BLF со стеклянными LED, справа — 12 клавиш управления с подсветкой активных режимов, а по центру — спокойный OLED-экран руководителя.',
+        visual: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-snow/[0.04]">
+              <span class="text-amber-200">ViPNet QSS · QPH-1024</span>
+              <span class="text-emerald-400">Ключи: 86% · ~14 ч</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[12px]">
+              <div class="p-3 rounded-xl bg-snow/[0.03] text-snow">Набор номера<div class="text-muted mt-1">Сенсорный</div></div>
+              <div class="p-3 rounded-xl bg-snow/[0.03] text-snow flex justify-between items-start"><span>Журнал</span><span class="px-1.5 py-0.5 rounded-full bg-rose-500/25 text-rose-300">2</span></div>
+              <div class="p-3 rounded-xl bg-snow/[0.03] text-snow flex justify-between items-start"><span>Сообщения</span><span class="px-1.5 py-0.5 rounded-full bg-rose-500/25 text-rose-300">2</span></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-snow/[0.025] text-[12px] text-muted">
+              <span class="text-emerald-400">● Готовы</span>
+              <span class="text-amber-300">● Выработка</span>
+              <span class="text-rose-400">● Нет ключей</span>
+              <span class="text-ice">● Конференция</span>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Запас ключей в часах', text: 'Вместо абстрактного процента отображается понятный ресурс (~14 ч / ~56 вызовов) и срочная кнопка при < 25%.' },
+          { title: 'Легенда BLF всегда под рукой', text: 'Компактная расшифровка 4 цветов светодиодов закреплена в нижней части экрана ожидания.' },
+          { title: 'Живые счётчики и фото', text: 'Пропущенные вызовы и новые сообщения видны на плитках и в нижней панели, а контакты узнаются по деловым портретам.' }
+        ]
+      },
+      dial: {
+        tag: 'Поиск и аудит · P3, P5, P9, P10',
+        title: 'Сенсорный набор, контакты и журнал с причинами',
+        desc: 'Набор номера перенесён на сенсорный экран и дополнен ранней проверкой ключей с первой цифры. Журнал вызовов расшифровывает причину каждого срыва и поддерживает аудит вызовов без квантового ключа.',
+        visual: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-snow/[0.04]">
+              <span class="text-snow text-sm tracking-widest">431</span>
+              <span class="text-rose-300">Гусарова Т. В. · Нет ключей</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-rose-500/[0.12] text-rose-300 flex items-center justify-between gap-2">
+              <span>Защищённый вызов невозможен</span>
+              <span class="px-2 py-1 rounded bg-snow/10 text-snow text-[12px]">QSS (900)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-snow/[0.03] space-y-2 text-[12px]">
+              <div class="flex justify-between"><span class="text-snow">Дмитриев М. С. · 415</span><span class="text-amber-300">Абонент занят · линия занята</span></div>
+              <div class="flex justify-between"><span class="text-snow">Кравцова Е. И. · 402</span><span class="text-rose-300">Не отвечает · трубку не сняли</span></div>
+              <div class="flex justify-between"><span class="text-muted">Фильтр аудита ИБ:</span><span class="text-ice">Без кв. ключа</span></div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Предотвращение ошибки до звонка', text: 'Уже после ввода «43» система показывает Гусарову Т. В. без ключей и предлагает связаться с QSS-оператором (900).' },
+          { title: 'Поиск по трём полям', text: 'Справочник контактов ищет по имени, подразделению/должности и добавочному номеру.' },
+          { title: 'Понятный журнал и аудит', text: 'Под каждой записью выведена точная причина завершения вызова, а вкладка «Без кв. ключа» ускоряет проверки аудитора ИБ.' }
+        ]
+      },
+      keys: {
+        tag: 'Криптография и чат · P4, P6, P13',
+        title: 'Управление ключами QSS и защищённые сообщения',
+        desc: 'Раздел «Ключи» объясняет работу автоматического обновления и снимает лишние ручные запросы, а в мессенджере квантовый и классический каналы визуально разведены.',
+        visual: `
+          <div class="space-y-3 font-mono text-[12px] tnum">
+            <div class="flex items-center justify-between px-3.5 py-3 rounded-xl bg-snow/[0.04]">
+              <div>
+                <div class="text-snow">Запас ключей: 86% (~14 ч)</div>
+                <div class="text-[12px] text-emerald-400 mt-0.5">Автообновление активно · 1,4 Мбит/с · QBER 0,8%</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[12px]">Запрос не нужен</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12px]">
+              <div class="p-3 rounded-xl bg-emerald-500/[0.1] text-emerald-300">
+                Соколов А. П. (401)<div class="text-emerald-300/75 mt-1">Квантовый ключ QKD · QSS-04</div>
+              </div>
+              <div class="p-3 rounded-xl bg-ice/[0.1] text-ice">
+                Гусарова Т. В. (431)<div class="text-ice/75 mt-1">Классический ключ ViPNet · ГОСТ</div>
+              </div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Осмысленный ручной запрос', text: 'Статус «Не требуется» при норме удерживает от лишних кликов; при падении ниже 25% кнопка переходит в акцентный режим.' },
+          { title: 'Разделение ключей в чатах', text: 'Изумрудная метка QKD и сапфировая метка ГОСТ в списке диалогов и шапке переписки исключают путаницу.' },
+          { title: 'Защита инженерного режима', text: 'Вход в диагностику оптики и привязку QSS Point закрыт экраном доступа администратора QSS.' }
+        ]
+      }
+    };
+
+    const moduleStage = document.getElementById('moduleStage');
+
+    function renderModule(tabKey = 'quantum') {
+      if (!moduleStage || !MODULES_DATA[tabKey]) return;
+      const data = MODULES_DATA[tabKey];
+
+      moduleStage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-5 card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="font-mono text-[12px] tracking-wider text-ice">${data.tag}</div>
+              <h3 class="font-display font-medium text-2xl text-snow leading-snug">${data.title}</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">${data.desc}</p>
+            </div>
+            <div class="pt-4 hairline-t">
+              <a href="./vipnet_quantum_phone_prototype.html" class="inline-flex items-center gap-2 font-mono text-xs text-ice hover:text-snow transition-colors">
+                <span>Попробовать сценарий в прототипе</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-center border-ice/25">
+            ${data.visual}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[rgba(242,245,249,0.08)] pt-6 hairline-t">
+          ${data.callouts.map((c, idx) => `
+            <div class="${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'} space-y-1.5">
+              <div class="font-display font-medium text-sm text-snow">${c.title}</div>
+              <p class="text-xs text-muted leading-relaxed">${c.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.module-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.module-tab-btn').forEach(b => {
+          b.classList.remove('card-surface', 'text-snow', 'border-ice/50');
+          b.classList.add('optical-pill', 'text-muted');
+        });
+        btn.classList.remove('optical-pill', 'text-muted');
+        btn.classList.add('card-surface', 'text-snow', 'border-ice/50');
+        renderModule(btn.dataset.tab);
+      });
+    });
+
+    // =========================================================================
+    // 4. REVEAL-АНИМАЦИЯ СЕКЦИЙ И ПЕРВИЧНЫЙ РЕНДЕР
+    // =========================================================================
+    renderFindings('all');
+    renderModule('quantum');
+
+    const fadeEls = document.querySelectorAll('.editorial-fade');
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '60px 0px 60px 0px' });
+      fadeEls.forEach(el => obs.observe(el));
+    } else {
+      fadeEls.forEach(el => el.classList.add('is-visible'));
+    }
+  </script>
+  <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="ViPNet Quantum Phone" data-demo-summary="Экран ожидания · Квантовая защита вызова · Набор и журнал · Ключи QSS"></script>
+</body>
+</html>

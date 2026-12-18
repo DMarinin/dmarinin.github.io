@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Терминал проводника МТСД — из устаревшего в современный · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/mtsd.html" />
+  <meta name="description" content="Терминал проводника МТСД — из устаревшего в современный: редизайн промышленного Android-приложения по гайдам Google Material Design 3, полевые исследования, эргономика одной руки, сокращение времени посадки примерно на 46% и рост SUS с 48 до 82." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Tailwind CSS -->
+  <!-- Шрифты основного портфолио: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+      --bg: #07080B;
+      --surface: #0D0F14;
+      --text-primary: #F2F5F9;
+      --text-muted: #8D95A5;
+      --accent: #8AB4F8;
+      --hairline: rgba(242, 245, 249, 0.085);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Сбалансированные переносы в заголовках без «висячих» коротких слов */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Табличные цифры для ровного вертикального строя метрик и таблиц */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Фиксированная стеклянная шапка и мягкий градиентный шлейф размытия под ней */
+    .glass-header {
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.52) 100%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-blur-feather {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      pointer-events: none;
+      z-index: 39;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.48) 0%, rgba(7, 8, 11, 0) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+    }
+
+    /* Единая сдержанная поверхность карточек */
+    .card-surface {
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 0 rgba(242, 245, 249, 0.04);
+    }
+
+    .optical-pill {
+      background: rgba(13, 15, 20, 0.7);
+      border: 1px solid var(--hairline);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Бесшовное растворение Hero-иллюстрации по краям в цвет фона (строго по центру 50% 50%) */
+    .hero-illustration-mask {
+      mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+    }
+
+    /* Кнопки фильтров и вкладок */
+    .pill-tab {
+      background: rgba(13, 15, 20, 0.7);
+      border: 1px solid var(--hairline);
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .pill-tab:hover {
+      border-color: rgba(242, 245, 249, 0.2);
+      color: var(--text-primary);
+    }
+    .pill-tab.active {
+      background: rgba(13, 15, 20, 0.85);
+      border-color: rgba(138, 180, 248, 0.5);
+      color: var(--accent);
+    }
+
+    /* Плавное появление секций */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: rgba(242, 245, 249, 0.03);
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(242, 245, 249, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Терминал проводника МТСД — из устаревшего в современный · Дмитрий Маринин" />
+  <meta property="og:description" content="Терминал проводника МТСД — из устаревшего в современный: редизайн промышленного Android-приложения по гайдам Google Material Design 3, полевые исследования, эргономика одной руки, сокращение времени посадки примерно на 46% и рост SUS с 48 до 82." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Терминал проводника МТСД — из устаревшего в современный · Дмитрий Маринин" />
+  <meta name="twitter:description" content="Терминал проводника МТСД — из устаревшего в современный: редизайн промышленного Android-приложения по гайдам Google Material Design 3, полевые исследования, эргономика одной руки, сокращение времени посадки примерно на 46% и рост SUS с 48 до 82." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-mtsd.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ФИКСИРОВАННАЯ ШАПКА ПОРТФОЛИО (3-КОЛОНОЧНАЯ СЕТКА НА ДЕСКТОПЕ ДЛЯ ИСТИННОГО ЦЕНТРИРОВАНИЯ МЕНЮ) -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-16 glass-header">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+      <!-- Возврат ко всем проектам + хлебная крошка -->
+      <div class="flex items-center justify-start gap-3 min-w-0">
+        <a
+          href="../index.html#cases"
+          onclick="return handleBackToPortfolio(event)"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35" aria-hidden="true">/</span>
+          <span class="truncate">ИнфоТеКС · МТСД</span>
+        </div>
+      </div>
+
+      <!-- Навигация по разделам кейса (строго по центру экрана на lg+) -->
+      <nav class="hidden md:flex items-center justify-center gap-6 text-xs font-medium text-muted leading-none" aria-label="Разделы кейса">
+        <a href="#context" class="hover:text-snow transition py-1">Контекст</a>
+        <a href="#research" class="hover:text-snow transition py-1">Исследование</a>
+        <a href="#findings" class="hover:text-snow transition py-1">Находки F1–F6</a>
+        <a href="#compare" class="hover:text-snow transition py-1">Было → Стало</a>
+        <a href="#flow" class="hover:text-snow transition py-1">7 → 3 шага</a>
+        <a href="#metrics" class="hover:text-snow transition py-1">Метрики</a>
+      </nav>
+
+      <!-- Прямой переход к интерактивному Android-прототипу -->
+      <div class="flex items-center justify-end">
+        <a
+          href="./mtsd-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0"
+        >
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="header-blur-feather" aria-hidden="true"></div>
+
+  <main class="pt-28 sm:pt-32 pb-20">
+
+    <!-- ========================================================================
+         HERO: ЗАГОЛОВОК, БЕСШОВНАЯ ИЛЛЮСТРАЦИЯ ИЗ АССЕТОВ, 4 МЕТРИКИ И NDA
+         ======================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+        <!-- Левая колонка -->
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] sm:text-xs tracking-wide text-muted flex flex-wrap items-center gap-x-2 gap-y-1 leading-none">
+            <span class="text-ice">ИнфоТеКС</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>UX/UI Designer</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>Android · Material Design 3</span>
+            <span class="opacity-40" aria-hidden="true">/</span>
+            <span>Полевые исследования</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-[52px] font-medium tracking-[-0.03em] leading-[1.08] text-snow mt-5">
+            Терминал проводника МТСД — из устаревшего в современный
+          </h1>
+
+          <p class="text-sm sm:text-base text-snow/75 font-light leading-relaxed mt-5 max-w-2xl">
+            Я перепроектировал промышленное Android-приложение для проводников пассажирских поездов, объединив более 60 разрозненных экранов в 24 унифицированных сценария. Опираясь на полевые выезды на перрон и ночные смены, я перестроил эргономику под работу одной рукой, внедрил «светофорную» валидацию билетов и прозрачный оффлайн-режим.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 mt-7">
+            <a
+              href="./mtsd-demo.html"
+              class="inline-flex items-center justify-center gap-2 h-11 pl-6 pr-5 rounded-full bg-snow text-obsidian hover:bg-ice text-xs sm:text-sm font-medium leading-none transition-colors"
+            >
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+              </svg>
+            </a>
+            <a
+              href="#compare"
+              class="card-surface inline-flex items-center justify-center gap-2 h-11 pl-6 pr-5 rounded-full text-snow hover:border-ice/50 hover:text-ice text-xs sm:text-sm font-medium leading-none transition"
+            >
+              <span>Сравнение «Было → Стало»</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5V12.5M4.5 9L8 12.5L11.5 9" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: иллюстрация из ассетов (../assets/img/infotecs-mtsd-1.webp) с бесшовным SVG-фолбэком -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="w-full max-w-[460px] aspect-[16/10] hero-illustration-mask select-none flex items-center justify-center">
+            <img
+              src="../assets/img/infotecs-mtsd-1.webp"
+              alt="Иллюстрация терминала проводника МТСД со светофорным 2D-сканером"
+              class="w-full h-full object-contain block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg style="display:none;" viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" role="img" aria-label="Схематичная иллюстрация терминала проводника МТСД">
+              <defs>
+                <radialGradient id="mtsdGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#4C8DF6" stop-opacity="0.22" />
+                  <stop offset="58%" stop-color="#4C8DF6" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#07080B" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="routeGrad" x1="30" y1="290" x2="430" y2="75" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4C8DF6" stop-opacity="0" />
+                  <stop offset="32%" stop-color="#4C8DF6" stop-opacity="0.55" />
+                  <stop offset="72%" stop-color="#34D399" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="scanBeam" x1="166" y1="158" x2="294" y2="158" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#60A5FA" stop-opacity="0" />
+                  <stop offset="50%" stop-color="#93C5FD" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="deviceStroke" x1="148" y1="38" x2="312" y2="322" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.52" />
+                  <stop offset="50%" stop-color="#4C8DF6" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                </linearGradient>
+              </defs>
+
+              <!-- Мягкое центральное свечение -->
+              <circle cx="230" cy="180" r="165" fill="url(#mtsdGlow)" />
+
+              <!-- Траектории маршрута на заднем плане -->
+              <path d="M22 274 C104 268, 134 218, 230 186 C322 155, 360 112, 438 92" stroke="url(#routeGrad)" stroke-width="1.4" />
+              <path d="M18 296 C116 286, 152 246, 246 218 C332 192, 372 158, 444 136" stroke="#4C8DF6" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4 6" />
+
+              <!-- Узлы станций слева -->
+              <circle cx="84" cy="254" r="3.5" fill="#60A5FA" fill-opacity="0.72" />
+              <circle cx="84" cy="254" r="9.5" stroke="#60A5FA" stroke-opacity="0.26" stroke-width="1" />
+              <circle cx="118" cy="233" r="2.5" fill="#93C5FD" fill-opacity="0.48" />
+
+              <!-- Цветная семантическая матрица мест вагона слева (В пути / Выход / Ожидает / Свободно) -->
+              <g opacity="0.86">
+                <rect x="62" y="106" width="18" height="14" rx="4" fill="#34D399" fill-opacity="0.24" stroke="#34D399" stroke-opacity="0.5" stroke-width="1" />
+                <rect x="86" y="106" width="18" height="14" rx="4" fill="#34D399" fill-opacity="0.18" stroke="#34D399" stroke-opacity="0.4" stroke-width="1" />
+                <rect x="62" y="126" width="18" height="14" rx="4" fill="#FBBF24" fill-opacity="0.28" stroke="#FBBF24" stroke-opacity="0.7" stroke-width="1" />
+                <rect x="86" y="126" width="18" height="14" rx="4" fill="#4C8DF6" fill-opacity="0.24" stroke="#93C5FD" stroke-opacity="0.55" stroke-width="1" />
+                <rect x="62" y="152" width="18" height="14" rx="4" fill="#F2F5F9" fill-opacity="0.05" stroke="#F2F5F9" stroke-opacity="0.16" stroke-width="1" />
+                <rect x="86" y="152" width="18" height="14" rx="4" fill="#34D399" fill-opacity="0.22" stroke="#34D399" stroke-opacity="0.45" stroke-width="1" />
+                <rect x="62" y="172" width="18" height="14" rx="4" fill="#34D399" fill-opacity="0.18" stroke="#34D399" stroke-opacity="0.4" stroke-width="1" />
+                <rect x="86" y="172" width="18" height="14" rx="4" fill="#FBBF24" fill-opacity="0.28" stroke="#FBBF24" stroke-opacity="0.7" stroke-width="1" />
+              </g>
+
+              <!-- Центральный контур Android-терминала M3 (x=148..312, центр x=230) -->
+              <rect x="148" y="38" width="164" height="284" rx="28" fill="#0D111A" fill-opacity="0.88" stroke="url(#deviceStroke)" stroke-width="1.25" />
+              <!-- Аппаратная кнопка 2D-сканера на правой грани -->
+              <rect x="312" y="116" width="4" height="34" rx="2" fill="#4C8DF6" fill-opacity="0.9" />
+
+              <!-- Внутренний слой экрана: шапка, онлайн-индикатор и прогресс заполнения -->
+              <rect x="164" y="58" width="76" height="8" rx="4" fill="#F2F5F9" fill-opacity="0.24" />
+              <circle cx="290" cy="62" r="5.5" fill="#34D399" fill-opacity="0.32" stroke="#34D399" stroke-opacity="0.8" stroke-width="1" />
+              <rect x="164" y="76" width="132" height="4.5" rx="2.25" fill="#F2F5F9" fill-opacity="0.08" />
+              <rect x="164" y="76" width="94" height="4.5" rx="2.25" fill="#4C8DF6" fill-opacity="0.85" />
+
+              <!-- Видоискатель 2D-сканера и лазерная линия (центрирован по x=230) -->
+              <g>
+                <path d="M180 120 V106 H194" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M280 120 V106 H266" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M180 196 V210 H194" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M280 196 V210 H266" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Абстрактный паттерн QR без текста -->
+                <rect x="196" y="122" width="18" height="18" rx="3.5" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.3" />
+                <rect x="202" y="128" width="6" height="6" rx="1.5" fill="#93C5FD" fill-opacity="0.7" />
+                <rect x="246" y="122" width="18" height="18" rx="3.5" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.3" />
+                <rect x="252" y="128" width="6" height="6" rx="1.5" fill="#93C5FD" fill-opacity="0.7" />
+                <rect x="196" y="172" width="18" height="18" rx="3.5" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.3" />
+                <rect x="202" y="178" width="6" height="6" rx="1.5" fill="#93C5FD" fill-opacity="0.7" />
+                <rect x="225" y="138" width="10" height="10" rx="2" fill="#4C8DF6" fill-opacity="0.42" />
+                <rect x="223" y="168" width="14" height="8" rx="2" fill="#93C5FD" fill-opacity="0.28" />
+                <rect x="246" y="172" width="18" height="18" rx="3.5" fill="#4C8DF6" fill-opacity="0.26" />
+
+                <!-- Лазерная полоса -->
+                <rect x="166" y="156.5" width="128" height="2.6" rx="1.3" fill="url(#scanBeam)" />
+              </g>
+
+              <!-- Зона большого пальца (Thumb Zone): валидный Bottom Sheet -->
+              <rect x="162" y="226" width="136" height="44" rx="14" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.52" stroke-width="1.1" />
+              <circle cx="182" cy="248" r="9" fill="#34D399" fill-opacity="0.9" />
+              <path d="M178.2 248.2 L180.8 250.8 L185.8 245.4" stroke="#062216" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="200" y="241" width="66" height="6" rx="3" fill="#F2F5F9" fill-opacity="0.78" />
+              <rect x="200" y="252" width="44" height="4.5" rx="2.25" fill="#34D399" fill-opacity="0.65" />
+
+              <!-- M3 Bottom Navigation Bar (4 слота строго симметрично по оси x=230) -->
+              <g opacity="0.82">
+                <rect x="168" y="286" width="28" height="14" rx="7" fill="#4C8DF6" fill-opacity="0.34" />
+                <circle cx="182" cy="293" r="3" fill="#93C5FD" />
+                <circle cx="214" cy="293" r="3.5" fill="#F2F5F9" fill-opacity="0.24" />
+                <circle cx="246" cy="293" r="3.5" fill="#F2F5F9" fill-opacity="0.24" />
+                <circle cx="278" cy="293" r="3.5" fill="#F2F5F9" fill-opacity="0.24" />
+              </g>
+
+              <!-- Три семантических узла «светофора» справа (зелёный / янтарный / коралловый) -->
+              <g>
+                <!-- Зелёный: валидный -->
+                <circle cx="364" cy="116" r="14" fill="#34D399" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.7" stroke-width="1.2" />
+                <path d="M359.2 116.2 L362.5 119.5 L369.2 112.5" stroke="#34D399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M316 140 C334 134, 342 122, 349 118" stroke="#34D399" stroke-opacity="0.4" stroke-width="1.1" />
+
+                <!-- Янтарный: проверка справки на льготу -->
+                <circle cx="384" cy="176" r="14" fill="#FBBF24" fill-opacity="0.15" stroke="#FBBF24" stroke-opacity="0.68" stroke-width="1.2" />
+                <path d="M384 170.5 V177" stroke="#FBBF24" stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="384" cy="181.2" r="1.25" fill="#FBBF24" />
+                <path d="M316 176 H369" stroke="#FBBF24" stroke-opacity="0.34" stroke-width="1.1" stroke-dasharray="3 4" />
+
+                <!-- Коралловый: чужой вагон -->
+                <circle cx="364" cy="236" r="14" fill="#FB7185" fill-opacity="0.15" stroke="#FB7185" stroke-opacity="0.68" stroke-width="1.2" />
+                <path d="M360 232 L368 240 M368 232 L360 240" stroke="#FB7185" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M316 212 C334 218, 342 230, 349 234" stroke="#FB7185" stroke-opacity="0.34" stroke-width="1.1" />
+              </g>
+
+              <!-- Волны NFC / Оффлайн-синхронизации внизу -->
+              <path d="M204 334 C218 342, 242 342, 256 334" stroke="#60A5FA" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M192 343 C214 354, 246 354, 268 343" stroke="#60A5FA" stroke-opacity="0.22" stroke-width="1.1" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+            <!-- ОДИН КЛЮЧЕВОЙ РЕЗУЛЬТАТ И МЕТОД (вместо четырёх стат-карточек) -->
+      <div class="mt-14 pt-8 pb-8 hairline-t hairline-b grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-muted mb-3">Главный результат</div>
+          <div class="font-display tnum text-5xl sm:text-6xl font-light text-ice tracking-tight">≈ −46%</div>
+          <div class="text-sm sm:text-base text-snow/90 font-medium mt-2">время посадки одного пассажира: 34 → 18,5 секунды</div>
+        </div>
+        <div class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          Повторный тест на 14 проводниках: SUS 48 → 82 из 100, сценарий посадки — 7 → 3 шага, ошибки одной рукой — 18,4% → 7,6% сессий.
+        </div>
+      </div>
+      <p class="mt-4 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как измеряли:</span> полевые выезды и ночные смены; модерируемый тест на прототипе, n = 14 (7 опытных проводников, 7 стажёров), 5 сценариев в условиях короткой стоянки и потери сети.
+      </p>
+    </section>
+
+    <!-- ========================================================================
+         КОНТЕКСТ, 4 СИСТЕМНЫЕ БОЛИ И АРХИТЕКТУРА
+         ======================================================================== -->
+    <section id="context" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Контекст и аудит</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Перрон и рейс: 60+ экранов <span class="text-ice font-normal">в реальной работе проводника</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          На промежуточных станциях стоянка длится 2–4 минуты, у двери стоит очередь из 15–30 человек, одна рука занята паспортом, а на перегонах пропадает связь. Аудит 60+ экранов выявил 4 системных барьера.
+        </p>
+      </div>
+
+      <!-- 4 системные боли -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Фрагментация</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">60+ разрозненных экранов</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Проверка билета, сверка льгот, досмотр багажа и отметка посадки были разбросаны по разным веткам и модальным окнам с неочевидными переходами.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Эргономика</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Кнопки вне зоны большого пальца</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Запуск сканера, фильтры и поиск находились в верхней шапке экрана. При работе одной рукой и в перчатках проводники перехватывали тяжёлый терминал и промахивались.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Слепые статусы</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Ошибки теряются в таблицах</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Карточки валидного билета, льготы и чужого вагона визуально сливались — в спешке на перроне сотрудники пропускали требование проверить оригинал справки.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-[12px] text-ice tracking-[0.09em]">Среда и связь</div>
+          <h3 class="font-display text-base font-medium text-snow mt-2.5">Нет ночной темы и ясного оффлайна</h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">
+            Яркий белый фон слепил в тёмном вагоне, а при потере сети на перегоне проводники не видели, сохранилась ли посадка, и дублировали операции по 2–3 раза.
+          </p>
+        </div>
+      </div>
+
+      <!-- Сквозная архитектура: 60+ экранов -> 2 ветки и 4 задачи -->
+      <div class="mt-14 card-surface rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 hairline-b">
+          <div>
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Новая информационная архитектура</div>
+            <h3 class="font-display text-lg sm:text-xl font-medium mt-1.5 text-snow">60+ разрозненных экранов → 2 ветки и 24 унифицированных экрана M3</h3>
+          </div>
+          <div class="font-mono text-xs text-muted shrink-0">4 опорных раздела в Bottom Bar</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0 lg:divide-x divide-[rgba(242,245,249,0.085)] pt-6">
+          <!-- Ветка А -->
+          <div class="lg:pr-8">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-ice tracking-wider">ВЕТКА А · ОПЕРАТИВНЫЙ БЛОК</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">Перрон и посадка</span>
+            </div>
+            <div class="mt-4 space-y-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Задача 1 · Старт смены и кэш рейса</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Вход по NFC-карте или крупному PIN-паду, автоподгрузка поезда/вагона и мгновенный статус готовности оффлайн-базы билетов.
+                </p>
+              </div>
+              <div>
+                <div class="text-sm font-medium text-snow">Задача 2 · Посадка и контроль билетов</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Запуск 2D-сканера через Extended FAB или аппаратную кнопку, «светофорный» вердикт в Bottom Sheet и ручной поиск за 3 буквы фамилии или 4 цифры паспорта.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ветка Б -->
+          <div class="lg:pl-8">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-ice tracking-wider">ВЕТКА Б · БЛОК ДВИЖЕНИЯ</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">Вагон, сервисы и смена</span>
+            </div>
+            <div class="mt-4 space-y-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Задача 3 · Управление вагоном (36 мест)</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Интерактивная схема вагона с быстрым фильтром «Выход на ближайшей станции», отметками предупреждений и карточкой места в шторке.
+                </p>
+              </div>
+              <div>
+                <div class="text-sm font-medium text-snow">Задача 4 · Сервисы в пути и закрытие смены</div>
+                <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+                  Продажа чая, белья и багажных квитанций с привязкой к месту, прозрачная очередь синхронизации с АСУ и пошаговая сдача отчёта.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ПРОЦЕСС ИССЛЕДОВАНИЯ И ПРОЕКТИРОВАНИЯ
+         ======================================================================== -->
+    <section id="research" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Методология и процесс</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Полевые выезды, эргономика одной руки и <span class="text-ice font-normal sm:whitespace-nowrap">дизайн-система M3</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          Я выстроил проектирование вокруг реальных полевых данных: прежде чем открывать Figma, я наблюдал за хватом терминала на перроне, замерял время посадки при сбоях QR-кода и разбирал обращения проводников в техподдержку.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10">
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice tracking-wider">01 · ПОЛЕВЫЕ ДАННЫЕ</div>
+            <h3 class="font-display text-lg font-medium mt-2.5 text-snow">Выезды, интервью и тикеты</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2.5">
+              Провёл <strong class="text-snow font-medium">3 полевых выезда</strong> в дневные и ночные смены, <strong class="text-snow font-medium">12 глубинных интервью</strong> с проводниками и начальниками поездов, а также классифицировал <strong class="text-snow font-medium">85 тикетов поддержки</strong> за квартал.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[12px] text-muted/80">
+            Хронометраж посадки · Анализ хвата · Обходные пути
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice tracking-wider">02 · MATERIAL DESIGN 3</div>
+            <h3 class="font-display text-lg font-medium mt-2.5 text-snow">Эргономика одной руки и UI Kit</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2.5">
+              Адаптировал <strong class="text-snow font-medium">Google Material Design 3</strong> под промышленный терминал: перенёс действия в зону большого пальца (48–56 dp), ввёл тональные поверхности WCAG AAA, светофорную семантику и ночной режим в 1 тап.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[12px] text-muted/80">
+            Navigation Bar · Extended FAB · Bottom Sheets · Light / Dark
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice tracking-wider">03 · ВАЛИДАЦИЯ</div>
+            <h3 class="font-display text-lg font-medium mt-2.5 text-snow">Юзабилити-тест До / После</h3>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2.5">
+              Протестировал интерактивный прототип на выборке <strong class="text-snow font-medium">n = 14 сотрудников</strong> (7 опытных проводников и 7 стажёров) по <strong class="text-snow font-medium">5 боевым сценариям</strong> в условиях имитации короткой стоянки и потери сети.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[12px] text-muted/80">
+            Task Success · Time-on-Task · Ошибки · SEQ (1–7) · SUS
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ФИЛЬТРУЕМЫЙ РЕЕСТР НАХОДОК F1–F6
+         ======================================================================== -->
+    <section id="findings" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Реестр инсайтов</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Шесть находок <span class="text-ice font-normal sm:whitespace-nowrap">на перроне и в рейсе (F1–F6)</span></h2>
+          <p class="text-sm text-muted mt-2.5 leading-relaxed max-w-2xl">
+            Каждая проблема из полевых наблюдений напрямую переведена в конкретное интерфейсное решение внутри Android-прототипа.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0" id="findingsFilterBar">
+          <button onclick="filterFindings('all')" data-filter="all" class="pill-tab active inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Все (6)
+          </button>
+          <button onclick="filterFindings('critical')" data-filter="critical" class="pill-tab inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Критические (3)
+          </button>
+          <button onclick="filterFindings('major')" data-filter="major" class="pill-tab inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] tracking-wider leading-none cursor-pointer">
+            Значимые (3)
+          </button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО»
+         ======================================================================== -->
+    <section id="compare" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Сравнение интерфейсов</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Четыре модуля МТСД: <span class="text-ice font-normal sm:whitespace-nowrap">старый терминал и прототип</span></h2>
+          <p class="text-sm text-muted mt-2.5 leading-relaxed max-w-2xl">
+            Переключайте модули, чтобы сравнить старый перегруженный интерфейс с обновлённой системой на Google Material Design 3.
+          </p>
+        </div>
+
+        <a
+          href="./mtsd-demo.html"
+          class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors self-start lg:self-auto shrink-0"
+        >
+          <span>Открыть прототип</span>
+          <svg class="w-3.5 h-3.5 shrink-0 text-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Переключатель 4 экранов -->
+      <div class="flex flex-wrap items-center gap-2 mt-7" id="compareTabs">
+        <!-- Рендерится через JS -->
+      </div>
+
+      <!-- Контейнер сравнения Было / Стало -->
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6" id="comparePanels">
+        <!-- Рендерится через JS -->
+      </div>
+
+      <!-- 3 архитектурные выноски под сравнением — единая строка через divide-x -->
+      <div id="compareCallouts" class="mt-8 pt-6 hairline-t grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x divide-[rgba(242,245,249,0.085)]">
+        <!-- Рендерится через JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СХЕМА СОКРАЩЕНИЯ ШАГОВ: 7 → 3 ШАГА
+         ======================================================================== -->
+    <section id="flow" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Оптимизация User Flow</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Посадка пассажира: <span class="text-ice font-normal sm:whitespace-nowrap">три шага вместо семи</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          В прежнем приложении посадка каждого пассажира требовала переходов через меню рейса, выбора станции и скролла таблицы реквизитов. В версии M3 весь сценарий замкнут в нижнюю треть экрана.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Левая колонка (БЫЛО) -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between pb-3.5 hairline-b leading-none">
+            <span class="font-mono text-xs font-medium text-muted tracking-wider">Было · Legacy UI</span>
+            <span class="font-mono tnum text-xs text-muted">7 шагов · ~34 сек</span>
+          </div>
+
+          <ol class="divide-y divide-[rgba(242,245,249,0.07)]">
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">01</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Выход на главный экран и выбор пункта «Мои рейсы»</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">02</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Открытие текущего поезда и ручной выбор станции посадки</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">03</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Перехват терминала второй рукой, чтобы нажать «Сканер» в верхнем баре</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">04</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Сканирование QR-кода (при сбое — 4 перехода до ручного поиска)</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">05</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Чтение плотной таблицы реквизитов для поиска отметки о льготе</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">06</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Скролл карточки вниз и подтверждение посадки мелкой кнопкой</span>
+            </li>
+            <li class="py-3.5 flex items-baseline gap-3.5">
+              <span class="font-mono tnum text-xs text-muted/65 w-5 shrink-0">07</span>
+              <span class="text-sm text-snow/75 leading-relaxed">Ожидание ответа сервера (при потере сети — зависание и повтор)</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Правая колонка (СТАЛО): 3 спокойных шага в едином стиле card-surface -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between pb-3.5 hairline-b leading-none">
+            <span class="font-mono text-xs font-medium text-ice tracking-wider">Стало · Android Material Design 3</span>
+            <span class="font-mono tnum text-xs text-snow">3 шага · ~18,5 сек</span>
+          </div>
+
+          <div class="mt-3.5 space-y-3.5">
+            <div class="card-surface rounded-2xl p-5">
+              <div class="flex items-center justify-between gap-2 leading-none">
+                <span class="font-mono text-xs font-medium text-ice">ШАГ 01 · МГНОВЕННЫЙ ЗАПУСК</span>
+                <span class="font-mono text-[12px] text-muted shrink-0">Thumb Zone</span>
+              </div>
+              <div class="text-sm sm:text-base font-medium text-snow mt-2.5 leading-snug">
+                Extended FAB «Сканировать» или аппаратная кнопка с любого экрана
+              </div>
+              <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">
+                Станция и вагон определены автоматически. При нечитаемом QR кнопка ручного поиска находится прямо под большим пальцем внизу видоискателя.
+              </p>
+            </div>
+
+            <div class="card-surface rounded-2xl p-5">
+              <div class="flex items-center justify-between gap-2 leading-none">
+                <span class="font-mono text-xs font-medium text-ice">ШАГ 02 · ВЕРДИКТ-СВЕТОФОР</span>
+                <span class="font-mono text-[12px] text-muted shrink-0">Bottom Sheet</span>
+              </div>
+              <div class="text-sm sm:text-base font-medium text-snow mt-2.5 leading-snug">
+                Считывание статуса за 0,5 секунды периферийным зрением
+              </div>
+              <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">
+                Зелёный — крупный номер места; янтарный — встроенный чек-лист проверки справки на льготу; красный — подсказка для пассажира («Вагон №08 — на 2 вагона вперёд»).
+              </p>
+            </div>
+
+            <div class="card-surface rounded-2xl p-5" style="border-color: rgba(138, 180, 248, 0.25);">
+              <div class="flex items-center justify-between gap-2 leading-none">
+                <span class="font-mono text-xs font-medium text-ice">ШАГ 03 · ПОСАДКА В 1 ТАП</span>
+                <span class="font-mono text-[12px] text-muted shrink-0">Offline-first</span>
+              </div>
+              <div class="text-sm sm:text-base font-medium text-snow mt-2.5 leading-snug">
+                Подтверждение крупной кнопкой 54 dp и автопереход к следующему скану
+              </div>
+              <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">
+                Запись фиксируется мгновенно без блокирующего спиннера: если на перегоне нет связи, событие попадает в прозрачную очередь синхронизации.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         МЕТРИКИ ВАЛИДАЦИИ (ЦВЕТНОЙ ГРАФИК SUS + СДЕРЖАННАЯ ТАБЛИЦА)
+         ======================================================================== -->
+    <section id="metrics" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[12px] tracking-[0.1em] text-ice">Доказательная база</div>
+          <h2 class="font-display font-light text-3xl sm:text-4xl tracking-[-0.025em] leading-[1.14] text-snow mt-2.5">Повторный тест на 14 проводниках: <span class="text-ice font-normal sm:whitespace-nowrap tnum">SUS 48 → 82</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm text-muted leading-relaxed">
+          Повторное модерируемое юзабилити-тестирование на интерактивном Android-прототипе показало рост успешности во всех 5 ключевых сценариях и вывело оценку SUS в зону уверенного принятия для обеих групп персонала.
+        </p>
+      </div>
+
+      <!-- Разбивка SUS по группам (цветной график с линией порога 68) + операционные метрики -->
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Левый блок: график динамики SUS с цветными шкалами и отсечкой нормы 68 -->
+        <div class="lg:col-span-7 card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Шкала системной юзабилити (SUS)</div>
+              <h3 class="font-display text-lg font-medium mt-1 text-snow">Динамика по стажу проводников</h3>
+            </div>
+            <div class="flex items-center gap-3 font-mono tnum text-[12px] text-muted pt-1 shrink-0">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400/75"></span>Было</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Стало</span>
+              <span class="hidden sm:inline text-amber-300/85">Порог ≥ 68</span>
+            </div>
+          </div>
+
+          <div class="mt-6 flex-1 flex flex-col justify-between gap-5">
+            <div class="space-y-5">
+              <!-- Стажёры -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                  <span class="text-snow/90 font-medium">Новички и стажёры (до 1 года, n = 7)</span>
+                  <span class="font-mono tnum shrink-0"><span class="text-muted">39</span> → <span class="text-snow font-semibold">80</span> <span class="text-emerald-400 text-[12px]">(+41)</span></span>
+                </div>
+                <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                  <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500/80 to-emerald-400 rounded-full" style="width: 80%;"></div>
+                  <div class="absolute inset-y-0 left-0 bg-rose-400/55 rounded-full" style="width: 39%;"></div>
+                  <div class="absolute inset-y-0 w-px bg-amber-300/70" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+                </div>
+              </div>
+
+              <!-- Опытные -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                  <span class="text-snow/90 font-medium">Опытные проводники (от 1 года, n = 7)</span>
+                  <span class="font-mono tnum shrink-0"><span class="text-muted">56</span> → <span class="text-snow font-semibold">84</span> <span class="text-emerald-400 text-[12px]">(+28)</span></span>
+                </div>
+                <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                  <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500/80 to-emerald-400 rounded-full" style="width: 84%;"></div>
+                  <div class="absolute inset-y-0 left-0 bg-amber-400/55 rounded-full" style="width: 56%;"></div>
+                  <div class="absolute inset-y-0 w-px bg-amber-300/70" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Медиана -->
+            <div class="pt-4 hairline-t">
+              <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                <span class="text-snow font-semibold">Общий медианный индекс SUS</span>
+                <span class="font-mono tnum shrink-0"><span class="text-muted">48</span> → <span class="text-emerald-400 font-semibold">82 / 100</span> <span class="text-emerald-400/80 text-[12px]">(+34)</span></span>
+              </div>
+              <div class="mt-2 h-2.5 rounded-full bg-snow/[0.06] overflow-hidden relative">
+                <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-ice to-emerald-400 rounded-full" style="width: 82%;"></div>
+                <div class="absolute inset-y-0 left-0 bg-rose-400/50 rounded-full" style="width: 48%;"></div>
+                <div class="absolute inset-y-0 w-px bg-amber-300/80" style="left: 68%;" title="Порог нормы SUS = 68"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правый блок: операционные показатели -->
+        <div class="lg:col-span-5 card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div>
+            <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Операционный эффект</div>
+            <h3 class="font-display text-lg font-medium mt-1 text-snow">Влияние на смену и обучение</h3>
+          </div>
+
+          <div class="mt-6 flex-1 flex flex-col justify-between divide-y divide-[rgba(242,245,249,0.08)]">
+            <div class="pb-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Время онбординга новичка</div>
+                <div class="text-xs text-muted mt-0.5">освоение 5 базовых сценариев</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-ice">−69%</div>
+                <div class="font-mono tnum text-[12px] text-muted">45 → 14 мин</div>
+              </div>
+            </div>
+
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Ошибки ввода и ложные клики</div>
+                <div class="text-xs text-muted mt-0.5">одной рукой и в перчатках</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-snow">×2,4</div>
+                <div class="font-mono tnum text-[12px] text-muted">18,4% → 7,6%</div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm font-medium text-snow">Консолидация UI Kit</div>
+                <div class="text-xs text-muted mt-0.5">единые токены Material Design 3</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-base font-semibold text-snow">60+ → 24</div>
+                <div class="font-mono tnum text-[12px] text-muted">экранов в системе</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица 5 боевых сценариев S1–S5 -->
+      <div class="mt-6 card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="font-display text-base font-medium text-snow">Сводка по 5 боевым сценариям (До → После)</div>
+          <div class="font-mono tnum text-[12px] text-muted">Выборка n = 14 · 7 опытных + 7 стажёров</div>
+        </div>
+
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="hairline-b text-[12px] font-mono tracking-wider text-muted">
+                <th class="py-3.5 px-6 font-medium w-16">Код</th>
+                <th class="py-3.5 px-4 font-medium">Сценарий тестирования</th>
+                <th class="py-3.5 px-4 font-medium whitespace-nowrap">Успех (Было → Стало)</th>
+                <th class="py-3.5 px-4 font-medium whitespace-nowrap">Медиана времени</th>
+                <th class="py-3.5 px-4 font-medium whitespace-nowrap">Ошибки</th>
+                <th class="py-3.5 px-6 font-medium text-right whitespace-nowrap">SEQ (1–7)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[rgba(242,245,249,0.06)] text-xs sm:text-sm">
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">S1</td>
+                <td class="py-4 px-4 text-snow/90">Авторизация (NFC/PIN), выбор рейса и проверка оффлайн-кэша</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">86%</span> → <span class="text-snow font-semibold">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">48 с</span> → <span class="text-snow">16 с</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">−75%</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">4,2</span> → <span class="text-snow font-semibold">6,5</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">S2</td>
+                <td class="py-4 px-4 text-snow/90">Посадка 5 пассажиров подряд (включая 1 льготу и 1 чужой вагон)</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">64%</span> → <span class="text-snow font-semibold">93%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">2м 50с</span> → <span class="text-snow">1м 32с</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">−64%</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,5</span> → <span class="text-snow font-semibold">6,2</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">S3</td>
+                <td class="py-4 px-4 text-snow/90">Ручной поиск пассажира при нечитаемом QR-коде</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">57%</span> → <span class="text-snow font-semibold">93%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">52 с</span> → <span class="text-snow">19 с</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">−68%</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,1</span> → <span class="text-snow font-semibold">5,9</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">S4</td>
+                <td class="py-4 px-4 text-snow/90">Поиск пассажиров с выходом на ближайшей станции по схеме вагона</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">50%</span> → <span class="text-snow font-semibold">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">41 с</span> → <span class="text-snow">9 с</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">−85%</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,4</span> → <span class="text-snow font-semibold">6,7</span></td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition">
+                <td class="py-4 px-6 font-mono tnum text-ice font-medium">S5</td>
+                <td class="py-4 px-4 text-snow/90">Оформление доп. услуги в оффлайне и контроль очереди синхронизации</td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">64%</span> → <span class="text-snow font-semibold">93%</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap"><span class="text-muted">1м 05с</span> → <span class="text-snow">24 с</span></td>
+                <td class="py-4 px-4 font-mono tnum whitespace-nowrap text-ice">−61%</td>
+                <td class="py-4 px-6 font-mono tnum whitespace-nowrap text-right"><span class="text-muted">3,8</span> → <span class="text-snow font-semibold">6,1</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ПОДВАЛ КЕЙСА И НАВИГАЦИЯ К СЛЕДУЮЩИМ КЕЙСАМ
+         ======================================================================== -->
+    </main>
+<nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./perekrestok.html" title="Предыдущий кейс: Перекрёсток" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">Перекрёсток</span>
+        </a>
+        <a href="./vipnet-connect.html" title="Следующий кейс: ViPNet Connect" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">ViPNet Connect</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <script>
+    /* ==========================================================================
+       1. НАВИГАЦИЯ НАЗАД В ОСНОВНОЕ ПОРТФОЛИО (СОХРАНЕНИЕ ПОЗИЦИИ СКРОЛЛА)
+       ========================================================================== */
+    function handleBackToPortfolio(event) {
+      try {
+        if (document.referrer && (document.referrer.includes('index.html') || document.referrer.endsWith('/'))) {
+          event.preventDefault();
+          window.history.back();
+          return false;
+        }
+      } catch (e) {
+        // Откат на стандартную ссылку ../index.html#cases
+      }
+      return true;
+    }
+
+    /* ==========================================================================
+       2. ДАННЫЕ РЕЕСТРА НАХОДОК F1–F6
+       ========================================================================== */
+    const FINDINGS = [
+      {
+        code: 'F1',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Посадка «спотыкается» на каждом нечитаемом QR-коде',
+        observation: 'При потёртой печати или блике на экране телефона пассажира проводник тратил 40–60 сек, чтобы добраться до ручного ввода фамилии или паспорта.',
+        quote: '«На стоянке в три минуты некогда копаться в меню. Если код не считался с первого раза — очередь уже нервничает». — П-04, стаж 6 лет',
+        solution: 'Встроил кнопку «Ручной поиск» прямо в нижнюю панель сканера с живой фильтрацией по 3 буквам фамилии или 4 последним цифрам паспорта.'
+      },
+      {
+        code: 'F2',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Основные действия вне зоны большого пальца',
+        observation: '11 из 14 участников при работе одной рукой перехватывали тяжёлый терминал, чтобы нажать «Сканер» или фильтры в верхнем App Bar.',
+        quote: '«Второй рукой я держу паспорт и фонарик. Тянуться вверх по экрану в перчатке на морозе почти невозможно». — П-09, стаж 9 лет',
+        solution: 'Перешёл на Thumb-Driven Layout (M3): Navigation Bar внизу, закреплённый Extended FAB «Сканировать» и шторки Bottom Sheet с зонами 48–56 dp.'
+      },
+      {
+        code: 'F3',
+        severity: 'critical',
+        severityLabel: 'Критический',
+        title: 'Статусы проверки не считываются периферийно',
+        observation: 'Карточки «Действителен», «Льгота» и «Другой вагон» визуально совпадали. В 3 из 14 тестов проводники пропустили проверку справки школьника.',
+        quote: '«В темноте эти мелкие строчки одинаковые — пока вчитаешься, пропустил, что билет детский со справкой». — П-02, стаж 11 лет',
+        solution: 'Внедрил «светофор» WCAG AAA: зелёный (место и 1 кнопка), янтарный (чек-лист справки прямо на карточке), красный (подсказка направления до нужного вагона).'
+      },
+      {
+        code: 'F4',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Схема вагона не помогает готовиться к высадке',
+        observation: 'Сотрудники дублировали выходящих пассажиров на бумаге, потому что на плотной сетке мест нельзя было в один тап подсветить выходящих на ближайшей станции.',
+        quote: '«Я всё равно выписываю места ручкой на листок, чтобы за полчаса до Мурома никого не забыть разбудить». — П-11, стаж 4 года',
+        solution: 'Добавил на интерактивную схему 36 мест быстрые M3 Filter Chips («Выход след.», «Ожидают», «Льготы») и отметку «Предупреждён».'
+      },
+      {
+        code: 'F5',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Непрозрачный оффлайн и страх потери данных',
+        observation: 'На перегоне без мобильной сети приложение показывало бесконечный спиннер. Проводники повторяли отметку посадки или оплаты белья 2–3 раза.',
+        quote: '«Непонятно — ушло на сервер или зависло? Нажимаешь ещё раз, а потом при сдаче смены дубли». — П-06, стаж 2 года',
+        solution: 'Спроектировал offline-first буфер: мгновенное сохранение локально + компактный чип статуса в шапке («Оффлайн · 3 в очереди») со шторкой синхронизации.'
+      },
+      {
+        code: 'F6',
+        severity: 'major',
+        severityLabel: 'Значимый',
+        title: 'Отсутствие ночного режима в тёмном вагоне',
+        observation: 'Резкий белый экран слепил проводника и мешал спящим пассажирам; снижение яркости делало мелкий серый текст нечитаемым.',
+        quote: '«Ночью идёшь по купе — терминал светит как прожектор, а скрутишь яркость — вообще ничего не видно». — П-01, стаж 14 лет',
+        solution: 'Реализовал полноценную тёмную тему Material Design 3 с переключением в 1 тап прямо в шапке и сохранением контраста светофорных статусов.'
+      }
+    ];
+
+    let activeFindingsFilter = 'all';
+
+    function renderFindings() {
+      const grid = document.getElementById('findingsGrid');
+      if (!grid) return;
+
+      const list = FINDINGS.filter(f => activeFindingsFilter === 'all' || f.severity === activeFindingsFilter);
+
+      grid.innerHTML = list.map(f => {
+        const isCrit = f.severity === 'critical';
+        const pillCls = isCrit
+          ? 'bg-ice/[0.12] text-ice'
+          : 'bg-snow/[0.06] text-muted';
+
+        return `
+          <article class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono tnum text-xs font-medium text-ice leading-none">${f.code}</span>
+                <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full font-mono text-[12px] font-medium leading-none ${pillCls}">${f.severityLabel}</span>
+              </div>
+              <h3 class="font-display text-base font-medium text-snow mt-3.5 leading-snug">${f.title}</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2.5">${f.observation}</p>
+              <p class="text-xs text-snow/70 italic leading-relaxed mt-3.5 pt-3.5 hairline-t">${f.quote}</p>
+            </div>
+            <div class="mt-4 pt-3.5 hairline-t">
+              <div class="font-mono text-[12px] tracking-[0.09em] text-ice">Решение в M3</div>
+              <p class="text-xs text-snow/85 leading-relaxed mt-1">${f.solution}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterFindings(level) {
+      activeFindingsFilter = level;
+      document.querySelectorAll('#findingsFilterBar [data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === level);
+      });
+      renderFindings();
+    }
+
+    /* ==========================================================================
+       3. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО»
+       ========================================================================== */
+    const COMPARE_MODULES = [
+      {
+        id: 'scanner',
+        tab: '01 · Сканер и «светофор»',
+        beforeTitle: 'Однотипная таблица реквизитов',
+        beforeNote: 'Запуск сканера в верхнем баре; ошибка вагона и требование льготы сливаются с текстом.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-3 font-sans">
+            <div class="flex items-center justify-between pb-2.5 hairline-b text-[12px] text-muted">
+              <span>Меню · Рейс №042А</span>
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded bg-snow/[0.07] text-snow/70 leading-none">Скан (вверху)</span>
+            </div>
+            <div class="space-y-1.5 text-[12px] font-mono tnum text-muted">
+              <div class="flex justify-between py-1.5 bg-snow/[0.02] px-2.5 rounded"><span>ФИО:</span><span class="text-snow/80">Козлов Д.И.</span></div>
+              <div class="flex justify-between py-1.5 px-2.5"><span>Вагон / Место:</span><span class="text-snow/80">06 / 07</span></div>
+              <div class="flex justify-between py-1.5 bg-snow/[0.02] px-2.5 rounded"><span>Тариф:</span><span class="text-snow/80">Школьный 50%</span></div>
+              <div class="flex justify-between py-1.5 px-2.5"><span>Прим.:</span><span class="text-snow/70">Справка №8841 (треб.)</span></div>
+            </div>
+            <div class="pt-1.5 flex justify-end gap-2">
+              <span class="inline-flex items-center justify-center h-7 px-3 rounded bg-snow/[0.06] text-[12px] text-muted leading-none">Назад</span>
+              <span class="inline-flex items-center justify-center h-7 px-3 rounded bg-snow/[0.12] text-[12px] text-snow/80 leading-none">Подтвердить</span>
+            </div>
+          </div>
+        `,
+        afterTitle: 'Светофорный вердикт в Bottom Sheet (M3)',
+        afterNote: 'Запуск большим пальцем, чёткая семантика WCAG AAA и чек-лист льготы прямо в карточке.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-3">
+            <div class="rounded-xl bg-amber-400/[0.14] p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-[12px] tracking-wider text-amber-300 font-medium leading-none">Проверьте документ на льготу</div>
+                <div class="text-sm font-medium text-snow mt-1.5 leading-tight">Место 07 · Школьный (−50%)</div>
+              </div>
+              <span class="w-8 h-8 rounded-lg bg-amber-400/[0.2] text-amber-200 inline-flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4.25V8.5"/><circle cx="8" cy="11.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+              </span>
+            </div>
+            <div class="rounded-xl bg-snow/[0.04] p-3 flex items-center gap-2.5 text-xs text-snow/90">
+              <span class="w-4 h-4 rounded bg-emerald-500 text-obsidian inline-flex items-center justify-center shrink-0">
+                <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2L4.8 8.5L9.5 3.5"/></svg>
+              </span>
+              <span class="leading-snug">Оригинал справки учащегося №8841 проверен</span>
+            </div>
+            <div class="h-10 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-medium leading-none">
+              Подтвердить льготу и посадить (54 dp)
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Скорость считывания', text: 'Светофорные контейнеры M3 (зелёный / янтарный / красный) распознаются периферийным зрением за полсекунды.' },
+          { label: 'Защита от ошибок', text: 'Кнопка посадки льготника разблокируется только после отметки чек-листа проверки оригинала справки.' },
+          { label: 'Фолбэк без потерь', text: 'Если QR-код не считывается, кнопка ручного поиска находится прямо внизу видоискателя — экономия 33 сек на сбое.' }
+        ]
+      },
+      {
+        id: 'wagon',
+        tab: '02 · Схема вагона (36 мест)',
+        beforeTitle: 'Мелкая таблица без фильтров высадки',
+        beforeNote: 'Проводнику приходилось прокликивать каждое место, чтобы найти выходящих на следующей станции.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-3">
+            <div class="text-[11px] text-muted pb-2.5 hairline-b flex items-center justify-between leading-none">
+              <span>Схема мест · Вагон 06</span>
+              <span>Фильтры: нет</span>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5 font-mono tnum text-[10px]">
+              ${Array.from({ length: 18 }, (_, i) => {
+                const n = String(i + 1).padStart(2, '0');
+                const busy = [1,2,3,4,5,6,8,9,11,12,13,15,17].includes(i + 1);
+                return `<div class="h-7 flex items-center justify-center rounded leading-none ${busy ? 'bg-snow/[0.12] text-snow/80' : 'bg-snow/[0.04] text-muted/60'}">${n}</div>`;
+              }).join('')}
+            </div>
+            <div class="text-[11px] text-muted leading-relaxed">Нет подсветки выходящих на ст. Муром-1 → дублирование на бумаге.</div>
+          </div>
+        `,
+        afterTitle: 'Интерактивные купе + фильтр «Выход след.»',
+        afterNote: 'В 1 тап подсвечиваются места с выходом на ближайшей станции, остальные мягко приглушаются.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-lg bg-amber-400/[0.16] text-amber-300 text-[11px] font-medium leading-none">
+                <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2L4.8 8.5L9.5 3.5"/></svg>
+                <span>Выход Муром (3)</span>
+              </span>
+              <span class="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-snow/[0.05] text-muted text-[11px] leading-none">Ожидают (5)</span>
+              <span class="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-snow/[0.05] text-muted text-[11px] leading-none">Свободные (11)</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 font-mono tnum text-[11px]">
+              <div class="p-2.5 rounded-xl bg-emerald-400/[0.08] text-emerald-300/45 leading-tight">01<div class="text-[9px] mt-1">В пути</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-400/[0.08] text-emerald-300/45 leading-tight">02<div class="text-[9px] mt-1">В пути</div></div>
+              <div class="p-2.5 rounded-xl bg-amber-400/[0.18] text-amber-200 font-medium leading-tight">03<div class="text-[9px] mt-1 text-amber-300">Выход!</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-400/[0.08] text-emerald-300/45 leading-tight">04<div class="text-[9px] mt-1">В пути</div></div>
+              <div class="p-2.5 rounded-xl bg-amber-400/[0.18] text-amber-200 font-medium leading-tight">08<div class="text-[9px] mt-1 text-emerald-300">Выход ✓</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-400/[0.08] text-emerald-300/45 leading-tight">11<div class="text-[9px] mt-1">В пути</div></div>
+              <div class="p-2.5 rounded-xl bg-amber-400/[0.18] text-amber-200 font-medium leading-tight">13<div class="text-[9px] mt-1 text-amber-300">Выход!</div></div>
+              <div class="p-2.5 rounded-xl bg-blue-400/[0.14] text-blue-200 leading-tight">14<div class="text-[9px] mt-1 text-blue-300/80">Ожидает</div></div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Поиск высадки за 9 сек', text: 'Время поиска выходящих на ближайшей станции сократилось с 41 до 9 секунд (−78%) без бумажных списков.' },
+          { label: 'Отметка предупреждения', text: 'Проводник отмечает в шторке места, что пассажир предупреждён о прибытии — статус виден всей смене.' },
+          { label: 'Купейная группировка', text: '36 мест сгруппированы по 9 купе (низ/верх) с крупными тач-таргетами, исключающими промахи на ходу.' }
+        ]
+      },
+      {
+        id: 'auth',
+        tab: '03 · Вход и дашборд рейса',
+        beforeTitle: 'Многошаговый логин и пустой стартовый экран',
+        beforeNote: 'Ввод длинного табельного номера, ручной выбор поезда и отсутствие сводки по ближайшей станции.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-2.5 text-xs">
+            <div class="text-[11px] text-muted pb-2.5 hairline-b leading-none">Авторизация терминала</div>
+            <div class="rounded-lg bg-snow/[0.05] px-3 py-2 text-muted font-mono text-[11px]">Логин: tab_004082_op</div>
+            <div class="rounded-lg bg-snow/[0.05] px-3 py-2 text-muted font-mono text-[11px]">Пароль: ••••••••••</div>
+            <div class="rounded-lg bg-snow/[0.05] px-3 py-2 text-muted font-mono text-[11px]">Выбрать поезд из списка (48)...</div>
+            <div class="text-[11px] text-muted pt-1">48 секунд на старт смены · частые опечатки</div>
+          </div>
+        `,
+        afterTitle: 'NFC / PIN-пад + живой дашборд станции',
+        afterNote: 'Вход за 1 касание NFC-картой и сразу ключевые цифры ближайшей остановки на одном экране.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-3">
+            <div class="rounded-xl bg-blue-500/[0.14] p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-[10px] text-blue-300 leading-none">Ближайшая · через 14 мин</div>
+                <div class="text-base font-medium text-snow mt-1.5 leading-tight">Муром-1 · стоянка 4 мин</div>
+              </div>
+              <span class="inline-flex items-center justify-center gap-1 h-6 px-2.5 rounded-full bg-emerald-400/[0.16] text-emerald-300 font-mono text-[12px] font-medium leading-none shrink-0">
+                <span>Кэш</span>
+                <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2L4.8 8.5L9.5 3.5"/></svg>
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-xl bg-snow/[0.04] p-3">
+                <div class="text-[12px] text-muted leading-none">Ожидают посадку</div>
+                <div class="font-mono tnum text-base font-semibold text-ice mt-1.5 leading-none">+5 пасс.</div>
+              </div>
+              <div class="rounded-xl bg-amber-400/[0.1] p-3">
+                <div class="text-[12px] text-amber-200/80 leading-none">Выходят в Муроме</div>
+                <div class="font-mono tnum text-base font-semibold text-amber-300 mt-1.5 leading-none">−3 пасс.</div>
+              </div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Старт смены за 16 сек', text: 'NFC-карта или крупная PIN-клавиатура сократили вход и проверку кэша в 3 раза (48 → 16 сек).' },
+          { label: 'Контекст ближайшей станции', text: 'Счётчики «+5 на посадку» и «−3 на выход» кликабельны и сразу открывают предфильтрованные списки.' },
+          { label: 'Единая точка старта', text: 'Нижняя навигация из 4 вкладок полностью заменила скрытое бургер-меню и глубокие подменю.' }
+        ]
+      },
+      {
+        id: 'offline',
+        tab: '04 · Оффлайн и ночная тема',
+        beforeTitle: 'Блокирующий спиннер и слепящий белый экран',
+        beforeNote: 'При потере сети проводник не знал, сохранилась ли операция; ночной темы не было вовсе.',
+        beforeHtml: `
+          <div class="rounded-xl bg-snow/[0.03] p-4 space-y-3">
+            <div class="rounded-lg bg-rose-500/[0.12] p-3.5 text-xs text-rose-200">
+              <div class="font-medium">Ошибка соединения (Timeout)</div>
+              <div class="text-[12px] opacity-80 mt-1 leading-relaxed">Не удалось отправить данные на сервер. Повторите попытку позже.</div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-muted pt-1 leading-none">
+              <span>Оформление чая / белья заблокировано</span>
+              <span class="font-mono shrink-0">Только светлый UI</span>
+            </div>
+          </div>
+        `,
+        afterTitle: 'Прозрачная очередь АСУ + M3 Dark Mode',
+        afterNote: 'Все посадки и чеки сохраняются локально без задержек, ночная тема включается за 1 тап в шапке.',
+        afterHtml: `
+          <div class="rounded-xl bg-snow/[0.035] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full bg-amber-400/[0.16] text-amber-300 font-mono tnum text-[12px] font-medium leading-none">Оффлайн · 3 в очереди</span>
+              <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full bg-blue-500/[0.18] text-blue-200 font-mono text-[12px] leading-none">Ночная тема · ВКЛ</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="rounded-lg bg-snow/[0.04] px-3 py-2.5 flex items-center justify-between gap-2 leading-none">
+                <span class="text-snow/90">Посадка · Место 14</span>
+                <span class="font-mono text-[12px] text-emerald-400 shrink-0">Локально ✓</span>
+              </div>
+              <div class="rounded-lg bg-snow/[0.04] px-3 py-2.5 flex items-center justify-between gap-2 leading-none">
+                <span class="text-snow/90">Чек 240 ₽ · Бельё (М.12)</span>
+                <span class="font-mono text-[12px] text-emerald-400 shrink-0">Локально ✓</span>
+              </div>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { label: 'Ноль дублей операций', text: 'Прозрачный счётчик локальной очереди снял тревогу персонала и сократил ошибки в оффлайне на 61%.' },
+          { label: 'Автоматическая доотправка', text: 'Как только поезд выходит из «слепой зоны», терминал сам предлагает отправить накопленный пакет в АСУ.' },
+          { label: 'Комфорт в ночном вагоне', text: 'Переключатель Дневной / Ночной темы M3 вынесен в шапку — не нужно снижать яркость экрана в ущерб читаемости.' }
+        ]
+      }
+    ];
+
+    let activeCompareId = 'scanner';
+
+    function renderCompare() {
+      const tabsEl = document.getElementById('compareTabs');
+      const panelsEl = document.getElementById('comparePanels');
+      const calloutsEl = document.getElementById('compareCallouts');
+      if (!tabsEl || !panelsEl || !calloutsEl) return;
+
+      tabsEl.innerHTML = COMPARE_MODULES.map(m => `
+        <button
+          onclick="selectCompare('${m.id}')"
+          class="pill-tab ${m.id === activeCompareId ? 'active' : ''} inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none cursor-pointer"
+        >
+          ${m.tab}
+        </button>
+      `).join('');
+
+      const item = COMPARE_MODULES.find(m => m.id === activeCompareId) || COMPARE_MODULES[0];
+
+      panelsEl.innerHTML = `
+        <!-- Было -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 leading-none">
+              <span class="font-mono text-[12px] tracking-wider text-muted">Было · Legacy UI</span>
+              <span class="font-mono text-[12px] text-muted/70 shrink-0">До редизайна</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mt-2.5">${item.beforeTitle}</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">${item.beforeNote}</p>
+          </div>
+          <div class="mt-5">${item.beforeHtml}</div>
+        </div>
+
+        <!-- Стало -->
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between" style="border-color: rgba(138, 180, 248, 0.28);">
+          <div>
+            <div class="flex items-center justify-between gap-2 leading-none">
+              <span class="font-mono text-[12px] tracking-wider text-ice">Стало · Material Design 3</span>
+              <span class="font-mono text-[12px] text-muted shrink-0">Новый стандарт</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mt-2.5">${item.afterTitle}</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">${item.afterNote}</p>
+          </div>
+          <div class="mt-5">${item.afterHtml}</div>
+        </div>
+      `;
+
+      calloutsEl.innerHTML = item.callouts.map((c, idx) => `
+        <div class="${idx === 0 ? 'md:pr-6' : idx === 1 ? 'md:px-6' : 'md:pl-6'}">
+          <div class="font-mono text-[12px] tracking-[0.09em] text-ice">${c.label}</div>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed mt-1.5">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectCompare(id) {
+      activeCompareId = id;
+      renderCompare();
+    }
+
+    /* ==========================================================================
+       4. ИНИЦИАЛИЗАЦИЯ И ПЛАВНОЕ ПОЯВЛЕНИЕ СЕКЦИЙ
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFindings();
+      renderCompare();
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.04, rootMargin: '60px 0px 60px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>

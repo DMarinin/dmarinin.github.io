@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мощности — Управление и прогнозирование ИТ-ресурсов</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/capacity-demo.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ В ЕДИНОМ СТАНДАРТЕ (СВЕТЛАЯ И ТЁМНАЯ ТЕМЫ)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F4F5FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8F9FC;
+      --bg-hover: #F1F2F9;
+      --bg-input: #FFFFFF;
+      --bg-disabled: #ECEEF5;
+
+      --text-primary: #1B1E28;
+      --text-secondary: #5B6172;
+      --text-muted: #868D9E;
+
+      --border-default: #E4E6F0;
+      --border-strong: #CDD1E0;
+      --border-focus: #526BF5;
+
+      --brand: #526BF5;
+      --brand-hover: #4059E0;
+      --brand-soft: #EEF2FE;
+      --brand-border: #CFD9FD;
+
+      --ok-text: #15803D;
+      --ok-bg: #ECFDF5;
+      --ok-border: #A7F3D0;
+
+      --warn-text: #C2410C;
+      --warn-bg: #FFF7ED;
+      --warn-border: #FED7AA;
+
+      --crit-text: #DC2626;
+      --crit-bg: #FEF2F2;
+      --crit-border: #FECACA;
+
+      --info-text: #1D4ED8;
+      --info-bg: #EFF6FF;
+      --info-border: #BFDBFE;
+
+      --shadow-sm: 0 1px 2px rgba(20, 24, 38, 0.04);
+      --shadow-drawer: -12px 0 36px rgba(15, 18, 32, 0.14);
+      --shadow-modal: 0 24px 60px rgba(15, 18, 32, 0.22);
+
+      --chart-grid: #EAECF4;
+      --chart-axis: #9AA1B2;
+      --chart-hist: #94A3B8;
+      --chart-blue: #3B82F6;
+      --chart-green: #16A34A;
+      --chart-violet: #7C3AED;
+      --chart-amber: #F59E0B;
+      --chart-orange: #F97316;
+      --chart-red: #EF4444;
+      --chart-purple: #C026D3;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E1016;
+      --bg-surface: #161923;
+      --bg-subtle: #1C202C;
+      --bg-hover: #222736;
+      --bg-input: #12151E;
+      --bg-disabled: #1D212D;
+
+      --text-primary: #F1F4FA;
+      --text-secondary: #A4ACBE;
+      --text-muted: #767E94;
+
+      --border-default: #262B3A;
+      --border-strong: #373E54;
+      --border-focus: #93A6FB;
+
+      --brand: #7A92FA;
+      --brand-hover: #93A6FB;
+      --brand-soft: rgba(122, 146, 250, 0.16);
+      --brand-border: rgba(122, 146, 250, 0.45);
+
+      --ok-text: #4ADE80;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(74, 222, 128, 0.35);
+
+      --warn-text: #FB923C;
+      --warn-bg: rgba(249, 115, 22, 0.14);
+      --warn-border: rgba(251, 146, 60, 0.35);
+
+      --crit-text: #F87171;
+      --crit-bg: rgba(239, 68, 68, 0.14);
+      --crit-border: rgba(248, 113, 113, 0.38);
+
+      --info-text: #60A5FA;
+      --info-bg: rgba(59, 130, 246, 0.15);
+      --info-border: rgba(96, 165, 250, 0.35);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+      --chart-grid: #242938;
+      --chart-axis: #7B839A;
+      --chart-hist: #64748B;
+    }
+
+    /* =========================================================================
+       2. ЕДИНЫЙ ШРИФТ INTER, СБРОС И СКРОЛЛБАРЫ ПО НАВЕДЕНИЮ
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    html:hover {
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    html::-webkit-scrollbar { width: 7px; height: 7px; }
+    html::-webkit-scrollbar-track { background: transparent; }
+    html::-webkit-scrollbar-thumb { background-color: transparent; border-radius: 99px; }
+    html:hover::-webkit-scrollbar-thumb { background-color: var(--border-strong); }
+    html::-webkit-scrollbar-thumb:hover { background-color: var(--text-muted); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: clip;
+    }
+
+    button, input, select, textarea, code {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Единый шрифт Inter + табличные цифры для ровного строя */
+    .mono {
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hover-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    .hover-scroll:hover {
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .hover-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .hover-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .hover-scroll::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 999px;
+    }
+    .hover-scroll:hover::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    /* =========================================================================
+       3. ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .app-switcher-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .app-switcher-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px 4px 2px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .brand-lockup:hover {
+      opacity: 0.88;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.28);
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: stretch;
+      height: 56px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .topbar-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .nav-item:hover {
+      color: var(--text-primary);
+    }
+    .nav-item.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--brand);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--bg-surface);
+    }
+
+    .avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+    }
+
+    /* =========================================================================
+       4. ОСНОВНАЯ СЕТКА, КАРТОЧКИ, КНОПКИ, БЕЙДЖИ, ТАБЫ
+       ========================================================================= */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .breadcrumbs::-webkit-scrollbar { display: none; }
+    .breadcrumbs button {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+    .breadcrumbs button:hover {
+      color: var(--brand);
+      text-decoration: underline;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .page-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Кнопки с оптическим выравниванием */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .btn svg {
+      flex-shrink: 0;
+      display: block;
+    }
+    .btn-sm {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      border-radius: 7px;
+    }
+    .btn-primary {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+    .btn-outline:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .btn-text {
+      height: auto;
+      padding: 4px 6px;
+      color: var(--brand);
+      font-weight: 500;
+    }
+    .btn-text:hover {
+      background: var(--brand-soft);
+    }
+
+    /* Карточки */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header.clickable {
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-header.clickable:hover {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .card-body {
+      padding: 0 20px 18px;
+    }
+    .card-body-pad {
+      padding: 18px 20px;
+    }
+
+    /* Вкладки (строго однострочные, без вертикального скроллбара) */
+    .tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-default);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      padding: 10px 2px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--brand);
+      border-radius: 2px 2px 0 0;
+    }
+    .tab-count {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+    .tab-btn.active .tab-count {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand-border);
+    }
+
+    /* Статусные бейджи */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+    .badge-crit {
+      background: var(--crit-bg);
+      color: var(--crit-text);
+      border: 1px solid var(--crit-border);
+    }
+    .badge-draft {
+      background: var(--bg-surface);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+    .badge-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border: 1px solid var(--info-border);
+    }
+
+    /* Фильтр-чипы и тулбары */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+      transition: all 0.15s;
+    }
+    .filter-chip.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand-border);
+      font-weight: 500;
+    }
+    .filter-chip:hover {
+      border-color: var(--brand);
+    }
+
+    /* Поля ввода */
+    .input, .select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+    .input:disabled {
+      background: var(--bg-disabled);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+    .input-sm {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 12.5px;
+    }
+    .search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      right: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-box .input {
+      padding-right: 32px;
+      min-width: 240px;
+    }
+
+    /* Переключатель */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-track {
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      position: relative;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.18s;
+    }
+    .switch input:checked + .switch-track {
+      background: var(--brand);
+    }
+    .switch input:checked + .switch-track::after {
+      transform: translateX(14px);
+    }
+
+    /* Таблицы */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    table.data-table th {
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+      position: relative;
+    }
+    table.data-table th:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 26%;
+      bottom: 26%;
+      width: 1px;
+      background: var(--border-default);
+    }
+    table.data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-default);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.data-table tbody tr.row-clickable {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    table.data-table tbody tr.row-clickable:hover {
+      background: var(--bg-hover);
+    }
+
+    /* KPI-сетка */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Сетка метаданных в карточке */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+    .meta-field-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .meta-field-val {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Строка согласования */
+    .approval-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .approval-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+    .step-pill.done {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+    .step-pill.current {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      font-weight: 600;
+    }
+
+    /* Матрица связности */
+    .corr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .corr-badge:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .corr-pos-high { background: #16A34A; color: #FFFFFF; }
+    .corr-pos-med  { background: #86EFAC; color: #14532D; }
+    .corr-pos-low  { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .corr-neg-low  { background: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
+    .corr-neg-med  { background: #FDE047; color: #713F12; }
+    .corr-neg-high { background: #FACC15; color: #422006; }
+
+    /* =========================================================================
+       5. ВЫДВИЖНЫЕ ПРАВЫЕ ПАНЕЛИ (DRAWER) И ПОЛНОЭКРАННОЕ ОКНО ГРАФИКА
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 18, 30, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      width: min(860px, 100vw);
+      height: 100vh;
+      background: var(--bg-canvas);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(32px);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-backdrop.open .drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 22px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .drawer-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .drawer-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 22px 20px;
+      scrollbar-gutter: stable;
+    }
+    .drawer-body::-webkit-scrollbar { width: 6px; }
+    .drawer-body::-webkit-scrollbar-track { background: transparent; }
+    .drawer-body::-webkit-scrollbar-thumb { background-color: transparent; border-radius: 99px; }
+    .drawer-body:hover::-webkit-scrollbar-thumb { background-color: var(--border-strong); }
+
+    .drawer-footer {
+      padding: 14px 22px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Полноэкранный просмотр графика */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 18, 30, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .fullscreen-modal {
+      width: calc(100vw - 32px);
+      height: calc(100vh - 32px);
+      background: var(--bg-canvas);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Баннер предупреждения об исчерпании */
+    .exhaustion-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--crit-bg);
+      border: 1px solid var(--crit-border);
+      color: var(--text-primary);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .exhaustion-banner.safe {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+    .exhaustion-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       6. ГРАФИКИ И ТУЛТИПЫ
+       ========================================================================= */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      user-select: none;
+    }
+    .chart-svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .chart-tooltip {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 12px;
+      box-shadow: 0 10px 26px rgba(15, 18, 32, 0.16);
+      font-size: 12px;
+      min-width: 195px;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .legend-line {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+      border-radius: 2px;
+    }
+    .legend-dashed {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed;
+      display: inline-block;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Трёхуровневая схема-навигатор (ППС -> ПМ ИС -> КЕ) */
+    .tier-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tier-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .tier-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .tier-card.active {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+    .tier-arrow {
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Модальное окно создания / уведомления */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 18, 30, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: min(520px, 100%);
+      background: var(--bg-surface);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    /* Выпадающее окно уведомлений */
+    .popover {
+      position: fixed;
+      top: 62px;
+      right: 20px;
+      width: min(370px, calc(100vw - 32px));
+      background: var(--bg-surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid var(--border-default);
+      z-index: 55;
+      overflow: hidden;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      background: #1B1E28;
+      color: #F4F6FB;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    [data-theme="dark"] .toast {
+      background: #2A2F42;
+      border: 1px solid var(--border-strong);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    input[type="range"] {
+      accent-color: var(--brand);
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tier-flow { grid-template-columns: 1fr; }
+      .tier-arrow { transform: rotate(90deg); }
+    }
+    @media (max-width: 640px) {
+      .main-container { padding: 14px 12px 40px; }
+      .topbar { padding: 0 12px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .search-box .input { min-width: 160px; }
+    }
+    @media (max-width: 1280px) { .back-label { display: none; } }
+  </style>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+</head>
+<body>
+
+  <!-- ================= ВЕРХНЯЯ ПАНЕЛЬ ================= -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="app-switcher-btn" type="button" title="Сервисы платформы Сфера" onclick="toggleAppMenu()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="4" height="4" rx="1"></rect>
+          <rect x="10" y="3" width="4" height="4" rx="1"></rect>
+          <rect x="17" y="3" width="4" height="4" rx="1"></rect>
+          <rect x="3" y="10" width="4" height="4" rx="1"></rect>
+          <rect x="10" y="10" width="4" height="4" rx="1"></rect>
+          <rect x="17" y="10" width="4" height="4" rx="1"></rect>
+          <rect x="3" y="17" width="4" height="4" rx="1"></rect>
+          <rect x="10" y="17" width="4" height="4" rx="1"></rect>
+          <rect x="17" y="17" width="4" height="4" rx="1"></rect>
+        </svg>
+      </button>
+
+      <button class="brand-lockup" type="button" onclick="navigate('plans')">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="2.8" height="5.2" rx="0.7" fill="#FFFFFF" />
+            <rect x="2" y="9" width="2.8" height="5" rx="0.7" fill="#FFFFFF" opacity="0.88" />
+            <rect x="6.6" y="2" width="2.8" height="2.6" rx="0.7" fill="#FFFFFF" />
+            <rect x="6.6" y="6.2" width="2.8" height="7.8" rx="0.7" fill="#FFFFFF" />
+            <rect x="11.2" y="2" width="2.8" height="5.2" rx="0.7" fill="#FFFFFF" opacity="0.88" />
+            <rect x="11.2" y="9" width="2.8" height="5" rx="0.7" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-name">мощности</span>
+      </button>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Основные разделы">
+      <button type="button" class="nav-item" data-nav="pps" onclick="navigate('pps')">Планы производительности сервиса</button>
+      <button type="button" class="nav-item active" data-nav="plans" onclick="navigate('plans')">Планы мощностей ИС</button>
+      <button type="button" class="nav-item" data-nav="business" onclick="navigate('business')">Бизнес-метрики</button>
+      <button type="button" class="nav-item" data-nav="report" onclick="navigate('report')">Общий отчёт</button>
+    </nav>
+
+    <div class="topbar-right">
+          <a href="./capacity.html" title="К кейсу" style="display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; margin-right:8px; border-radius:999px; border:1px solid var(--border, #D5D9E0); color:var(--text-muted, #5B6372); font-size:12px; font-weight:500; text-decoration:none; white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+            <span class="back-label">К кейсу</span>
+            </a>
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Переключить тему (Светлая / Тёмная)" onclick="toggleTheme()">
+        <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" title="Уведомления о рисках и согласованиях" onclick="toggleNotifications()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="notif-badge" id="notifCountBadge">4</span>
+      </button>
+
+      <button type="button" class="icon-btn" title="Методика расчёта мощностей" onclick="openHelpModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="avatar-btn" title="Архитектор мощностей · Профиль" onclick="showToast('Роль: Инженер по управлению мощностями (Полный доступ)')">КБ</button>
+    </div>
+  </header>
+
+  <!-- ================= КОНТЕЙНЕР ЭКРАНОВ ================= -->
+  <main id="appRoot" class="main-container"></main>
+
+  <!-- ================= ПРАВАЯ ВЫДВИЖНАЯ ПАНЕЛЬ (DRAWER) ================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target === this) closeDrawer()">
+    <aside class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <div style="min-width:0;">
+          <h2 id="drawerTitle" class="drawer-title">Заголовок</h2>
+          <div id="drawerSubtitle" class="page-meta-row" style="margin-top:4px;"></div>
+        </div>
+        <button type="button" class="drawer-close" aria-label="Закрыть панель" onclick="closeDrawer()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="drawerBody" class="drawer-body hover-scroll"></div>
+      <div id="drawerFooter" class="drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- ================= ПОЛНОЭКРАННЫЙ ПРОСМОТР ГРАФИКА ================= -->
+  <div id="fullscreenChartOverlay" class="fullscreen-overlay hidden" onclick="if(event.target === this) closeFullscreenChart()">
+    <div class="fullscreen-modal">
+      <div style="padding:16px 22px; background:var(--bg-surface); border-bottom:1px solid var(--border-default); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div>
+          <h2 id="fsChartTitle" style="margin:0; font-size:17px; font-weight:600;">Просмотр графика</h2>
+          <div id="fsChartSubtitle" style="font-size:12px; color:var(--text-secondary); margin-top:3px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeFullscreenChart()">Свернуть (Esc)</button>
+        </div>
+      </div>
+      <div id="fsChartBody" style="flex:1; padding:20px 24px; overflow:auto; display:flex; flex-direction:column;"></div>
+    </div>
+  </div>
+
+  <!-- ================= МОДАЛЬНОЕ ОКНО (СОЗДАНИЕ ПЛАНА / СПРАВКА) ================= -->
+  <div id="modalOverlay" class="modal-backdrop hidden" onclick="if(event.target === this) closeModal()">
+    <div id="modalContent" class="modal-box"></div>
+  </div>
+
+  <!-- ================= ПАНЕЛЬ УВЕДОМЛЕНИЙ ================= -->
+  <div id="notifPopover" class="popover hidden">
+    <div style="padding:12px 16px; border-bottom:1px solid var(--border-default); display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-weight:600; font-size:13.5px;">Уведомления системы</span>
+      <button type="button" class="btn-text" style="font-size:12px;" onclick="markAllNotifsRead()">Прочитать все</button>
+    </div>
+    <div id="notifList" style="max-height:340px; overflow-y:auto;" class="hover-scroll"></div>
+  </div>
+
+  <!-- ================= МЕНЮ СЕРВИСОВ ПЛАТФОРМЫ ================= -->
+  <div id="appMenuPopover" class="popover hidden" style="right:auto; left:20px; width:280px;">
+    <div style="padding:10px 14px; border-bottom:1px solid var(--border-default); font-size:11.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
+      Сервисы платформы Сфера
+    </div>
+    <div style="padding:6px; display:grid; gap:4px;">
+      <div style="padding:9px 10px; border-radius:8px; background:var(--brand-soft); color:var(--brand); font-weight:600; font-size:13px; display:flex; justify-content:space-between;">
+        <span>Сфера.Мощности</span><span>Активен</span>
+      </div>
+      <a href="./zsm-demo.html" style="padding:9px 10px; border-radius:8px; color:var(--text-primary); font-size:13px; display:flex; justify-content:space-between; text-decoration:none;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+        <span>Зонтичный мониторинг (ЗСМ)</span><span style="color:var(--text-muted);">→</span>
+      </a>
+      <a href="./watchman-demo.html" style="padding:9px 10px; border-radius:8px; color:var(--text-primary); font-size:13px; display:flex; justify-content:space-between; text-decoration:none;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+        <span>Вочман · Process Mining</span><span style="color:var(--text-muted);">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= TOAST УВЕДОМЛЕНИЕ ================= -->
+  <div id="toast" class="toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8AB4F8" stroke-width="2.2">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastText">Готово</span>
+  </div>
+
+  <!-- ================= ЛОГИКА ПРИЛОЖЕНИЯ ================= -->
+  <script>
+    // =========================================================================
+    // 1. СОСТОЯНИЕ И ДАННЫЕ ПО ПРОДУКТУ «МОЩНОСТИ»
+    // =========================================================================
+    const STATE = {
+      route: 'plans',
+      selectedPlanId: 'is-19',
+      selectedPlanTab: 'tm',
+      selectedKeId: 'ke-prom03',
+      selectedKeSubtab: 'hardware',
+      selectedPpsId: 'pps-1',
+      planSearch: '',
+      planStatusFilter: 'all',
+      planCritFilter: 'all',
+      businessSearch: '',
+      reportSearch: '',
+      reportSort: 'cpu',
+      whatIfGrowthDelta: 0,
+      calcVcpu: 5000,
+      calcIdlePct: 15,
+      calcPricePerVcpu: 60000,
+      activeDrawerContext: null,
+      notifications: [
+        {
+          id: 'n1',
+          level: 'crit',
+          title: 'Прогноз исчерпания CPU: 01.07.2026',
+          desc: 'КИС ПНЛ → TSSN-PROM03-V (VMware: CPU usage) пересекает порог 1 700.',
+          time: '12 мин назад',
+          unread: true,
+          action: () => { STATE.selectedPlanId = 'is-19'; STATE.selectedKeId = 'ke-prom03'; navigate('ke-detail'); setTimeout(() => openKeMetricDrawer('m-cpu'), 60); }
+        },
+        {
+          id: 'n2',
+          level: 'warn',
+          title: 'Истёк период актуализации плана',
+          desc: 'План ИС «Управление ИТ-активами» неактуален 42 дня. Требуется пересмотр.',
+          time: '2 ч назад',
+          unread: true,
+          action: () => { STATE.selectedPlanId = 'is-1'; navigate('plan-detail'); }
+        },
+        {
+          id: 'n3',
+          level: 'info',
+          title: 'Новое ITSM-событие в Naumen',
+          desc: 'CR-224 «Изменение настроек системы» связано с контуром PROD КИС ПНЛ.',
+          time: 'Вчера, 18:10',
+          unread: true,
+          action: () => { STATE.selectedPlanId = 'is-19'; STATE.selectedPlanTab = 'itsm'; navigate('plan-detail'); }
+        },
+        {
+          id: 'n4',
+          level: 'ok',
+          title: 'Согласована версия 5 плана КИС ПНЛ',
+          desc: 'Маршрут согласования завершён. План переведён в статус «Актуальный».',
+          time: '09.10.2026',
+          unread: true,
+          action: () => { STATE.selectedPlanId = 'is-19'; navigate('plan-detail'); }
+        }
+      ]
+    };
+
+    const BUSINESS_METRICS = [
+      { id: 'BM001', name: 'Транзакции биржевых сделок', unit: 'TPS', type: 'Корпоративная', current: 1420, growthPct: 18, relatedIs: ['is-19', 'is-3'] },
+      { id: 'BM011', name: 'Заявки в очереди котировок', unit: 'шт.', type: 'Уникальная', current: 8400, growthPct: 12, relatedIs: ['is-3', 'is-19'] },
+      { id: 'BM012', name: 'Клиринговые сессии', unit: 'шт.', type: 'Уникальная', current: 64, growthPct: 8, relatedIs: ['is-3'] },
+      { id: 'BM013', name: 'Расчёт маржинальных требований', unit: 'оп./сек', type: 'Уникальная', current: 510, growthPct: 22, relatedIs: ['is-19', 'is-14'] },
+      { id: 'BM014', name: 'Пиковая нагрузка торговой системы', unit: 'TPS', type: 'Уникальная', current: 2350, growthPct: 25, relatedIs: ['is-3', 'is-19'] },
+      { id: 'BM015', name: 'Количество активных клиентов ДБО', unit: 'тыс. сессий', type: 'Корпоративная', current: 412, growthPct: 15, relatedIs: ['is-4', 'is-7'] }
+    ];
+
+    const PPS_LIST = [
+      {
+        id: 'pps-1',
+        code: 'ППС-01',
+        name: 'Управленческая отчётность и расчёт P&L',
+        owner: 'Департамент финансового контроля',
+        status: 'Актуальный',
+        updated: '09.10.2026',
+        sla: '99.95%',
+        events: [
+          { date: '15.05.2026', name: 'Закрытие полугодового периода отчётности', impact: '+24% к расчётным транзакциям' },
+          { date: '01.09.2026', name: 'Подключение 3 новых дочерних компаний', impact: '+18% к объёму витрин данных' }
+        ],
+        metrics: ['BM001', 'BM013', 'BM014'],
+        linkedIs: ['is-19', 'is-14'],
+        linkedPps: ['Брокерское обслуживание и клиринг']
+      },
+      {
+        id: 'pps-2',
+        code: 'ППС-02',
+        name: 'Брокерское обслуживание и клиринг',
+        owner: 'Блок рынков капитала',
+        status: 'Актуальный',
+        updated: '22.09.2026',
+        sla: '99.99%',
+        events: [
+          { date: '10.06.2026', name: 'Запуск вечерней торговой сессии', impact: '+30% к пиковым RPS' },
+          { date: '01.11.2026', name: 'Переход на расчёты Т+1 по новым инструментам', impact: '+15% к нагрузке на БД' }
+        ],
+        metrics: ['BM001', 'BM011', 'BM012', 'BM014'],
+        linkedIs: ['is-3', 'is-19'],
+        linkedPps: ['Управленческая отчётность и расчёт P&L']
+      },
+      {
+        id: 'pps-3',
+        code: 'ППС-03',
+        name: 'Дистанционное обслуживание корпоративных клиентов',
+        owner: 'Корпоративно-инвестиционный блок',
+        status: 'Черновик',
+        updated: '02.10.2026',
+        sla: '99.90%',
+        events: [
+          { date: '20.07.2026', name: 'Массовый перевод зарплатных реестров в онлайн', impact: '+22% к активным сессиям' }
+        ],
+        metrics: ['BM015'],
+        linkedIs: ['is-4', 'is-7'],
+        linkedPps: ['Единый профиль клиента']
+      }
+    ];
+
+    const IS_PLANS = [
+      {
+        id: 'is-19',
+        code: '19',
+        name: 'Корпоративная информационная система P&L (КИС ПНЛ)',
+        criticality: 'Business Operational',
+        updated: '09.10.2026 12:00',
+        version: 'Номер 5 · 09.10.2026–11.10.2026',
+        status: 'Актуальный',
+        outdatedDays: 0,
+        nearestExhaustion: '01.07.2026',
+        isExhaustionSoon: true,
+        approvalInfo: 'Согласовано 09.10.2026 15:00',
+        architect: 'Соколов А. В.',
+        owner: 'Морозова Е. С.',
+        ppsRef: 'Управленческая отчётность и расчёт P&L (ППС-01)',
+        need: { cpu: '256 vCPU', ram: '1 536 ГБ', disk: '64 ТБ' },
+        kmpWarning: true,
+        tmList: [
+          {
+            id: 'tm-2',
+            code: 'TM2',
+            name: 'Расчёт суточного P&L по портфелям',
+            unit: 'шт/в ед. времени',
+            maxDate: '24.09.2025',
+            maxPerf: 3000,
+            warnThreshold: 1900,
+            alertThreshold: 2520,
+            subsystem: 'Ядро расчётов',
+            monitored: true,
+            status: 'Актуальный',
+            forecastRows: [
+              { peak: 1000, start: '20.09.2026', end: '20.08.2028', growth: 12 },
+              { peak: 1200, start: '20.08.2028', end: '20.08.2029', growth: 10 }
+            ]
+          },
+          {
+            id: 'tm-57',
+            code: 'KPM57',
+            name: 'Поток заявок в шлюзе витрины отчётности',
+            unit: 'шт/в ед. времени',
+            maxDate: '24.09.2025',
+            maxPerf: 10000,
+            warnThreshold: 6500,
+            alertThreshold: 8400,
+            subsystem: 'Шлюз интеграции',
+            monitored: false,
+            status: 'Черновик',
+            forecastRows: [
+              { peak: 1000, start: '20.08.2024', end: '20.08.2025', growth: 10 },
+              { peak: 1100, start: '20.08.2025', end: '20.08.2026', growth: 15 },
+              { peak: 1265, start: '20.08.2026', end: '20.08.2027', growth: 20 }
+            ]
+          },
+          {
+            id: 'tm-56',
+            code: 'TM56',
+            name: 'Объём оперативного кэша расчётных партиций',
+            unit: 'ГБ',
+            maxDate: '23.09.2025',
+            maxPerf: 200,
+            warnThreshold: 140,
+            alertThreshold: 175,
+            subsystem: 'Хранилище кэша',
+            monitored: true,
+            status: 'Актуальный',
+            forecastRows: [
+              { peak: 92, start: '01.01.2026', end: '01.01.2027', growth: 18 }
+            ]
+          },
+          {
+            id: 'tm-59',
+            code: 'TM59',
+            name: 'Прирост исторических данных в витрине',
+            unit: 'ТБ',
+            maxDate: '23.09.2025',
+            maxPerf: 50,
+            warnThreshold: 34,
+            alertThreshold: 43,
+            subsystem: 'СУБД аналитики',
+            monitored: true,
+            status: 'Актуальный',
+            forecastRows: [
+              { peak: 26, start: '01.01.2026', end: '31.12.2027', growth: 22 }
+            ]
+          }
+        ],
+        keList: [
+          {
+            id: 'ke-prom03',
+            name: 'TSSN-PROM03-V',
+            extId: 'cmdb$105345875',
+            type: 'Оборудование',
+            category: 'hardware',
+            classification: 'Виртуальный сервер',
+            status: 'Активное',
+            contour: 'PROD',
+            host: 'esxi-pnl-node04.prod.corp',
+            vcenterId: 'vm-336',
+            need: { cpu: '4 vCPU', ram: '64 ГБ', disk: '4 ТБ', net: '500 Мбит/с' },
+            relations: [
+              { rel: 'Зависит от', name: 'adds-pl', type: 'Логический элемент', cls: 'Namespace k8s', status: 'Активное', contour: 'DEV' },
+              { rel: 'Обеспечивает работу', name: 'ALAMEDA_PROD_DB', type: 'Логический элемент', cls: 'Кластер', status: 'Активное', contour: 'PROD' },
+              { rel: 'Зависит от', name: 'srv-pnl-db01.prod.corp', type: 'Оборудование', cls: 'Физический сервер', status: 'Активное', contour: 'PROD' },
+              { rel: 'Обеспечивает работу', name: 'KES-GATE', type: 'Оборудование', cls: 'Виртуальный сервер', status: 'Активное', contour: 'PROD' }
+            ],
+            metrics: [
+              { id: 'm-cpu', name: 'VMware: CPU usage', unit: '%', resource: 'CPU', limit: 2500, threshold: 1700, baseExhaustDate: '01.07.2026', soon: true },
+              { id: 'm-net', name: 'VMware: Network usage', unit: 'Bps', resource: 'Network', limit: 2500, threshold: 1650, baseExhaustDate: '01.09.2026', soon: true },
+              { id: 'm-ready', name: 'VMware: CPU ready', unit: '%', resource: 'CPU', limit: 2500, threshold: 1850, baseExhaustDate: '01.06.2027', soon: true },
+              { id: 'm-disk', name: 'VMware: Committed storage space', unit: 'Б', resource: 'Disk', limit: 2500, threshold: 1800, baseExhaustDate: '01.08.2027', soon: true },
+              { id: 'm-mem', name: 'VMware: Host memory usage', unit: '%', resource: 'Memory', limit: 2500, threshold: 2100, baseExhaustDate: '01.06.2029', soon: false },
+              { id: 'm-priv', name: 'VMware: Private memory', unit: 'Б', resource: 'Memory', limit: 2500, threshold: 2200, baseExhaustDate: '01.06.2031', soon: false }
+            ],
+            correlationMatrix: [
+              { metric: 'VMware: CPU usage', rps: 80, users: 100, sessions: 50, tx: 80 },
+              { metric: 'VMware: Network usage', rps: 10, users: 100, sessions: 50, tx: 80 },
+              { metric: 'VMware: Committed storage', rps: -10, users: -100, sessions: 80, tx: 50 },
+              { metric: 'VMware: Host memory usage', rps: -10, users: 80, sessions: 30, tx: -30 }
+            ]
+          },
+          {
+            id: 'ke-hw1000',
+            name: 'srv-pnl-db01.prod.corp',
+            extId: 'HOST-PNL-042',
+            type: 'Оборудование',
+            category: 'hardware',
+            classification: 'Физический сервер',
+            status: 'Активное',
+            contour: 'PROD',
+            host: 'rack-dc1-b14.prod.corp',
+            vcenterId: 'host-102',
+            need: { cpu: '32 CPU', ram: '256 ГБ', disk: '12 ТБ', net: '10 Гбит/с' },
+            relations: [
+              { rel: 'Обеспечивает работу', name: 'TSSN-PROM03-V', type: 'Оборудование', cls: 'Виртуальный сервер', status: 'Активное', contour: 'PROD' }
+            ],
+            metrics: [
+              { id: 'm-hw-cpu', name: 'Zabbix: CPU utilization', unit: '%', resource: 'CPU', limit: 2500, threshold: 1900, baseExhaustDate: '14.03.2027', soon: true },
+              { id: 'm-hw-mem', name: 'Zabbix: Available memory', unit: 'ГБ', resource: 'Memory', limit: 2500, threshold: 2050, baseExhaustDate: '22.11.2028', soon: false }
+            ],
+            correlationMatrix: [
+              { metric: 'Zabbix: CPU utilization', rps: 65, users: 85, sessions: 40, tx: 75 },
+              { metric: 'Zabbix: Available memory', rps: 20, users: 60, sessions: 35, tx: -15 }
+            ]
+          },
+          {
+            id: 'ke-db01',
+            name: 'ALAMEDA_PROD_DB',
+            extId: 'cmdb$88120411',
+            type: 'Логический элемент',
+            category: 'logical',
+            classification: 'Кластер СУБД',
+            status: 'Активное',
+            contour: 'PROD',
+            host: 'pg-cluster-pnl-01',
+            vcenterId: 'k8s-prod-09',
+            need: { cpu: '64 vCPU', ram: '512 ГБ', disk: '24 ТБ', net: '2 Гбит/с' },
+            relations: [
+              { rel: 'Зависит от', name: 'TSSN-PROM03-V', type: 'Оборудование', cls: 'Виртуальный сервер', status: 'Активное', contour: 'PROD' }
+            ],
+            metrics: [
+              { id: 'm-db-iops', name: 'PostgreSQL: Disk IOPS', unit: 'IOPS', resource: 'Disk', limit: 2500, threshold: 1750, baseExhaustDate: '18.10.2026', soon: true }
+            ],
+            correlationMatrix: [
+              { metric: 'PostgreSQL: Disk IOPS', rps: 90, users: 70, sessions: 60, tx: 95 }
+            ]
+          }
+        ],
+        itsmEvents: [
+          { id: 'SC-10451', name: 'SC-10451', category: 'Выгрузка данных из систем', type: 'Запрос на обслуживание', impact: 3, date: '2026-07-01', enabled: true, ate: 1.752, relWeight: 1.510, corr: 80 },
+          { id: 'RA-10667', name: 'RA-10667', category: 'Выдача доступа новым подразделениям', type: 'Запрос на доступ', impact: 3, date: '2026-06-30', enabled: true, ate: 0.732, relWeight: 0.840, corr: 52 },
+          { id: 'CR-224', name: 'CR-224', category: 'Изменение настроек кэширования', type: 'Запрос на изменение', impact: 1, date: '2026-06-29', enabled: true, ate: -0.415, relWeight: -0.620, corr: -33 },
+          { id: 'SC-10488', name: 'SC-10488', category: 'Создание технологической учётной записи', type: 'Запрос на обслуживание', impact: 2, date: '2026-06-27', enabled: false, ate: 0.310, relWeight: 0.410, corr: 24 },
+          { id: 'SC-10432', name: 'SC-10432', category: 'Пакетная обработка реестров отчётности', type: 'Запрос на обслуживание', impact: 3, date: '2026-07-03', enabled: true, ate: 1.120, relWeight: 1.240, corr: 71 }
+        ]
+      },
+      {
+        id: 'is-1',
+        code: '1',
+        name: 'Управление ИТ-активами и конфигурациями',
+        criticality: 'Business Operational',
+        updated: '18.09.2025',
+        version: 'Номер 3 · 18.09.2025–18.09.2026',
+        status: 'Неактуальный',
+        outdatedDays: 42,
+        nearestExhaustion: '12.11.2026',
+        isExhaustionSoon: true,
+        approvalInfo: 'Требуется плановая актуализация',
+        architect: 'Николаев И. П.',
+        owner: 'Громова Т. В.',
+        ppsRef: 'Единый контур эксплуатации ИТ',
+        need: { cpu: '96 vCPU', ram: '384 ГБ', disk: '18 ТБ' },
+        kmpWarning: false,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      },
+      {
+        id: 'is-3',
+        code: '3',
+        name: 'Учёт клиентских конверсионных заявок (Торгово-клиринговая)',
+        criticality: 'Mission Critical',
+        updated: '04.10.2026 16:40',
+        version: 'Номер 8 · 04.10.2026–04.04.2027',
+        status: 'Актуальный',
+        outdatedDays: 0,
+        nearestExhaustion: '15.05.2027',
+        isExhaustionSoon: false,
+        approvalInfo: 'Согласовано 04.10.2026 17:15',
+        architect: 'Ковалёв Д. Р.',
+        owner: 'Белов С. А.',
+        ppsRef: 'Брокерское обслуживание и клиринг (ППС-02)',
+        need: { cpu: '192 vCPU / 512 CPU', ram: '4 864 ГБ', disk: '184 ТБ' },
+        kmpWarning: false,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      },
+      {
+        id: 'is-4',
+        code: '4',
+        name: 'Система дистанционного обслуживания юридических лиц (ДБО)',
+        criticality: 'Business Critical',
+        updated: '01.10.2026',
+        version: 'Черновик №6',
+        status: 'Черновик',
+        outdatedDays: 0,
+        nearestExhaustion: '20.08.2026',
+        isExhaustionSoon: true,
+        approvalInfo: 'В работе у архитектора',
+        architect: 'Павлова О. Н.',
+        owner: 'Киселёв М. И.',
+        ppsRef: 'Дистанционное обслуживание корпоративных клиентов (ППС-03)',
+        need: { cpu: '320 vCPU', ram: '2 048 ГБ', disk: '96 ТБ' },
+        kmpWarning: true,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      },
+      {
+        id: 'is-6',
+        code: '6',
+        name: 'Система электронного взаимодействия и шлюз API Gateway',
+        criticality: 'Business Critical',
+        updated: '28.09.2026',
+        version: 'Номер 4 · На согласовании',
+        status: 'На согласовании',
+        outdatedDays: 0,
+        nearestExhaustion: '10.02.2028',
+        isExhaustionSoon: false,
+        approvalInfo: 'Ожидает подписи Директора инфраструктуры',
+        architect: 'Соколов А. В.',
+        owner: 'Ефимов В. А.',
+        ppsRef: 'Дистанционное обслуживание корпоративных клиентов (ППС-03)',
+        need: { cpu: '96 vCPU', ram: '384 ГБ', disk: '8 ТБ' },
+        kmpWarning: false,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      },
+      {
+        id: 'is-7',
+        code: '7',
+        name: 'Единый реестр клиентов (ЕРК)',
+        criticality: 'Business Operational',
+        updated: '15.09.2026',
+        version: 'Черновик №2',
+        status: 'Черновик',
+        outdatedDays: 0,
+        nearestExhaustion: '01.12.2028',
+        isExhaustionSoon: false,
+        approvalInfo: 'Заполнение метрик',
+        architect: 'Николаев И. П.',
+        owner: 'Морозова Е. С.',
+        ppsRef: 'Единый профиль клиента',
+        need: { cpu: '128 vCPU', ram: '512 ГБ', disk: '16 ТБ' },
+        kmpWarning: false,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      },
+      {
+        id: 'is-14',
+        code: '14',
+        name: 'Система расчётов и витрина данных Datalake',
+        criticality: 'Mission Critical',
+        updated: '08.10.2026',
+        version: 'Номер 7 · Актуальный',
+        status: 'Актуальный',
+        outdatedDays: 0,
+        nearestExhaustion: '01.11.2026',
+        isExhaustionSoon: true,
+        approvalInfo: 'Согласовано 08.10.2026 11:20',
+        architect: 'Ковалёв Д. Р.',
+        owner: 'Громова Т. В.',
+        ppsRef: 'Управленческая отчётность и расчёт P&L (ППС-01)',
+        need: { cpu: '1 152 vCPU', ram: '8 704 ГБ', disk: '784 ТБ' },
+        kmpWarning: false,
+        tmList: [],
+        keList: [],
+        itsmEvents: []
+      }
+    ];
+
+    IS_PLANS.forEach((p, idx) => {
+      if (idx > 0) {
+        p.tmList = JSON.parse(JSON.stringify(IS_PLANS[0].tmList)).map((t, i) => ({
+          ...t,
+          id: `${p.id}-tm-${i}`,
+          code: `TM${idx * 10 + i + 1}`
+        }));
+        p.keList = JSON.parse(JSON.stringify(IS_PLANS[0].keList)).map((k, i) => ({
+          ...k,
+          id: `${p.id}-ke-${i}`,
+          name: i === 0 ? `SRV-${p.code.padStart(2, '0')}-PROD-V` : k.name
+        }));
+        p.itsmEvents = JSON.parse(JSON.stringify(IS_PLANS[0].itsmEvents));
+      }
+    });
+
+    const REPORT_SYSTEMS = [
+      { id: 'is-3',  name: 'Торгово-клиринговая система', vcpu: 192, pcpu: 512, ram: 4864, disk: 184 },
+      { id: 'is-6',  name: 'API Gateway', vcpu: 96, pcpu: 0, ram: 384, disk: 8 },
+      { id: 'is-19', name: 'BI-система и КИС ПНЛ', vcpu: 256, pcpu: 0, ram: 1536, disk: 64 },
+      { id: 'is-1',  name: 'Data Governance', vcpu: 64, pcpu: 0, ram: 256, disk: 12 },
+      { id: 'is-14', name: 'Datalake', vcpu: 1152, pcpu: 0, ram: 8704, disk: 784 },
+      { id: 'is-7',  name: 'Единый реестр клиентов (ЕРК)', vcpu: 128, pcpu: 0, ram: 512, disk: 16 },
+      { id: 'is-4',  name: 'ДБО и Антифрод', vcpu: 320, pcpu: 0, ram: 2048, disk: 96 },
+      { id: 'is-6',  name: 'Web application firewall (WAF)', vcpu: 64, pcpu: 0, ram: 256, disk: 4 },
+      { id: 'is-3',  name: 'ERP-контур учёта', vcpu: 256, pcpu: 0, ram: 1536, disk: 64 },
+      { id: 'is-6',  name: 'Балансировщик трафика Интернет-контура', vcpu: 64, pcpu: 0, ram: 256, disk: 4 }
+    ];
+
+    // =========================================================================
+    // 2. УТИЛИТЫ (ТОСТ, ТЕМА, СТАТУСЫ, УВЕДОМЛЕНИЯ)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        document.getElementById('themeIconMoon').classList.remove('hidden');
+        document.getElementById('themeIconSun').classList.add('hidden');
+        showToast('Включена светлая тема');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        document.getElementById('themeIconMoon').classList.add('hidden');
+        document.getElementById('themeIconSun').classList.remove('hidden');
+        showToast('Включена тёмная тема');
+      }
+      renderCurrentView();
+    }
+
+    function statusBadgeHtml(plan) {
+      if (plan.status === 'Актуальный') return `<span class="badge badge-ok">Актуальный</span>`;
+      if (plan.status === 'Неактуальный') return `<span class="badge badge-crit">Неактуально дней: ${plan.outdatedDays || 42}</span>`;
+      if (plan.status === 'На согласовании') return `<span class="badge badge-info">На согласовании</span>`;
+      if (plan.status === 'Архив') return `<span class="badge badge-neutral">Архив</span>`;
+      return `<span class="badge badge-draft">Черновик</span>`;
+    }
+
+    function corrBadgeClass(val) {
+      if (val >= 70) return 'corr-pos-high';
+      if (val >= 40) return 'corr-pos-med';
+      if (val >= 0)  return 'corr-pos-low';
+      if (val > -30) return 'corr-neg-low';
+      if (val > -70) return 'corr-neg-med';
+      return 'corr-neg-high';
+    }
+
+    function formatNum(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function getSelectedPlan() {
+      return IS_PLANS.find(p => p.id === STATE.selectedPlanId) || IS_PLANS[0];
+    }
+
+    function getSelectedKe() {
+      const plan = getSelectedPlan();
+      return plan.keList.find(k => k.id === STATE.selectedKeId) || plan.keList[0];
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notifList');
+      const badge = document.getElementById('notifCountBadge');
+      const unreadCount = STATE.notifications.filter(n => n.unread).length;
+      if (badge) {
+        badge.textContent = unreadCount;
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+      if (!list) return;
+      list.innerHTML = STATE.notifications.map((n, idx) => `
+        <div onclick="handleNotifClick(${idx})" style="padding:12px 16px; border-bottom:1px solid var(--border-default); cursor:pointer; background:${n.unread ? 'var(--bg-subtle)' : 'transparent'};">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <span class="badge ${n.level === 'crit' ? 'badge-crit' : n.level === 'warn' ? 'badge-warn' : n.level === 'ok' ? 'badge-ok' : 'badge-info'}" style="font-size:11px; padding:1px 7px;">
+              ${n.level === 'crit' ? 'Исчерпание' : n.level === 'warn' ? 'Срок плана' : n.level === 'ok' ? 'Согласовано' : 'ITSM'}
+            </span>
+            <span style="font-size:11px; color:var(--text-muted);">${n.time}</span>
+          </div>
+          <div style="font-weight:600; font-size:13px; margin-bottom:2px;">${n.title}</div>
+          <div style="font-size:12px; color:var(--text-secondary);">${n.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleNotifications() {
+      const appPop = document.getElementById('appMenuPopover');
+      if (appPop) appPop.classList.add('hidden');
+      const pop = document.getElementById('notifPopover');
+      pop.classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function toggleAppMenu() {
+      const notifPop = document.getElementById('notifPopover');
+      if (notifPop) notifPop.classList.add('hidden');
+      const pop = document.getElementById('appMenuPopover');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+    }
+
+    function handleNotifClick(idx) {
+      const n = STATE.notifications[idx];
+      if (!n) return;
+      n.unread = false;
+      document.getElementById('notifPopover').classList.add('hidden');
+      renderNotifications();
+      if (n.action) n.action();
+    }
+
+    function markAllNotifsRead() {
+      STATE.notifications.forEach(n => n.unread = false);
+      renderNotifications();
+      showToast('Все уведомления отмечены прочитанными');
+    }
+
+    // =========================================================================
+    // 3. НАВИГАЦИЯ ПО РАЗДЕЛАМ
+    // =========================================================================
+    function navigate(route) {
+      STATE.route = route;
+      document.getElementById('notifPopover').classList.add('hidden');
+      const appPop = document.getElementById('appMenuPopover');
+      if (appPop) appPop.classList.add('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const navKey = btn.dataset.nav;
+        const isActive =
+          navKey === route ||
+          (navKey === 'plans' && (route === 'plan-detail' || route === 'ke-detail'));
+        btn.classList.toggle('active', isActive);
+      });
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+      if (STATE.route === 'plans') root.innerHTML = viewPlansList();
+      else if (STATE.route === 'plan-detail') root.innerHTML = viewPlanDetail();
+      else if (STATE.route === 'ke-detail') root.innerHTML = viewKeDetail();
+      else if (STATE.route === 'pps') root.innerHTML = viewPps();
+      else if (STATE.route === 'business') root.innerHTML = viewBusinessMetrics();
+      else if (STATE.route === 'report') root.innerHTML = viewGeneralReport();
+    }
+
+    // =========================================================================
+    // 4. ЭКРАН 1: РЕЕСТР «ПЛАНЫ МОЩНОСТЕЙ ИС»
+    // =========================================================================
+    function viewPlansList() {
+      const filtered = IS_PLANS.filter(p => {
+        const q = STATE.planSearch.trim().toLowerCase();
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.code.includes(q) || p.architect.toLowerCase().includes(q);
+        const matchStatus = STATE.planStatusFilter === 'all' || p.status === STATE.planStatusFilter;
+        const matchCrit = STATE.planCritFilter === 'all' || p.criticality === STATE.planCritFilter;
+        return matchSearch && matchStatus && matchCrit;
+      });
+
+      const actualCnt = IS_PLANS.filter(p => p.status === 'Актуальный').length;
+      const riskCnt = IS_PLANS.filter(p => p.isExhaustionSoon).length;
+      const draftCnt = IS_PLANS.filter(p => p.status === 'Черновик' || p.status === 'На согласовании').length;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Планы мощностей ИС</h1>
+            <div class="page-meta-row">
+              <span>Сквозное планирование ресурсов ИС: от бизнес-спроса до оборудования КЕ</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="navigate('report')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Общий отчёт</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="openCreatePlanModal()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Создать план</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tier-flow">
+          <div class="tier-card" onclick="navigate('pps')">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <span style="font-size:11px; font-weight:600; color:var(--brand); text-transform:uppercase; letter-spacing:0.04em;">Уровень бизнеса · ППС</span>
+              <span class="badge badge-neutral" style="font-size:11px;">${PPS_LIST.length} сервиса</span>
+            </div>
+            <div style="font-weight:600; font-size:13.5px;">Спрос бизнеса и события</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Транзакции, платежи, клиенты → каскадируются в ИС</div>
+          </div>
+          <div class="tier-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+          <div class="tier-card active" onclick="navigate('plans')">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <span style="font-size:11px; font-weight:600; color:var(--brand); text-transform:uppercase; letter-spacing:0.04em;">Технический · ПМ ИС</span>
+              <span class="badge badge-draft" style="font-size:11px;">${IS_PLANS.length} планов</span>
+            </div>
+            <div style="font-weight:600; font-size:13.5px;">Производительность систем</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">ТМ / КМП, RPS, очереди, согласование версий</div>
+          </div>
+          <div class="tier-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+          <div class="tier-card" onclick="openPlan('is-19', 'ke')">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <span style="font-size:11px; font-weight:600; color:var(--brand); text-transform:uppercase; letter-spacing:0.04em;">Инфраструктурный · КЕ</span>
+              <span class="badge badge-crit" style="font-size:11px;">${riskCnt} риска</span>
+            </div>
+            <div style="font-weight:600; font-size:13.5px;">Оборудование и дата исчерпания</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">CPU, ОЗУ, диск из Zabbix / vCenter / CMDB</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Систем в охвате процесса</span><span class="mono" style="color:var(--brand);">100%</span></div>
+            <div class="kpi-val">${IS_PLANS.length}</div>
+            <div class="kpi-sub">Единый версионируемый процесс</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Актуальные планы</span><span class="badge badge-ok" style="padding:1px 6px; font-size:10.5px;">Утверждены</span></div>
+            <div class="kpi-val">${actualCnt}</div>
+            <div class="kpi-sub">В работе / согласовании: ${draftCnt}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Риск исчерпания &lt; 12 мес.</span><span class="badge badge-crit" style="padding:1px 6px; font-size:10.5px;">Внимание</span></div>
+            <div class="kpi-val" style="color:var(--crit-text);">${riskCnt}</div>
+            <div class="kpi-sub">Ближайшая дата: 01.07.2026 (КИС ПНЛ)</div>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="navigate('report')">
+            <div class="kpi-label"><span>Потребность на 31.12.2027</span><span style="color:var(--brand); font-size:11px;">Отчёт →</span></div>
+            <div class="kpi-val" style="font-size:20px;">2 704 vCPU</div>
+            <div class="kpi-sub">13 312 ГБ ОЗУ · 1 338 ТБ Диск</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body-pad">
+            <div class="toolbar">
+              <div class="chips-row">
+                ${['all', 'Актуальный', 'Черновик', 'На согласовании', 'Неактуальный'].map(st => `
+                  <button type="button" class="filter-chip ${STATE.planStatusFilter === st ? 'active' : ''}" onclick="STATE.planStatusFilter='${st}'; renderCurrentView();">
+                    ${st === 'all' ? 'Все статусы' : st}
+                  </button>
+                `).join('')}
+                ${STATE.planStatusFilter !== 'all' || STATE.planCritFilter !== 'all' || STATE.planSearch ? `
+                  <button type="button" class="btn-text" style="font-size:12px;" onclick="STATE.planStatusFilter='all'; STATE.planCritFilter='all'; STATE.planSearch=''; renderCurrentView();">Сбросить фильтры</button>
+                ` : ''}
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select class="select" aria-label="Класс критичности" onchange="STATE.planCritFilter=this.value; renderCurrentView();">
+                  <option value="all" ${STATE.planCritFilter === 'all' ? 'selected' : ''}>Все классы критичности</option>
+                  <option value="Mission Critical" ${STATE.planCritFilter === 'Mission Critical' ? 'selected' : ''}>Mission Critical</option>
+                  <option value="Business Critical" ${STATE.planCritFilter === 'Business Critical' ? 'selected' : ''}>Business Critical</option>
+                  <option value="Business Operational" ${STATE.planCritFilter === 'Business Operational' ? 'selected' : ''}>Business Operational</option>
+                </select>
+
+                <div class="search-box">
+                  <input class="input" type="text" placeholder="Поиск ИС или архитектора..." value="${STATE.planSearch}" oninput="STATE.planSearch=this.value; renderCurrentView();" />
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Информационная система</th>
+                    <th>Класс критичности ИС</th>
+                    <th>Дата актуализации</th>
+                    <th>Ближайшее исчерпание</th>
+                    <th>Потребность (CPU / ОЗУ)</th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.length === 0 ? `
+                    <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">Планы по заданным фильтрам не найдены</td></tr>
+                  ` : filtered.map(p => `
+                    <tr class="row-clickable" onclick="openPlan('${p.id}', 'tm')">
+                      <td>
+                        <div style="font-weight:500; color:var(--brand);">${p.code} ${p.name}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Архитектор: ${p.architect} · ${p.version}</div>
+                      </td>
+                      <td>${p.criticality}</td>
+                      <td class="mono" style="font-size:12.5px; color:var(--text-secondary);">${p.updated}</td>
+                      <td class="mono" style="font-size:12.5px; font-weight:600; color:${p.isExhaustionSoon ? 'var(--crit-text)' : 'var(--text-secondary)'};">
+                        ${p.nearestExhaustion}
+                      </td>
+                      <td class="mono" style="font-size:12px; color:var(--text-secondary);">${p.need.cpu} · ${p.need.ram}</td>
+                      <td>${statusBadgeHtml(p)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPlan(planId, tab = 'tm') {
+      STATE.selectedPlanId = planId;
+      STATE.selectedPlanTab = tab;
+      navigate('plan-detail');
+    }
+
+    // =========================================================================
+    // 5. ЭКРАН 2: КАРТОЧКА ПЛАНА МОЩНОСТЕЙ ИС
+    // =========================================================================
+    function viewPlanDetail() {
+      const plan = getSelectedPlan();
+      const isDraft = plan.status === 'Черновик';
+      const isReview = plan.status === 'На согласовании';
+      const isActual = plan.status === 'Актуальный';
+
+      const lifecycleSteps = [
+        { label: 'Черновик', state: isDraft ? 'current' : 'done' },
+        { label: 'Согласование', state: isReview ? 'current' : (isActual ? 'done' : '') },
+        { label: 'Актуальный', state: isActual ? 'done' : '' },
+        { label: 'Архив', state: '' }
+      ];
+
+      return `
+        <div class="breadcrumbs">
+          <button type="button" onclick="navigate('plans')">Планы мощностей ИС</button>
+          <span>›</span>
+          <span>${plan.code} ${plan.name}</span>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">${plan.code} ${plan.name}</h1>
+            <div class="page-meta-row">
+              ${statusBadgeHtml(plan)}
+              <span>Дата актуализации: <strong class="mono">${plan.updated}</strong></span>
+              <span style="color:var(--brand); font-weight:500;">${plan.version}</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            ${isActual ? `
+              <button type="button" class="btn btn-outline" onclick="transitionPlanStatus('${plan.id}', 'Черновик')">Перейти в черновик</button>
+            ` : isDraft ? `
+              <button type="button" class="btn btn-primary" onclick="transitionPlanStatus('${plan.id}', 'На согласовании')">Отправить на согласование</button>
+            ` : isReview ? `
+              <button type="button" class="btn btn-outline" onclick="transitionPlanStatus('${plan.id}', 'Черновик')">Отозвать в черновик</button>
+              <button type="button" class="btn btn-primary" onclick="transitionPlanStatus('${plan.id}', 'Актуальный')">Утвердить версию</button>
+            ` : `
+              <button type="button" class="btn btn-primary" onclick="transitionPlanStatus('${plan.id}', 'Черновик')">Актуализировать план</button>
+            `}
+          </div>
+        </div>
+
+        <div class="approval-bar">
+          <div class="approval-steps">
+            <span style="font-size:12.5px; font-weight:600; margin-right:6px;">Согласование:</span>
+            ${lifecycleSteps.map((s, idx) => `
+              <span class="step-pill ${s.state}">${s.label}</span>
+              ${idx < lifecycleSteps.length - 1 ? '<span style="color:var(--text-muted);">→</span>' : ''}
+            `).join('')}
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge ${isActual ? 'badge-ok' : isReview ? 'badge-info' : 'badge-neutral'}">${plan.approvalInfo}</span>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn ${STATE.selectedPlanTab === 'tm' ? 'active' : ''}" onclick="STATE.selectedPlanTab='tm'; renderCurrentView();">
+            Технологические метрики (ТМ / КМП)
+            <span class="tab-count">${plan.tmList.length}</span>
+          </button>
+          <button type="button" class="tab-btn ${STATE.selectedPlanTab === 'ke' ? 'active' : ''}" onclick="STATE.selectedPlanTab='ke'; renderCurrentView();">
+            Компоненты системы (КЕ)
+            <span class="tab-count">${plan.keList.length}</span>
+          </button>
+          <button type="button" class="tab-btn ${STATE.selectedPlanTab === 'itsm' ? 'active' : ''}" onclick="STATE.selectedPlanTab='itsm'; renderCurrentView();">
+            События ITSM и «Что если»
+            <span class="tab-count">${plan.itsmEvents.filter(e => e.enabled).length}/${plan.itsmEvents.length}</span>
+          </button>
+          <button type="button" class="tab-btn ${STATE.selectedPlanTab === 'overview' ? 'active' : ''}" onclick="STATE.selectedPlanTab='overview'; renderCurrentView();">
+            Общая информация и команда
+          </button>
+        </div>
+
+        ${STATE.selectedPlanTab === 'tm' ? renderPlanTmSection(plan) : ''}
+        ${STATE.selectedPlanTab === 'ke' ? renderPlanKeSection(plan) : ''}
+        ${STATE.selectedPlanTab === 'itsm' ? renderPlanItsmSection(plan) : ''}
+        ${STATE.selectedPlanTab === 'overview' ? renderPlanOverviewSection(plan) : ''}
+      `;
+    }
+
+    function transitionPlanStatus(planId, nextStatus) {
+      const p = IS_PLANS.find(x => x.id === planId);
+      if (!p) return;
+      p.status = nextStatus;
+      if (nextStatus === 'Черновик') {
+        p.approvalInfo = 'Редактирование черновика · Блокировка от совместных правок активна';
+        p.version = 'Черновик (на базе версии 5)';
+        showToast('Открыт черновик плана — теперь можно менять прогнозы и события');
+      } else if (nextStatus === 'На согласовании') {
+        p.approvalInfo = 'На маршруте согласования (Владелец ИС → Директор инфраструктуры)';
+        showToast('План отправлен на согласование по ролевому маршруту');
+      } else if (nextStatus === 'Актуальный') {
+        p.approvalInfo = 'Согласовано 11.12.2026 09:30';
+        p.updated = '11.12.2026 09:30';
+        p.version = 'Номер 6 · 11.12.2026–11.12.2027';
+        p.outdatedDays = 0;
+        showToast('Версия 6 утверждена и переведена в статус «Актуальный»');
+      }
+      renderCurrentView();
+    }
+
+    function renderPlanTmSection(plan) {
+      return `
+        ${plan.kmpWarning ? `
+          <div class="card" style="padding:13px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-weight:600; font-size:14.5px;">Ключевые метрики производительности (КМП)</span>
+              <span class="badge badge-warn">Требует заполнения</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTmDetailDrawer('${plan.tmList[1].id}')">Настроить [KPM57]</button>
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">Технологические метрики (ТМ)</h3>
+              <span class="badge badge-neutral">${plan.tmList.length} метрик</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openTmChartDrawer('${plan.tmList[0].id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>Сводный график ТМ</span>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Наименование</th>
+                    <th>Единица измерения</th>
+                    <th>Дата определения макс.</th>
+                    <th>Макс. производительность</th>
+                    <th>Подсистема</th>
+                    <th>Мониторинг</th>
+                    <th style="text-align:right;">Действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${plan.tmList.map(tm => `
+                    <tr class="row-clickable" onclick="openTmDetailDrawer('${tm.id}')">
+                      <td>
+                        <div style="font-weight:600; color:var(--brand);">[${tm.code}] ${tm.name}</div>
+                      </td>
+                      <td>${tm.unit}</td>
+                      <td class="mono" style="font-size:12.5px; color:var(--text-secondary);">${tm.maxDate}</td>
+                      <td class="mono" style="font-weight:600;">${formatNum(tm.maxPerf)}</td>
+                      <td style="color:var(--text-secondary);">${tm.subsystem}</td>
+                      <td>
+                        ${tm.monitored
+                          ? '<span class="badge badge-ok">На мониторинге</span>'
+                          : '<span class="badge badge-warn">Не на мониторинге</span>'}
+                      </td>
+                      <td style="text-align:right;" onclick="event.stopPropagation();">
+                        <button type="button" class="btn btn-ghost btn-sm" title="Просмотр графика прогноза" onclick="openTmChartDrawer('${tm.id}')">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                            <polyline points="17 6 23 6 23 12"></polyline>
+                          </svg>
+                          <span>График</span>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlanKeSection(plan) {
+      const hardware = plan.keList.filter(k => k.category === 'hardware');
+      const logical = plan.keList.filter(k => k.category === 'logical');
+      const list = STATE.selectedKeSubtab === 'hardware' ? hardware : logical;
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">Компоненты системы (КЕ из CMDB)</h3>
+            </div>
+            <span style="font-size:12px; color:var(--text-secondary);">Нажмите на КЕ, чтобы открыть метрики исчерпания и матрицу связности</span>
+          </div>
+          <div class="card-body">
+            <div class="tabs" style="margin-bottom:12px;">
+              <button type="button" class="tab-btn ${STATE.selectedKeSubtab === 'hardware' ? 'active' : ''}" onclick="STATE.selectedKeSubtab='hardware'; renderCurrentView();">
+                Оборудование <span class="tab-count">${hardware.length}</span>
+              </button>
+              <button type="button" class="tab-btn ${STATE.selectedKeSubtab === 'logical' ? 'active' : ''}" onclick="STATE.selectedKeSubtab='logical'; renderCurrentView();">
+                Логические элементы <span class="tab-count">${logical.length}</span>
+              </button>
+            </div>
+
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>Внешний идентификатор</th>
+                    <th>Классификация</th>
+                    <th>Контур</th>
+                    <th>Расчётная потребность</th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(ke => `
+                    <tr class="row-clickable" onclick="STATE.selectedKeId='${ke.id}'; navigate('ke-detail');">
+                      <td style="font-weight:600; color:var(--brand);">${ke.name}</td>
+                      <td class="mono" style="font-size:12.5px; color:var(--text-secondary);">${ke.extId}</td>
+                      <td>${ke.classification}</td>
+                      <td><span class="badge badge-neutral">${ke.contour}</span></td>
+                      <td class="mono" style="font-size:12px; color:var(--text-secondary);">${ke.need.cpu} · ${ke.need.ram} · ${ke.need.disk}</td>
+                      <td><span class="badge badge-ok">${ke.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlanItsmSection(plan) {
+      const enabledCount = plan.itsmEvents.filter(e => e.enabled).length;
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">События ITSM (из Naumen)</h3>
+              <span class="badge badge-info">Включено в расчёт: ${enabledCount}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" class="btn-text" style="font-size:12.5px;" onclick="toggleAllItsm(true)">Включить в расчёт все</button>
+              <button type="button" class="btn-text" style="font-size:12.5px;" onclick="toggleAllItsm(false)">Исключить из расчёта все</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="padding:11px 14px; border-radius:9px; background:var(--brand-soft); border:1px solid var(--brand-border); margin-bottom:14px; font-size:12.5px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <span><strong>Моделирование «Что если»:</strong> переключите события ниже — прогноз утилизации и дата исчерпания ресурсов пересчитаются автоматически.</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="STATE.selectedKeId=getSelectedPlan().keList[0].id; navigate('ke-detail'); setTimeout(()=>openKeMetricDrawer('m-cpu'), 60);">Проверить на графике CPU →</button>
+            </div>
+
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Включить в расчёт</th>
+                    <th>Название</th>
+                    <th>Категория / услуга</th>
+                    <th>Тип</th>
+                    <th>Влияние</th>
+                    <th>Связь с нагрузкой</th>
+                    <th>Дата выполнения</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${plan.itsmEvents.map((ev, i) => `
+                    <tr>
+                      <td>
+                        <label class="switch">
+                          <input type="checkbox" ${ev.enabled ? 'checked' : ''} onchange="toggleItsmEvent(${i})" />
+                          <span class="switch-track"></span>
+                        </label>
+                      </td>
+                      <td class="mono" style="font-weight:600;">${ev.name}</td>
+                      <td>${ev.category}</td>
+                      <td style="color:var(--text-secondary);">${ev.type}</td>
+                      <td class="mono">${ev.impact}</td>
+                      <td><span class="corr-badge ${corrBadgeClass(ev.corr)}">${ev.corr}%</span></td>
+                      <td class="mono" style="font-size:12.5px; color:var(--text-secondary);">${ev.date}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleItsmEvent(idx) {
+      const plan = getSelectedPlan();
+      plan.itsmEvents[idx].enabled = !plan.itsmEvents[idx].enabled;
+      showToast(`Событие ${plan.itsmEvents[idx].name} ${plan.itsmEvents[idx].enabled ? 'включено в расчёт' : 'исключено из расчёта'}`);
+      renderCurrentView();
+    }
+
+    function toggleAllItsm(val) {
+      const plan = getSelectedPlan();
+      plan.itsmEvents.forEach(e => e.enabled = val);
+      showToast(val ? 'Все события ITSM включены в модель прогноза' : 'Все события ITSM исключены из расчёта');
+      renderCurrentView();
+    }
+
+    function renderPlanOverviewSection(plan) {
+      return `
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Общая информация</h3></div>
+          <div class="card-body">
+            <div class="meta-grid">
+              <div>
+                <div class="meta-field-label">Информационная система</div>
+                <div class="meta-field-val">${plan.code} ${plan.name}</div>
+              </div>
+              <div>
+                <div class="meta-field-label">Класс критичности</div>
+                <div class="meta-field-val">${plan.criticality}</div>
+              </div>
+              <div>
+                <div class="meta-field-label">Связанный бизнес-сервис (ППС)</div>
+                <div class="meta-field-val">
+                  <button type="button" class="btn-text" style="padding:0;" onclick="navigate('pps')">${plan.ppsRef}</button>
+                </div>
+              </div>
+              <div>
+                <div class="meta-field-label">Архитектор мощностей</div>
+                <div class="meta-field-val">${plan.architect}</div>
+              </div>
+              <div>
+                <div class="meta-field-label">Владелец ИС</div>
+                <div class="meta-field-val">${plan.owner}</div>
+              </div>
+              <div>
+                <div class="meta-field-label">Итоговая потребность (на 31.12.2027)</div>
+                <div class="meta-field-val mono">${plan.need.cpu} · ${plan.need.ram} · ${plan.need.disk}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. ЭКРАН 3: КАРТОЧКА КЕ (ОБОРУДОВАНИЕ, МЕТРИКИ, МАТРИЦА СВЯЗНОСТИ)
+    // =========================================================================
+    function viewKeDetail() {
+      const plan = getSelectedPlan();
+      const ke = getSelectedKe();
+
+      return `
+        <div class="breadcrumbs">
+          <button type="button" onclick="navigate('plans')">Планы мощностей ИС</button>
+          <span>›</span>
+          <button type="button" onclick="openPlan('${plan.id}', 'ke')">${plan.code} ${plan.name}</button>
+          <span>›</span>
+          <span>${ke.name}</span>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">${ke.name}</h1>
+            <div class="page-meta-row">
+              <span class="badge badge-ok">${ke.status}</span>
+              <span class="mono">ID: ${ke.extId}</span>
+              <span>Контур: <strong>${ke.contour}</strong></span>
+              <span>Дата расчёта: <strong class="mono">01.06.2026 12:00</strong></span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="openPlan('${plan.id}', 'ke')">Закрыть</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Общая информация</h3></div>
+          <div class="card-body">
+            <div class="meta-grid">
+              <div><div class="meta-field-label">Название</div><div class="meta-field-val">${ke.name}</div></div>
+              <div><div class="meta-field-label">Внешний идентификатор</div><div class="meta-field-val mono">${ke.extId}</div></div>
+              <div><div class="meta-field-label">Тип</div><div class="meta-field-val">${ke.type}</div></div>
+              <div><div class="meta-field-label">Классификация</div><div class="meta-field-val">${ke.classification}</div></div>
+              <div><div class="meta-field-label">Имя хоста</div><div class="meta-field-val mono">${ke.host}</div></div>
+              <div><div class="meta-field-label">ID vCenter / CMDB</div><div class="meta-field-val mono">${ke.vcenterId}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Связанные компоненты</h3></div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Тип связи</th>
+                    <th>Название</th>
+                    <th>Тип</th>
+                    <th>Классификация</th>
+                    <th>Статус</th>
+                    <th>Контур</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ke.relations.map(r => `
+                    <tr>
+                      <td>${r.rel}</td>
+                      <td style="font-weight:500;">${r.name}</td>
+                      <td style="color:var(--text-secondary);">${r.type}</td>
+                      <td>${r.cls}</td>
+                      <td><span class="badge badge-ok">${r.status}</span></td>
+                      <td><span class="badge badge-neutral">${r.contour}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">Метрики</h3>
+              <span class="badge badge-neutral">${ke.metrics.length}</span>
+            </div>
+            <span style="font-size:12px; color:var(--text-secondary);">Нажмите на строку или иконку графика, чтобы открыть прогноз исчерпания и факторы влияния</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Наименование</th>
+                    <th>Единицы измерения</th>
+                    <th>Ресурс</th>
+                    <th>Дата исчерпания</th>
+                    <th style="text-align:right;">Прогноз</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ke.metrics.map(m => {
+                    const sim = computeKeForecastModel(m, plan);
+                    return `
+                      <tr class="row-clickable" onclick="openKeMetricDrawer('${m.id}')">
+                        <td style="font-weight:500; color:var(--brand);">${m.name}</td>
+                        <td>${m.unit}</td>
+                        <td><span class="badge badge-neutral">${m.resource}</span></td>
+                        <td class="mono" style="font-weight:600; color:${sim.exhausted ? 'var(--crit-text)' : 'var(--ok-text)'};">
+                          ${sim.exhausted ? sim.exhaustDateLabel : 'Не прогнозируется'}
+                        </td>
+                        <td style="text-align:right;">
+                          <button type="button" class="btn btn-ghost btn-sm" title="Открыть график прогноза" onclick="event.stopPropagation(); openKeMetricDrawer('${m.id}')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                            <span>График</span>
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Потребность</h3>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Потребность рассчитана на 31.12.2027 с учётом включённых ITSM-событий и бизнес-роста (${STATE.whatIfGrowthDelta >= 0 ? '+' : ''}${STATE.whatIfGrowthDelta}%)</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:16px;">
+              <div><div class="meta-field-label">CPU</div><div class="meta-field-val mono" style="font-size:15px; font-weight:600;">${ke.need.cpu}</div></div>
+              <div><div class="meta-field-label">ОЗУ</div><div class="meta-field-val mono" style="font-size:15px; font-weight:600;">${ke.need.ram}</div></div>
+              <div><div class="meta-field-label">Диск</div><div class="meta-field-val mono" style="font-size:15px; font-weight:600;">${ke.need.disk}</div></div>
+              <div><div class="meta-field-label">Сеть</div><div class="meta-field-val mono" style="font-size:15px; font-weight:600;">${ke.need.net}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">Матрица связности</h3>
+              <span style="font-size:12px; color:var(--text-muted);">Корреляция бизнес-метрик с утилизацией ресурсов КЕ (%)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Метрика КЕ</th>
+                    <th>RPS, %</th>
+                    <th>Активные пользователи, %</th>
+                    <th>Количество сессий, %</th>
+                    <th>Транзакции в сутки, %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ke.correlationMatrix.map(row => `
+                    <tr>
+                      <td style="font-weight:500;">${row.metric}</td>
+                      <td><span class="corr-badge ${corrBadgeClass(row.rps)}" onclick="showCorrHint('${row.metric}', 'RPS', ${row.rps})">${row.rps}</span></td>
+                      <td><span class="corr-badge ${corrBadgeClass(row.users)}" onclick="showCorrHint('${row.metric}', 'Активные пользователи', ${row.users})">${row.users}</span></td>
+                      <td><span class="corr-badge ${corrBadgeClass(row.sessions)}" onclick="showCorrHint('${row.metric}', 'Количество сессий', ${row.sessions})">${row.sessions}</span></td>
+                      <td><span class="corr-badge ${corrBadgeClass(row.tx)}" onclick="showCorrHint('${row.metric}', 'Транзакции в сутки', ${row.tx})">${row.tx}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showCorrHint(metric, factor, val) {
+      const dir = val >= 0 ? 'прямая зависимость' : 'обратная зависимость';
+      showToast(`${metric} ↔ ${factor}: ${val}% (${dir} в модели прогноза)`);
+    }
+
+    // =========================================================================
+    // 7. МАТЕМАТИЧЕСКАЯ МОДЕЛЬ ПРОГНОЗА КЕ + ПРАВАЯ ПАНЕЛЬ ГРАФИКА
+    // =========================================================================
+    function computeKeForecastModel(metric, plan) {
+      const activeEvents = plan.itsmEvents.filter(e => e.enabled);
+      const itsmBoost = activeEvents.reduce((acc, ev) => acc + (ev.ate * 115), 0);
+      const whatIfMult = 1 + (STATE.whatIfGrowthDelta / 100);
+
+      const dates = [
+        '12.01.2026', '10.02.2026', '04.03.2026', '22.03.2026', '07.04.2026',
+        '02.05.2026',
+        '01.06.2026', '01.07.2026', '04.08.2026', '02.09.2026', '04.10.2026', '12.11.2026'
+      ];
+
+      const histMetric = [770, 880, 590, 560, 1050, 1300];
+      const histUtil   = [890, 995, 680, 760, 1410, 1500];
+
+      const baseForecast = [1230, 1610, 1320, 1980, 1520, 1840];
+      const forecast = baseForecast.map((v, i) => {
+        const eventEffect = i >= 1 ? itsmBoost * (0.45 + i * 0.14) : itsmBoost * 0.18;
+        return Math.max(400, Math.min(2460, Math.round((v + eventEffect) * whatIfMult)));
+      });
+
+      const fullUtil = [...histUtil, ...forecast];
+      const ciHalf = [0, 0, 0, 0, 0, 110, 145, 220, 340, 360, 420, 460];
+
+      let exhaustIdx = -1;
+      for (let i = 6; i < fullUtil.length; i++) {
+        if (fullUtil[i] >= metric.threshold) {
+          exhaustIdx = i;
+          break;
+        }
+      }
+
+      return {
+        dates,
+        histMetric,
+        fullUtil,
+        ciHalf,
+        todayIdx: 5,
+        exhaustIdx,
+        exhausted: exhaustIdx !== -1,
+        exhaustDateLabel: exhaustIdx !== -1 ? dates[exhaustIdx] : 'Не прогнозируется'
+      };
+    }
+
+    function openKeMetricDrawer(metricId) {
+      const plan = getSelectedPlan();
+      const ke = getSelectedKe();
+      const metric = ke.metrics.find(m => m.id === metricId) || ke.metrics[0];
+      STATE.activeDrawerContext = { type: 'ke-metric', metricId: metric.id };
+
+      renderKeMetricDrawerContent(metric, ke, plan);
+      openDrawer();
+    }
+
+    function renderKeMetricDrawerContent(metric, ke, plan) {
+      const sim = computeKeForecastModel(metric, plan);
+
+      document.getElementById('drawerTitle').textContent = `Просмотр графика метрики :: ${metric.name}`;
+      document.getElementById('drawerSubtitle').innerHTML = `
+        <span class="badge badge-neutral">${ke.name}</span>
+        <span>Ресурс: <strong>${metric.resource}</strong></span>
+        <span>Ед. изм.: <strong>${metric.unit}</strong></span>
+      `;
+
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="card">
+          <div class="card-body-pad">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+              <div>
+                <div class="meta-field-label">Дата с</div>
+                <input class="input" style="width:100%;" value="12.01.2024" readonly />
+              </div>
+              <div>
+                <div class="meta-field-label">Дата по</div>
+                <input class="input" style="width:100%;" value="12.11.2027" readonly />
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div style="font-size:12.5px; color:var(--text-secondary);">
+                Дата выполнения расчёта: <strong class="mono" style="color:var(--text-primary);">01.06.2026 12:00</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <label style="font-size:12px; color:var(--text-secondary); display:inline-flex; align-items:center; gap:6px;">
+                  Порог исчерпания:
+                  <input type="number" class="input input-sm mono" style="width:82px;" value="${metric.threshold}" step="50" min="900" max="2400" onchange="updateKeThreshold('${metric.id}', this.value)" />
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openFullscreenKeChart('${metric.id}')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span>Развернуть</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="exhaustion-banner ${sim.exhausted ? '' : 'safe'}">
+              <div class="exhaustion-banner-left">
+                ${sim.exhausted ? `
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crit-text)" stroke-width="2.2" style="flex-shrink:0;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                  </svg>
+                  <span>Нагрузка превышает производительность системы. Дата исчерпания ресурса: <strong class="mono" style="color:var(--crit-text);">${sim.exhaustDateLabel}</strong></span>
+                ` : `
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ok-text)" stroke-width="2.2" style="flex-shrink:0;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                  <span>Запас ресурса достаточен на всём горизонте планирования (исчерпание не прогнозируется).</span>
+                `}
+              </div>
+            </div>
+
+            <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">За период: с 12.01.2024 по 12.11.2027</div>
+            <div id="keDrawerChartHost" class="chart-container"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Влияющие на ${metric.name} события (ITSM)</h3>
+            <span style="font-size:11.5px; color:var(--text-muted);">Отключайте события для проверки «Что если»</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Учёт</th>
+                    <th>Дата</th>
+                    <th>Событие</th>
+                    <th>ATE</th>
+                    <th>Связь, %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${plan.itsmEvents.slice(0, 4).map((ev, i) => `
+                    <tr>
+                      <td>
+                        <label class="switch">
+                          <input type="checkbox" ${ev.enabled ? 'checked' : ''} onchange="toggleItsmFromDrawer(${i}, '${metric.id}')" />
+                          <span class="switch-track"></span>
+                        </label>
+                      </td>
+                      <td class="mono" style="font-size:12px;">${ev.date}</td>
+                      <td><strong>[${ev.name}]</strong> ${ev.category}</td>
+                      <td class="mono">${ev.ate.toFixed(3)}</td>
+                      <td><span class="corr-badge ${corrBadgeClass(ev.corr)}">${ev.corr}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Влияющие бизнес-метрики · «Что если»</h3>
+            <span class="badge badge-draft mono">Сценарий: ${STATE.whatIfGrowthDelta >= 0 ? '+' : ''}${STATE.whatIfGrowthDelta}%</span>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom:14px; padding:10px 12px; border-radius:8px; background:var(--bg-subtle); border:1px solid var(--border-default);">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+                <span>Дополнительный рост бизнес-нагрузки (стресс-тест модели)</span>
+                <strong class="mono" style="color:var(--brand);">${STATE.whatIfGrowthDelta >= 0 ? '+' : ''}${STATE.whatIfGrowthDelta}%</strong>
+              </div>
+              <input type="range" min="-30" max="40" step="5" value="${STATE.whatIfGrowthDelta}" oninput="updateWhatIfFromDrawer(this.value, '${metric.id}')" />
+            </div>
+
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>Относительный вклад</th>
+                    <th>ATE</th>
+                    <th>Коэффициент связности</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>[BM001] Транзакции биржевых сделок</td>
+                    <td class="mono">1.510</td>
+                    <td class="mono">1.752</td>
+                    <td><span class="corr-badge corr-pos-high">71</span></td>
+                  </tr>
+                  <tr>
+                    <td>[BM011] Заявки в очереди котировок</td>
+                    <td class="mono">-9.632</td>
+                    <td class="mono">0.732</td>
+                    <td><span class="corr-badge corr-pos-low">11</span></td>
+                  </tr>
+                  <tr>
+                    <td>[BM013] Расчёт маржинальных требований</td>
+                    <td class="mono">2.607</td>
+                    <td class="mono">2.335</td>
+                    <td><span class="corr-badge corr-neg-med">-33</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('drawerFooter').innerHTML = `
+        <button type="button" class="btn btn-primary" onclick="showToast('Параметры расчёта и сценарий «Что если» сохранены'); closeDrawer(); renderCurrentView();">Применить расчёт</button>
+        <button type="button" class="btn btn-outline" onclick="closeDrawer()">Закрыть</button>
+      `;
+
+      mountKeForecastChart('keDrawerChartHost', metric, sim, 265);
+    }
+
+    function updateKeThreshold(metricId, val) {
+      const ke = getSelectedKe();
+      const metric = ke.metrics.find(m => m.id === metricId);
+      if (!metric) return;
+      metric.threshold = Math.max(900, Math.min(2450, Number(val) || 1700));
+      renderKeMetricDrawerContent(metric, ke, getSelectedPlan());
+    }
+
+    function toggleItsmFromDrawer(idx, metricId) {
+      const plan = getSelectedPlan();
+      plan.itsmEvents[idx].enabled = !plan.itsmEvents[idx].enabled;
+      const ke = getSelectedKe();
+      const metric = ke.metrics.find(m => m.id === metricId);
+      renderKeMetricDrawerContent(metric, ke, plan);
+    }
+
+    function updateWhatIfFromDrawer(val, metricId) {
+      STATE.whatIfGrowthDelta = Number(val);
+      const ke = getSelectedKe();
+      const metric = ke.metrics.find(m => m.id === metricId);
+      renderKeMetricDrawerContent(metric, ke, getSelectedPlan());
+    }
+
+    function mountKeForecastChart(hostId, metric, sim, chartH = 265) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+
+      const W = 760;
+      const H = chartH;
+      const pad = { top: 18, right: 20, bottom: 32, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxY = 3000;
+
+      const xFor = (i) => pad.left + (i / (sim.dates.length - 1)) * plotW;
+      const yFor = (v) => pad.top + plotH - (Math.max(0, Math.min(maxY, v)) / maxY) * plotH;
+
+      const histGrayPts = sim.histMetric.map((v, i) => `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+      const histBluePts = sim.fullUtil.slice(0, sim.todayIdx + 1).map((v, i) => `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+      const forecastBluePts = sim.fullUtil.slice(sim.todayIdx).map((v, idx) => `${xFor(sim.todayIdx + idx).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+
+      function buildBandPath(startIdx, endIdx) {
+        const upper = [];
+        const lower = [];
+        for (let i = startIdx; i <= endIdx; i++) {
+          upper.push(`${xFor(i).toFixed(1)},${yFor(sim.fullUtil[i] + sim.ciHalf[i]).toFixed(1)}`);
+          lower.unshift(`${xFor(i).toFixed(1)},${yFor(sim.fullUtil[i] - sim.ciHalf[i]).toFixed(1)}`);
+        }
+        return `M ${upper.join(' L ')} L ${lower.join(' L ')} Z`;
+      }
+
+      const splitIdx = sim.exhausted ? sim.exhaustIdx : sim.dates.length - 1;
+      const blueBand = buildBandPath(sim.todayIdx, splitIdx);
+      const redBand = sim.exhausted ? buildBandPath(splitIdx, sim.dates.length - 1) : '';
+
+      const yTicks = [0, 500, 1000, 1500, 2000, 2500, 3000];
+
+      host.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+          ${yTicks.map(t => `
+            <line x1="${pad.left}" y1="${yFor(t)}" x2="${W - pad.right}" y2="${yFor(t)}" stroke="var(--chart-grid)" stroke-width="1" />
+            <text x="${pad.left - 8}" y="${yFor(t) + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="10.5">${t}</text>
+          `).join('')}
+
+          <line x1="${pad.left}" y1="${yFor(metric.limit)}" x2="${W - pad.right}" y2="${yFor(metric.limit)}" stroke="var(--chart-red)" stroke-width="1.3" />
+          <line x1="${pad.left}" y1="${yFor(metric.threshold)}" x2="${W - pad.right}" y2="${yFor(metric.threshold)}" stroke="var(--chart-red)" stroke-width="1.3" stroke-dasharray="6 5" />
+
+          <path d="${blueBand}" fill="rgba(59, 130, 246, 0.12)" />
+          ${redBand ? `<path d="${redBand}" fill="rgba(239, 68, 68, 0.12)" />` : ''}
+
+          <line x1="${xFor(sim.todayIdx)}" y1="${pad.top}" x2="${xFor(sim.todayIdx)}" y2="${H - pad.bottom}" stroke="var(--chart-axis)" stroke-width="1.2" stroke-dasharray="4 4" />
+          <circle cx="${xFor(sim.todayIdx)}" cy="${H - pad.bottom}" r="3.5" fill="var(--chart-axis)" />
+
+          ${sim.exhausted ? `
+            <line x1="${xFor(sim.exhaustIdx)}" y1="${pad.top}" x2="${xFor(sim.exhaustIdx)}" y2="${H - pad.bottom}" stroke="var(--text-primary)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <circle cx="${xFor(sim.exhaustIdx)}" cy="${H - pad.bottom}" r="4" fill="var(--text-primary)" />
+          ` : ''}
+
+          <polyline points="${histGrayPts}" fill="none" stroke="var(--chart-hist)" stroke-width="1.7" />
+          <polyline points="${histBluePts}" fill="none" stroke="var(--chart-blue)" stroke-width="2" />
+          <polyline points="${forecastBluePts}" fill="none" stroke="var(--chart-blue)" stroke-width="2" stroke-dasharray="5 4" />
+
+          ${sim.histMetric.map((v, i) => `<circle cx="${xFor(i)}" cy="${yFor(v)}" r="3" fill="var(--chart-hist)" />`).join('')}
+          ${sim.fullUtil.map((v, i) => `
+            <circle cx="${xFor(i)}" cy="${yFor(v)}" r="${i === sim.exhaustIdx ? 4.5 : 3.2}"
+              fill="${i === sim.exhaustIdx ? 'var(--text-primary)' : (i > sim.todayIdx ? 'var(--bg-surface)' : 'var(--chart-blue)')}"
+              stroke="${i === sim.exhaustIdx ? 'var(--text-primary)' : 'var(--chart-blue)'}" stroke-width="2" />
+          `).join('')}
+
+          <circle cx="${xFor(4)}" cy="${H - pad.bottom}" r="4" fill="var(--chart-purple)" />
+          <circle cx="${xFor(9)}" cy="${H - pad.bottom}" r="4" fill="var(--chart-purple)" />
+
+          ${sim.dates.map((d, i) => (i % 2 === 0 || i === sim.dates.length - 1) ? `
+            <text x="${xFor(i)}" y="${H - 10}" text-anchor="middle" fill="var(--chart-axis)" font-size="10.5">${d}</text>
+          ` : '').join('')}
+
+          <line class="ch-line" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--brand)" stroke-width="1.2" opacity="0" />
+          <circle class="ch-dot" cx="0" cy="0" r="5" fill="var(--brand)" stroke="#FFF" stroke-width="2" opacity="0" />
+          <rect class="ch-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+        </svg>
+
+        <div class="chart-tooltip"></div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--chart-purple);"></span>ITSM-события</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-red);"></span>Лимит ресурсов (${metric.limit})</span>
+          <span class="legend-item"><span class="legend-dashed" style="border-color:var(--chart-red);"></span>Порог исчерпания (${metric.threshold})</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-blue);"></span>Прогноз утилизации</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-hist);"></span>Значение метрики</span>
+          <span class="legend-item"><span class="legend-dashed" style="border-color:var(--text-primary);"></span>Дата исчерпания</span>
+        </div>
+      `;
+
+      const svg = host.querySelector('svg');
+      const hit = svg.querySelector('.ch-hit');
+      const chLine = svg.querySelector('.ch-line');
+      const chDot = svg.querySelector('.ch-dot');
+      const tip = host.querySelector('.chart-tooltip');
+
+      hit.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        const idx = Math.max(0, Math.min(sim.dates.length - 1, Math.round(((relX - pad.left) / plotW) * (sim.dates.length - 1))));
+        const cx = xFor(idx);
+        const val = sim.fullUtil[idx];
+        const cy = yFor(val);
+
+        chLine.setAttribute('x1', cx);
+        chLine.setAttribute('x2', cx);
+        chLine.setAttribute('opacity', '0.85');
+        chDot.setAttribute('cx', cx);
+        chDot.setAttribute('cy', cy);
+        chDot.setAttribute('opacity', '1');
+
+        const isForecast = idx > sim.todayIdx;
+        const margin = metric.threshold - val;
+        tip.innerHTML = `
+          <div style="font-weight:600; margin-bottom:5px;">${sim.dates[idx]} ${idx === sim.todayIdx ? '(Сегодня)' : isForecast ? '(Прогноз)' : '(Факт)'}</div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:var(--text-secondary);">Утилизация:</span>
+            <strong class="mono">${val}</strong>
+          </div>
+          ${!isForecast ? `
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span style="color:var(--text-secondary);">Значение метрики:</span>
+              <strong class="mono">${sim.histMetric[idx]}</strong>
+            </div>
+          ` : `
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span style="color:var(--text-secondary);">Коридор доверия:</span>
+              <span class="mono">${val - sim.ciHalf[idx]}–${val + sim.ciHalf[idx]}</span>
+            </div>
+          `}
+          <div style="display:flex; justify-content:space-between; gap:12px; margin-top:4px; padding-top:4px; border-top:1px solid var(--border-default);">
+            <span style="color:var(--text-secondary);">До порога (${metric.threshold}):</span>
+            <strong class="mono" style="color:${margin < 0 ? 'var(--crit-text)' : 'var(--ok-text)'};">${margin >= 0 ? '+' : ''}${margin}</strong>
+          </div>
+        `;
+        const leftPct = (cx / W) * 100;
+        tip.style.left = leftPct > 65 ? `calc(${leftPct}% - 210px)` : `calc(${leftPct}% + 12px)`;
+        tip.style.top = `${Math.max(8, (cy / H) * 100 - 15)}%`;
+        tip.classList.add('visible');
+      });
+
+      hit.addEventListener('mouseleave', () => {
+        chLine.setAttribute('opacity', '0');
+        chDot.setAttribute('opacity', '0');
+        tip.classList.remove('visible');
+      });
+    }
+
+    function openFullscreenKeChart(metricId) {
+      const plan = getSelectedPlan();
+      const ke = getSelectedKe();
+      const metric = ke.metrics.find(m => m.id === metricId) || ke.metrics[0];
+      const sim = computeKeForecastModel(metric, plan);
+
+      document.getElementById('fsChartTitle').textContent = `${metric.name} · ${ke.name}`;
+      document.getElementById('fsChartSubtitle').textContent = `Прогноз исчерпания ресурса (${metric.resource}) · Дата исчерпания: ${sim.exhaustDateLabel}`;
+      document.getElementById('fsChartBody').innerHTML = `
+        <div class="card" style="flex:1; margin:0; display:flex; flex-direction:column;">
+          <div class="card-body-pad" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <div id="fsKeChartHost" class="chart-container"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('fullscreenChartOverlay').classList.remove('hidden');
+      mountKeForecastChart('fsKeChartHost', metric, sim, 420);
+    }
+
+    // =========================================================================
+    // 8. ПРАВЫЕ ПАНЕЛИ ДЛЯ ТЕХНОЛОГИЧЕСКОЙ МЕТРИКИ (ТМ) И ЕЁ ГРАФИКА
+    // =========================================================================
+    function openTmDetailDrawer(tmId) {
+      const plan = getSelectedPlan();
+      const tm = plan.tmList.find(t => t.id === tmId) || plan.tmList[0];
+
+      document.getElementById('drawerTitle').textContent = `[${tm.code}] ${tm.name}`;
+      document.getElementById('drawerSubtitle').innerHTML = `
+        <span class="badge ${tm.status === 'Актуальный' ? 'badge-ok' : 'badge-draft'}">${tm.status}</span>
+        ${!tm.monitored ? '<span class="badge badge-warn">ТМ не поставлена на мониторинг</span>' : '<span class="badge badge-ok">На мониторинге</span>'}
+      `;
+
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="card">
+          <div class="card-body-pad">
+            <div class="meta-grid" style="grid-template-columns:1fr 1fr;">
+              <div>
+                <div class="meta-field-label">Наименование *</div>
+                <input class="input" style="width:100%;" value="${tm.name}" onchange="updateTmField('${tm.id}', 'name', this.value)" />
+              </div>
+              <div>
+                <div class="meta-field-label">Единица измерения *</div>
+                <input class="input" style="width:100%;" value="${tm.unit}" onchange="updateTmField('${tm.id}', 'unit', this.value)" />
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="switch">
+                <input type="checkbox" ${tm.monitored ? 'checked' : ''} onchange="updateTmField('${tm.id}', 'monitored', this.checked)" />
+                <span class="switch-track"></span>
+                <span style="font-size:13px; font-weight:500;">ТМ поставлена на мониторинг (автосбор факта из ЗСМ)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Построение прогноза нагрузки</h3>
+            <button type="button" class="btn-text" style="font-size:12.5px;" onclick="openTmChartDrawer('${tm.id}')">
+              Посмотреть график →
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Пиковая нагрузка</th>
+                    <th>Начало действия</th>
+                    <th>Конец действия</th>
+                    <th>Рост % (годовых)</th>
+                    <th>Результат</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tm.forecastRows.map((r, i) => {
+                    const res = Math.round(r.peak * (1 + r.growth / 100));
+                    return `
+                      <tr>
+                        <td><input type="number" class="input input-sm mono" style="width:92px;" value="${r.peak}" onchange="updateTmForecastRow('${tm.id}', ${i}, 'peak', this.value)" /></td>
+                        <td class="mono" style="font-size:12px;">${r.start}</td>
+                        <td class="mono" style="font-size:12px;">${r.end}</td>
+                        <td><input type="number" class="input input-sm mono" style="width:74px;" value="${r.growth}" onchange="updateTmForecastRow('${tm.id}', ${i}, 'growth', this.value)" /> %</td>
+                        <td class="mono" style="font-weight:600; color:var(--brand);">${formatNum(res)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn-text" style="font-size:12.5px;" onclick="addTmForecastRow('${tm.id}')">+ Добавить период прогноза</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Максимальная производительность и пороги</h3></div>
+          <div class="card-body">
+            <div class="meta-grid">
+              <div>
+                <div class="meta-field-label">Макс. производительность *</div>
+                <input type="number" class="input mono" style="width:100%;" value="${tm.maxPerf}" onchange="updateTmField('${tm.id}', 'maxPerf', Number(this.value))" />
+              </div>
+              <div>
+                <div class="meta-field-label">Порог warning</div>
+                <input type="number" class="input mono" style="width:100%;" value="${tm.warnThreshold}" onchange="updateTmField('${tm.id}', 'warnThreshold', Number(this.value))" />
+              </div>
+              <div>
+                <div class="meta-field-label">Порог alert</div>
+                <input type="number" class="input mono" style="width:100%;" value="${tm.alertThreshold}" onchange="updateTmField('${tm.id}', 'alertThreshold', Number(this.value))" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('drawerFooter').innerHTML = `
+        <button type="button" class="btn btn-primary" onclick="showToast('Изменения метрики [${tm.code}] сохранены'); closeDrawer(); renderCurrentView();">Сохранить</button>
+        <button type="button" class="btn btn-outline" onclick="closeDrawer()">Отменить</button>
+      `;
+
+      openDrawer();
+    }
+
+    function updateTmField(tmId, field, value) {
+      const tm = getSelectedPlan().tmList.find(t => t.id === tmId);
+      if (!tm) return;
+      tm[field] = value;
+      if (field === 'monitored') openTmDetailDrawer(tmId);
+    }
+
+    function updateTmForecastRow(tmId, rowIdx, field, value) {
+      const tm = getSelectedPlan().tmList.find(t => t.id === tmId);
+      if (!tm) return;
+      tm.forecastRows[rowIdx][field] = Number(value) || 0;
+      openTmDetailDrawer(tmId);
+    }
+
+    function addTmForecastRow(tmId) {
+      const tm = getSelectedPlan().tmList.find(t => t.id === tmId);
+      if (!tm) return;
+      const last = tm.forecastRows[tm.forecastRows.length - 1] || { peak: 1000, growth: 10 };
+      const nextPeak = Math.round(last.peak * (1 + last.growth / 100));
+      tm.forecastRows.push({ peak: nextPeak, start: '20.08.2029', end: '20.08.2030', growth: 10 });
+      openTmDetailDrawer(tmId);
+    }
+
+    let tmChartShowHistory = true;
+
+    function openTmChartDrawer(tmId) {
+      const plan = getSelectedPlan();
+      const tm = plan.tmList.find(t => t.id === tmId) || plan.tmList[0];
+
+      document.getElementById('drawerTitle').textContent = `Просмотр графика · [${tm.code}] ${tm.name}`;
+      document.getElementById('drawerSubtitle').innerHTML = `
+        <span>Макс. производительность: <strong class="mono">${formatNum(tm.maxPerf)} ${tm.unit}</strong></span>
+        <span>Подсистема: <strong>${tm.subsystem}</strong></span>
+      `;
+
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="card">
+          <div class="card-body-pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div style="font-size:13px; font-weight:600;">За период: с 12.01.2024 по 12.11.2027</div>
+              <div style="display:flex; align-items:center; gap:14px;">
+                <label class="switch">
+                  <input type="checkbox" ${tmChartShowHistory ? 'checked' : ''} onchange="tmChartShowHistory=this.checked; mountTmChart('tmDrawerChartHost', getSelectedPlan().tmList.find(t=>t.id==='${tm.id}'), 290);" />
+                  <span class="switch-track"></span>
+                  <span style="font-size:12.5px;">Показать исторические данные</span>
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openFullscreenTmChart('${tm.id}')">Развернуть</button>
+              </div>
+            </div>
+
+            <div id="tmDrawerChartHost" class="chart-container"></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('drawerFooter').innerHTML = `
+        <button type="button" class="btn btn-outline" onclick="openTmDetailDrawer('${tm.id}')">← К параметрам метрики</button>
+        <button type="button" class="btn btn-ghost" onclick="closeDrawer()">Закрыть</button>
+      `;
+
+      openDrawer();
+      mountTmChart('tmDrawerChartHost', tm, 290);
+    }
+
+    function mountTmChart(hostId, tm, chartH = 290) {
+      const host = document.getElementById(hostId);
+      if (!host || !tm) return;
+
+      const W = 760;
+      const H = chartH;
+      const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxY = Math.max(tm.maxPerf * 1.05, 3000);
+
+      const dates = ['01.01.2026', '10.02.2026', '04.03.2026', '07.04.2026', '02.05.2026', '01.06.2026', '03.06.2026', '04.08.2026', '02.09.2026', '04.10.2026', '02.11.2026', '03.12.2026'];
+      const todayIdx = 4;
+
+      const scale = tm.maxPerf / 3000;
+      const histStep = [260, 710, 320, 860, 860].map(v => Math.round(v * scale));
+      const linearTrend = [390, 440, 480, 520, 560].map(v => Math.round(v * scale));
+      const autoForecast = [860, 1040, 1140, 1260, 1780, 2030, 1870, 1680].map(v => Math.round(v * scale * (1 + STATE.whatIfGrowthDelta / 100)));
+      const manualForecast = [590, 660, 720, 1070, 920, 1120, 1210, 1300, 1870, 2160, 1850, 1560].map(v => Math.round(v * scale));
+
+      const xFor = (i) => pad.left + (i / (dates.length - 1)) * plotW;
+      const yFor = (v) => pad.top + plotH - (Math.max(0, Math.min(maxY, v)) / maxY) * plotH;
+
+      let stepD = `M ${xFor(0)},${yFor(histStep[0])}`;
+      for (let i = 1; i < histStep.length; i++) {
+        const midX = (xFor(i - 1) + xFor(i)) / 2;
+        stepD += ` H ${midX} V ${yFor(histStep[i])} H ${xFor(i)}`;
+      }
+
+      const trendPts = linearTrend.map((v, i) => `${xFor(i)},${yFor(v)}`).join(' ');
+      const autoPts = autoForecast.map((v, i) => `${xFor(todayIdx + i)},${yFor(v)}`).join(' ');
+      const manualPts = manualForecast.map((v, i) => `${xFor(i)},${yFor(v)}`).join(' ');
+
+      let maxAutoIdx = 0;
+      autoForecast.forEach((v, i) => { if (v > autoForecast[maxAutoIdx]) maxAutoIdx = i; });
+      const peakX = xFor(todayIdx + maxAutoIdx);
+      const peakAutoY = yFor(autoForecast[maxAutoIdx]);
+      const peakManualY = yFor(manualForecast[todayIdx + maxAutoIdx]);
+
+      const tickStep = Math.round(maxY / 6 / 100) * 100 || 500;
+      const yTicks = [];
+      for (let t = 0; t <= maxY; t += tickStep) yTicks.push(t);
+
+      host.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+          ${yTicks.map(t => `
+            <line x1="${pad.left}" y1="${yFor(t)}" x2="${W - pad.right}" y2="${yFor(t)}" stroke="var(--chart-grid)" stroke-width="1" />
+            <text x="${pad.left - 8}" y="${yFor(t) + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="10.5">${formatNum(t)}</text>
+          `).join('')}
+
+          <line x1="${pad.left}" y1="${yFor(tm.maxPerf)}" x2="${W - pad.right}" y2="${yFor(tm.maxPerf)}" stroke="var(--chart-red)" stroke-width="1.5" />
+          <line x1="${pad.left}" y1="${yFor(tm.alertThreshold)}" x2="${W - pad.right}" y2="${yFor(tm.alertThreshold)}" stroke="var(--chart-orange)" stroke-width="1.3" />
+          <circle cx="${pad.left}" cy="${yFor(tm.alertThreshold)}" r="3.5" fill="var(--chart-orange)" />
+          <line x1="${pad.left}" y1="${yFor(tm.warnThreshold)}" x2="${W - pad.right}" y2="${yFor(tm.warnThreshold)}" stroke="var(--chart-amber)" stroke-width="1.3" />
+          <polygon points="${pad.left},${yFor(tm.warnThreshold)-4} ${pad.left+4},${yFor(tm.warnThreshold)+3} ${pad.left-4},${yFor(tm.warnThreshold)+3}" fill="var(--chart-amber)" />
+
+          <line x1="${xFor(todayIdx)}" y1="${pad.top}" x2="${xFor(todayIdx)}" y2="${H - pad.bottom}" stroke="var(--chart-axis)" stroke-width="1.4" />
+          <circle cx="${xFor(todayIdx)}" cy="${H - pad.bottom}" r="4" fill="var(--chart-axis)" />
+
+          ${tmChartShowHistory ? `
+            <path d="${stepD}" fill="none" stroke="var(--chart-blue)" stroke-width="1.7" />
+            <polyline points="${trendPts}" fill="none" stroke="var(--chart-violet)" stroke-width="1.7" />
+          ` : ''}
+
+          <polyline points="${autoPts}" fill="none" stroke="var(--chart-green)" stroke-width="2" />
+          <polyline points="${manualPts}" fill="none" stroke="var(--chart-blue)" stroke-width="1.8" stroke-dasharray="4 4" />
+
+          <circle cx="${peakX}" cy="${peakAutoY}" r="4.5" fill="var(--chart-amber)" stroke="var(--bg-surface)" stroke-width="1.5" />
+          <circle cx="${peakX}" cy="${peakManualY}" r="4.5" fill="var(--chart-amber)" stroke="var(--bg-surface)" stroke-width="1.5" />
+
+          ${dates.map((d, i) => (i % 2 === 0) ? `
+            <text x="${xFor(i)}" y="${H - 10}" text-anchor="middle" fill="var(--chart-axis)" font-size="10.5">${d}</text>
+          ` : '').join('')}
+
+          <line class="ch-line" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--brand)" stroke-width="1.2" opacity="0" />
+          <rect class="ch-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+        </svg>
+        <div class="chart-tooltip"></div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-orange);"></span>Порог alert</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-amber);"></span>Порог warning</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-violet);"></span>Линейный тренд факта</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-blue);"></span>Исторические данные</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-green);"></span>Прогноз (автоматический)</span>
+          <span class="legend-item"><span class="legend-dashed" style="border-color:var(--chart-blue);"></span>Прогноз (ручной)</span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--chart-red);"></span>Макс. производительность</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--chart-amber);"></span>Точка максимума</span>
+        </div>
+      `;
+
+      const svg = host.querySelector('svg');
+      const hit = svg.querySelector('.ch-hit');
+      const chLine = svg.querySelector('.ch-line');
+      const tip = host.querySelector('.chart-tooltip');
+
+      hit.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        const idx = Math.max(0, Math.min(dates.length - 1, Math.round(((relX - pad.left) / plotW) * (dates.length - 1))));
+        const cx = xFor(idx);
+        chLine.setAttribute('x1', cx);
+        chLine.setAttribute('x2', cx);
+        chLine.setAttribute('opacity', '0.85');
+
+        const autoVal = idx >= todayIdx ? autoForecast[idx - todayIdx] : null;
+        tip.innerHTML = `
+          <div style="font-weight:600; margin-bottom:5px;">${dates[idx]}</div>
+          ${idx <= todayIdx ? `<div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:var(--text-secondary);">Факт:</span><strong class="mono">${formatNum(histStep[idx])}</strong></div>` : ''}
+          ${autoVal !== null ? `<div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:var(--chart-green);">Автопрогноз:</span><strong class="mono">${formatNum(autoVal)}</strong></div>` : ''}
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:var(--chart-blue);">Ручной прогноз:</span><strong class="mono">${formatNum(manualForecast[idx])}</strong></div>
+        `;
+        const leftPct = (cx / W) * 100;
+        tip.style.left = leftPct > 65 ? `calc(${leftPct}% - 205px)` : `calc(${leftPct}% + 12px)`;
+        tip.style.top = '18px';
+        tip.classList.add('visible');
+      });
+
+      hit.addEventListener('mouseleave', () => {
+        chLine.setAttribute('opacity', '0');
+        tip.classList.remove('visible');
+      });
+    }
+
+    function openFullscreenTmChart(tmId) {
+      const tm = getSelectedPlan().tmList.find(t => t.id === tmId);
+      if (!tm) return;
+      document.getElementById('fsChartTitle').textContent = `[${tm.code}] ${tm.name}`;
+      document.getElementById('fsChartSubtitle').textContent = `Полноэкранный анализ прогноза нагрузки · Макс. производительность: ${formatNum(tm.maxPerf)} ${tm.unit}`;
+      document.getElementById('fsChartBody').innerHTML = `
+        <div class="card" style="flex:1; margin:0; display:flex; flex-direction:column;">
+          <div class="card-body-pad" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <div id="fsTmChartHost" class="chart-container"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('fullscreenChartOverlay').classList.remove('hidden');
+      mountTmChart('fsTmChartHost', tm, 430);
+    }
+
+    // =========================================================================
+    // 9. ЭКРАН 4: «ПЛАНЫ ПРОИЗВОДИТЕЛЬНОСТИ СЕРВИСА» (ППС)
+    // =========================================================================
+    function viewPps() {
+      const current = PPS_LIST.find(s => s.id === STATE.selectedPpsId) || PPS_LIST[0];
+      const linkedPlans = IS_PLANS.filter(p => current.linkedIs.includes(p.id));
+      const linkedBms = BUSINESS_METRICS.filter(b => current.metrics.includes(b.id));
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Планы производительности сервиса (ППС)</h1>
+            <div class="page-meta-row">
+              <span>Уровень бизнеса: фиксация бизнес-спроса, событий и каскадирование требований в планы мощностей ИС</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" onclick="showToast('Мастер создания нового ППС готов к настройке')">+ Создать ППС</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:minmax(260px, 340px) 1fr; gap:16px; align-items:start;">
+          <div class="card" style="margin:0;">
+            <div class="card-header"><h3 class="card-title">Бизнес-сервисы (${PPS_LIST.length})</h3></div>
+            <div class="card-body" style="padding:0 12px 12px;">
+              ${PPS_LIST.map(s => `
+                <div onclick="STATE.selectedPpsId='${s.id}'; renderCurrentView();" style="padding:12px; border-radius:9px; margin-bottom:6px; cursor:pointer; border:1px solid ${s.id === current.id ? 'var(--brand)' : 'var(--border-default)'}; background:${s.id === current.id ? 'var(--brand-soft)' : 'var(--bg-surface)'};">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                    <span class="mono" style="font-size:11.5px; color:var(--brand); font-weight:600;">${s.code}</span>
+                    <span class="badge ${s.status === 'Актуальный' ? 'badge-ok' : 'badge-draft'}" style="font-size:11px; padding:1px 7px;">${s.status}</span>
+                  </div>
+                  <div style="font-weight:600; font-size:13.5px; margin-bottom:3px;">${s.name}</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">${s.owner}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" style="font-size:17px;">${current.name}</h3>
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${current.owner} · Целевой SLA: <strong class="mono">${current.sla}</strong> · Обновлено: ${current.updated}</div>
+                </div>
+                <span class="badge ${current.status === 'Актуальный' ? 'badge-ok' : 'badge-draft'}">${current.status}</span>
+              </div>
+              <div class="card-body">
+                <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">Запланированные бизнес-события (синхронизируются с планами ИС)</div>
+                <div style="display:grid; gap:8px; margin-bottom:18px;">
+                  ${current.events.map(e => `
+                    <div style="padding:10px 14px; border-radius:8px; background:var(--bg-subtle); border:1px solid var(--border-default); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                      <div>
+                        <span class="mono" style="font-size:12px; color:var(--brand); font-weight:600; margin-right:8px;">${e.date}</span>
+                        <span style="font-weight:500;">${e.name}</span>
+                      </div>
+                      <span class="badge badge-info">${e.impact}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">Бизнес-метрики сервиса</div>
+                <div class="table-wrap hover-scroll" style="margin-bottom:18px;">
+                  <table class="data-table">
+                    <thead><tr><th>ID</th><th>Наименование</th><th>Текущее значение</th><th>Прогноз роста</th><th>Тип</th></tr></thead>
+                    <tbody>
+                      ${linkedBms.map(bm => `
+                        <tr>
+                          <td class="mono" style="font-weight:600;">${bm.id}</td>
+                          <td>${bm.name}</td>
+                          <td class="mono">${formatNum(bm.current)} ${bm.unit}</td>
+                          <td class="mono" style="color:var(--brand); font-weight:600;">+${bm.growthPct + STATE.whatIfGrowthDelta}% / год</td>
+                          <td><span class="badge badge-neutral">${bm.type}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">Связи «Сервис ↔ Обеспечивающие ИС» (сквозная прослеживаемость)</div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px;">
+                  ${linkedPlans.map(p => `
+                    <div onclick="openPlan('${p.id}', 'tm')" style="padding:12px 14px; border-radius:9px; border:1px solid var(--border-default); cursor:pointer; transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--brand)'" onmouseout="this.style.borderColor='var(--border-default)'">
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <span style="font-weight:600; color:var(--brand);">${p.code} ${p.name}</span>
+                      </div>
+                      <div style="font-size:12px; color:var(--text-secondary);">Исчерпание: <strong class="mono" style="color:${p.isExhaustionSoon ? 'var(--crit-text)' : 'var(--text-primary)'};">${p.nearestExhaustion}</strong> · ${p.need.cpu}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. ЭКРАН 5: «БИЗНЕС-МЕТРИКИ» И СИМУЛЯТОР «ЧТО ЕСЛИ»
+    // =========================================================================
+    function viewBusinessMetrics() {
+      const q = STATE.businessSearch.trim().toLowerCase();
+      const rows = BUSINESS_METRICS.filter(b => !q || b.name.toLowerCase().includes(q) || b.id.toLowerCase().includes(q));
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Бизнес-метрики</h1>
+            <div class="page-meta-row">
+              <span>Показатели бизнеса как драйверы спроса на ИТ-мощности · Ввод вручную или загрузкой файла</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="showToast('Импорт бизнес-метрик из Excel / CSV готов')">Загрузить файл</button>
+            <button type="button" class="btn btn-primary" onclick="openAddBusinessMetricModal()">+ Добавить метрику</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body-pad" style="display:grid; grid-template-columns:1.4fr 1fr; gap:20px; align-items:center;">
+            <div>
+              <div style="font-size:11.5px; font-weight:600; color:var(--brand); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px;">Моделирование «Что если»</div>
+              <h3 style="margin:0 0 6px; font-size:15.5px; font-weight:600;">Отклонение бизнес-роста от базового прогноза</h3>
+              <p style="margin:0 0 12px; font-size:13px; color:var(--text-secondary);">Сдвиньте ползунок — все прогнозы утилизации на графиках КЕ и сводная потребность в «Общем отчёте» пересчитаются мгновенно.</p>
+              <input type="range" min="-30" max="40" step="5" value="${STATE.whatIfGrowthDelta}" oninput="STATE.whatIfGrowthDelta=Number(this.value); renderCurrentView();" />
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-top:4px;" class="mono">
+                <span>−30% (оптимизация)</span>
+                <span>0% (базовый)</span>
+                <span>+40% (пиковый рост)</span>
+              </div>
+            </div>
+            <div style="padding:16px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border-default);">
+              <div style="font-size:12px; color:var(--text-secondary);">Текущий сценарий моделирования</div>
+              <div class="mono" style="font-size:24px; font-weight:600; color:var(--brand); margin:4px 0;">${STATE.whatIfGrowthDelta >= 0 ? '+' : ''}${STATE.whatIfGrowthDelta}% к нагрузке</div>
+              <div style="font-size:12px; color:var(--text-secondary);">
+                Расчётная потребность парка: <strong class="mono" style="color:var(--text-primary);">${formatNum(2704 * (1 + STATE.whatIfGrowthDelta / 100))} vCPU</strong>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigate('report')">Открыть Общий отчёт →</button>
+                ${STATE.whatIfGrowthDelta !== 0 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="STATE.whatIfGrowthDelta=0; renderCurrentView();">Сбросить</button>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body-pad">
+            <div class="toolbar">
+              <div class="search-box">
+                <input class="input" type="text" placeholder="Поиск по названию или ID..." value="${STATE.businessSearch}" oninput="STATE.businessSearch=this.value; renderCurrentView();" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <span style="font-size:12.5px; color:var(--text-muted);">Показано записей: ${rows.length} из ${BUSINESS_METRICS.length}</span>
+            </div>
+
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Наименование</th>
+                    <th>Единица измерения</th>
+                    <th>Текущий уровень</th>
+                    <th>Прогноз с «Что если»</th>
+                    <th>Тип</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(bm => {
+                    const effectiveGrowth = bm.growthPct + STATE.whatIfGrowthDelta;
+                    const projected = Math.round(bm.current * (1 + effectiveGrowth / 100));
+                    return `
+                      <tr>
+                        <td class="mono" style="font-weight:600; color:var(--brand);">${bm.id}</td>
+                        <td style="font-weight:500;">${bm.name}</td>
+                        <td>${bm.unit}</td>
+                        <td class="mono">${formatNum(bm.current)}</td>
+                        <td class="mono" style="font-weight:600; color:${effectiveGrowth > 25 ? 'var(--crit-text)' : 'var(--ok-text)'};">
+                          ${formatNum(projected)} (${effectiveGrowth >= 0 ? '+' : ''}${effectiveGrowth}%)
+                        </td>
+                        <td><span class="badge ${bm.type === 'Корпоративная' ? 'badge-info' : 'badge-neutral'}">${bm.type}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. ЭКРАН 6: «ОБЩИЙ ОТЧЁТ» + КАЛЬКУЛЯТОР ЭКОНОМИИ
+    // =========================================================================
+    function viewGeneralReport() {
+      const mult = 1 + STATE.whatIfGrowthDelta / 100;
+      const q = STATE.reportSearch.trim().toLowerCase();
+      const rows = REPORT_SYSTEMS
+        .filter(r => !q || r.name.toLowerCase().includes(q))
+        .map(r => ({
+          ...r,
+          vcpuAdj: Math.round(r.vcpu * mult),
+          pcpuAdj: Math.round(r.pcpu * mult),
+          ramAdj: Math.round(r.ram * mult),
+          diskAdj: Math.round(r.disk * mult)
+        }))
+        .sort((a, b) => {
+          if (STATE.reportSort === 'ram') return b.ramAdj - a.ramAdj;
+          if (STATE.reportSort === 'disk') return b.diskAdj - a.diskAdj;
+          return (b.vcpuAdj + b.pcpuAdj) - (a.vcpuAdj + a.pcpuAdj);
+        });
+
+      const totalVcpu = Math.round(2704 * mult);
+      const totalVram = Math.round(13312 * mult);
+      const totalVdisk = Math.round(250 * mult);
+      const totalPcpu = Math.round(1304 * mult);
+      const totalPram = Math.round(11168 * mult);
+      const totalPdisk = Math.round(320 * mult);
+      const totalLdisk = Math.round(768 * mult);
+
+      const idleCores = Math.round(STATE.calcVcpu * (STATE.calcIdlePct / 100));
+      const annualSavingsMln = ((idleCores * STATE.calcPricePerVcpu) / 1000000).toFixed(1).replace('.', ',');
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Общий отчёт</h1>
+            <div class="page-meta-row">
+              <span>Потребность рассчитана на <strong class="mono">31.12.2027</strong></span>
+              <span>Дата расчёта прогноза: <strong class="mono">17.07.2026 00:00</strong></span>
+              ${STATE.whatIfGrowthDelta !== 0 ? `<span class="badge badge-draft">Сценарий «Что если»: ${STATE.whatIfGrowthDelta >= 0 ? '+' : ''}${STATE.whatIfGrowthDelta}%</span>` : ''}
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="exportReportCsv()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Выгрузить CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title">Потребность ИТ-систем</h3>
+              <span class="badge badge-neutral">${rows.length} систем</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <select class="select" aria-label="Сортировка отчёта" onchange="STATE.reportSort=this.value; renderCurrentView();">
+                <option value="cpu" ${STATE.reportSort === 'cpu' ? 'selected' : ''}>Сортировка: по CPU</option>
+                <option value="ram" ${STATE.reportSort === 'ram' ? 'selected' : ''}>Сортировка: по ОЗУ</option>
+                <option value="disk" ${STATE.reportSort === 'disk' ? 'selected' : ''}>Сортировка: по Диску</option>
+              </select>
+              <div class="search-box">
+                <input class="input" type="text" placeholder="Фильтр по названию ИС..." value="${STATE.reportSearch}" oninput="STATE.reportSearch=this.value; renderCurrentView();" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>CPU</th>
+                    <th>ОЗУ</th>
+                    <th>Диск</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr class="row-clickable" onclick="openPlan('${r.id}', 'ke')">
+                      <td style="font-weight:500; color:var(--brand);">${r.name}</td>
+                      <td class="mono">${formatNum(r.vcpuAdj)} vCPU${r.pcpuAdj ? ` / ${formatNum(r.pcpuAdj)} CPU` : ''}</td>
+                      <td class="mono">${formatNum(r.ramAdj)} ГБ</td>
+                      <td class="mono">${formatNum(r.diskAdj)} ТБ</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Общая потребность организации</h3>
+            <span class="badge badge-ok">Основа для бюджетной кампании</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap hover-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Тип ресурса</th>
+                    <th>CPU</th>
+                    <th>ОЗУ</th>
+                    <th>Диск</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight:600;">Виртуальное оборудование</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalVcpu)} vCPU</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalVram)} ГБ</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalVdisk)} ТБ</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">Физическое оборудование</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalPcpu)} CPU</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalPram)} ГБ</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalPdisk)} ТБ</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">Логический диск (СХД)</td>
+                    <td class="mono" style="color:var(--text-muted);">—</td>
+                    <td class="mono" style="color:var(--text-muted);">—</td>
+                    <td class="mono" style="font-weight:600;">${formatNum(totalLdisk)} ТБ</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Калькулятор эффекта · Высвобождение простаивающих мощностей</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Модельный расчёт для защиты ИТ-бюджета</span>
+          </div>
+          <div class="card-body">
+            <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:center;">
+              <div style="display:grid; gap:14px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;">
+                    <span>Парк виртуальных ядер</span>
+                    <strong class="mono">${formatNum(STATE.calcVcpu)} vCPU</strong>
+                  </div>
+                  <input type="range" min="1000" max="20000" step="500" value="${STATE.calcVcpu}" oninput="STATE.calcVcpu=Number(this.value); renderCurrentView();" />
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;">
+                    <span>Простаивает «про запас»</span>
+                    <strong class="mono">${STATE.calcIdlePct}% → ${formatNum(idleCores)} vCPU</strong>
+                  </div>
+                  <input type="range" min="5" max="35" step="1" value="${STATE.calcIdlePct}" oninput="STATE.calcIdlePct=Number(this.value); renderCurrentView();" />
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;">
+                    <span>Стоимость 1 vCPU в год</span>
+                    <strong class="mono">${formatNum(STATE.calcPricePerVcpu)} ₽</strong>
+                  </div>
+                  <input type="range" min="30000" max="120000" step="5000" value="${STATE.calcPricePerVcpu}" oninput="STATE.calcPricePerVcpu=Number(this.value); renderCurrentView();" />
+                </div>
+              </div>
+
+              <div style="padding:22px; border-radius:12px; background:var(--brand-soft); border:1px solid var(--brand-border); text-align:left;">
+                <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand);">Потенциал экономии</div>
+                <div class="mono" style="font-size:30px; font-weight:600; color:var(--text-primary); margin:6px 0 4px;">≈ ${annualSavingsMln} млн ₽</div>
+                <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.45;">
+                  в год только на высвобождении <strong>${formatNum(idleCores)} vCPU</strong> — без учёта предотвращённых аварий из-за дефицита и сокращения ручного планирования.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportReportCsv() {
+      const mult = 1 + STATE.whatIfGrowthDelta / 100;
+      const lines = ['Система;vCPU;CPU;ОЗУ (ГБ);Диск (ТБ)'];
+      REPORT_SYSTEMS.forEach(r => {
+        lines.push(`${r.name};${Math.round(r.vcpu * mult)};${Math.round(r.pcpu * mult)};${Math.round(r.ram * mult)};${Math.round(r.disk * mult)}`);
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'capacity_report_2027.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Отчёт выгружен в capacity_report_2027.csv');
+    }
+
+    // =========================================================================
+    // 12. МОДАЛЬНЫЕ ОКНА И УПРАВЛЕНИЕ DRAWER / FULLSCREEN
+    // =========================================================================
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function closeFullscreenChart() {
+      document.getElementById('fullscreenChartOverlay').classList.add('hidden');
+    }
+
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openCreatePlanModal() {
+      openModal(`
+        <div style="padding:18px 22px; border-bottom:1px solid var(--border-default); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0; font-size:17px; font-weight:600;">Создать план мощностей ИС</h3>
+          <button type="button" class="drawer-close" onclick="closeModal()" aria-label="Закрыть">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div style="padding:18px 22px; display:grid; gap:14px;">
+          <div>
+            <div class="meta-field-label">Название информационной системы *</div>
+            <input id="newPlanName" class="input" style="width:100%;" placeholder="Например: Платформа платёжных сервисов" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <div class="meta-field-label">Класс критичности</div>
+              <select id="newPlanCrit" class="select" style="width:100%;">
+                <option value="Mission Critical">Mission Critical</option>
+                <option value="Business Critical" selected>Business Critical</option>
+                <option value="Business Operational">Business Operational</option>
+              </select>
+            </div>
+            <div>
+              <div class="meta-field-label">Архитектор мощностей</div>
+              <input id="newPlanArch" class="input" style="width:100%;" value="Соколов А. В." />
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 22px; border-top:1px solid var(--border-default); display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Отменить</button>
+          <button type="button" class="btn btn-primary" onclick="confirmCreatePlan()">Создать черновик</button>
+        </div>
+      `);
+    }
+
+    function confirmCreatePlan() {
+      const nameEl = document.getElementById('newPlanName');
+      const name = (nameEl && nameEl.value.trim()) || 'Новая информационная система';
+      const crit = document.getElementById('newPlanCrit').value;
+      const arch = document.getElementById('newPlanArch').value.trim() || 'Соколов А. В.';
+      const code = String(20 + IS_PLANS.length);
+      const id = `is-${Date.now()}`;
+
+      const cloned = JSON.parse(JSON.stringify(IS_PLANS[0]));
+      IS_PLANS.unshift({
+        ...cloned,
+        id,
+        code,
+        name,
+        criticality: crit,
+        architect: arch,
+        status: 'Черновик',
+        version: 'Черновик №1',
+        updated: '11.12.2026',
+        approvalInfo: 'Создан новый черновик'
+      });
+
+      closeModal();
+      showToast(`Создан черновик плана «${code} ${name}»`);
+      openPlan(id, 'tm');
+    }
+
+    function openAddBusinessMetricModal() {
+      openModal(`
+        <div style="padding:18px 22px; border-bottom:1px solid var(--border-default); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0; font-size:17px; font-weight:600;">Добавить бизнес-метрику</h3>
+          <button type="button" class="drawer-close" onclick="closeModal()" aria-label="Закрыть">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div style="padding:18px 22px; display:grid; gap:12px;">
+          <div>
+            <div class="meta-field-label">Наименование показателя *</div>
+            <input id="newBmName" class="input" style="width:100%;" placeholder="Например: Онлайн-переводы СБП в пик" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <div class="meta-field-label">Единица измерения</div>
+              <input id="newBmUnit" class="input" style="width:100%;" value="TPS" />
+            </div>
+            <div>
+              <div class="meta-field-label">Прогноз роста (% в год)</div>
+              <input id="newBmGrowth" type="number" class="input mono" style="width:100%;" value="20" />
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 22px; border-top:1px solid var(--border-default); display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Отменить</button>
+          <button type="button" class="btn btn-primary" onclick="confirmAddBm()">Добавить</button>
+        </div>
+      `);
+    }
+
+    function confirmAddBm() {
+      const name = document.getElementById('newBmName').value.trim() || 'Новый бизнес-драйвер';
+      const unit = document.getElementById('newBmUnit').value.trim() || 'TPS';
+      const growth = Number(document.getElementById('newBmGrowth').value) || 15;
+      const id = `BM0${16 + BUSINESS_METRICS.length}`;
+      BUSINESS_METRICS.push({ id, name, unit, type: 'Уникальная', current: 750, growthPct: growth, relatedIs: ['is-19'] });
+      closeModal();
+      showToast(`Бизнес-метрика ${id} добавлена в справочник`);
+      renderCurrentView();
+    }
+
+    function openHelpModal() {
+      openModal(`
+        <div style="padding:18px 22px; border-bottom:1px solid var(--border-default); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0; font-size:17px; font-weight:600;">Методика расчёта мощностей</h3>
+          <button type="button" class="drawer-close" onclick="closeModal()" aria-label="Закрыть">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div style="padding:18px 22px; font-size:13px; color:var(--text-secondary); display:grid; gap:10px; line-height:1.55;">
+          <div><strong style="color:var(--text-primary);">1. Каскад расчёта:</strong> бизнес-метрики и события (ППС) → технологические метрики (ПМ ИС) → утилизация ресурсов и дата исчерпания (КЕ).</div>
+          <div><strong style="color:var(--text-primary);">2. Жизненный цикл версий:</strong> Черновик → Согласование → Актуальный → Архив с фиксацией даты расчёта.</div>
+          <div><strong style="color:var(--text-primary);">3. Стресс-тестирование:</strong> пересчёт даты исчерпания и доверительного интервала выполняется при изменении состава ITSM-событий или отклонения бизнес-роста.</div>
+        </div>
+        <div style="padding:14px 22px; border-top:1px solid var(--border-default); display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="closeModal()">Закрыть</button>
+        </div>
+      `);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('fullscreenChartOverlay').classList.contains('hidden')) closeFullscreenChart();
+        else if (!document.getElementById('modalOverlay').classList.contains('hidden')) closeModal();
+        else if (document.getElementById('drawerBackdrop').classList.contains('open')) closeDrawer();
+        else {
+          document.getElementById('notifPopover').classList.add('hidden');
+          const appPop = document.getElementById('appMenuPopover');
+          if (appPop) appPop.classList.add('hidden');
+        }
+      }
+    });
+
+    renderNotifications();
+    renderCurrentView();
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Сфера.Мощности" data-demo-summary="Прогнозы исчерпания · Матрица связности · Стресс-тест «Что если»" data-case-url="./capacity.html"></script>
+
+</body>
+</html>

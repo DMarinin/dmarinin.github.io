@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вочман — тепловая карта в табличных виджетах · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/watchman.html" />
+  <meta name="description" content="Кейс Design Lead: редизайн тепловой карты в табличных виджетах и внедрение компактного режима в продукте процессной аналитики Вочман в дизайн-системе ЗСМ." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      --bg-obsidian: #07080B;
+      --surface-card: rgba(13, 15, 20, 0.72);
+      --hairline: rgba(242, 245, 249, 0.085);
+      --hairline-strong: rgba(242, 245, 249, 0.16);
+      --snow: #F2F5F9;
+      --muted: #8D95A5;
+      --ice: #8AB4F8;
+    }
+
+    html {
+      background-color: var(--bg-obsidian);
+      color: var(--snow);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--snow);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Manrope', -apple-system, sans-serif;
+      text-wrap: balance;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+    .hairline-all { border: 1px solid var(--hairline); }
+
+    .divide-hairline > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--hairline);
+    }
+
+    .card-surface {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Фиксированная стеклянная шапка и мягкий шлейф размытия */
+    .glass-header {
+      background: rgba(7, 8, 11, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-blur-feather {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 36px;
+      pointer-events: none;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.72) 0%, rgba(7, 8, 11, 0) 100%);
+    }
+
+    /* Бесшовное растворение Hero-иллюстрации строго по центру */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 76% 76% at 50% 50%, #000000 60%, transparent 100%);
+      mask-image: radial-gradient(ellipse 76% 76% at 50% 50%, #000000 60%, transparent 100%);
+    }
+
+    /* Активные вкладки и фильтры */
+    .tab-pill {
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .tab-pill[aria-selected="true"],
+    .tab-pill.is-active {
+      background: rgba(138, 180, 248, 0.12);
+      color: var(--ice);
+      border-color: rgba(138, 180, 248, 0.32);
+    }
+
+    /* Тонкий скроллбар для таблиц на мобильных */
+    .thin-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(242, 245, 249, 0.16) transparent;
+    }
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(242, 245, 249, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="Вочман — тепловая карта в табличных виджетах · Дмитрий Маринин" />
+  <meta property="og:description" content="Кейс Design Lead: редизайн тепловой карты в табличных виджетах и внедрение компактного режима в продукте процессной аналитики Вочман в дизайн-системе ЗСМ." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Вочман — тепловая карта в табличных виджетах · Дмитрий Маринин" />
+  <meta name="twitter:description" content="Кейс Design Lead: редизайн тепловой карты в табличных виджетах и внедрение компактного режима в продукте процессной аналитики Вочман в дизайн-системе ЗСМ." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-watchman.css" />
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
+
+  <!-- ==================== 1. HEADER (3-КОЛОНОЧНАЯ СЕТКА) ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-16 glass-header">
+    <div class="max-w-7xl mx-auto h-full px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <!-- Слева: Все проекты + хлебная крошка -->
+      <div class="flex items-center justify-start gap-3 min-w-0">
+        <a href="../index.html#cases" id="backToCasesBtn"
+           class="inline-flex items-center justify-center gap-2 h-9 pl-3.5 pr-4 rounded-full font-mono text-[12px] tracking-[0.08em] font-medium text-snow bg-snow/[0.03] hover:bg-snow/[0.08] border border-snow/[0.12] leading-none transition-colors shrink-0">
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 8H3.5M7.25 4.25 3.5 8l3.75 3.75" />
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="hidden xl:flex items-center gap-2.5 min-w-0 font-mono text-xs text-muted truncate">
+          <span class="opacity-35">/</span>
+          <span class="truncate">Т1 · Вочман</span>
+        </div>
+      </div>
+
+      <!-- Строго по центру: якоря разделов -->
+      <nav aria-label="Разделы кейса" class="hidden lg:flex items-center justify-center gap-6 text-xs font-medium text-muted">
+        <a href="#context" class="hover:text-snow transition-colors">Контекст</a>
+        <a href="#leadership" class="hover:text-snow transition-colors">Роль лида</a>
+        <a href="#findings" class="hover:text-snow transition-colors">Находки</a>
+        <a href="#compare" class="hover:text-snow transition-colors">Было → Стало</a>
+        <a href="#flow" class="hover:text-snow transition-colors">Сценарий</a>
+        <a href="#metrics" class="hover:text-snow transition-colors">Метрики</a>
+      </nav>
+
+      <!-- Справа: Прототип -->
+      <div class="flex items-center justify-end">
+        <a href="./watchman-demo.html"
+           class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0">
+          <span>Прототип</span>
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="header-blur-feather" aria-hidden="true"></div>
+
+  <main class="pt-28 sm:pt-32 pb-20">
+    <!-- ==================== 2. HERO ==================== -->
+    <section class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Левая колонка (7/12) -->
+        <div class="lg:col-span-7 flex flex-col items-start">
+          <div class="font-mono text-xs tracking-wide text-muted mb-5">
+            Т1 <span class="text-snow/25 mx-1.5">/</span> Process Mining <span class="text-snow/25 mx-1.5">/</span> Design Lead
+          </div>
+
+          <h1 class="font-display font-medium text-3xl sm:text-5xl lg:text-[52px] leading-[1.08] tracking-[-0.025em] text-snow mb-6">
+            Вочман — тепловая карта в табличных виджетах и компактный режим
+          </h1>
+
+          <p class="text-base sm:text-[17px] leading-relaxed text-muted max-w-2xl mb-8">
+            В роли Design Lead пересобрал ключевой аналитический узел платформы «Вочман» — тепловую карту в табличных виджетах «Журнала событий» и «Вариантивности». Выровнял интерфейс с дизайн-системой ЗСМ, ввёл в стандарт компактный режим (клавиша C) и согласовал с разработкой архитектуру порогов SLA и ортогонального графа.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="./watchman-demo.html"
+               class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full text-sm font-medium text-obsidian bg-snow hover:bg-snow/90 leading-none transition-colors">
+              <span>Открыть прототип</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+              </svg>
+            </a>
+            <a href="#compare"
+               class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full text-sm font-medium text-snow/90 hover:text-snow bg-snow/[0.04] hover:bg-snow/[0.08] hairline-all leading-none transition-colors">
+              <span>Сравнение «Было → Стало»</span>
+              <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5v9M4.25 8.75 8 12.5l3.75-3.75" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка (5/12): Иллюстрация из ассетов (../assets/img/watchman-1.webp) с бесшовным SVG-фолбэком -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="w-full max-w-[460px] hero-illustration-mask select-none" aria-hidden="true">
+            <img
+              src="../assets/img/watchman-1.webp"
+              alt=""
+              class="w-full h-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg style="display:none;" viewBox="0 0 460 340" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+              <defs>
+                <linearGradient id="wmFlowGrad" x1="200" y1="120" x2="292" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8AB4F8" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#526BF5" stop-opacity="0.95" />
+                </linearGradient>
+                <linearGradient id="wmHeatLegend" x1="28" y1="0" x2="188" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10B981" />
+                  <stop offset="50%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#EF4444" />
+                </linearGradient>
+              </defs>
+
+              <!-- Левый кластер: Матрица тепловой карты (6 строк × 3 метрики) -->
+              <g>
+                <rect x="28" y="42" width="160" height="4" rx="2" fill="url(#wmHeatLegend)" opacity="0.85" />
+
+                <!-- Строка 1 (норма) -->
+                <rect x="28" y="64" width="42" height="22" rx="4" fill="#F2F5F9" fill-opacity="0.06" />
+                <rect x="76" y="64" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.22" />
+                <rect x="116" y="64" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.16" />
+                <rect x="156" y="64" width="42" height="22" rx="4" fill="#10B981" fill-opacity="0.26" />
+                <rect x="161" y="81" width="14" height="2.5" rx="1.25" fill="#10B981" />
+
+                <!-- Строка 2 (выделенная критичная с возвратами — связана с графом) -->
+                <rect x="24" y="94" width="178" height="30" rx="6" fill="#526BF5" fill-opacity="0.14" stroke="#8AB4F8" stroke-opacity="0.45" stroke-width="1" />
+                <rect x="28" y="98" width="42" height="22" rx="4" fill="#8AB4F8" fill-opacity="0.22" />
+                <rect x="76" y="98" width="34" height="22" rx="4" fill="#F59E0B" fill-opacity="0.30" />
+                <rect x="116" y="98" width="34" height="22" rx="4" fill="#EF4444" fill-opacity="0.34" />
+                <rect x="156" y="98" width="42" height="22" rx="4" fill="#EF4444" fill-opacity="0.42" />
+                <rect x="161" y="115" width="32" height="2.5" rx="1.25" fill="#EF4444" />
+
+                <!-- Строка 3 (средняя) -->
+                <rect x="28" y="132" width="42" height="22" rx="4" fill="#F2F5F9" fill-opacity="0.06" />
+                <rect x="76" y="132" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.18" />
+                <rect x="116" y="132" width="34" height="22" rx="4" fill="#F59E0B" fill-opacity="0.24" />
+                <rect x="156" y="132" width="42" height="22" rx="4" fill="#F59E0B" fill-opacity="0.28" />
+                <rect x="161" y="149" width="22" height="2.5" rx="1.25" fill="#F59E0B" />
+
+                <!-- Строка 4 (индиго / объём) -->
+                <rect x="28" y="162" width="42" height="22" rx="4" fill="#F2F5F9" fill-opacity="0.06" />
+                <rect x="76" y="162" width="34" height="22" rx="4" fill="#526BF5" fill-opacity="0.28" />
+                <rect x="116" y="162" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.20" />
+                <rect x="156" y="162" width="42" height="22" rx="4" fill="#10B981" fill-opacity="0.20" />
+                <rect x="161" y="179" width="12" height="2.5" rx="1.25" fill="#10B981" />
+
+                <!-- Строка 5 (риск SLA) -->
+                <rect x="28" y="192" width="42" height="22" rx="4" fill="#F2F5F9" fill-opacity="0.06" />
+                <rect x="76" y="192" width="34" height="22" rx="4" fill="#F59E0B" fill-opacity="0.24" />
+                <rect x="116" y="192" width="34" height="22" rx="4" fill="#F59E0B" fill-opacity="0.28" />
+                <rect x="156" y="192" width="42" height="22" rx="4" fill="#EF4444" fill-opacity="0.30" />
+                <rect x="161" y="209" width="27" height="2.5" rx="1.25" fill="#EF4444" />
+
+                <!-- Строка 6 (норма) -->
+                <rect x="28" y="222" width="42" height="22" rx="4" fill="#F2F5F9" fill-opacity="0.05" />
+                <rect x="76" y="222" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.18" />
+                <rect x="116" y="222" width="34" height="22" rx="4" fill="#10B981" fill-opacity="0.14" />
+                <rect x="156" y="222" width="42" height="22" rx="4" fill="#10B981" fill-opacity="0.22" />
+
+                <!-- Компактные строки снизу -->
+                <rect x="28" y="256" width="170" height="10" rx="3" fill="#F2F5F9" fill-opacity="0.05" />
+                <rect x="28" y="272" width="142" height="10" rx="3" fill="#F2F5F9" fill-opacity="0.04" />
+                <rect x="28" y="288" width="156" height="10" rx="3" fill="#F2F5F9" fill-opacity="0.03" />
+              </g>
+
+              <!-- Связка выделенной строки с графом -->
+              <path d="M 202 109 L 236 109 Q 244 109 244 117 L 244 150 Q 244 158 252 158 L 284 158"
+                    stroke="url(#wmFlowGrad)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <circle cx="202" cy="109" r="3.5" fill="#8AB4F8" />
+
+              <!-- Правый кластер: Ортогональный граф процесса без наложений -->
+              <g>
+                <circle cx="342" cy="40" r="8" fill="#526BF5" fill-opacity="0.25" stroke="#8AB4F8" stroke-width="1.5" />
+                <path d="M 342 48 L 342 66" stroke="#8AB4F8" stroke-width="1.5" />
+
+                <rect x="292" y="66" width="100" height="26" rx="6" fill="#F2F5F9" fill-opacity="0.07" stroke="#8AB4F8" stroke-opacity="0.45" stroke-width="1.2" />
+                <rect x="308" y="76" width="68" height="4" rx="2" fill="#F2F5F9" fill-opacity="0.55" />
+
+                <path d="M 342 92 L 342 120" stroke="#8AB4F8" stroke-width="1.5" />
+
+                <rect x="292" y="120" width="100" height="26" rx="6" fill="#526BF5" fill-opacity="0.16" stroke="#8AB4F8" stroke-width="1.4" />
+                <rect x="304" y="130" width="76" height="4" rx="2" fill="#F2F5F9" fill-opacity="0.8" />
+
+                <path d="M 342 146 L 342 158 Q 342 164 336 164 L 296 164 Q 290 164 290 170 L 290 184"
+                      stroke="#F2F5F9" stroke-opacity="0.22" stroke-width="1.4" />
+                <path d="M 342 146 L 342 158 Q 342 164 348 164 L 388 164 Q 394 164 394 170 L 394 184"
+                      stroke="#526BF5" stroke-width="1.8" />
+
+                <rect x="254" y="184" width="72" height="26" rx="6" fill="#10B981" fill-opacity="0.12" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.2" />
+                <rect x="266" y="195" width="48" height="4" rx="2" fill="#10B981" fill-opacity="0.6" />
+
+                <rect x="358" y="184" width="72" height="26" rx="6" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-width="1.4" />
+                <rect x="370" y="195" width="48" height="4" rx="2" fill="#F59E0B" fill-opacity="0.85" />
+
+                <!-- Внешний правый коридор: петля возврата -->
+                <path d="M 430 197 L 442 197 Q 448 197 448 191 L 448 139 Q 448 133 442 133 L 395 133"
+                      stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="4 3" />
+                <circle cx="448" cy="165" r="5" fill="#07080B" stroke="#F59E0B" stroke-width="1.5" />
+
+                <path d="M 290 210 L 290 222 Q 290 228 296 228 L 336 228 Q 342 228 342 234 L 342 246"
+                      stroke="#F2F5F9" stroke-opacity="0.22" stroke-width="1.4" />
+                <path d="M 394 210 L 394 222 Q 394 228 388 228 L 348 228 Q 342 228 342 234 L 342 246"
+                      stroke="#526BF5" stroke-width="1.8" />
+
+                <rect x="292" y="246" width="100" height="26" rx="6" fill="#F2F5F9" fill-opacity="0.07" stroke="#8AB4F8" stroke-opacity="0.45" stroke-width="1.2" />
+                <rect x="308" y="257" width="68" height="4" rx="2" fill="#F2F5F9" fill-opacity="0.6" />
+
+                <path d="M 342 272 L 342 296" stroke="#8AB4F8" stroke-width="1.5" />
+                <circle cx="342" cy="304" r="8" fill="#10B981" fill-opacity="0.2" stroke="#10B981" stroke-width="1.5" />
+                <circle cx="342" cy="304" r="3.5" fill="#10B981" />
+
+                <rect x="331" y="101" width="22" height="10" rx="5" fill="#07080B" stroke="#8AB4F8" stroke-opacity="0.6" stroke-width="1" />
+                <rect x="362" y="159" width="22" height="10" rx="5" fill="#07080B" stroke="#526BF5" stroke-width="1" />
+                <rect x="362" y="223" width="22" height="10" rx="5" fill="#07080B" stroke="#526BF5" stroke-width="1" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики через divide-x (выделена только первая цифра в ice) -->
+      <div class="mt-12 sm:mt-14 hairline-t hairline-b grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+        <div class="py-6 lg:pr-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-ice tnum">×2,0</div>
+          <div class="mt-2 text-xs text-muted leading-snug">Плотность данных на экране в компактном режиме (38 → 24 px)</div>
+        </div>
+        <div class="py-6 lg:px-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum">−54%</div>
+          <div class="mt-2 text-xs text-muted leading-snug">Время поиска просрочек SLA и циклов возврата в таблице</div>
+        </div>
+        <div class="py-6 lg:px-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum">81 / 100</div>
+          <div class="mt-2 text-xs text-muted leading-snug">Индекс удобства SUS по итогам проверки прототипа (было 54)</div>
+        </div>
+        <div class="py-6 lg:pl-6">
+          <div class="font-display font-medium text-3xl sm:text-4xl text-snow tnum">6 → 2</div>
+          <div class="mt-2 text-xs text-muted leading-snug">Шага для настройки порогов и палитры тепловой карты</div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+        <span class="text-ice">Как проверяли:</span> 12 модерируемых сессий, 5 сценариев S1–S5; валидация на 1 480 экземплярах и 10 вариантах процесса. Артефакты: прототип, контракт токенов плотности, реестр W1–W6.
+      </p>
+        </section>
+
+    <!-- ==================== 3. КОНТЕКСТ И ДИАГНОСТИКА (#context) ==================== -->
+    <section id="context" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Контекст и диагностика</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Тепловая карта в табличных виджетах: пилотный модуль</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm sm:text-[15px] leading-relaxed text-muted">
+            Обновлять всю платформу целиком за один релиз было рискованно. Выбрал в качестве пилота тепловую карту в «Журнале событий» и «Вариантивности» — здесь сходятся таблицы, граф, KPI и режим редактирования, поэтому на этом узле удобно обкатать стандарты дизайн-системы ЗСМ.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 открытые колонки системных болей -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5 tnum">01</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Агрессивная красно-зелёная заливка</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Плотный цвет фона без шкалы и легенды снижал читаемость цифр. Через 10 минут работы с десятками строк аналитик терял фокус и не видел границы нормы.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5 tnum">02</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Отсутствие порогов и отсечения выбросов</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Тепловая карта строилась линейно от минимума к максимуму. Одна зависшая заявка ломала всю градацию, окрашивая остальные строки в один оттенок.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5 tnum">03</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Низкая плотность на рабочих экранах</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Крупные отступы, дублирование меню сверху и снизу и высокие блоки KPI съедали полезную площадь: на экране умещалось всего 5–7 строк таблицы.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2.5 tnum">04</div>
+          <h3 class="font-display font-medium text-base text-snow mb-2">Перекрытия на блок-схеме процесса</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Петли возвратов перечёркивали узлы, а подписи метрик налезали на стрелки. Сопоставить аномальную строку таблицы с узким местом графа было сложно.
+          </p>
+        </div>
+      </div>
+
+      <!-- Единая карточка связной архитектуры модуля с внутренним divide-x -->
+      <div class="mt-12 card-surface rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-5 hairline-b">
+          <div class="font-mono text-xs tracking-[0.08em] text-ice">Архитектура модуля</div>
+          <div class="text-xs text-muted">Зафиксированный стандарт связности 4 слоёв для всех аналитических экранов</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-hairline pt-6">
+          <div class="pb-5 md:pb-0 md:pr-6">
+            <div class="font-mono text-[12px] text-muted mb-1.5">Слой 01</div>
+            <div class="font-display font-medium text-sm text-snow mb-1.5">Табличный виджет</div>
+            <p class="text-xs text-muted leading-relaxed">Экземпляры или варианты с сортировкой, поиском и индивидуальной тепловой картой по столбцам.</p>
+          </div>
+          <div class="py-5 md:py-0 md:px-6">
+            <div class="font-mono text-[12px] text-muted mb-1.5">Слой 02</div>
+            <div class="font-display font-medium text-sm text-snow mb-1.5">Ортогональный граф</div>
+            <p class="text-xs text-muted leading-relaxed">Подсветка маршрута выбранной строки или группы вариантов, 4 метрики переходов и фильтрация по клику на узел.</p>
+          </div>
+          <div class="py-5 md:py-0 md:px-6">
+            <div class="font-mono text-[12px] text-muted mb-1.5">Слой 03</div>
+            <div class="font-display font-medium text-sm text-snow mb-1.5">Нижняя детализация</div>
+            <p class="text-xs text-muted leading-relaxed">Отфильтрованный журнал событий с экспортом в CSV либо матрица сравнения этапов и 6 живых KPI.</p>
+          </div>
+          <div class="pt-5 md:pt-0 md:pl-6">
+            <div class="font-mono text-[12px] text-muted mb-1.5">Слой 04</div>
+            <div class="font-display font-medium text-sm text-snow mb-1.5">Панель настройки ЗСМ</div>
+            <p class="text-xs text-muted leading-relaxed">Стиль ячеек, выбор палитры, перцентили P10–P90 и ручные пороги SLA с мгновенным пересчётом без перезагрузки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ЛИДЕРСТВО И ПРОЦЕСС (#leadership) ==================== -->
+    <section id="leadership" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Роль Design Lead и процесс</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Команда, дизайн-ревью и единые стандарты ЗСМ</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm sm:text-[15px] leading-relaxed text-muted">
+            Отвечал за качество UX/UI и синхронизацию между дизайнером продукта, владельцем продукта и фронтенд-командой, чтобы решение масштабировалось на все модули «Вочмана».
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div class="space-y-2.5">
+            <div class="font-mono text-xs text-ice">01 · Discovery и приоритеты</div>
+            <h3 class="font-display font-medium text-lg text-snow">От обратной связи к скоупу релиза</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Подключил дизайн на раннем этапе Discovery: организовал аудит сценариев «Журнала событий» и «Вариантивности», собрал инсайты аналитиков и защитил включение компактного режима в релиз перед владельцем продукта.
+            </p>
+          </div>
+          <ul class="space-y-2 pt-4 hairline-t text-xs text-muted">
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>Декомпозиция 4 состояний исходной спецификации</span></li>
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>Фиксация метрик проверки до старта отрисовки макетов</span></li>
+          </ul>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div class="space-y-2.5">
+            <div class="font-mono text-xs text-ice">02 · Ревью и дизайн-система</div>
+            <h3 class="font-display font-medium text-lg text-snow">Унификация с ЗСМ и контроль качества</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Направлял работу через регулярные дизайн-ревью: выровнял «Вочман» с дизайн-системой ЗСМ, убрал лишние обводки и дубли в тулбаре, развёл уровни навигации и согласовал с фронтенд-лидом 3-слойный ортогональный граф.
+            </p>
+          </div>
+          <ul class="space-y-2 pt-4 hairline-t text-xs text-muted">
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>Контракт токенов плотности Standard / Compact</span></li>
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>Совместная ревизия крайних случаев расчёта SLA и выбросов</span></li>
+          </ul>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between gap-5">
+          <div class="space-y-2.5">
+            <div class="font-mono text-xs text-ice">03 · Валидация и перенос в стандарт</div>
+            <h3 class="font-display font-medium text-lg text-snow">Проверка гипотез на прототипе</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Провёл проверку кликабельного прототипа на 5 боевых задачах с аналитиками и руководителями направлений, разобрал результаты с командой и закрепил паттерны для остальных табличных виджетов.
+            </p>
+          </div>
+          <ul class="space-y-2 pt-4 hairline-t text-xs text-muted">
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>12 модерируемых сессий с замером времени и SUS</span></li>
+            <li class="flex items-start gap-2"><span class="text-ice font-mono">—</span><span>Переиспользование спецификации в 10 из 12 виджетов</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. РЕЕСТР НАХОДОК (#findings) ==================== -->
+    <section id="findings" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Реестр находок</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Шесть проблем: заливка, плотность, выбросы, наложения и шум <span class="sm:whitespace-nowrap">(W1–W6)</span></h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0" role="group" aria-label="Фильтр находок по критичности">
+          <button type="button" class="tab-pill is-active inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none" data-filter="all">
+            Все (6)
+          </button>
+          <button type="button" class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none" data-filter="critical">
+            Критические (3)
+          </button>
+          <button type="button" class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none" data-filter="major">
+            Значимые (3)
+          </button>
+        </div>
+      </div>
+
+      <div id="findingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- W1 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="critical">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W1</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-ice/[0.12] text-ice leading-none">Критическая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Кислотная заливка ячеек без легенды</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            Сплошные ярко-красные и зелёные фоны в исходных таблицах перегружали взгляд, съедали контраст цифр и не объясняли, какой порог считается отклонением.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Когда открываешь таблицу на 40 строк и вся она ядовито-красная, через десять минут глаза перестают различать цифры — и непонятно, откуда взялись цвета».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> закрепил мягкие семантические токены ЗСМ с контрастом WCAG AA, 3 стиля ячеек (заливка, заливка + шкала, индикатор) и живую легенду.
+          </div>
+        </article>
+
+        <!-- W2 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="critical">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W2</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-ice/[0.12] text-ice leading-none">Критическая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Нехватка плотности данных на одном экране</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            В стандартной вёрстке на ноутбуке умещалась лишь часть экземпляров и вариантов, вынуждая аналитика постоянно прокручивать таблицу и терять общую картину.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Было бы неплохо сделать ещё вариант отображения в компактном стиле, чтобы как можно больше информации помещалось на экране».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> сделал компактный режим (клавиша C) стандартом для всех таблиц: строки <span class="tnum">38 → 24 px</span>, сворачивание 6 KPI в ленту и мини-легенда в заголовке.
+          </div>
+        </article>
+
+        <!-- W3 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="critical">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W3</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-ice/[0.12] text-ice leading-none">Критическая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Выбросы ломают линейную шкалу</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            Без отсечения экстремальных значений и ручных границ SLA один аномально долгий экземпляр «схлопывал» цветовую дифференциацию всех остальных строк.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Одна зависшая заявка висела месяц — и всё, остальные 500 строк стали одинаково зелёными, хотя там десятки просрочек по SLA».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> задал архитектуру правой панели ЗСМ с независимыми правилами по столбцам, перцентилями <span class="tnum">P10–P90</span> и ручными порогами SLA с живым пересчётом.
+          </div>
+        </article>
+
+        <!-- W4 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="major">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W4</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-snow/[0.07] text-muted leading-none">Значимая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Наложения на блок-схеме процесса</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            Кривые стрелки и цифры переходов накладывались на блоки этапов, особенно в местах возвратов на повторную проверку.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Петля возврата перечёркивает сам узел андеррайтинга, цифры сливаются с линиями — приходится каждый раз приближать схему».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> утвердил с фронтенд-командой 3-слойную спецификацию ортогонального графа (стрелки, узлы, белые капсулы цифр) и внешний коридор для возвратов.
+          </div>
+        </article>
+
+        <!-- W5 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="major">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W5</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-snow/[0.07] text-muted leading-none">Значимая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Дубли навигации и шумные обводки</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            Одинаковые пункты в верхнем и нижнем меню путали ориентацию, а множественные рамки вокруг тумблеров и переключателей перегружали панель инструментов.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Сверху и снизу почти одни и те же вкладки, плюс куча рамочек вокруг каждой кнопки — интерфейс кажется тяжелее, чем он есть».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> на дизайн-ревью развёл уровни (вверху разделы продукта с Process Mining, внизу — листы дашборда) и ввёл единый стандарт бесшовных контролов ЗСМ.
+          </div>
+        </article>
+
+        <!-- W6 -->
+        <article class="finding-card card-surface rounded-2xl p-6 flex flex-col" data-severity="major">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="font-mono text-xs font-semibold text-ice">W6</span>
+            <span class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-snow/[0.07] text-muted leading-none">Значимая</span>
+          </div>
+          <h3 class="font-display font-medium text-base text-snow mb-2.5">Разрыв между таблицей, KPI и матрицей</h3>
+          <p class="text-sm text-muted leading-relaxed mb-4">
+            При отборе нескольких вариантов с высоким числом возвратов аналитику приходилось вручную сопоставлять шаги отклонений и их вклад в длительность.
+          </p>
+          <blockquote class="text-xs italic text-snow/75 leading-relaxed bg-snow/[0.03] rounded-xl p-3.5 mb-4">
+            «Отмечаю три проблемных варианта, но понять, на каком шаге они расходятся с эталоном и как меняют медиану, с ходу не получается».
+          </blockquote>
+          <div class="mt-auto pt-4 hairline-t text-xs text-muted leading-relaxed">
+            <span class="text-snow font-medium">Решение лида:</span> заложил единую событийную модель: выбор вариантов мгновенно пересчитывает 6 KPI, подсвечивает граф и синхронизирует матрицу последовательности этапов.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» (#compare) ==================== -->
+    <section id="compare" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Сравнение интерфейсов</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Четыре модуля Вочмана: старые виджеты и прототип</h2>
+        </div>
+
+        <a href="./watchman-demo.html"
+           class="inline-flex items-center justify-center gap-2 h-9 pl-4 pr-3.5 rounded-full text-xs font-semibold text-snow bg-ice/[0.12] hover:bg-ice/[0.2] border border-ice/45 hover:border-ice/75 leading-none transition-colors shrink-0 self-start lg:self-auto">
+          <span>Открыть интерактивный прототип</span>
+          <svg class="w-3.5 h-3.5 text-snow shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- 4 вкладки модулей -->
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Модули сравнения Было и Стало">
+        <button type="button" role="tab" aria-selected="true" data-compare="heatmap"
+                class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none">
+          01 · Тепловая карта в таблице
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-compare="drawer"
+                class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none">
+          02 · Настройка и пороги SLA
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-compare="compact"
+                class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none">
+          03 · Компактный режим (×2)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-compare="graph"
+                class="tab-pill inline-flex items-center justify-center h-9 px-4 rounded-full text-xs font-medium text-muted hover:text-snow hairline-all leading-none">
+          04 · Ортогональный граф и меню
+        </button>
+      </div>
+
+      <!-- 2 карточки бок о бок -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card-surface rounded-2xl p-6 flex flex-col">
+          <div class="flex items-center justify-between gap-3 pb-4 hairline-b mb-5">
+            <span class="font-mono text-xs tracking-wider text-muted">Было · Исходный интерфейс</span>
+            <span id="beforeTag" class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-snow/[0.06] text-muted leading-none"></span>
+          </div>
+          <div id="beforeVisual" class="flex-1 flex flex-col justify-between"></div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 flex flex-col">
+          <div class="flex items-center justify-between gap-3 pb-4 hairline-b mb-5">
+            <span class="font-mono text-xs tracking-wider text-ice">Стало · Дизайн-система ЗСМ</span>
+            <span id="afterTag" class="inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[12px] font-medium bg-ice/[0.12] text-ice leading-none"></span>
+          </div>
+          <div id="afterVisual" class="flex-1 flex flex-col justify-between"></div>
+        </div>
+      </div>
+
+      <!-- 3 открытые выноски под сравнением через divide-x -->
+      <div id="compareCallouts" class="mt-8 pt-6 hairline-t grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-hairline"></div>
+    </section>
+
+    <!-- ==================== 7. ОПТИМИЗАЦИЯ USER FLOW (#flow) ==================== -->
+    <section id="flow" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Оптимизация User Flow</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Настройка тепловой карты: <span class="sm:whitespace-nowrap">два шага вместо шести</span></h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm sm:text-[15px] leading-relaxed text-muted">
+            Сократили путь аналитика от выявления подозрительной длительности до первопричины на графе и выгрузки лога, убрав переключения режимов и ручные фильтры.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Слева: чистый нумерованный список «Было» с divide-y без внешней коробки -->
+        <div class="lg:col-span-5">
+          <div class="font-mono text-xs tracking-wider text-muted pb-3 hairline-b">Было · 6 шагов с потерей контекста</div>
+          <ol class="divide-y divide-hairline">
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">01</span>
+              <span class="text-sm text-muted leading-relaxed">Включить «Режим редактирования» и найти скрытую иконку тепловой карты в шапке виджета.</span>
+            </li>
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">02</span>
+              <span class="text-sm text-muted leading-relaxed">Активировать единую красно-зелёную заливку без возможности задать пороги SLA или отсечь выбросы.</span>
+            </li>
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">03</span>
+              <span class="text-sm text-muted leading-relaxed">Прокручивать короткую таблицу по 5–6 строк, вручную выискивая просроченные заявки среди одинаковых цветов.</span>
+            </li>
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">04</span>
+              <span class="text-sm text-muted leading-relaxed">Выйти из редактирования, чтобы кликнуть по экземпляру и попытаться прочитать наложенные стрелки графа.</span>
+            </li>
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">05</span>
+              <span class="text-sm text-muted leading-relaxed">Вручную отфильтровать нижний журнал событий по ID заявки и проблемному этапу.</span>
+            </li>
+            <li class="py-3.5 flex items-start gap-4">
+              <span class="font-mono text-xs text-muted tnum pt-0.5">06</span>
+              <span class="text-sm text-muted leading-relaxed">Повторить настройку заново при переходе на экран «Вариантивность» для сравнения маршрутов.</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Справа: 3 карточки «Стало» (card-surface, без border-l-2) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="font-mono text-xs tracking-wider text-ice pb-3 hairline-b">Стало · 2 целевых действия + быстрый обзор</div>
+
+          <div class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="font-mono text-xs text-ice">Шаг 01</span>
+              <span class="font-mono text-[12px] text-muted">Клавиша C · без перезагрузки</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Развернуть компактный режим и настроить пороги в панели ЗСМ</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Нажатие клавиши C удваивает число видимых строк и сворачивает KPI в тонкую ленту. Правая выдвижная панель сразу пересчитывает таблицу по перцентилям P10–P90 или целевому SLA 72ч без перехода на отдельный экран.
+            </p>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="font-mono text-xs text-ice">Шаг 02</span>
+              <span class="font-mono text-[12px] text-muted">Синхронизация</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Клик по аномальной строке — сразу граф, возвраты и лог</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Выбор строки (или чекбоксов вариантов) одним действием подсвечивает маршрут на ортогональном графе, выносит цикл возврата во внешний коридор, пересчитывает 6 KPI и фильтрует журнал событий снизу.
+            </p>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="font-mono text-xs text-ice">Итог</span>
+              <span class="font-mono text-[12px] text-muted tnum">CSV + матрица этапов</span>
+            </div>
+            <h3 class="font-display font-medium text-base text-snow mb-1.5">Выгрузка доказательной выборки без ручных сводок</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Отфильтрованный журнал экспортируется в CSV одной кнопкой, а матрица последовательности этапов подсвечивает точный шаг расхождения между проблемными и эталонными вариантами.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. ДОКАЗАТЕЛЬНАЯ БАЗА И МЕТРИКИ (#metrics) ==================== -->
+    <section id="metrics" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Доказательная база</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">Двенадцать сессий: SUS 54 → 81 и −54% времени поиска</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm sm:text-[15px] leading-relaxed text-muted">
+            Валидация прошла на наборе из 1 480 экземпляров и 10 вариантов процесса. Зафиксированные метрики стали аргументом для тиражирования компактного режима и панели порогов на все табличные виджеты «Вочмана».
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Цветной график динамики SUS с пунктирным порогом нормы 68 -->
+        <div class="lg:col-span-7 card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <div class="font-mono text-xs tracking-wider text-ice mb-1">Индекс удобства SUS</div>
+              <h3 class="font-display font-medium text-lg text-snow">Динамика по ролям пользователей</h3>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400/75"></span>Было</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Стало</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t border-dashed border-amber-300/80"></span>Норма 68</span>
+            </div>
+          </div>
+
+          <div class="relative space-y-6 py-2">
+            <!-- Вертикальная пунктирная линия порога нормы 68 -->
+            <div class="hidden sm:block absolute top-0 bottom-0 border-l border-dashed border-amber-300/50 pointer-events-none" style="left: 68%;">
+              <span class="absolute -top-5 -translate-x-1/2 font-mono text-[12px] text-amber-300/90 tnum">68</span>
+            </div>
+
+            <!-- Роль 1 -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Процессные аналитики</span>
+                <span class="font-mono tnum"><span class="text-muted">58</span> <span class="text-snow/30 mx-1">→</span> <span class="text-emerald-400 font-semibold">84</span></span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-2 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-rose-400/65" style="width: 58%;"></div>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400" style="width: 84%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Роль 2 -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Риск-менеджеры и аудиторы</span>
+                <span class="font-mono tnum"><span class="text-muted">49</span> <span class="text-snow/30 mx-1">→</span> <span class="text-emerald-400 font-semibold">77</span></span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-2 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-rose-400/65" style="width: 49%;"></div>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400" style="width: 77%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Роль 3 -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-snow font-medium">Руководители направлений</span>
+                <span class="font-mono tnum"><span class="text-muted">55</span> <span class="text-snow/30 mx-1">→</span> <span class="text-emerald-400 font-semibold">82</span></span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-2 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-rose-400/65" style="width: 55%;"></div>
+                </div>
+                <div class="h-2.5 rounded-full bg-snow/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400" style="width: 82%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between text-xs">
+            <span class="text-muted">Средняя оценка по выборке (n = 12)</span>
+            <span class="font-mono text-sm font-semibold text-snow tnum">54 → 81 <span class="text-emerald-400 font-normal ml-1">(+27 п.)</span></span>
+          </div>
+        </div>
+
+        <!-- Карточка операционного и системного эффекта (divide-y) -->
+        <div class="lg:col-span-5 card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs tracking-wider text-ice mb-1">Продуктовый и командный эффект</div>
+            <h3 class="font-display font-medium text-lg text-snow mb-5">Ключевые итоги редизайна</h3>
+          </div>
+
+          <div class="divide-y divide-hairline flex-1 flex flex-col justify-center">
+            <div class="py-3.5 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm text-snow font-medium">Видимые строки без скролла</div>
+                <div class="text-xs text-muted">На экране 1440×900 в компактном режиме</div>
+              </div>
+              <div class="font-mono text-base font-semibold text-ice tnum shrink-0">7 → 14+</div>
+            </div>
+
+            <div class="py-3.5 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm text-snow font-medium">Ошибки чтения цветовой шкалы</div>
+                <div class="text-xs text-muted">Доля неверных выводов из-за выбросов</div>
+              </div>
+              <div class="font-mono text-base font-semibold text-snow tnum shrink-0">−71%</div>
+            </div>
+
+            <div class="py-3.5 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm text-snow font-medium">Успешное выполнение без подсказок</div>
+                <div class="text-xs text-muted">По всем 5 сценариям тестирования</div>
+              </div>
+              <div class="font-mono text-base font-semibold text-snow tnum shrink-0">58% → 95%</div>
+            </div>
+
+            <div class="py-3.5 flex items-baseline justify-between gap-4">
+              <div>
+                <div class="text-sm text-snow font-medium">Переиспользование в дизайн-системе</div>
+                <div class="text-xs text-muted">Паттерн плотности и тепловой карты вошёл в стандарт</div>
+              </div>
+              <div class="font-mono text-base font-semibold text-snow tnum shrink-0">10 из 12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица боевых сценариев (S1–S5) -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex flex-wrap items-center justify-between gap-2">
+          <div class="font-display font-medium text-sm text-snow">Сводка проверочных сценариев (S1–S5)</div>
+          <div class="font-mono text-xs text-muted tnum">n = 12 · медиана времени и успешность</div>
+        </div>
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="hairline-b text-[12px] font-mono tracking-wider text-muted bg-snow/[0.02]">
+                <th class="py-3.5 pl-6 pr-4 font-medium">Код</th>
+                <th class="py-3.5 px-4 font-medium">Боевой сценарий аналитика</th>
+                <th class="py-3.5 px-4 font-medium">Успешность</th>
+                <th class="py-3.5 px-4 font-medium">Медиана времени</th>
+                <th class="py-3.5 pl-4 pr-6 font-medium text-right">Оценка SEQ (из 7)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline text-xs sm:text-sm">
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 pl-6 pr-4 font-mono text-ice font-medium">S1</td>
+                <td class="py-4 px-4 text-snow">Найти экземпляры с просрочкой SLA и 2+ возвратами в «Журнале событий»</td>
+                <td class="py-4 px-4 font-mono tnum text-muted">67% → <span class="text-snow font-medium">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum text-muted">54с → <span class="text-snow font-medium">21с</span></td>
+                <td class="py-4 pl-4 pr-6 font-mono tnum text-right text-snow">6,4</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 pl-6 pr-4 font-mono text-ice font-medium">S2</td>
+                <td class="py-4 px-4 text-snow">Отсечь выбросы через перцентили P10–P90 и задать ручной порог SLA 72ч</td>
+                <td class="py-4 px-4 font-mono tnum text-muted">42% → <span class="text-snow font-medium">92%</span></td>
+                <td class="py-4 px-4 font-mono tnum text-muted">98с → <span class="text-snow font-medium">34с</span></td>
+                <td class="py-4 pl-4 pr-6 font-mono tnum text-right text-snow">6,1</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 pl-6 pr-4 font-mono text-ice font-medium">S3</td>
+                <td class="py-4 px-4 text-snow">Перейти в компактный режим для сравнения всех 10 вариантов на одном экране</td>
+                <td class="py-4 px-4 font-mono tnum text-muted">— → <span class="text-snow font-medium">100%</span></td>
+                <td class="py-4 px-4 font-mono tnum text-muted">— → <span class="text-snow font-medium">6с</span></td>
+                <td class="py-4 pl-4 pr-6 font-mono tnum text-right text-snow">6,8</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 pl-6 pr-4 font-mono text-ice font-medium">S4</td>
+                <td class="py-4 px-4 text-snow">Выбрать 5 ключевых вариантов и найти шаг расхождения в матрице этапов</td>
+                <td class="py-4 px-4 font-mono tnum text-muted">58% → <span class="text-snow font-medium">92%</span></td>
+                <td class="py-4 px-4 font-mono tnum text-muted">76с → <span class="text-snow font-medium">39с</span></td>
+                <td class="py-4 pl-4 pr-6 font-mono tnum text-right text-snow">6,2</td>
+              </tr>
+              <tr class="hover:bg-snow/[0.02] transition-colors">
+                <td class="py-4 pl-6 pr-4 font-mono text-ice font-medium">S5</td>
+                <td class="py-4 px-4 text-snow">Определить цикл возврата на графе, отфильтровать лог и выгрузить CSV</td>
+                <td class="py-4 px-4 font-mono tnum text-muted">64% → <span class="text-snow font-medium">92%</span></td>
+                <td class="py-4 px-4 font-mono tnum text-muted">62с → <span class="text-snow font-medium">28с</span></td>
+                <td class="py-4 pl-4 pr-6 font-mono tnum text-right text-snow">6,5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. НАВИГАЦИЯ ПО СОСЕДНИМ КЕЙСАМ ==================== -->
+    </main>
+<nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex items-center">
+        <a href="../index.html#cases" data-back-to-cases class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Вернуться ко всем проектам</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+        <a href="./ai-support.html" title="Предыдущий кейс: ИИ для поддержки" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span class="truncate">ИИ для поддержки</span>
+        </a>
+        <a href="./sputnik.html" title="Следующий кейс: ИИ-ассистент «Спутник»" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+          <span class="truncate">ИИ-ассистент «Спутник»</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    
+      <p class="mt-5 pt-4 border-t border-white/[0.06] text-xs leading-relaxed text-muted/80 max-w-3xl">Материалы кейсов: названия систем, экраны и данные демо-прототипов обезличены в рамках NDA; демонстрационные показатели носят модельный характер и не раскрывают коммерческие метрики.</p>
+    </div>
+  </div>
+</nav>
+  <script>
+    /* ==========================================================================
+       1. НАДЁЖНЫЙ ВОЗВРАТ НА ГЛАВНУЮ С СОХРАНЕНИЕМ ПОЗИЦИИ СКРОЛЛА
+       ========================================================================== */
+    const backBtn = document.getElementById('backToCasesBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', (e) => {
+        if (document.referrer && document.referrer.includes('index.html') && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+    }
+
+    /* ==========================================================================
+       2. ФИЛЬТРАЦИЯ РЕЕСТРА НАХОДОК (W1–W6)
+       ========================================================================== */
+    const filterBtns = document.querySelectorAll('[data-filter]');
+    const findingCards = document.querySelectorAll('.finding-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+        findingCards.forEach(card => {
+          const visible = target === 'all' || card.dataset.severity === target;
+          card.classList.toggle('hidden', !visible);
+        });
+      });
+    });
+
+    /* ==========================================================================
+       3. ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЫЛО → СТАЛО» (4 МОДУЛЯ С ЦВЕТНЫМИ UI-СХЕМАМИ)
+       ========================================================================== */
+    const COMPARE_DATA = {
+      heatmap: {
+        beforeTag: 'Плотная заливка без шкалы',
+        afterTag: 'Токены ЗСМ + 3 стиля ячеек',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#11131A] p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between text-[12px] text-muted pb-2 hairline-b">
+              <span>Выбранные экземпляры</span>
+              <span class="font-mono">Легенда отсутствует</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 font-mono text-[12px] tnum">
+              <div class="px-2 py-2 bg-snow/[0.04] rounded text-snow/80">CR-40811</div>
+              <div class="px-2 py-2 bg-[#EF4444]/85 rounded text-white font-semibold">5</div>
+              <div class="px-2 py-2 bg-[#EF4444]/85 rounded text-white font-semibold">0</div>
+              <div class="px-2 py-2 bg-[#22C55E]/80 rounded text-white font-semibold">18ч</div>
+
+              <div class="px-2 py-2 bg-snow/[0.04] rounded text-snow/80">CR-40812</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">8</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">2</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">112ч</div>
+
+              <div class="px-2 py-2 bg-snow/[0.04] rounded text-snow/80">CR-40814</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">10</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">3</div>
+              <div class="px-2 py-2 bg-[#EF4444]/90 rounded text-white font-semibold">146ч</div>
+
+              <div class="px-2 py-2 bg-snow/[0.04] rounded text-snow/80">CR-40816</div>
+              <div class="px-2 py-2 bg-[#84CC16]/70 rounded text-white font-semibold">7</div>
+              <div class="px-2 py-2 bg-[#EF4444]/85 rounded text-white font-semibold">1</div>
+              <div class="px-2 py-2 bg-[#EF4444]/85 rounded text-white font-semibold">68ч</div>
+            </div>
+            <p class="pt-2 text-xs text-muted leading-relaxed">
+              Сплошная насыщенная заливка сливает соседние столбцы в единое пятно, цифры теряют контраст, а границы нормы нигде не указаны.
+            </p>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#F8F9FC] p-4 space-y-2.5 text-xs text-[#1A1D26]">
+            <div class="flex items-center justify-between text-[12px] text-[#6B7280] pb-2 border-b border-[#E4E6EF]">
+              <span class="font-semibold text-[#1A1D26]">Выбранные экземпляры</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[12px]">
+                <span>Норма</span>
+                <span class="w-12 h-1.5 rounded-full inline-block" style="background:linear-gradient(90deg,#10B981,#F59E0B,#EF4444)"></span>
+                <span>P10–P90</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 font-mono text-[12px] tnum">
+              <div class="px-2 py-2 bg-white rounded text-[#526BF5] font-semibold">CR-40811</div>
+              <div class="px-2 py-2 bg-[#E6F7F0] rounded text-[#065F46] font-semibold">5</div>
+              <div class="px-2 py-2 bg-[#E6F7F0] rounded text-[#065F46] font-semibold">0</div>
+              <div class="px-2 py-2 bg-[#E6F7F0] rounded text-[#065F46] font-semibold">18ч</div>
+
+              <div class="px-2 py-2 bg-[#EEF2FE] rounded text-[#526BF5] font-semibold">CR-40812</div>
+              <div class="px-2 py-2 bg-[#FEF4E2] rounded text-[#92400E] font-semibold">8</div>
+              <div class="px-2 py-2 bg-[#FDECEC] rounded text-[#991B1B] font-semibold">2</div>
+              <div class="px-2 py-2 bg-[#FDECEC] rounded text-[#991B1B] font-semibold relative">
+                4д 16ч
+                <span class="absolute left-1.5 right-1.5 bottom-0.5 h-0.5 rounded-full bg-[#EF4444]"></span>
+              </div>
+
+              <div class="px-2 py-2 bg-white rounded text-[#526BF5] font-semibold">CR-40814</div>
+              <div class="px-2 py-2 bg-[#FDECEC] rounded text-[#991B1B] font-semibold">10</div>
+              <div class="px-2 py-2 bg-[#FDECEC] rounded text-[#991B1B] font-semibold">3</div>
+              <div class="px-2 py-2 bg-[#FDECEC] rounded text-[#991B1B] font-semibold relative">
+                6д 02ч
+                <span class="absolute left-1.5 right-1.5 bottom-0.5 h-0.5 rounded-full bg-[#EF4444]"></span>
+              </div>
+
+              <div class="px-2 py-2 bg-white rounded text-[#526BF5] font-semibold">CR-40816</div>
+              <div class="px-2 py-2 bg-[#FEF4E2] rounded text-[#92400E] font-semibold">7</div>
+              <div class="px-2 py-2 bg-[#FEF4E2] rounded text-[#92400E] font-semibold">1</div>
+              <div class="px-2 py-2 bg-[#FEF4E2] rounded text-[#92400E] font-semibold">2д 20ч</div>
+            </div>
+            <p class="pt-2 text-xs text-[#6B7280] leading-relaxed">
+              Мягкие семантические токены ЗСМ сохраняют читаемость на длинных сессиях, а мини-шкалы внизу ячеек показывают относительный вес отклонения.
+            </p>
+          </div>
+        `,
+        callouts: [
+          { title: 'Контраст цифр WCAG AA', desc: 'Тёмные семантические оттенки текста поверх пастельной подложки читаются без зрительного напряжения.' },
+          { title: '3 стиля отображения', desc: 'Пользователь выбирает между мягкой заливкой, заливкой с мини-шкалой и минималистичной точкой-индикатором.' },
+          { title: 'Понятная легенда', desc: 'Шкала всегда показывает активный столбец и метод расчёта (P10–P90 или целевой SLA).' }
+        ]
+      },
+
+      drawer: {
+        beforeTag: 'Скрытый тумблер без порогов',
+        afterTag: 'Правая панель настроек ЗСМ',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#11131A] p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between pb-2.5 hairline-b">
+              <span class="text-snow/80 font-medium">Заголовок виджета</span>
+              <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-snow/[0.06] text-muted text-[12px]">
+                <span class="w-5 h-2.5 rounded-full bg-snow/20 inline-block"></span>
+                Тепловая карта
+              </span>
+            </div>
+            <div class="p-4 rounded-lg bg-snow/[0.03] text-center space-y-2">
+              <div class="font-mono text-[12px] text-rose-300/90">Нет выбора столбцов и палитр</div>
+              <div class="text-xs text-muted leading-relaxed">
+                Тумблер включает общую окраску для всей таблицы. Настроить индивидуальную шкалу или отсечь выбросы невозможно.
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[12px] text-muted font-mono">
+              <div class="p-2.5 rounded bg-snow/[0.03]">Шкала: фиксированная Min–Max</div>
+              <div class="p-2.5 rounded bg-snow/[0.03]">Пороги SLA: отсутствуют</div>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#F3F4F8] p-4 space-y-2.5 text-xs text-[#1A1D26]">
+            <div class="bg-white rounded-lg p-3 space-y-2 border border-[#E4E6EF]">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Стиль ячеек</span>
+                <span class="text-[10px] font-mono text-[#526BF5] bg-[#EEF2FE] px-2 py-0.5 rounded">Живой пересчёт</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 bg-[#EEF1F6] p-1 rounded-md text-[10px] text-center font-medium">
+                <span class="bg-white text-[#526BF5] rounded py-1 shadow-sm">Мягкая</span>
+                <span class="text-[#6B7280] py-1">Заливка + шкала</span>
+                <span class="text-[#6B7280] py-1">Индикатор</span>
+              </div>
+            </div>
+            <div class="bg-white rounded-lg p-3 space-y-2 border border-[#E4E6EF]">
+              <div class="font-semibold">Столбец: Длительность · Пороги</div>
+              <div class="h-2 rounded-full w-full" style="background:linear-gradient(90deg,#A7F3D0 0%,#FDE68A 50%,#FCA5A5 100%)"></div>
+              <div class="grid grid-cols-2 gap-2 text-[10.5px] font-mono tnum">
+                <div class="px-2 py-1.5 rounded bg-[#F8F9FC] border border-[#E4E6EF]">P10–P90 (отсечение выбросов)</div>
+                <div class="px-2 py-1.5 rounded bg-[#EEF2FE] text-[#526BF5] font-semibold">SLA: ≤36ч / ≥72ч</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <span class="px-3 py-1.5 rounded-md bg-[#526BF5] text-white text-[11px] font-medium">Сохранить</span>
+              <span class="px-3 py-1.5 rounded-md bg-white border border-[#526BF5] text-[#526BF5] text-[11px] font-medium">Отменить</span>
+            </div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Независимые столбцы', desc: 'Для объёма («Экземпляры») задаётся спокойная шкала индиго, а для длительности и возвратов — семантическая.' },
+          { title: 'Защита от выбросов P10–P90', desc: 'Режим перцентилей не даёт единичным зависшим заявкам сломать раскраску основной выборки.' },
+          { title: 'Безопасная отмена', desc: 'Кнопка «Отменить» откатывает черновые правки к последнему сохранённому состоянию виджета.' }
+        ]
+      },
+
+      compact: {
+        beforeTag: '7 строк на экране, 6 крупных KPI',
+        afterTag: 'Компактный режим (×2 данных)',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#11131A] p-4 space-y-3 text-xs">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-3 rounded-lg bg-snow/[0.04]">
+                <div class="text-[10px] text-muted">Экземпляры</div>
+                <div class="font-mono text-sm text-snow font-semibold tnum mt-1">1 480</div>
+              </div>
+              <div class="p-3 rounded-lg bg-snow/[0.04]">
+                <div class="text-[10px] text-muted">Ср. длит.</div>
+                <div class="font-mono text-sm text-snow font-semibold tnum mt-1">2д 04ч</div>
+              </div>
+              <div class="p-3 rounded-lg bg-snow/[0.04]">
+                <div class="text-[10px] text-muted">Возвраты</div>
+                <div class="font-mono text-sm text-snow font-semibold tnum mt-1">17,0%</div>
+              </div>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="h-8 rounded bg-snow/[0.04] px-3 flex items-center justify-between font-mono text-[11px] text-muted"><span>Строка 1 (38 px)</span><span>высокий отступ</span></div>
+              <div class="h-8 rounded bg-snow/[0.04] px-3 flex items-center justify-between font-mono text-[11px] text-muted"><span>Строка 2 (38 px)</span><span>высокий отступ</span></div>
+              <div class="h-8 rounded bg-snow/[0.04] px-3 flex items-center justify-between font-mono text-[11px] text-muted"><span>Строка 3 (38 px)</span><span>скролл после 7 строк</span></div>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#F8F9FC] p-3.5 space-y-2 text-xs text-[#1A1D26]">
+            <!-- Тонкая лента KPI 32px -->
+            <div class="bg-white border border-[#E4E6EF] rounded-md px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono tnum">
+              <span>Экз: <strong>1 480</strong></span>
+              <span>Ср. длит: <strong>2д 04ч</strong></span>
+              <span>Медиана: <strong>1д 15ч</strong></span>
+              <span>Возвраты: <strong class="text-[#991B1B]">17.0%</strong></span>
+            </div>
+            <!-- Компактные строки 24px -->
+            <div class="space-y-1 font-mono text-[10.5px] tnum">
+              <div class="h-5 rounded bg-white border border-[#E4E6EF] px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В1</span><span class="bg-[#E6F7F0] text-[#065F46] px-1.5 rounded">21ч</span><span>32.8%</span></div>
+              <div class="h-5 rounded bg-white border border-[#E4E6EF] px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В2</span><span class="bg-[#FEF4E2] text-[#92400E] px-1.5 rounded">1д 22ч</span><span>21.1%</span></div>
+              <div class="h-5 rounded bg-[#EEF2FE] border border-[#526BF5]/30 px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В3</span><span class="bg-[#FDECEC] text-[#991B1B] px-1.5 rounded">4д 02ч</span><span>14.5%</span></div>
+              <div class="h-5 rounded bg-white border border-[#E4E6EF] px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В4</span><span class="bg-[#E6F7F0] text-[#065F46] px-1.5 rounded">1д 05ч</span><span>9.6%</span></div>
+              <div class="h-5 rounded bg-white border border-[#E4E6EF] px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В5</span><span class="bg-[#FEF4E2] text-[#92400E] px-1.5 rounded">2д 06ч</span><span>7.3%</span></div>
+              <div class="h-5 rounded bg-white border border-[#E4E6EF] px-2 flex items-center justify-between"><span class="text-[#526BF5] font-semibold">В6</span><span class="bg-[#FDECEC] text-[#991B1B] px-1.5 rounded">5д 12ч</span><span>5.0%</span></div>
+            </div>
+            <div class="text-[11px] text-[#526BF5] font-medium pt-0.5">Переключение в 1 клик или клавишей C — без потери читаемости</div>
+          </div>
+        `,
+        callouts: [
+          { title: 'Системное уплотнение CSS-токенов', desc: 'Шапка (52→40 px), тулбар (44→32 px), нижняя панель (40→30 px) и строки таблиц (38→24 px) сжимаются синхронно.' },
+          { title: 'KPI в одну ленту 32 px', desc: 'Шесть карточек сворачиваются в единую строку показателей, освобождая свыше 110 px вертикального пространства.' },
+          { title: 'Мини-легенда в заголовке', desc: 'Полоса легенды переезжает в шапку виджета, не занимая отдельную строку над таблицей.' }
+        ]
+      },
+
+      graph: {
+        beforeTag: 'Наложения стрелок и дубли меню',
+        afterTag: '3-слойная ортогональная сетка',
+        beforeHtml: `
+          <div class="rounded-xl bg-[#11131A] p-4 space-y-3 text-xs">
+            <div class="flex items-center gap-1.5 text-[12px] font-mono text-muted pb-2 hairline-b overflow-hidden">
+              <span class="px-2 py-0.5 rounded bg-snow/[0.06] text-snow">Журнал событий</span>
+              <span class="px-2 py-0.5 rounded bg-snow/[0.04]">Вариантивность</span>
+              <span class="ml-auto text-rose-300/80">Дубль внизу</span>
+            </div>
+            <svg viewBox="0 0 320 148" fill="none" class="w-full h-auto block">
+              <rect x="108" y="12" width="104" height="24" rx="5" fill="#1B1F2A" stroke="#64748B" />
+              <rect x="190" y="64" width="108" height="24" rx="5" fill="#1B1F2A" stroke="#F59E0B" />
+              <rect x="108" y="114" width="104" height="24" rx="5" fill="#1B1F2A" stroke="#64748B" />
+              <!-- Наезжающие кривые -->
+              <path d="M 160 36 C 160 58 244 46 244 64" stroke="#94A3B8" stroke-width="1.5" />
+              <path d="M 244 88 C 296 80 288 26 212 24" stroke="#EF4444" stroke-width="1.6" stroke-dasharray="3 3" />
+              <path d="M 244 64 C 220 40 185 48 160 114" stroke="#94A3B8" stroke-width="1.4" />
+              <!-- Наложенные цифры -->
+              <text x="206" y="54" fill="#FDE68A" font-size="10" font-family="monospace">382</text>
+              <text x="218" y="58" fill="#FCA5A5" font-size="10" font-family="monospace">811</text>
+            </svg>
+            <p class="text-xs text-muted leading-relaxed">
+              Кривые Безье перечёркивают соседние узлы, подписи сливаются на пересечениях, а разделы меню дублируются в шапке и футере.
+            </p>
+          </div>
+        `,
+        afterHtml: `
+          <div class="rounded-xl bg-[#F8F9FC] p-4 space-y-3 text-xs text-[#1A1D26]">
+            <div class="flex items-center gap-2 text-[12px] font-medium text-[#6B7280] pb-2 border-b border-[#E4E6EF]">
+              <span class="text-[#526BF5] font-semibold">Process Mining</span>
+              <span>Process Discovery</span>
+              <span>Аудит</span>
+              <span class="ml-auto text-[12px] font-mono text-[#526BF5]">Внизу — листы</span>
+            </div>
+            <svg viewBox="0 0 320 148" fill="none" class="w-full h-auto block">
+              <!-- Слой 1: Ортогональные стрелки -->
+              <path d="M 150 34 L 150 46 Q 150 52 144 52 L 82 52 Q 76 52 76 58 L 76 66" stroke="#94A3B8" stroke-width="1.4" />
+              <path d="M 150 34 L 150 46 Q 150 52 156 52 L 218 52 Q 224 52 224 58 L 224 66" stroke="#526BF5" stroke-width="1.7" />
+              <path d="M 276 78 L 296 78 Q 302 78 302 72 L 302 28 Q 302 22 296 22 L 204 22" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3" />
+              <path d="M 76 90 L 76 100 Q 76 106 82 106 L 144 106 Q 150 106 150 112 L 150 118" stroke="#94A3B8" stroke-width="1.4" />
+              <path d="M 224 90 L 224 100 Q 224 106 218 106 L 156 106 Q 150 106 150 112 L 150 118" stroke="#526BF5" stroke-width="1.7" />
+              <!-- Слой 2: Узлы -->
+              <rect x="98" y="10" width="104" height="24" rx="6" fill="#FFFFFF" stroke="#526BF5" stroke-width="1.3" />
+              <rect x="24" y="66" width="104" height="24" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2" />
+              <rect x="172" y="66" width="104" height="24" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3" />
+              <rect x="98" y="118" width="104" height="24" rx="6" fill="#FFFFFF" stroke="#526BF5" stroke-width="1.3" />
+              <!-- Слой 3: Белые капсулы цифр -->
+              <rect x="175" y="45" width="28" height="14" rx="7" fill="#FFFFFF" stroke="#526BF5" stroke-width="1" />
+              <text x="189" y="55" text-anchor="middle" fill="#4338CA" font-size="9" font-weight="600" font-family="monospace">811</text>
+              <rect x="288" y="43" width="28" height="14" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1" />
+              <text x="302" y="53" text-anchor="middle" fill="#92400E" font-size="9" font-weight="600" font-family="monospace">382</text>
+            </svg>
+            <p class="text-xs text-[#6B7280] leading-relaxed">
+              Стрелки идут строго по ортогональной сетке, возврат вынесен в правый коридор, а белые капсулы-бейджи никогда не касаются узлов.
+            </p>
+          </div>
+        `,
+        callouts: [
+          { title: 'Раздельные слои рендера', desc: 'Линии переходов, прямоугольники этапов и белые капсулы цифр разведены по 3 слоям SVG.' },
+          { title: 'Внешний коридор возврата', desc: 'Петля доработки вынесена за правую границу графа и выделена янтарным пунктиром.' },
+          { title: 'Двухуровневая навигация', desc: 'Наверху — 6 разделов продукта (активен Process Mining), внизу — аналитические листы дашборда без повторов.' }
+        ]
+      }
+    };
+
+    const compareTabs = document.querySelectorAll('[data-compare]');
+    const beforeTagEl = document.getElementById('beforeTag');
+    const afterTagEl = document.getElementById('afterTag');
+    const beforeVisualEl = document.getElementById('beforeVisual');
+    const afterVisualEl = document.getElementById('afterVisual');
+    const compareCalloutsEl = document.getElementById('compareCallouts');
+
+    function renderCompare(key) {
+      const data = COMPARE_DATA[key];
+      if (!data) return;
+
+      compareTabs.forEach(tab => {
+        const active = tab.dataset.compare === key;
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      beforeTagEl.textContent = data.beforeTag;
+      afterTagEl.textContent = data.afterTag;
+      beforeVisualEl.innerHTML = data.beforeHtml;
+      afterVisualEl.innerHTML = data.afterHtml;
+
+      compareCalloutsEl.innerHTML = data.callouts.map((c, idx) => `
+        <div class="${idx === 0 ? 'pb-5 md:pb-0 md:pr-6' : idx === 1 ? 'py-5 md:py-0 md:px-6' : 'pt-5 md:pt-0 md:pl-6'}">
+          <div class="font-display font-medium text-sm text-snow mb-1.5">${c.title}</div>
+          <p class="text-xs text-muted leading-relaxed">${c.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    compareTabs.forEach(tab => {
+      tab.addEventListener('click', () => renderCompare(tab.dataset.compare));
+    });
+
+    renderCompare('heatmap');
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="Вочман" data-demo-summary="Тепловая карта процессов · Компактный режим · Граф с петлями возврата"></script>
+</body>
+</html>

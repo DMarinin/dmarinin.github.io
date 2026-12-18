@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИИ-ассистент «Спутник» в экосистеме Т1 Сфера — Дмитрий Маринин | Lead UX/UI Designer</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/sputnik.html" />
+  <meta name="description" content="Кейс проектирования с нуля и масштабирования контекстного ИИ-ассистента «Спутник» на три продукта экосистемы Т1 Сфера: Вочман (Process Mining), ЗСМ (мониторинг и RCA) и Сфера.Мощности (прогноз и симулятор «Что если»)." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-sputnik.css" />
+  <style>
+    :root {
+      --bg: #07080B;
+      --hairline: rgba(255, 255, 255, 0.085);
+      --surface: rgba(255, 255, 255, 0.025);
+    }
+
+    html {
+      background-color: var(--bg);
+      color: #F3F4F6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      background-color: var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-surface {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+
+    /* Стеклянная шапка с мягким шлейфом размытия */
+    .glass-header {
+      background: rgba(7, 8, 11, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .header-blur-feather {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 18px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.55) 0%, rgba(7, 8, 11, 0) 100%);
+    }
+
+    /* Бесшовная радиальная маска иллюстрации в Hero */
+    .hero-illustration-mask {
+      -webkit-mask-image: radial-gradient(ellipse 84% 80% at 50% 50%, #000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 80% at 50% 50%, #000 58%, transparent 100%);
+    }
+
+    /* Тонкие скроллбары */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+  </style>
+</head>
+<body class="bg-obsidian text-snow selection:bg-ice/20 selection:text-snow">
+
+  <!-- ==================== 1. ШАПКА (3-КОЛОНОЧНАЯ СЕТКА) ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-16 glass-header border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto h-full px-5 sm:px-8 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <!-- Левая колонка: Возврат к проектам + хлебная крошка -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../index.html#cases" onclick="const ref = document.referrer ? new URL(document.referrer) : null; if (ref && ref.origin === location.origin && /\/index\.html$|\/$/.test(ref.pathname) && history.length > 1) { event.preventDefault(); history.back(); }"
+           class="inline-flex items-center justify-center gap-2 h-8 pl-3 pr-3.5 rounded-full bg-snow/[0.03] border border-snow/[0.12] hover:border-snow/30 hover:bg-snow/[0.07] transition font-mono text-[11px] tracking-wider text-snow/90 leading-none shrink-0">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Все проекты</span>
+        </a>
+        <span class="hidden sm:inline-block text-muted/60 font-mono text-xs truncate">/ Т1 · Экосистема Спутник</span>
+      </div>
+
+      <!-- Центральная колонка: Якоря разделов -->
+      <nav class="hidden lg:flex items-center justify-center gap-6 text-xs text-muted" aria-label="Разделы кейса">
+        <a href="#context" class="hover:text-snow transition">Контекст</a>
+        <a href="#leadership" class="hover:text-snow transition">Роль лида</a>
+        <a href="#insights" class="hover:text-snow transition">Решения</a>
+        <a href="#screens" class="hover:text-snow transition">Экосистема</a>
+        <a href="#flow" class="hover:text-snow transition">Сценарий</a>
+        <a href="#metrics" class="hover:text-snow transition">Метрики</a>
+      </nav>
+
+      <!-- Правая колонка: Переход в интерактивный прототип -->
+      <div class="flex items-center justify-end">
+        <a href="./sputnik-demo.html"
+           class="inline-flex items-center justify-center gap-1.5 h-8 pl-3.5 pr-3 rounded-full bg-ice/[0.12] border border-ice/45 hover:bg-ice/[0.20] hover:border-ice/70 transition text-xs font-medium text-snow leading-none shrink-0">
+          <span>Прототип</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="header-blur-feather"></div>
+  </header>
+
+  <main class="pt-16">
+    <!-- ==================== 2. HERO ==================== -->
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-10 lg:pt-16 lg:pb-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Левая колонка -->
+        <div class="lg:col-span-7 flex flex-col items-start">
+          <div class="font-mono text-xs text-muted tracking-wide mb-4">
+            Т1 · Сфера (Вочман / ЗСМ / Мощности) &nbsp;/&nbsp; Lead UX/UI Designer &nbsp;/&nbsp; С нуля (MVP) &nbsp;/&nbsp; 2026
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] leading-[1.14] text-snow mb-5">
+            ИИ-ассистент «Спутник» в&nbsp;экосистеме Т1&nbsp;Сфера
+          </h1>
+
+          <p class="text-base sm:text-[17px] text-muted leading-[1.62] max-w-2xl mb-8">
+            В роли Lead UX/UI Designer я спроектировал ИИ-ассистента «Спутник» с нуля для «Вочмана» и перенёс его на ЗСМ и Сфера.Мощности: <span class="text-snow/90">Вочман</span> (Process Mining), <span class="text-snow/90">ЗСМ</span> (телеметрия, RCA и пороги) и&nbsp;<span class="text-snow/90">Сфера.Мощности</span> (прогноз исчерпания и&nbsp;симулятор «Что если»).
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="./sputnik-demo.html"
+               class="inline-flex items-center justify-center gap-2 h-10 pl-4 pr-3.5 rounded-full bg-snow text-obsidian hover:bg-snow/90 transition text-xs sm:text-sm font-medium leading-none">
+              <span>Открыть прототип</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+              </svg>
+            </a>
+            <a href="#screens"
+               class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-snow/[0.04] border border-snow/[0.12] hover:bg-snow/[0.08] hover:border-snow/25 transition text-xs sm:text-sm font-medium text-snow/90 leading-none">
+              <span>Разбор по продуктам</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Бесшовная иллюстрация экосистемы Т1 Сфера + Спутник -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="w-full max-w-[460px] hero-illustration-mask">
+            <img src="../assets/img/t1-sputnik-watchman-cover.webp"
+                 alt="Интеграция ИИ-ассистента Спутник в экосистему Т1 Сфера (Вочман, ЗСМ, Мощности)"
+                 class="w-full h-auto block"
+                 onerror="this.style.display='none'; document.getElementById('sputnikHeroFallback').classList.remove('hidden');" />
+
+            <!-- Статичная векторная композиция: переключатель 3 продуктов + тонкие графики + панель «Спутник» -->
+            <svg id="sputnikHeroFallback" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden w-full h-auto block">
+              <!-- Каркас окна экосистемы -->
+              <rect x="20" y="30" width="440" height="300" rx="16" fill="#0D1016" stroke="rgba(255,255,255,0.10)" stroke-width="1.2"/>
+              <line x1="20" y1="64" x2="460" y2="64" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+              <!-- Логотип и пилюли переключения 3 продуктов (Вочман | ЗСМ | Мощности) -->
+              <rect x="36" y="40" width="16" height="16" rx="4" fill="#526BF5"/>
+              <circle cx="44" cy="48" r="3" stroke="#FFFFFF" stroke-width="1.4"/>
+              <rect x="132" y="38" width="142" height="20" rx="6" fill="rgba(255,255,255,0.05)"/>
+              <rect x="135" y="40" width="46" height="16" rx="4.5" fill="#526BF5"/>
+              <rect x="145" y="46.5" width="26" height="3" rx="1.5" fill="#FFFFFF"/>
+              <rect x="190" y="46.5" width="22" height="3" rx="1.5" fill="rgba(255,255,255,0.35)"/>
+              <rect x="225" y="46.5" width="38" height="3" rx="1.5" fill="rgba(255,255,255,0.35)"/>
+
+              <!-- Верхний блок: статичный граф процесса с петлёй возврата -->
+              <rect x="34" y="76" width="256" height="96" rx="9" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="88" y1="112" x2="122" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+              <line x1="176" y1="112" x2="210" y2="112" stroke="#EF4444" stroke-width="1.2"/>
+              <rect x="44" y="98" width="46" height="28" rx="6" fill="#131722" stroke="rgba(255,255,255,0.16)"/>
+              <rect x="122" y="98" width="54" height="28" rx="6" fill="rgba(239,68,68,0.12)" stroke="#EF4444" stroke-width="1.2"/>
+              <rect x="210" y="98" width="66" height="28" rx="6" fill="#131722" stroke="rgba(82,107,245,0.5)"/>
+              <!-- Петля возврата -->
+              <path d="M149 126 C149 156, 67 156, 67 128" stroke="#F59E0B" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>
+              <rect x="86" y="146" width="44" height="12" rx="6" fill="rgba(245,158,11,0.18)"/>
+
+              <!-- Нижний блок: полноширинный тонкий график (P99 / Прогноз / SLA) -->
+              <rect x="34" y="184" width="256" height="132" rx="9" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="46" y1="216" x2="278" y2="216" stroke="rgba(255,255,255,0.05)" stroke-width="0.8"/>
+              <line x1="46" y1="248" x2="278" y2="248" stroke="rgba(255,255,255,0.05)" stroke-width="0.8"/>
+              <line x1="46" y1="280" x2="278" y2="280" stroke="rgba(255,255,255,0.05)" stroke-width="0.8"/>
+              <!-- Порог -->
+              <line x1="46" y1="224" x2="278" y2="224" stroke="#EF4444" stroke-width="1" stroke-dasharray="4 4"/>
+              <!-- Столбцы -->
+              <rect x="54" y="264" width="12" height="36" rx="2" fill="rgba(82,107,245,0.16)"/>
+              <rect x="80" y="252" width="12" height="48" rx="2" fill="rgba(82,107,245,0.16)"/>
+              <rect x="106" y="244" width="12" height="56" rx="2" fill="rgba(82,107,245,0.18)"/>
+              <rect x="132" y="210" width="12" height="90" rx="2" fill="rgba(239,68,68,0.22)"/>
+              <rect x="158" y="202" width="12" height="98" rx="2" fill="rgba(239,68,68,0.24)"/>
+              <rect x="184" y="236" width="12" height="64" rx="2" fill="rgba(82,107,245,0.16)"/>
+              <!-- Тонкая кривая факта и прогноза -->
+              <path d="M50 274 C82 266, 108 250, 138 214 C154 198, 174 206, 198 242 C222 262, 248 258, 276 248" stroke="#526BF5" stroke-width="1.4" fill="none"/>
+              <path d="M198 242 C226 226, 250 212, 276 198" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+              <circle cx="158" cy="204" r="3" fill="#EF4444" stroke="#0D1016" stroke-width="1.2"/>
+
+              <!-- Контекстная связка между графом и панелью Спутника -->
+              <path d="M176 112 C230 112, 256 260, 308 260" stroke="#526BF5" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <circle cx="176" cy="112" r="3" fill="#526BF5"/>
+              <circle cx="308" cy="260" r="3" fill="#8AB4F8"/>
+
+              <!-- Правая интегрированная панель «Спутник» -->
+              <rect x="302" y="64" width="158" height="266" fill="#10131C"/>
+              <line x1="302" y1="64" x2="302" y2="330" stroke="rgba(82,107,245,0.45)" stroke-width="1.2"/>
+
+              <!-- Иконка Спутника -->
+              <g transform="translate(314, 74) scale(0.75)">
+                <circle cx="14.5" cy="9.5" r="5.5" fill="none" stroke="#8AB4F8" stroke-width="1.9"/>
+                <circle cx="10.2" cy="12.2" r="1.4" fill="#8AB4F8"/>
+                <line x1="9.4" y1="12.9" x2="3.2" y2="16.2" stroke="#8AB4F8" stroke-width="1.7" stroke-linecap="round"/>
+                <line x1="11.4" y1="14.9" x2="4.6" y2="20.4" stroke="#8AB4F8" stroke-width="1.7" stroke-linecap="round"/>
+                <line x1="14.1" y1="15.7" x2="9.8" y2="21.4" stroke="#8AB4F8" stroke-width="1.7" stroke-linecap="round"/>
+              </g>
+              <rect x="338" y="80" width="54" height="6" rx="3" fill="rgba(243,244,246,0.85)"/>
+
+              <!-- Карточки шагов Tool-calling -->
+              <rect x="314" y="102" width="134" height="24" rx="6" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+              <circle cx="325" cy="114" r="3" fill="#22C55E"/>
+              <rect x="334" y="111.5" width="94" height="4.5" rx="2" fill="rgba(255,255,255,0.45)"/>
+
+              <!-- Карточка ответа с кнопкой прямого действия -->
+              <rect x="314" y="134" width="134" height="98" rx="8" fill="rgba(82,107,245,0.10)" stroke="rgba(82,107,245,0.38)"/>
+              <rect x="324" y="145" width="56" height="9" rx="4.5" fill="rgba(34,197,94,0.24)"/>
+              <rect x="324" y="162" width="112" height="4.5" rx="2" fill="rgba(243,244,246,0.72)"/>
+              <rect x="324" y="172" width="96" height="4.5" rx="2" fill="rgba(255,255,255,0.36)"/>
+              <rect x="324" y="182" width="82" height="4.5" rx="2" fill="rgba(255,255,255,0.30)"/>
+              <rect x="324" y="198" width="114" height="22" rx="5.5" fill="#526BF5"/>
+              <rect x="342" y="207" width="78" height="4" rx="2" fill="#FFFFFF"/>
+
+              <!-- Поле ввода с контекстным чипом -->
+              <rect x="314" y="246" width="134" height="68" rx="9" fill="#0B0E14" stroke="rgba(82,107,245,0.55)"/>
+              <rect x="322" y="253" width="78" height="14" rx="5" fill="rgba(82,107,245,0.24)"/>
+              <rect x="322" y="276" width="84" height="4.5" rx="2" fill="rgba(255,255,255,0.22)"/>
+              <circle cx="434" cy="298" r="8" fill="#526BF5"/>
+              <path d="M431 298 L437 298 M435 295.5 L437.5 298 L435 300.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 якорные метрики через divide-x (выделена только главная) -->
+      <div class="mt-10 pt-7 pb-7 hairline-t hairline-b grid grid-cols-2 lg:grid-cols-4 gap-y-6 lg:divide-x lg:divide-white/[0.085]">
+        <div class="lg:pr-6">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-ice tnum">3 продукта</div>
+          <div class="text-xs text-muted mt-1">Вочман, ЗСМ и Сфера.Мощности</div>
+        </div>
+        <div class="lg:px-6">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-snow tnum">−68%</div>
+          <div class="text-xs text-muted mt-1">Время подготовки датасета и отчёта (Вочман)</div>
+        </div>
+        <div class="lg:px-6">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-snow tnum">12 сценариев</div>
+          <div class="text-xs text-muted mt-1">Кнопки в ответах ассистента меняют интерфейс</div>
+        </div>
+        <div class="lg:pl-6">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-snow tnum">82 / 100</div>
+          <div class="text-xs text-muted mt-1">Индекс SUS на валидации MVP (n = 9)</div>
+        </div>
+      </div>
+
+      <!-- Деликатная строка NDA без рамки -->
+      <p class="mt-4 font-mono text-[11px] text-muted/80 leading-relaxed">
+        Названия кластеров, таблиц ClickHouse и бизнес-сервисов обезличены в рамках NDA. Прототип и экраны приведены к одному акценту экосистемы: <code class="font-mono text-[0.92em] text-snow/90">#526BF5</code>.
+      </p>
+    </section>
+
+    <!-- ==================== 3. КОНТЕКСТ И ДИАГНОСТИКА ==================== -->
+    <section id="context" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 mb-10">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">Контекст и диагностика</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            Почему экосистеме Т1 Сфера нужен один ассистент
+          </h2>
+        </div>
+        <div class="lg:col-span-5 flex items-end">
+          <p class="text-sm text-muted leading-relaxed">
+            Первая версия ассистента появилась в «Вочмане» для Process Mining. Аналитики, дежурные СЦ в ЗСМ и инженеры мощностей работают в соседних системах. Им нужен один ассистент, который видит, что открыто на экране, и может сам поменять вид интерфейса.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 открытые колонки системных болей без карточек -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">01 · Разрыв контекста</div>
+          <h3 class="font-display text-base font-medium text-snow mb-2">Чат отдельно от данных</h3>
+          <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+            ID заявок, имена БД (<code class="font-mono text-[0.92em] text-snow/90">stpmol-pgc001</code>) и названия кластеров переписывали в промпт вручную, хотя объект уже был открыт на экране.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">02 · Пассивные ответы ИИ</div>
+          <h3 class="font-display text-base font-medium text-snow mb-2">Ассистент отвечает текстом</h3>
+          <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+            Ответ заканчивался инструкцией. Фильтр, группировку F5 или ползунок «Что если» всё равно включали руками.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">03 · Непрозрачность расчётов</div>
+          <h3 class="font-display text-base font-medium text-snow mb-2">Не видно, как получен вывод</h3>
+          <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+            Без списка вызванных инструментов (<code class="font-mono text-[0.92em] text-snow/90">pm_connect</code>, <code class="font-mono text-[0.92em] text-snow/90">Topology RCA</code>, <code class="font-mono text-[0.92em] text-snow/90">What-If Engine</code>) инженеры не верили ни первопричине сбоя, ни дате дефицита ресурсов.
+          </p>
+        </div>
+
+        <div class="pt-5 hairline-t">
+          <div class="font-mono text-xs text-ice mb-2">04 · Разные подходы к интерфейсу</div>
+          <h3 class="font-display text-base font-medium text-snow mb-2">Три продукта с разной логикой</h3>
+          <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+            У каждого продукта свои акценты, панели и графики. Из-за этого Вочман, ЗСМ и Мощности выглядели как три разных сервиса.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. РОЛЬ LEAD UX/UI DESIGNER И ПРОЦЕСС ==================== -->
+    <section id="leadership" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 mb-10">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">Роль Lead UX/UI Designer</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            От MVP в «Вочмане» к единому виду всех трёх продуктов
+          </h2>
+        </div>
+        <div class="lg:col-span-5 flex items-end">
+          <p class="text-sm text-muted leading-relaxed">
+            Спроектировал правую панель «Спутник», выровнял визуальный язык трёх продуктов и собрал интерактивный прототип в коде. На нём проверили основные сценарии с продуктовыми лидами до старта разработки.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">01 · Архитектура ассистента</div>
+            <h3 class="font-display text-lg font-medium text-snow mb-2.5">Правая панель 370 px, открывается клавишей I</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Переключение продукта через меню из девяти точек или кнопку «Спутник» меняет ветку диалога, приветствие и четыре быстрых сценария для продукта.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[11px] text-muted/80">
+            Матрица: 12 сценариев на три продукта
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">02 · Визуальная унификация</div>
+            <h3 class="font-display text-lg font-medium text-snow mb-2.5">Один акцент #526BF5 и тонкие графики</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Кнопки, бейджи и графики ЗСМ и Мощностей перевёл на акцент Вочмана (<code class="font-mono text-[0.92em] text-snow/90">#526BF5</code>). Графики рисуются на Canvas в полную ширину с учётом HiDPI, линии <code class="font-mono text-[0.92em] text-snow/90">1–1.4 px</code>. Фоновые анимации убрал.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[11px] text-muted/80">
+            Артефакт: набор токенов и стилей графиков
+          </div>
+        </div>
+
+        <div class="pt-5 hairline-t flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-ice mb-2.5">03 · Прототип в коде и валидация</div>
+            <h3 class="font-display text-lg font-medium text-snow mb-2.5">Прототип для трёх ролей</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Собрал автономный прототип: телеметрия, граф КЕ, симулятор «Что если» и полноэкранный режим графиков. Сценарии проверили с аналитиками, дежурными СЦ и инженерами мощностей.
+            </p>
+          </div>
+          <div class="mt-5 font-mono text-[11px] text-muted/80">
+            Артефакт: интерактивный прототип, sputnik-demo.html
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. КЛЮЧЕВЫЕ ИНСАЙТЫ И РЕШЕНИЯ ==================== -->
+    <section id="insights" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">Продуктовые и UX-решения</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            Пять решений, которые связали «Спутник» с продуктами
+          </h2>
+        </div>
+
+        <!-- Фильтры фокуса -->
+        <div class="inline-flex items-center p-1 rounded-full bg-snow/[0.03] border border-snow/[0.08] shrink-0 self-start md:self-auto" role="group" aria-label="Фильтр решений">
+          <button type="button" class="insight-filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium bg-snow text-obsidian transition" data-filter="all" onclick="filterInsights('all', this)">
+            Все (5)
+          </button>
+          <button type="button" class="insight-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-snow transition" data-filter="core" onclick="filterInsights('core', this)">
+            Архитектура (3)
+          </button>
+          <button type="button" class="insight-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-snow transition" data-filter="trust" onclick="filterInsights('trust', this)">
+            Доверие и UX (2)
+          </button>
+        </div>
+      </div>
+
+      <div id="insightsGrid" class="grid grid-cols-1 md:grid-cols-6 gap-5">
+        <!-- Карточка 1 -->
+        <article class="insight-card md:col-span-3 card-surface rounded-2xl p-6 flex flex-col justify-between" data-group="core">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span class="font-mono text-[11px] text-ice">Контекстная привязка</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-ice/15 text-ice">Архитектура</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mb-2">Чип «Выбрано» по клику на объект</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Клик по заявке <span class="font-mono text-[11px] text-snow/90">CR-40812</span>, этапу «Согласование ИБ», узлу КЕ <span class="font-mono text-[11px] text-snow/90">stpmol-pgc001</span> или кластеру <span class="font-mono text-[11px] text-snow/90">Core-Pay-A</span> прикрепляет чип к полю ввода, и ассистент сразу знает объект.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 hairline-t text-xs text-snow/80">
+            Промпт стал короче в 2,5 раза, ID больше не копируются вручную.
+          </div>
+        </article>
+
+        <!-- Карточка 2 -->
+        <article class="insight-card md:col-span-3 card-surface rounded-2xl p-6 flex flex-col justify-between" data-group="core">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span class="font-mono text-[11px] text-ice">Двусторонняя связь с UI</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-ice/15 text-ice">Архитектура</span>
+            </div>
+            <h3 class="font-display text-lg font-medium text-snow mb-2">Кнопки в ответе меняют интерфейс</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Кнопки в карточке ответа меняют экран: подсвечивают цепочку RCA на графе КЕ, сворачивают шум F5 (44% → 18%), включают тепловую карту, запускают стресс-тест +45% или ребалансировку +32 vCPU.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 hairline-t text-xs text-snow/80">
+            Гипотезу проверяют на графике одним кликом.
+          </div>
+        </article>
+
+        <!-- Карточка 3 -->
+        <article class="insight-card md:col-span-2 card-surface rounded-2xl p-6 flex flex-col justify-between" data-group="trust">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span class="font-mono text-[11px] text-ice">Прозрачность вычислений</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-snow/[0.07] text-snow/85">Доверие и UX</span>
+            </div>
+            <h3 class="font-display text-base font-medium text-snow mb-2">Трассировка шагов инструментов</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Перед выводом ассистент показывает, какие инструменты вызвал: <code class="font-mono text-[0.92em] text-snow/90">pm_connect</code>, <code class="font-mono text-[0.92em] text-snow/90">Topology RCA</code>, <code class="font-mono text-[0.92em] text-snow/90">Baseline ML</code>, <code class="font-mono text-[0.92em] text-snow/90">Cluster Optimizer</code>.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 hairline-t text-xs text-snow/80">
+            Вывод можно проверить по шагам. Это нужно SRE и аналитикам.
+          </div>
+        </article>
+
+        <!-- Карточка 4 -->
+        <article class="insight-card md:col-span-2 card-surface rounded-2xl p-6 flex flex-col justify-between" data-group="core">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span class="font-mono text-[11px] text-ice">Адаптивные графики</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-ice/15 text-ice">Архитектура</span>
+            </div>
+            <h3 class="font-display text-base font-medium text-snow mb-2">Графики перестраиваются при открытии панели</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              При открытии и закрытии правой панели графики пересчитываются на всю ширину через <code class="font-mono text-[0.92em] text-snow/90">ResizeObserver</code>. Линии остаются <code class="font-mono text-[0.92em] text-snow/90">1.2–1.4 px</code>, режим «Развернуть» работает.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 hairline-t text-xs text-snow/80">
+            Графики читаются без горизонтального скролла.
+          </div>
+        </article>
+
+        <!-- Карточка 5 -->
+        <article class="insight-card md:col-span-2 card-surface rounded-2xl p-6 flex flex-col justify-between" data-group="trust">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <span class="font-mono text-[11px] text-ice">Спокойный визуал</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-snow/[0.07] text-snow/85">Доверие и UX</span>
+            </div>
+            <h3 class="font-display text-base font-medium text-snow mb-2">Статичный граф и один акцент</h3>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+              Из графа процесса Вочмана убрали фоновые анимации. Акцент <code class="font-mono text-[0.92em] text-snow/90">#526BF5</code> одинаковый в светлой и ночной темах, поэтому переход между продуктами не выглядит скачком.
+            </p>
+          </div>
+          <div class="mt-5 pt-3.5 hairline-t text-xs text-snow/80">
+            Меньше визуального шума на длинной смене.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ЭКРАНЫ ЭКОСИСТЕМЫ (3 ПРОДУКТА + СПУТНИК) ==================== -->
+    <section id="screens" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">4 экрана прототипа</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            Как «Спутник» меняется в Вочмане, ЗСМ и Мощностях
+          </h2>
+        </div>
+        <a href="./sputnik-demo.html"
+           class="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-ice/[0.12] border border-ice/40 hover:bg-ice/[0.20] transition text-xs font-medium text-snow leading-none shrink-0 self-start lg:self-auto">
+          <span>Открыть прототип</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Вкладки 4 экранов экосистемы -->
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Экраны экосистемы">
+        <button type="button" class="screen-tab-btn active px-4 py-2 rounded-full text-xs font-medium bg-snow text-obsidian transition" data-screen="0" onclick="selectScreenTab(0)">
+          01. Вочман · Граф и реестр ITSM
+        </button>
+        <button type="button" class="screen-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-snow/[0.04] border border-snow/[0.09] text-muted hover:text-snow transition" data-screen="1" onclick="selectScreenTab(1)">
+          02. ЗСМ · Телеметрия и группировка F5
+        </button>
+        <button type="button" class="screen-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-snow/[0.04] border border-snow/[0.09] text-muted hover:text-snow transition" data-screen="2" onclick="selectScreenTab(2)">
+          03. ЗСМ · Граф КЕ (RCA) и регламент
+        </button>
+        <button type="button" class="screen-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-snow/[0.04] border border-snow/[0.09] text-muted hover:text-snow transition" data-screen="3" onclick="selectScreenTab(3)">
+          04. Мощности · Прогноз и «Что если»
+        </button>
+      </div>
+
+      <!-- Рамка просмотра экрана + описание -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <!-- Верхняя полоса окна -->
+        <div class="px-5 py-3 hairline-b bg-white/[0.015] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span id="screenCaptionBar" class="ml-2 font-mono text-[11px] text-muted">
+              Вочман · Граф процесса + Динамика SLA + Правая панель «Спутник»
+            </span>
+          </div>
+          <span class="font-mono text-[11px] text-muted/80">Акцент #526BF5</span>
+        </div>
+
+        <!-- Контейнер векторной реконструкции экрана -->
+        <div id="screenStage" class="p-4 sm:p-6 lg:p-8 bg-[#090B10] flex items-center justify-center"></div>
+
+        <!-- 3 инженерно-продуктовые выноски под экраном через divide-x -->
+        <div id="screenCallouts" class="hairline-t grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.085] bg-white/[0.015]"></div>
+      </div>
+
+      <!-- Миниатюры всех 4 экранов для быстрого обзора -->
+      <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4" id="screenThumbsRow"></div>
+    </section>
+
+    <!-- ==================== 7. ОПТИМИЗАЦИЯ СЦЕНАРИЯ (USER FLOW) ==================== -->
+    <section id="flow" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 mb-10">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">Путь пользователя</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            От аномалии до решения: семь шагов стали тремя
+          </h2>
+        </div>
+        <div class="lg:col-span-5 flex items-end">
+          <p class="text-sm text-muted leading-relaxed">
+            Задержка в ITSM, каскад алертов в ЗСМ или риск дефицита CPU в Мощностях: во всех случаях «Спутник» сокращает ручную сборку контекста до трёх шагов.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Левая колонка: Было (7 шагов) -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between pb-3 hairline-b mb-1">
+            <span class="font-mono text-xs text-muted tracking-wider">Было · Ручной разбор</span>
+            <span class="font-mono text-xs text-muted tnum">7 шагов · разрозненные экраны</span>
+          </div>
+          <ol class="divide-y divide-white/[0.085] text-xs sm:text-[13px]">
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">01</span>
+              <span>Выгрузка и ручная очистка CSV либо разбор потока несвязанных алертов</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">02</span>
+              <span>Поиск нужного объекта КЕ, заявки или кластера в нескольких вкладках</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">03</span>
+              <span>Ручное сопоставление всплесков P99, нарушений SLA и трендов CPU</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">04</span>
+              <span>Проверка зависимостей в топологии и поиск корневой причины (RCA)</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">05</span>
+              <span>Ручной подбор порогов срабатывания или расчёт резерва vCPU в Excel</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">06</span>
+              <span>Поиск регламента дежурного СЦ или сборка дашборда вручную</span>
+            </li>
+            <li class="py-3 flex items-baseline gap-3.5 text-muted">
+              <span class="font-mono text-[11px] text-muted/70 tnum">07</span>
+              <span>Подготовка сводного отчёта для владельца сервиса или релиз-менеджера</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Правая колонка: Стало (3 шага) -->
+        <div class="lg:col-span-6">
+          <div class="flex items-center justify-between pb-3 hairline-b mb-4">
+            <span class="font-mono text-xs text-ice tracking-wider">Стало · Со «Спутником»</span>
+            <span class="font-mono text-xs text-ice tnum">3 шага · одна панель</span>
+          </div>
+
+          <div class="flex flex-col gap-3.5">
+            <div class="card-surface rounded-xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs text-ice tnum">Шаг 01</span>
+                <span class="font-mono text-[11px] text-muted">Контекстный чип · Клавиша I</span>
+              </div>
+              <h3 class="font-display text-base font-medium text-snow mb-1">Выбор объекта на экране и запуск сценария</h3>
+              <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+                Пользователь кликает по строке реестра, узлу графа или сервису — «Спутник» подхватывает контекст и предлагает 4 профильных действия для текущего продукта.
+              </p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs text-ice tnum">Шаг 02</span>
+                <span class="font-mono text-[11px] text-muted">MCP · RCA · What-If Engine</span>
+              </div>
+              <h3 class="font-display text-base font-medium text-snow mb-1">Проверяемый расчёт с трассировкой шагов</h3>
+              <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+                Ассистент выполняет запросы к ClickHouse, топологии КЕ или модели прогноза и возвращает лаконичную сводку с точными цифрами и вызванными инструментами.
+              </p>
+            </div>
+
+            <div class="card-surface rounded-xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs text-ice tnum">Шаг 03</span>
+                <span class="font-mono text-[11px] text-muted">Прямое управление UI</span>
+              </div>
+              <h3 class="font-display text-base font-medium text-snow mb-1">Ответ сразу применяется на графике</h3>
+              <p class="text-xs sm:text-[13px] text-muted leading-relaxed">
+                Одним кликом подсвечивается узкое место ИБ, включается группировка F5 (18% шума), калибруются пороги (180 / 235 мс) или применяется ребалансировка +32 vCPU.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. ДОКАЗАТЕЛЬНАЯ БАЗА И ПРОВЕРОЧНЫЕ СЦЕНАРИИ ==================== -->
+    <section id="metrics" class="max-w-7xl mx-auto px-5 sm:px-8 py-14 hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 mb-10">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs text-muted tracking-wider mb-2">Проверка</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-snow">
+            Что показала проверка
+          </h2>
+        </div>
+        <div class="lg:col-span-5 flex items-end">
+          <p class="text-sm text-muted leading-relaxed">
+            Ассистента проверяли на сценариях с бизнес-аналитиками, инженерами данных и дежурными СЦ (n&nbsp;=&nbsp;9). Пользователи перенесли работу с ассистентом на соседние системы Т1 Сфера без переобучения.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Левая карточка: Шкала SUS по ролям -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="font-display text-base font-medium text-snow">Индекс удобности SUS по ролям</h3>
+                <p class="text-xs text-muted mt-0.5">Сравнение ручного цикла и работы со «Спутником»</p>
+              </div>
+              <span class="font-mono text-xs text-ice tnum">Средний: 82 / 100</span>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-snow/90">Бизнес-аналитики (Вочман · Process Mining)</span>
+                  <span class="font-mono text-ice tnum">56 → 85</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-ice" style="width: 85%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-snow/90">Дежурные СЦ и SRE (ЗСМ · RCA и пороги)</span>
+                  <span class="font-mono text-ice tnum">51 → 82</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-ice" style="width: 82%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-snow/90">Инженеры мощностей (Прогноз и «Что если»)</span>
+                  <span class="font-mono text-ice tnum">54 → 80</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-ice" style="width: 80%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between text-[11px] font-mono text-muted">
+            <span>Отраслевой порог нормы SUS: 68 баллов</span>
+            <span class="text-snow/80">n = 9 респондентов</span>
+          </div>
+        </div>
+
+        <!-- Правая карточка: Продуктовый и системный эффект -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-6 divide-y divide-white/[0.085]">
+          <div class="pb-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-snow">Вочман · Загрузка CSV и поиск узкого места ИБ</div>
+              <div class="text-xs text-muted mt-0.5">Снижение времени подготовки датасета (14 643 заявок) и отчёта</div>
+            </div>
+            <span class="font-display text-xl font-semibold text-ice tnum">−68%</span>
+          </div>
+
+          <div class="py-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-snow">ЗСМ · группировка F5 и подсветка RCA</div>
+              <div class="text-xs text-muted mt-0.5">Шум алертов снизился после одного клика по карточке ответа</div>
+            </div>
+            <span class="font-display text-xl font-semibold text-snow tnum">44% → 18%</span>
+          </div>
+
+          <div class="pt-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-snow">Сфера.Мощности · Ребалансировка +32 vCPU</div>
+              <div class="text-xs text-muted mt-0.5">Расчётная экономия CAPEX без срочной закупки</div>
+            </div>
+            <span class="font-display text-xl font-semibold text-snow tnum">≈ 45 млн ₽</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сводная таблица проверочных сценариев -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 hairline-b flex items-center justify-between gap-4">
+          <h3 class="font-display text-base font-medium text-snow">Сценарии проверки</h3>
+          <span class="font-mono text-[11px] text-muted">Вочман · ЗСМ · Мощности</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+            <thead>
+              <tr class="hairline-b text-muted font-mono text-[11px]">
+                <th class="py-3 px-6 font-medium">Продукт и сценарий</th>
+                <th class="py-3 px-4 font-medium">Инструмент «Спутника»</th>
+                <th class="py-3 px-4 font-medium">Успешность</th>
+                <th class="py-3 px-4 font-medium">Медиана времени</th>
+                <th class="py-3 px-6 font-medium text-right">Оценка SEQ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.085]">
+              <tr>
+                <td class="py-3.5 px-6 font-medium text-snow">Вочман · Подсветка «Согласование ИБ» и Гибкий отчёт</td>
+                <td class="py-3.5 px-4 text-muted font-mono text-xs">Bottleneck Engine · SQL</td>
+                <td class="py-3.5 px-4 text-snow tnum">100%</td>
+                <td class="py-3.5 px-4 text-muted tnum">55 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-ice tnum">6,7 / 7</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-6 font-medium text-snow">ЗСМ · Свёртка шума (F5) и калибровка порогов 180/235 мс</td>
+                <td class="py-3.5 px-4 text-muted font-mono text-xs">Deduplicator · Baseline ML</td>
+                <td class="py-3.5 px-4 text-snow tnum">100%</td>
+                <td class="py-3.5 px-4 text-muted tnum">1 мин 05 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-ice tnum">6,5 / 7</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-6 font-medium text-snow">ЗСМ · Поиск первопричины stpmol-pgc001 на Графе КЕ</td>
+                <td class="py-3.5 px-4 text-muted font-mono text-xs">Topology RCA · Runbook</td>
+                <td class="py-3.5 px-4 text-snow tnum">100%</td>
+                <td class="py-3.5 px-4 text-muted tnum">48 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-ice tnum">6,6 / 7</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-6 font-medium text-snow">Мощности · Стресс-тест +45% и ребалансировка +32 vCPU</td>
+                <td class="py-3.5 px-4 text-muted font-mono text-xs">What-If · Cluster Optimizer</td>
+                <td class="py-3.5 px-4 text-snow tnum">89%</td>
+                <td class="py-3.5 px-4 text-muted tnum">1 мин 20 с</td>
+                <td class="py-3.5 px-6 text-right font-mono text-ice tnum">6,3 / 7</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 9. ЕДИНАЯ НАВИГАЦИЯ ПО КЕЙСАМ ==================== -->
+  <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex items-center">
+          <a href="../index.html#cases" data-back-to-cases onclick="const ref = document.referrer ? new URL(document.referrer) : null; if (ref && ref.origin === location.origin && /\/index\.html$|\/$/.test(ref.pathname) && history.length > 1) { event.preventDefault(); history.back(); }"
+             class="inline-flex items-center justify-center sm:justify-start gap-2.5 h-11 px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap w-full sm:w-auto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span>Вернуться ко всем проектам</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center justify-end gap-3">
+          <a href="./watchman.html" title="Предыдущий кейс: Вочман" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="truncate">Вочман</span>
+          </a>
+          <a href="./efr.html" title="Следующий кейс: АРМ ЕФР" class="inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-mono tracking-wider text-[#F4F6FA] leading-none transition whitespace-nowrap min-w-0">
+            <span class="truncate">АРМ ЕФР</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <script>
+    /* ==========================================================================
+       ИНТЕРАКТИВНАЯ ГАЛЕРЕЯ ЭКРАНОВ ЭКОСИСТЕМЫ (ВОЧМАН / ЗСМ / МОЩНОСТИ)
+       ========================================================================== */
+    const ECOSYSTEM_SCREENS = [
+      {
+        title: '01. Вочман · Граф процесса и реестр ITSM',
+        caption: 'Вочман · граф процесса (Согласование ИБ), динамика SLA и панель «Спутник»',
+        imgSrc: '../assets/img/sputnik-screen-1.webp',
+        callouts: [
+          {
+            label: 'Граф без анимаций',
+            text: 'Тонкие связи 1.2 px, подсветка узкого места «Согласование ИБ» (18.4 ч) и петли возврата 23.4% на «Скоринг».'
+          },
+          {
+            label: 'График SLA на всю ширину',
+            text: 'Столбцы объёма заявок, тонкая кривая медианы 1.4 px, красная зона превышения 15 ч и полноэкранный режим.'
+          },
+          {
+            label: 'Реестр управляется из чата',
+            text: 'Загрузка 14 643 заявок в ClickHouse, тепловая карта и «Гибкий отчёт» запускаются из чата одним кликом.'
+          }
+        ]
+      },
+      {
+        title: '02. ЗСМ · Телеметрия P99/P50 и группировка F5',
+        caption: 'ЗСМ · телеметрия кластера платежей, свёртка шума 44% → 18% и «Спутник»',
+        imgSrc: '../assets/img/sputnik-screen-2.webp',
+        callouts: [
+          {
+            label: 'Потоковый график P99 / P50',
+            text: 'Тонкие линии 1.35 px / 1.15 px, зелёный коридор нормы, пороги Warning 165 мс / Critical 220 мс и лента статусов.'
+          },
+          {
+            label: 'Группировка F5',
+            text: 'По команде «Спутника» 4 дочерних следствия сворачиваются под корневой инцидент INC-88412, снижая шум с 44% до 18%.'
+          },
+          {
+            label: 'Пороги подбираются сами',
+            text: 'За 24 часа ассистент калибрует пороги до 180 / 235 мс и сразу пересчитывает число срабатываний.'
+          }
+        ]
+      },
+      {
+        title: '03. ЗСМ · 4-уровневый Граф КЕ (RCA) и регламент',
+        caption: 'ЗСМ · Топология Бизнес-сервис → Приложение → БД → Хост + Регламент дежурного СЦ',
+        imgSrc: '../assets/img/sputnik-screen-3.webp',
+        callouts: [
+          {
+            label: 'Цепочка первопричины подсвечена',
+            text: 'ИИ выделяет каскад от узла stpmol-pgc001 (пул БД 98%) до «Платёжного шлюза СБП» и приглушает незатронутые КЕ.'
+          },
+          {
+            label: 'Клик по КЕ добавляет чип',
+            text: 'Выбор любого узла на графе прикрепляет «Выбрано: КЕ: stpmol-pgc001 (БД)» в поле ввода «Спутника».'
+          },
+          {
+            label: 'Регламент дежурного СЦ',
+            text: 'В карточке ответа сразу выдаётся пошаговый план действий и готовая команда перезапуска пула PgBouncer.'
+          }
+        ]
+      },
+      {
+        title: '04. Мощности · Прогноз и симулятор «Что если»',
+        caption: 'Сфера.Мощности · Платёжный шлюз СБП + Стресс-тест +45% + Ребалансировка +32 vCPU',
+        imgSrc: '../assets/img/sputnik-screen-4.webp',
+        callouts: [
+          {
+            label: 'Симуляция пиковой нагрузки',
+            text: 'Янтарная кривая стресс-теста +45% сдвигает точку исчерпания на 24 дек 2026 и подсвечивает маркеры релизов.'
+          },
+          {
+            label: 'Ребалансировка +32 vCPU',
+            text: 'Перенос резерва из Billing-B поднимает порог ёмкости до 98%, отодвигает дефицит на 90+ дней и экономит ≈ 45 млн ₽.'
+          },
+          {
+            label: 'Мини-графики кластеров',
+            text: 'Таблица распределения запаса с тонкими 14-дневными трендами (1.2 px) и привязкой кластера к «Спутнику».'
+          }
+        ]
+      }
+    ];
+
+    let activeScreenIdx = 0;
+
+    function buildEcosystemMockup(idx) {
+      const activePill = idx === 0 ? 'watchman' : (idx === 3 ? 'capacity' : 'zsm');
+      const prodLabel = activePill === 'watchman' ? 'Вочман' : (activePill === 'zsm' ? 'ЗСМ' : 'Мощности');
+
+      const header = `
+        <rect x="0" y="0" width="960" height="540" rx="12" fill="#F4F5F8"/>
+        <rect x="0" y="0" width="960" height="40" fill="#FFFFFF"/>
+        <line x1="0" y1="40" x2="960" y2="40" stroke="#E4E7EE"/>
+        <rect x="16" y="10" width="20" height="20" rx="5.5" fill="#526BF5"/>
+        <circle cx="26" cy="20" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+        <text x="44" y="24" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#121726">${activePill === 'watchman' ? 'Вочман' : (activePill === 'zsm' ? 'Зонтичный мониторинг' : 'Сфера.Мощности')}</text>
+
+        <!-- Переключатель 3 продуктов в центре шапки -->
+        <rect x="366" y="8" width="228" height="24" rx="7" fill="#EEF0F6"/>
+        <rect x="${activePill === 'watchman' ? 369 : (activePill === 'zsm' ? 445 : 511)}" y="10" width="${activePill === 'watchman' ? 74 : (activePill === 'zsm' ? 64 : 80)}" height="20" rx="5" fill="#FFFFFF"/>
+        <text x="406" y="23.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="${activePill === 'watchman' ? '600' : '500'}" fill="${activePill === 'watchman' ? '#121726' : '#68738C'}">Вочман</text>
+        <text x="477" y="23.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="${activePill === 'zsm' ? '600' : '500'}" fill="${activePill === 'zsm' ? '#121726' : '#68738C'}">ЗСМ</text>
+        <text x="551" y="23.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="${activePill === 'capacity' ? '600' : '500'}" fill="${activePill === 'capacity' ? '#121726' : '#68738C'}">Мощности</text>
+
+        <!-- Кнопка Спутник справа -->
+        <rect x="852" y="8" width="92" height="24" rx="6" fill="rgba(82,107,245,0.10)" stroke="rgba(82,107,245,0.32)"/>
+        <text x="898" y="23.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#526BF5">Спутник · I</text>
+      `;
+
+      const rightPanel = (ctxChip, stepText, aiTitle, aiBody1, aiBody2, btnLabel) => `
+        <rect x="688" y="40" width="272" height="500" fill="#FFFFFF"/>
+        <line x1="688" y1="40" x2="688" y2="540" stroke="#E4E7EE"/>
+        <line x1="688" y1="74" x2="960" y2="74" stroke="#E4E7EE"/>
+        <rect x="702" y="48" width="18" height="18" rx="5" fill="rgba(82,107,245,0.12)"/>
+        <circle cx="712" cy="56" r="3.8" fill="none" stroke="#526BF5" stroke-width="1.3"/>
+        <text x="726" y="61" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Спутник</text>
+        <rect x="780" y="50" width="66" height="15" rx="7.5" fill="rgba(82,107,245,0.10)"/>
+        <text x="813" y="60.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#526BF5">${prodLabel}</text>
+
+        <!-- Ответ Спутника -->
+        <rect x="702" y="88" width="244" height="156" rx="9" fill="#F8F9FC" stroke="#E4E7EE"/>
+        <circle cx="714" cy="103" r="3.5" fill="#16A34A"/>
+        <text x="723" y="106" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#16A34A">${stepText}</text>
+        <text x="712" y="128" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">${aiTitle}</text>
+        <text x="712" y="145" font-family="Inter, sans-serif" font-size="9.2" fill="#434C63">${aiBody1}</text>
+        <text x="712" y="160" font-family="Inter, sans-serif" font-size="9.2" fill="#434C63">${aiBody2}</text>
+        <rect x="712" y="198" width="224" height="30" rx="7" fill="#526BF5"/>
+        <text x="824" y="216.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">${btnLabel}</text>
+
+        <!-- Поле ввода с контекстным чипом -->
+        <rect x="702" y="454" width="244" height="72" rx="9" fill="#F8F9FC" stroke="#CFD5E3"/>
+        <rect x="710" y="462" width="162" height="18" rx="5" fill="rgba(82,107,245,0.12)"/>
+        <text x="718" y="474" font-family="Inter, sans-serif" font-size="8.8" font-weight="600" fill="#526BF5">Выбрано: ${ctxChip}</text>
+        <text x="712" y="504" font-family="Inter, sans-serif" font-size="10" fill="#68738C">Спросите Спутник...</text>
+        <rect x="914" y="494" width="24" height="24" rx="6" fill="#526BF5"/>
+        <path d="M922 506 L930 506 M927 503 L930 506 L927 509" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+
+      if (idx === 0) {
+        return `
+          <svg viewBox="0 0 960 540" class="w-full h-auto rounded-lg shadow-2xl border border-white/10">
+            ${header}
+            <!-- Карточка 1: Граф процесса (статичный, тонкие линии) -->
+            <rect x="16" y="54" width="656" height="184" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <text x="30" y="76" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Граф процесса (Process Mining)</text>
+            <rect x="206" y="64" width="174" height="17" rx="8.5" fill="rgba(239,68,68,0.10)"/>
+            <text x="293" y="75.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#EF4444">Узкое место: Согласование ИБ</text>
+            <line x1="16" y1="88" x2="672" y2="88" stroke="#E4E7EE"/>
+
+            <line x1="126" y1="138" x2="156" y2="138" stroke="#D9DFEC" stroke-width="1.2"/>
+            <line x1="256" y1="138" x2="286" y2="138" stroke="#EF4444" stroke-width="1.4"/>
+            <line x1="402" y1="138" x2="432" y2="138" stroke="#D9DFEC" stroke-width="1.2"/>
+            <line x1="532" y1="138" x2="562" y2="138" stroke="#D9DFEC" stroke-width="1.2"/>
+
+            <rect x="30" y="114" width="96" height="48" rx="8" fill="#FFFFFF" stroke="#D9DFEC"/>
+            <text x="78" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Заявка</text>
+            <text x="78" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#68738C">14 643 · 0.4ч</text>
+
+            <rect x="156" y="114" width="100" height="48" rx="8" fill="#FFFFFF" stroke="#D9DFEC"/>
+            <text x="206" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Скоринг</text>
+            <text x="206" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#68738C">14 120 · 1.2ч</text>
+
+            <rect x="286" y="114" width="116" height="48" rx="8" fill="rgba(239,68,68,0.06)" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="344" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Согласование ИБ</text>
+            <text x="344" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EF4444">11 840 · 18.4ч</text>
+
+            <rect x="432" y="114" width="100" height="48" rx="8" fill="#FFFFFF" stroke="#526BF5" stroke-width="1.4"/>
+            <text x="482" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Выпуск</text>
+            <text x="482" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#68738C">13 910 · 3.1ч</text>
+
+            <rect x="562" y="114" width="96" height="48" rx="8" fill="#FFFFFF" stroke="#D9DFEC"/>
+            <text x="610" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Закрытие</text>
+            <text x="610" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#68738C">13 680 · 0.5ч</text>
+
+            <!-- Статичная петля возврата -->
+            <path d="M344 162 C344 214, 206 214, 206 164" fill="none" stroke="#EF4444" stroke-width="1.15" stroke-dasharray="4 4"/>
+            <rect x="234" y="198" width="84" height="18" rx="9" fill="rgba(239,68,68,0.10)"/>
+            <text x="276" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.8" font-weight="600" fill="#EF4444">Возврат 23.4%</text>
+
+            <!-- Карточка 2: Динамика SLA -->
+            <rect x="16" y="250" width="656" height="274" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <text x="30" y="272" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Динамика длительности и пропускной способности</text>
+            <line x1="16" y1="284" x2="672" y2="284" stroke="#E4E7EE"/>
+            <rect x="54" y="302" width="600" height="72" fill="rgba(239,68,68,0.05)"/>
+            <line x1="54" y1="374" x2="654" y2="374" stroke="#EF4444" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="650" y="369" text-anchor="end" font-family="Inter, sans-serif" font-size="9" fill="#EF4444">Порог SLA · 15ч</text>
+            <!-- Столбцы и кривая -->
+            <rect x="86" y="420" width="22" height="74" rx="3" fill="rgba(82,107,245,0.14)"/>
+            <rect x="172" y="400" width="22" height="94" rx="3" fill="rgba(82,107,245,0.14)"/>
+            <rect x="258" y="388" width="22" height="106" rx="3" fill="rgba(82,107,245,0.14)"/>
+            <rect x="344" y="346" width="22" height="148" rx="3" fill="rgba(239,68,68,0.16)"/>
+            <rect x="430" y="330" width="22" height="164" rx="3" fill="rgba(239,68,68,0.18)"/>
+            <rect x="516" y="394" width="22" height="100" rx="3" fill="rgba(82,107,245,0.14)"/>
+            <rect x="602" y="416" width="22" height="78" rx="3" fill="rgba(82,107,245,0.14)"/>
+            <path d="M97 424 C150 416, 210 400, 269 384 C320 364, 380 326, 441 334 C496 346, 540 398, 613 420" fill="none" stroke="#526BF5" stroke-width="1.4"/>
+            <circle cx="441" cy="334" r="3" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"/>
+            ${rightPanel('Этап: Согласование ИБ', 'Bottleneck Engine → Согласование ИБ', 'Найдено главное узкое место', 'Этап занимает 18.4 ч, формирует 61%', 'нарушений SLA и возврат 23.4%.', 'Подсветить ИБ на графе')}
+          </svg>`;
+      }
+
+      if (idx === 1) {
+        return `
+          <svg viewBox="0 0 960 540" class="w-full h-auto rounded-lg shadow-2xl border border-white/10">
+            ${header}
+            <!-- Вкладки ЗСМ -->
+            <rect x="16" y="52" width="388" height="30" rx="8" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <rect x="19" y="55" width="114" height="24" rx="5.5" fill="rgba(82,107,245,0.10)"/>
+            <text x="76" y="70.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#526BF5">Сводный дашборд</text>
+            <text x="184" y="70.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#68738C">Панель событий</text>
+            <text x="282" y="70.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#68738C">Граф КЕ (RCA)</text>
+            <text x="366" y="70.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#68738C">Пороги</text>
+            <rect x="546" y="56" width="126" height="22" rx="11" fill="rgba(22,163,74,0.12)"/>
+            <text x="609" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#16A34A">Шум алертов: 18%</text>
+
+            <!-- Телеметрия P99 / P50 -->
+            <rect x="16" y="94" width="656" height="260" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <text x="30" y="116" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Телеметрия кластера платежей (P99 / P50, мс)</text>
+            <line x1="16" y1="128" x2="672" y2="128" stroke="#E4E7EE"/>
+            <rect x="54" y="218" width="600" height="54" fill="rgba(22,163,74,0.06)"/>
+            <line x1="54" y1="166" x2="654" y2="166" stroke="#EF4444" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="650" y="161" text-anchor="end" font-family="Inter, sans-serif" font-size="8.8" fill="#EF4444">Critical · 220 мс</text>
+            <line x1="54" y1="204" x2="654" y2="204" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="650" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="8.8" fill="#D97706">Warning · 165 мс</text>
+            <!-- P99 (1.35px) & P50 (1.15px) -->
+            <path d="M54 246 L114 238 L174 230 L234 214 L294 178 L336 146 L374 164 L414 218 L474 234 L534 226 L594 238 L654 230" fill="none" stroke="#526BF5" stroke-width="1.35"/>
+            <path d="M54 282 L114 278 L174 276 L234 268 L294 252 L336 240 L374 248 L414 272 L474 278 L534 274 L594 280 L654 276" fill="none" stroke="#16A34A" stroke-width="1.15"/>
+            <circle cx="336" cy="146" r="3" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"/>
+            <!-- Нижняя лента статусов -->
+            <rect x="54" y="324" width="220" height="4" rx="2" fill="#16A34A"/>
+            <rect x="276" y="324" width="44" height="4" rx="2" fill="#F59E0B"/>
+            <rect x="322" y="324" width="60" height="4" rx="2" fill="#EF4444"/>
+            <rect x="384" y="324" width="270" height="4" rx="2" fill="#16A34A"/>
+
+            <!-- Карточка свёрнутых событий F5 -->
+            <rect x="16" y="366" width="656" height="158" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <text x="30" y="388" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Активные события · Группировка F5 активна</text>
+            <line x1="16" y1="400" x2="672" y2="400" stroke="#E4E7EE"/>
+            <rect x="16" y="401" width="656" height="36" fill="rgba(82,107,245,0.08)"/>
+            <text x="30" y="423" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#121726">INC-88412</text>
+            <text x="120" y="423" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">stpmol-pgc001 (БД)</text>
+            <text x="260" y="423" font-family="Inter, sans-serif" font-size="10" fill="#434C63">Пул соединений 98%</text>
+            <rect x="388" y="411" width="84" height="16" rx="8" fill="rgba(82,107,245,0.14)"/>
+            <text x="430" y="422" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.8" font-weight="600" fill="#526BF5">+4 следствия</text>
+            ${rightPanel('INC-88412 · stpmol-pgc001', 'Alert Deduplicator → 4 следствия', 'Группировка F5 готова', 'Свернёт 4 дочерних инцидента под', 'INC-88412 и снизит шум 44% → 18%.', 'Включить группировку (44% → 18%)')}
+          </svg>`;
+      }
+
+      if (idx === 2) {
+        return `
+          <svg viewBox="0 0 960 540" class="w-full h-auto rounded-lg shadow-2xl border border-white/10">
+            ${header}
+            <rect x="16" y="54" width="656" height="470" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+            <text x="30" y="76" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">4-уровневый Граф КЕ (RCA)</text>
+            <rect x="192" y="64" width="186" height="17" rx="8.5" fill="rgba(239,68,68,0.10)"/>
+            <text x="285" y="75.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#EF4444">Первопричина: stpmol-pgc001 (БД)</text>
+            <line x1="16" y1="88" x2="672" y2="88" stroke="#E4E7EE"/>
+
+            <!-- Уровни -->
+            <text x="30" y="148" font-family="Inter, sans-serif" font-size="10" fill="#68738C">Бизнес-сервис</text>
+            <line x1="120" y1="144" x2="656" y2="144" stroke="#EEF0F6"/>
+            <text x="30" y="252" font-family="Inter, sans-serif" font-size="10" fill="#68738C">Приложение</text>
+            <line x1="120" y1="248" x2="656" y2="248" stroke="#EEF0F6"/>
+            <text x="30" y="356" font-family="Inter, sans-serif" font-size="10" fill="#68738C">База данных</text>
+            <line x1="120" y1="352" x2="656" y2="352" stroke="#EEF0F6"/>
+            <text x="30" y="460" font-family="Inter, sans-serif" font-size="10" fill="#68738C">Хост</text>
+            <line x1="120" y1="456" x2="656" y2="456" stroke="#EEF0F6"/>
+
+            <!-- Связи RCA (1.6px) -->
+            <path d="M270 436 C270 404, 270 404, 270 372" fill="none" stroke="#EF4444" stroke-width="1.6"/>
+            <path d="M270 332 C270 300, 270 300, 270 268" fill="none" stroke="#EF4444" stroke-width="1.6"/>
+            <path d="M270 332 C270 300, 510 300, 510 268" fill="none" stroke="#EF4444" stroke-width="1.6"/>
+            <path d="M270 228 C270 196, 270 196, 270 164" fill="none" stroke="#EF4444" stroke-width="1.6"/>
+            <path d="M510 228 C510 196, 510 196, 510 164" fill="none" stroke="#EF4444" stroke-width="1.6"/>
+
+            <!-- Узлы -->
+            <rect x="180" y="124" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#EF4444"/>
+            <circle cx="196" cy="144" r="3.5" fill="#EF4444"/>
+            <text x="208" y="148" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#121726">Платёжный шлюз СБП</text>
+
+            <rect x="420" y="124" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+            <circle cx="436" cy="144" r="3.5" fill="#F59E0B"/>
+            <text x="448" y="148" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#121726">Корп. Банк Онлайн</text>
+
+            <rect x="180" y="228" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#EF4444"/>
+            <circle cx="196" cy="248" r="3.5" fill="#EF4444"/>
+            <text x="208" y="252" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#121726">Платёжное ядро</text>
+
+            <rect x="420" y="228" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+            <circle cx="436" cy="248" r="3.5" fill="#F59E0B"/>
+            <text x="448" y="252" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#121726">Шина ESB</text>
+
+            <rect x="180" y="332" width="180" height="40" rx="8" fill="rgba(239,68,68,0.08)" stroke="#EF4444" stroke-width="1.6"/>
+            <circle cx="196" cy="352" r="3.5" fill="#EF4444"/>
+            <text x="208" y="356" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#121726">stpmol-pgc001 (БД)</text>
+
+            <rect x="180" y="436" width="180" height="40" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+            <circle cx="196" cy="456" r="3.5" fill="#F59E0B"/>
+            <text x="208" y="460" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#121726">Node-K8s-04 (Хост)</text>
+
+            ${rightPanel('КЕ: stpmol-pgc001 (БД)', 'Topology RCA → stpmol-pgc001', 'Первопричина каскада найдена', 'Пул соединений БД заполнен на 98%.', 'Затронуто 6 узлов до уровня СБП.', 'Открыть регламент PgBouncer')}
+          </svg>`;
+      }
+
+      return `
+        <svg viewBox="0 0 960 540" class="w-full h-auto rounded-lg shadow-2xl border border-white/10">
+          ${header}
+          <!-- Карточка прогноза и «Что если» -->
+          <rect x="16" y="54" width="656" height="310" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+          <text x="30" y="76" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Прогноз и симулятор «Что если» · Платёжный шлюз СБП</text>
+          <rect x="448" y="62" width="210" height="20" rx="6" fill="rgba(22,163,74,0.12)"/>
+          <text x="553" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#16A34A">Ребалансировка +32 vCPU (≈ 45 млн ₽)</text>
+          <line x1="16" y1="88" x2="672" y2="88" stroke="#E4E7EE"/>
+
+          <!-- Зона дефицита и новая ёмкость -->
+          <line x1="54" y1="138" x2="654" y2="138" stroke="#16A34A" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="650" y="133" text-anchor="end" font-family="Inter, sans-serif" font-size="9" fill="#16A34A">Новая ёмкость (+32 vCPU) · 98%</text>
+          <line x1="364" y1="104" x2="364" y2="330" stroke="#68738C" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="370" y="116" font-family="Inter, sans-serif" font-size="9" fill="#68738C">Сегодня</text>
+
+          <!-- Коридор доверия -->
+          <polygon points="364,196 422,184 480,172 538,160 596,148 654,138 654,174 596,184 538,194 480,204 422,212 364,218" fill="rgba(82,107,245,0.12)"/>
+          <!-- Факт (1.35px) -->
+          <path d="M74 260 L132 248 L190 238 L248 228 L306 216 L364 204" fill="none" stroke="#0EA5E9" stroke-width="1.35"/>
+          <!-- Автопрогноз (1.25px) -->
+          <path d="M364 204 L422 194 L480 184 L538 174 L596 164 L654 154" fill="none" stroke="#526BF5" stroke-width="1.25" stroke-dasharray="4 4"/>
+          <!-- Стресс-тест +45% (1.25px) -->
+          <path d="M364 204 L422 184 L480 166 L538 148 L596 132 L654 118" fill="none" stroke="#F59E0B" stroke-width="1.25"/>
+          <circle cx="566" cy="138" r="3.2" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"/>
+
+          <!-- Таблица кластеров со спарклайнами -->
+          <rect x="16" y="376" width="656" height="148" rx="10" fill="#FFFFFF" stroke="#E4E7EE"/>
+          <text x="30" y="398" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#121726">Распределение запаса по кластерам</text>
+          <line x1="16" y1="410" x2="672" y2="410" stroke="#E4E7EE"/>
+          <text x="30" y="434" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Core-Pay-A</text>
+          <text x="150" y="434" font-family="Inter, sans-serif" font-size="10" fill="#434C63">Платёжный шлюз СБП</text>
+          <polyline fill="none" stroke="#EF4444" stroke-width="1.2" points="340,438 360,435 380,432 400,428 420,422 440,418"/>
+          <text x="500" y="434" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#121726">18 vCPU</text>
+          <text x="30" y="472" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#121726">Billing-B (Резерв)</text>
+          <text x="150" y="472" font-family="Inter, sans-serif" font-size="10" fill="#434C63">Биллинг и выгрузки</text>
+          <polyline fill="none" stroke="#16A34A" stroke-width="1.2" points="340,466 360,467 380,468 400,469 420,470 440,471"/>
+          <text x="500" y="472" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#121726">124 vCPU</text>
+
+          ${rightPanel('Платёжный шлюз СБП', 'Cluster Optimizer → Billing-B', 'Ребалансировка +32 vCPU', 'Отодвигает исчерпание на 90+ дн.', 'и экономит ≈ 45 млн ₽ без закупки.', 'Применить +32 vCPU (≈ 45 млн ₽)')}
+        </svg>`;
+    }
+
+    function renderScreenGallery() {
+      const sc = ECOSYSTEM_SCREENS[activeScreenIdx];
+      const captionBar = document.getElementById('screenCaptionBar');
+      const stage = document.getElementById('screenStage');
+      const calloutsEl = document.getElementById('screenCallouts');
+      const thumbsRowEl = document.getElementById('screenThumbsRow');
+
+      if (!sc || !stage) return;
+      if (captionBar) captionBar.textContent = sc.caption;
+
+      document.querySelectorAll('.screen-tab-btn').forEach((btn, i) => {
+        const isActive = i === activeScreenIdx;
+        btn.className = isActive
+          ? 'screen-tab-btn active px-4 py-2 rounded-full text-xs font-medium bg-snow text-obsidian transition'
+          : 'screen-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-snow/[0.04] border border-snow/[0.09] text-muted hover:text-snow transition';
+      });
+
+      stage.innerHTML = `
+        <div class="w-full max-w-5xl">
+          ${buildEcosystemMockup(activeScreenIdx)}
+        </div>`;
+
+      if (calloutsEl) {
+        calloutsEl.innerHTML = sc.callouts.map((c, idx) => `
+          <div class="p-5 sm:p-6">
+            <div class="font-mono text-[11px] text-ice mb-1.5">0${idx + 1} · ${c.label}</div>
+            <p class="text-xs sm:text-[13px] text-muted leading-relaxed">${c.text}</p>
+          </div>
+        `).join('');
+      }
+
+      if (thumbsRowEl) {
+        thumbsRowEl.innerHTML = ECOSYSTEM_SCREENS.map((item, i) => {
+          const active = i === activeScreenIdx;
+          return `
+            <button type="button" onclick="selectScreenTab(${i})"
+                    class="text-left p-3.5 rounded-xl transition ${active ? 'bg-snow/[0.06] border border-ice/45' : 'card-surface hover:bg-snow/[0.04]'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[11px] ${active ? 'text-ice' : 'text-muted'}">Экран 0${i + 1}</span>
+              </div>
+              <div class="text-xs font-medium text-snow line-clamp-1">${item.title.replace(/^0\d\.\s*/, '')}</div>
+            </button>`;
+        }).join('');
+      }
+    }
+
+    function selectScreenTab(idx) {
+      activeScreenIdx = idx;
+      renderScreenGallery();
+    }
+
+    /* Фильтрация карточек инсайтов с динамической перестройкой 6-колоночной сетки */
+    function filterInsights(group, btn) {
+      document.querySelectorAll('.insight-filter-btn').forEach(b => {
+        b.className = 'insight-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-snow transition';
+      });
+      btn.className = 'insight-filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium bg-snow text-obsidian transition';
+
+      const cards = Array.from(document.querySelectorAll('.insight-card'));
+      const visible = cards.filter(c => group === 'all' || c.dataset.group === group);
+
+      cards.forEach(c => {
+        const show = group === 'all' || c.dataset.group === group;
+        c.classList.toggle('hidden', !show);
+      });
+
+      visible.forEach((c, idx) => {
+        c.classList.remove('md:col-span-3', 'md:col-span-2', 'md:col-span-6');
+        if (visible.length === 5) {
+          c.classList.add(idx < 2 ? 'md:col-span-3' : 'md:col-span-2');
+        } else if (visible.length === 3) {
+          c.classList.add('md:col-span-2');
+        } else if (visible.length === 2) {
+          c.classList.add('md:col-span-3');
+        } else {
+          c.classList.add('md:col-span-6');
+        }
+      });
+    }
+
+    renderScreenGallery();
+  </script>
+</body>
+</html>

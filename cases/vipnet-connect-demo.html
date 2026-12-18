@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ViPNet Connect · Интерактивный iOS-прототип · Дмитрий Маринин</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet-connect-demo.html" />
+  <meta name="description" content="Интерактивный iOS-прототип защищённого корпоративного мессенджера ViPNet Connect: 16 экранов, сценарии Т1–Т9, индикаторы шифрования ViPNet Client, различимые статусы вызовов и безопасное удаление." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <!-- Tailwind CSS для адаптивной сцены портфолио -->
+  <!-- Шрифты: Manrope & Inter (портфолио), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. БАЗОВЫЕ СТИЛИ СЦЕНЫ (СИНХРОНИЗИРОВАНЫ С ОСНОВНЫМ ПОРТФОЛИО #07080B)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: #07080B;
+      color: #F4F6FA;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-panel-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .demo-screen-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      color: #9AA3B5;
+      transition: all 0.16s ease;
+    }
+    .demo-screen-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F6FA;
+    }
+    .demo-screen-btn.active {
+      background: rgba(45, 156, 219, 0.16);
+      border-color: rgba(45, 156, 219, 0.48);
+      color: #F4F6FA;
+    }
+
+    /* =========================================================================
+       2. ТОКЕНЫ ИНТЕРФЕЙСА VIPNET CONNECT (СВЕТЛАЯ / ТЁМНАЯ ТЕМА IOS)
+       ========================================================================= */
+    .ios-device {
+      --ink: #0F1B2D;
+      --ink-2: #33425A;
+      --muted: #6B7A90;
+      --line: #E5EBF3;
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF2F8;
+
+      --primary: #2D9CDB;
+      --primary-ink: #1778B0;
+      --primary-soft: #E6F5FC;
+
+      --secure: #0C9F6E;
+      --secure-ink: #087A54;
+      --secure-soft: #E7F7F0;
+      --secure-border: #CFEEE1;
+
+      --secret: #6D4AFF;
+      --secret-ink: #5132D6;
+      --secret-soft: #F0ECFF;
+      --secret-border: #DDD4FF;
+
+      --danger: #D92D3C;
+      --danger-soft: #FDECEE;
+      --danger-border: #F6D5D9;
+
+      --warn: #A96A00;
+      --warn-soft: #FFF4E2;
+      --warn-border: #F3DFBE;
+
+      --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 27, 45, 0.08);
+
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ios-device.dark-ios {
+      --ink: #EEF3FA;
+      --ink-2: #C7D2E3;
+      --muted: #8B99B0;
+      --line: #232D3F;
+      --bg: #0E131D;
+      --surface: #161D2B;
+      --surface-soft: #1E2738;
+
+      --primary: #2D9CDB;
+      --primary-ink: #C5E8FA;
+      --primary-soft: #122E40;
+
+      --secure: #34D399;
+      --secure-ink: #A7F3D0;
+      --secure-soft: #113528;
+      --secure-border: #1D523E;
+
+      --secret: #A78BFA;
+      --secret-ink: #EDE9FE;
+      --secret-soft: #261E47;
+      --secret-border: #3B2E6E;
+
+      --danger: #FB7185;
+      --danger-soft: #3D1822;
+      --danger-border: #5E2231;
+
+      --warn: #FBBF24;
+      --warn-soft: #38290B;
+      --warn-border: #594112;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================================
+       3. КОРПУС IPHONE (390×844) И ВНУТРЕННИЕ КОМПОНЕНТЫ
+       ========================================================================= */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: calc(100vh - 54px);
+      background: #14171F;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-frame {
+        width: 392px;
+        height: min(824px, calc(100vh - 40px));
+        border-radius: 48px;
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(45, 156, 219, 0.12),
+          inset 0 1px 1px rgba(255, 255, 255, 0.16);
+      }
+    }
+
+    .phone-screen {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-screen {
+        border-radius: 39px;
+      }
+    }
+
+    .notch {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .notch {
+        display: block;
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 114px;
+        height: 26px;
+        border-radius: 16px;
+        background: #0B0E14;
+        z-index: 40;
+        pointer-events: none;
+      }
+    }
+
+    .app-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .app-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    svg.ic {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    svg.ic--sm { width: 16px; height: 16px; }
+    svg.ic--xs { width: 13px; height: 13px; }
+    svg.ic--lg { width: 25px; height: 25px; }
+
+    .ios-tap {
+      transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .ios-tap:active {
+      transform: scale(0.975);
+    }
+
+    /* Аватары (с поддержкой фото поверх инициалов и безопасным кропом) */
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex: none;
+      display: grid;
+      place-items: center;
+      font-weight: 650;
+      font-size: 14.5px;
+      color: #fff;
+      background: linear-gradient(150deg, #7C8AA5, #5A6880);
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      border-radius: inherit;
+    }
+    .avatar--a { background: linear-gradient(150deg, #56B4EA, #2D9CDB); }
+    .avatar--b { background: linear-gradient(150deg, #25B6A0, #0C8F6E); }
+    .avatar--c { background: linear-gradient(150deg, #B48CF2, #7C4DD6); }
+    .avatar--d { background: linear-gradient(150deg, #F0A46B, #D9762E); }
+    .avatar--group { border-radius: 14px; background: linear-gradient(150deg, #4AB0E8, #1E7EB5); }
+    .avatar--sm { width: 38px; height: 38px; font-size: 13px; }
+    .avatar--lg { width: 84px; height: 84px; font-size: 26px; }
+    .avatar--group.avatar--lg { border-radius: 24px; }
+
+    /* Тумблер iOS */
+    .ios-switch {
+      position: relative;
+      width: 46px;
+      height: 28px;
+      flex: none;
+      display: inline-block;
+    }
+    .ios-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+    .ios-switch i {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #CBD5E1;
+      transition: background 0.2s;
+      pointer-events: none;
+    }
+    .dark-ios .ios-switch i {
+      background: #334155;
+    }
+    .ios-switch i::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(15, 27, 45, 0.28);
+      transition: transform 0.2s;
+    }
+    .ios-switch input:checked + i {
+      background: var(--secure);
+    }
+    .ios-switch input:checked + i::after {
+      transform: translateX(18px);
+    }
+
+    /* Оверлей зоны большого пальца */
+    .thumb-zone-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .thumb-zone-overlay.visible {
+      opacity: 1;
+    }
+
+    /* Анимация шторки */
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .sheet-animate {
+      animation: sheetUp 0.22s cubic-bezier(0.22, 0.9, 0.3, 1);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.6s infinite;
+    }
+
+    mark {
+      background: #FDE68A;
+      color: #0F1B2D;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet-connect-demo.css" />
+</head>
+<body class="antialiased selection:bg-[#2D9CDB]/30">
+
+  <!-- Скрытый input для опциональной загрузки фото профиля -->
+  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleUserAvatarUpload(event)" />
+
+  <!-- Векторный спрайт иконок -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.6c0 4.1-2.9 7.5-7 8.9-4.1-1.4-7-4.8-7-8.9V6l7-2.8Z"/><path d="m8.9 11.9 2.1 2.1 4.1-4.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 5.2 8 12l6.8 6.8"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.2 5.2 16 12l-6.8 6.8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8.4 4.2H6.6A2.6 2.6 0 0 0 4 6.8C4 14.1 9.9 20 17.2 20a2.6 2.6 0 0 0 2.6-2.6v-1.8l-4.1-1.5-1.9 1.9a12.7 12.7 0 0 1-5.3-5.3l1.9-1.9-2-4.6Z"/></symbol>
+    <symbol id="i-phone-in" viewBox="0 0 24 24"><path d="M8.4 4.2H6.6A2.6 2.6 0 0 0 4 6.8C4 14.1 9.9 20 17.2 20a2.6 2.6 0 0 0 2.6-2.6v-1.8l-4.1-1.5-1.9 1.9a12.7 12.7 0 0 1-5.3-5.3l1.9-1.9-2-4.6Z"/><path d="M20 4.5 15.5 9M15.5 4.5V9H20"/></symbol>
+    <symbol id="i-phone-out" viewBox="0 0 24 24"><path d="M8.4 4.2H6.6A2.6 2.6 0 0 0 4 6.8C4 14.1 9.9 20 17.2 20a2.6 2.6 0 0 0 2.6-2.6v-1.8l-4.1-1.5-1.9 1.9a12.7 12.7 0 0 1-5.3-5.3l1.9-1.9-2-4.6Z"/><path d="M15.3 8.7 20 4M15.3 4H20v4.7"/></symbol>
+    <symbol id="i-phone-x" viewBox="0 0 24 24"><path d="M8.4 4.2H6.6A2.6 2.6 0 0 0 4 6.8C4 14.1 9.9 20 17.2 20a2.6 2.6 0 0 0 2.6-2.6v-1.8l-4.1-1.5-1.9 1.9a12.7 12.7 0 0 1-5.3-5.3l1.9-1.9-2-4.6Z"/><path d="m15.8 4.2 4.4 4.4M20.2 4.2l-4.4 4.4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 5.6a3 3 0 0 0-6 0v4.6M9 12.6a3 3 0 0 0 4.6 2.6"/><path d="M5.5 11.5a6.5 6.5 0 0 0 9.9 5.5M18.5 11.5v.6"/><path d="M12 18v3"/><path d="m4 4 16 16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19.5V5"/><path d="m6.4 10.6 5.6-5.6 5.6 5.6"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.2 11.3 12.6 19a4.3 4.3 0 0 1-6.1-6.1l7.9-7.9a2.9 2.9 0 0 1 4.1 4.1l-7.9 7.9a1.5 1.5 0 0 1-2.1-2.1l7.2-7.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.6h3.1L8.6 6h6.8l1.5 2.6H20v9.9H4z"/><circle cx="12" cy="13.4" r="3.1"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3.6 2.8L16 13l4 3.6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.2H7.4a2 2 0 0 0-2 2v13.6a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V7.8L14 3.2Z"/><path d="M14 3.2v4.6h4.6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.2" cy="9" r="3.2"/><path d="M3.6 19c.7-3 2.8-4.6 5.6-4.6s4.9 1.6 5.6 4.6"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.3"/><path d="M17.6 14.7c1.8.5 3 2 3.4 4.3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.9 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.6l5.4-.8L12 3.9Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.6V11a6 6 0 1 0-12 0v4.6L4.4 18.2h15.2L18 15.6Z"/><path d="M9.8 21h4.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+    <symbol id="i-double-check" viewBox="0 0 24 24"><path d="m2.5 12.6 4.2 4.2 8.4-8.4"/><path d="m10 15.4 1.4 1.4 8.4-8.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.8" y="10.5" width="14.4" height="9.6" rx="2.6"/><path d="M8.2 10.5V7.7a3.8 3.8 0 0 1 7.6 0v2.8"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a8 8 0 0 1 0 10.8"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-keypad" viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="6" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="18" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15"/><path d="m6 13.5 6 6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.4"/><path d="m15.4 15.4 4.6 4.6"/><path d="m8.2 8.2 4.8 4.8M13 8.2l-4.8 4.8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.6c0 4.1-3.8 7.4-8.5 7.4-1 0-2-.2-2.9-.5L4 20l1.2-3.7a7 7 0 0 1-1.7-4.7C3.5 7.5 7.3 4.2 12 4.2s8.5 3.3 8.5 7.4Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.7"/><path d="M4.8 20c.9-3.7 3.6-5.7 7.2-5.7s6.3 2 7.2 5.7"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6"/><path d="M20 12H9.5A5.5 5.5 0 0 0 4 17.5V19"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.8 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V4.8h5V7"/><path d="M6.8 7l.8 12.2h8.8L17.2 7"/><path d="M10.5 10.5v5.5M13.5 10.5v5.5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M16 16h5v5"/></symbol>
+  </svg>
+
+  <!-- =========================================================================
+       МОБИЛЬНАЯ ШАПКА УПРАВЛЕНИЯ (ВИДНА НА ЭКРАНАХ < 1024px)
+       ========================================================================= -->
+  <div class="lg:hidden sticky top-0 z-50 h-[54px] px-3 flex items-center justify-between gap-2 bg-[#07080B]/95 border-b border-white/[0.085] backdrop-blur-md">
+    <div class="flex items-center gap-2 min-w-0">
+      <a
+        href="./vipnet-connect.html"
+        onclick="return handleBackToCase(event)"
+        class="inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] font-medium text-[#F4F6FA] leading-none shrink-0 transition"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Кейс</span>
+      </a>
+      <span class="text-xs font-semibold tracking-wide text-[#F4F6FA] truncate">ViPNet Connect · iOS</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="toggleTheme()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileThemeBtn">Тёмная</button>
+      <button onclick="toggleSecretChat()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileSecretBtn">Обычный</button>
+      <button onclick="goToScreen('call-in')" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-[#2D9CDB] text-[11px] font-semibold text-white leading-none active:scale-95">Вызов</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ОСНОВНАЯ ДЕМОНСТРАЦИОННАЯ СЦЕНА (СЛЕВА ПЕРЕКЛЮЧАТЕЛИ · СПРАВА ЭКРАН)
+       ========================================================================= -->
+  <main class="min-h-[calc(100vh-54px)] lg:min-h-screen w-full max-w-[1280px] mx-auto px-0 sm:px-6 lg:px-8 py-0 sm:py-5 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10">
+
+    <!-- ЛЕВАЯ ПАНЕЛЬ ПРЕЗЕНТАЦИИ КЕЙСА (ДЕСКТОП) -->
+    <aside class="hidden lg:flex flex-col gap-3.5 w-[396px] shrink-0">
+      <!-- Возврат на страницу кейса и к общему списку проектов -->
+      <div class="flex items-center justify-between gap-2">
+        <a
+          href="./vipnet-connect.html"
+          onclick="return handleBackToCase(event)"
+          class="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-[#F4F6FA]/90 leading-none transition"
+        >
+          <span aria-hidden="true">←</span>
+          <span>К кейсу</span>
+        </a>
+        <a
+          href="../index.html#cases"
+          class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-[#8E96A8] hover:text-[#F4F6FA] leading-none transition"
+        >
+          <span>Все проекты</span>
+        </a>
+      </div>
+
+      <!-- Паспорт прототипа -->
+      <div class="demo-panel-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-mono font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            IOS · ENTERPRISE-CLEAN
+          </span>
+          <span class="text-[11px] font-mono text-slate-400">16 экранов · Т1–Т9</span>
+        </div>
+        <h1 class="text-xl font-bold text-[#F4F6FA] tracking-tight leading-snug" style="font-family: 'Manrope', 'Inter', sans-serif;">
+          Мессенджер ViPNet Connect
+        </h1>
+        <p class="text-xs text-[#8E96A8] leading-relaxed mt-2">
+          Кликабельный редизайн защищённого корпоративного мессенджера «ИнфоТеКС»: видимое шифрование ViPNet Client, различимые статусы звонков, безопасное удаление и единый русский язык (P1–P20).
+        </p>
+
+        <!-- Быстрые переключатели режимов проверки -->
+        <div class="mt-4 pt-4 border-t border-white/[0.08] space-y-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Режимы и условия проверки</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="toggleTheme()"
+              id="desktopThemeBtn"
+              class="inline-flex items-center justify-center gap-2 h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-medium text-[#F4F6FA] leading-none transition cursor-pointer"
+            >
+              <span id="desktopThemeDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span id="desktopThemeLabel">Светлая тема</span>
+            </button>
+
+            <button
+              onclick="toggleSecretChat()"
+              id="desktopSecretBtn"
+              class="inline-flex items-center justify-center gap-2 h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-medium text-[#F4F6FA] leading-none transition cursor-pointer"
+            >
+              <span id="desktopSecretDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="desktopSecretLabel">Чат: Обычный</span>
+            </button>
+          </div>
+
+          <button
+            onclick="toggleThumbZone()"
+            id="thumbZoneBtn"
+            class="w-full inline-flex items-center justify-between h-9 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.085] text-xs font-medium text-[#9AA3B5] hover:text-[#F4F6FA] leading-none transition cursor-pointer"
+          >
+            <span>Показать зону большого пальца (Thumb Zone)</span>
+            <span id="thumbZoneBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">ВЫКЛ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Быстрый переход по 16 экранам кейса -->
+      <div class="demo-panel-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Навигация по экранам</span>
+          <span class="text-[10px] font-mono text-emerald-300" id="panelChannelHint">Точка–точка · ГОСТ</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5" id="desktopScreenNav">
+          <button onclick="goToScreen('chats')" data-screen="chats" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">01</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Список чатов</div>
+          </button>
+          <button onclick="goToScreen('search')" data-screen="search" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">02 · Т1</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Поиск контактов</div>
+          </button>
+          <button onclick="goToScreen('search-empty')" data-screen="search-empty" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">03 · P5</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Поиск: пусто</div>
+          </button>
+          <button onclick="goToScreen('chat')" data-screen="chat" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">04 · Т2</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Чат 1:1 и статусы</div>
+          </button>
+          <button onclick="goToScreen('camera')" data-screen="camera" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">05 · Т3</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Камера (Фото/Видео)</div>
+          </button>
+          <button onclick="openPreviewMode('doc')" data-screen="preview" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">06 · P10</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Отправка файла</div>
+          </button>
+          <button onclick="goToScreen('delete')" data-screen="delete" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">07 · Т4</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Удаление файла</div>
+          </button>
+          <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">08 · Т5, Т9</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Мой профиль</div>
+          </button>
+          <button onclick="goToScreen('contact')" data-screen="contact" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">09 · P18</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Профиль контакта</div>
+          </button>
+          <button onclick="goToScreen('group')" data-screen="group" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">10 · Т7</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Группа (92 уч.)</div>
+          </button>
+          <button onclick="openGroupWizard(1)" data-screen="group-new" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">11 · Т6</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Новая группа (3 шага)</div>
+          </button>
+          <button onclick="goToScreen('call-in')" data-screen="call-in" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">12</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Входящий вызов</div>
+          </button>
+          <button onclick="startCall('Коврова Оксана')" data-screen="call-active" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">13 · Т8</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Активный вызов</div>
+          </button>
+          <button onclick="goToScreen('chat-call')" data-screen="chat-call" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">14 · P15</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Чат во время звонка</div>
+          </button>
+          <button onclick="goToScreen('share')" data-screen="share" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">15 · P17</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Шаринг из iOS</div>
+          </button>
+          <button onclick="goToScreen('lock')" data-screen="lock" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px] opacity-65">16 · P20</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Экран блокировки</div>
+          </button>
+        </div>
+
+        <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center gap-2.5 text-[11px] text-[#8E96A8]">
+          <span class="w-2.5 h-6 rounded-sm bg-emerald-500 shrink-0"></span>
+          <span>Все сценарии внутри экрана интерактивны: поиск, фильтры, отправка и удаление файлов, звонки и 3 шага группы.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================================================
+         IPHONE-ПРОТОТИП (390×844)
+         ========================================================================= -->
+    <section class="relative flex items-center justify-center w-full sm:w-auto">
+      <div class="phone-frame">
+        <div class="notch"></div>
+
+        <div id="iosDevice" class="phone-screen ios-device">
+          <!-- Системный статус-бар iOS -->
+          <div id="iosStatusBar" class="h-[46px] px-6 pt-3 flex items-center justify-between text-[12px] font-semibold shrink-0 select-none z-30">
+            <span id="statusTime" class="font-mono">9:41</span>
+            <div class="flex items-center gap-1.5">
+              <svg width="15" height="10" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8.2" width="3" height="3.8" rx="1"/><rect x="5.2" y="6" width="3" height="6" rx="1"/><rect x="10.4" y="3.6" width="3" height="8.4" rx="1"/><rect x="15.6" y="1" width="3" height="11" rx="1"/></svg>
+              <svg width="14" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 4.4a11 11 0 0 1 14 0"/><path d="M3.6 7.4a7.2 7.2 0 0 1 8.8 0"/><circle cx="8" cy="10.3" r="1.1" fill="currentColor" stroke="none"/></svg>
+              <svg width="22" height="10" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x=".5" y="1.5" width="21" height="9" rx="2.6" opacity=".5"/><rect x="2.2" y="3.2" width="16" height="5.6" rx="1.2" fill="currentColor" stroke="none"/><path d="M23 4.6v2.8" stroke-linecap="round" opacity=".5"/></svg>
+            </div>
+          </div>
+
+          <!-- Основной контейнер экранов -->
+          <div id="appRoot" class="flex-1 flex flex-col min-h-0 relative overflow-hidden"></div>
+
+          <!-- Оверлей зоны большого пальца (Thumb Zone) -->
+          <div id="thumbZoneOverlay" class="thumb-zone-overlay" aria-hidden="true">
+            <svg viewBox="0 0 390 800" preserveAspectRatio="none" class="w-full h-full">
+              <defs>
+                <radialGradient id="iosThumbArc" cx="85%" cy="88%" r="68%">
+                  <stop offset="0%" stop-color="#34D399" stop-opacity="0.34" />
+                  <stop offset="55%" stop-color="#2D9CDB" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#2D9CDB" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="390" height="800" fill="url(#iosThumbArc)" />
+              <path d="M 36 800 A 340 340 0 0 1 390 440" fill="none" stroke="#34D399" stroke-width="2.5" stroke-dasharray="8 6" />
+              <rect x="20" y="466" width="214" height="30" rx="15" fill="#0B1220" fill-opacity="0.88" stroke="#34D399" stroke-opacity="0.6" />
+              <text x="127" y="485" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace">Зона большого пальца · iOS</text>
+            </svg>
+          </div>
+
+          <!-- Модальная шторка iOS (Bottom Sheet) -->
+          <div id="sheetContainer" class="hidden absolute inset-0 z-40 flex flex-col justify-end">
+            <div onclick="closeSheet()" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
+            <div id="sheetContent" class="relative z-10 rounded-t-[26px] max-h-[88%] flex flex-col sheet-animate shadow-2xl overflow-hidden" style="background-color: var(--surface); color: var(--ink);"></div>
+          </div>
+
+          <!-- Всплывающее уведомление iOS (Toast) -->
+          <div id="toast" class="pointer-events-none opacity-0 -translate-y-2 transition-all duration-200 absolute left-4 right-4 top-[52px] z-50 rounded-2xl px-3.5 py-2.5 text-xs font-medium shadow-xl flex items-center gap-2.5" style="background-color: #0F1B2D; color: #F4F6FA; border: 1px solid rgba(255,255,255,0.12);">
+            <svg class="ic ic--sm text-emerald-400" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <span id="toastText">Готово</span>
+          </div>
+
+          <!-- Нижний Home Indicator iOS -->
+          <div id="iosHomeBar" class="h-5 flex items-center justify-center shrink-0">
+            <div class="w-[132px] h-1 rounded-full opacity-25" style="background-color: currentColor;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. СОСТОЯНИЕ ПРОТОТИПА И ДОСТОВЕРНЫЕ ДАННЫЕ ИЗ АУДИТА VIPNET CONNECT
+       (Фото части контактов переиспользуют локальные ассеты ../assets/img/light-front/
+        с запасным портретом для превью и градиентными инициалами без сети)
+       ========================================================================= */
+    const CONTACTS = [
+      {
+        id: 'kovrova',
+        initials: 'КО',
+        color: 'avatar--a',
+        photo: '../assets/img/light-front/client-smirnova.webp',
+        fallbackPhoto: '../assets/img/avatars/photo-1573496359142-b8d87734a5a2.webp',
+        shortName: 'Коврова Оксана',
+        fullName: 'Коврова Оксана Данииловна',
+        role: 'Начальник отдела информационной безопасности',
+        dept: 'Информационная безопасность',
+        ext: '4417',
+        online: true,
+        favorite: true
+      },
+      {
+        id: 'matveeva',
+        initials: 'МС',
+        color: 'avatar--c',
+        photo: '../assets/img/light-front/client-volkova.webp',
+        fallbackPhoto: '../assets/img/avatars/photo-1580489944761-15a19d654956.webp',
+        shortName: 'Матвеева Софья',
+        fullName: 'Матвеева Софья Леонидовна',
+        role: 'Ведущий специалист техподдержки (1-я линия)',
+        dept: 'Служба техподдержки',
+        ext: '4429',
+        online: true,
+        favorite: false
+      },
+      {
+        id: 'vinokurov',
+        initials: 'ВГ',
+        color: 'avatar--d',
+        photo: '../assets/img/light-front/manager-vladimirsky.webp',
+        fallbackPhoto: '../assets/img/avatars/photo-1560250097-0b93528c311a.webp',
+        shortName: 'Винокуров Георгий',
+        fullName: 'Винокуров Георгий Наумович',
+        role: 'Ведущий инженер отдела внедрения',
+        dept: 'Отдел внедрения',
+        ext: '4451',
+        online: false,
+        favorite: false
+      },
+      {
+        id: 'leskov',
+        initials: 'ЛВ',
+        color: '',
+        photo: '',
+        fallbackPhoto: '',
+        shortName: 'Лесков Владилен',
+        fullName: 'Лесков Владилен Платонович',
+        role: 'Инженер сопровождения ИБ',
+        dept: 'Служба техподдержки',
+        ext: '4433',
+        online: true,
+        favorite: false
+      },
+      {
+        id: 'aleksandrov',
+        initials: 'АГ',
+        color: 'avatar--b',
+        photo: '',
+        fallbackPhoto: '',
+        shortName: 'Александров Горислав',
+        fullName: 'Александров Горислав Миронович',
+        role: 'Аудитор информационной безопасности',
+        dept: 'Информационная безопасность',
+        ext: '4419',
+        online: false,
+        favorite: false
+      }
+    ];
+
+    const state = {
+      screen: 'chats',          // chats | search | search-empty | chat | camera | preview | delete | profile | contact | group | group-new | call-in | call-active | chat-call | share | lock
+      history: ['chats'],
+      darkTheme: false,
+      secretChat: false,        // false: точка–точка · ViPNet Client | true: Секретный чат (P2, P4)
+      showThumbZone: false,
+      activeTab: 'chats',       // chats | favorites | contacts | profile
+      chatFilter: 'all',        // all | unread | groups | favorites
+      activeChatId: 'kovrova',  // kovrova | matveeva | vinokurov | alpha
+      activeContactId: 'kovrova',
+      searchQuery: 'ков',
+      cameraMode: 'photo',      // photo | video (P13: ФОТО первым)
+      previewMode: 'doc',       // doc | photo (T3, P10)
+      previewCaption: 'Регламент ИБ, согласовать до пятницы',
+      deleteScope: 'all',       // self | all (P4)
+      fileDeleted: false,
+      userHasPhoto: true,
+      userPhoto: '../assets/img/light-front/client-pavelev.webp',
+      userFallbackPhoto: '../assets/img/avatars/photo-1507003211169-0a1dd7228f2d.webp',
+      userCustomPhotoUrl: '',
+      userBio: 'Работаю над проектом «Альфа». Пишите в чат или звоните.',
+      userPresence: 'В сети',
+      groupSearch: '',
+      groupNotifications: true,
+      groupFavorite: true,
+      groupWizardStep: 2,       // 1 | 2 | 3 (P7)
+      newGroupName: 'Проект «Бета»',
+      newGroupMembers: ['kovrova', 'matveeva', 'vinokurov'],
+      callContactName: 'Коврова Оксана',
+      callPhase: 'active',      // dialing | active
+      callSeconds: 260,         // 04:20
+      callMuted: false,
+      callSpeaker: true,
+      callHold: false,
+      callKeypad: false,
+      shareStep: 1,             // 1 | 2 (P17)
+      shareRecipientId: 'kovrova',
+      shareNote: 'Направляю схему узла ViPNet на проверку.',
+      messages: {
+        kovrova: [
+          { id: 'm1', dir: 'in',  type: 'text', text: 'Добрый день! Отправила акт за август, посмотрите, пожалуйста.', time: '09:12' },
+          { id: 'm2', dir: 'in',  type: 'file', fileName: 'Акт_август_2026.pdf', fileMeta: 'PDF · 2,4 МБ', caption: 'Акт за август, подписать до пятницы', time: '09:12' },
+          { id: 'm3', dir: 'in',  type: 'call', variant: 'ok', title: 'Исходящий вызов', sub: 'Состоялся · 4:20' },
+          { id: 'm4', dir: 'out', type: 'text', text: 'Спасибо, вижу. Подпишу до вечера и вернусь с копией.', time: '09:24', read: true },
+          { id: 'm5', dir: 'in',  type: 'call', variant: 'missed', title: 'Пропущенный вызов', sub: '09:31 · без ответа' },
+          { id: 'm6', dir: 'in',  type: 'call', variant: 'cancel', title: 'Звонок отменён', sub: '09:33 · вы отменили до ответа' },
+          { id: 'm7', dir: 'in',  type: 'call', variant: 'fail', title: 'Не удалось дозвониться', sub: '09:35 · абонент недоступен' },
+          { id: 'm8', dir: 'in',  type: 'text', text: 'Акт за август подписан, отправляю копию. Посмотрите, пожалуйста.', time: '09:41' }
+        ],
+        alpha: [
+          { id: 'g1', dir: 'in',  sender: 'Коврова Оксана', text: 'Коллеги, напоминаю о плановой смене ключей ViPNet Client 20 августа.', time: 'Вчера, 17:40' },
+          { id: 'g2', dir: 'out', text: 'Принято, инструкции по обновлению уже разослали по отделам.', time: 'Вчера, 17:52', read: true },
+          { id: 'g3', dir: 'in',  sender: 'Винокуров Георгий', text: 'Созвон по проекту «Альфа» переносим на 15:00.', time: 'Сегодня, 08:55' }
+        ],
+        matveeva: [
+          { id: 's1', dir: 'in',  type: 'text', text: 'Проверила корпус платы по заявке №4417 — прикрепляю схему узла.', time: 'Вчера, 16:10' },
+          { id: 's2', dir: 'in',  type: 'file', fileName: 'Корпус_платы_схема.pdf', fileMeta: 'PDF · 1,8 МБ', caption: 'Схема подключения ViPNet Client', time: 'Вчера, 16:11' },
+          { id: 's3', dir: 'in',  type: 'call', variant: 'missed', title: 'Пропущенный вызов', sub: 'Сегодня, 08:12 · без ответа' }
+        ],
+        vinokurov: [
+          { id: 'v1', dir: 'in',  type: 'file', fileName: 'Регламент_ИБ_v3.pdf', fileMeta: 'PDF · 2,4 МБ', caption: 'Актуальная редакция регламента', time: '12 августа 2026' },
+          { id: 'v2', dir: 'out', type: 'text', text: 'Спасибо, взял в работу для отдела внедрения.', time: '12 августа 2026', read: true }
+        ]
+      }
+    };
+
+    let callInterval = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       2. УТИЛИТЫ, АВАТАРЫ И УПРАВЛЕНИЕ НАВИГАЦИЕЙ
+       ========================================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function getContact(id) {
+      return CONTACTS.find(c => c.id === id) || CONTACTS[0];
+    }
+
+    function getContactByName(name) {
+      return CONTACTS.find(c => c.shortName === name || c.fullName === name) || CONTACTS[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightMatch(text, query) {
+      const safe = escapeHtml(text);
+      const q = query.trim();
+      if (!q) return safe;
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return safe.replace(re, '<mark>$1</mark>');
+    }
+
+    function handleAvatarError(img, fallbackUrl) {
+      if (fallbackUrl && !img.dataset.fallbackTried) {
+        img.dataset.fallbackTried = '1';
+        img.src = fallbackUrl;
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    function renderAvatar(contact, sizeClass = '', showOnline = false, onlineBorder = 'var(--surface)', extraStyle = '') {
+      const dotSize = sizeClass.includes('avatar--sm') ? 'w-2.5 h-2.5' : 'w-3 h-3';
+      const imgHtml = contact.photo
+        ? `<img src="${contact.photo}" alt="${escapeHtml(contact.shortName)}" onerror="handleAvatarError(this, '${contact.fallbackPhoto || ''}')" />`
+        : '';
+      const dotHtml = (showOnline && contact.online)
+        ? `<span class="absolute -right-0.5 -bottom-0.5 ${dotSize} rounded-full border-2" style="background-color: var(--secure); border-color: ${onlineBorder};"></span>`
+        : '';
+
+      return `
+        <div class="relative shrink-0">
+          <div class="avatar ${sizeClass} ${contact.color}" ${extraStyle ? `style="${extraStyle}"` : ''}>
+            <span>${contact.initials}</span>
+            ${imgHtml}
+          </div>
+          ${dotHtml}
+        </div>
+      `;
+    }
+
+    function renderUserAvatar(sizeClass = '', extraStyle = '') {
+      const src = state.userCustomPhotoUrl || state.userPhoto;
+      const fallback = state.userCustomPhotoUrl ? '' : state.userFallbackPhoto;
+      const imgHtml = (state.userHasPhoto && src)
+        ? `<img src="${src}" alt="Иванов Иван" onerror="handleAvatarError(this, '${fallback}')" />`
+        : '';
+
+      return `
+        <div class="avatar ${sizeClass} avatar--a" ${extraStyle ? `style="${extraStyle}"` : ''}>
+          <span>ИИ</span>
+          ${imgHtml}
+        </div>
+      `;
+    }
+
+    function toggleContactFavorite(contactId, explicitVal) {
+      const contact = getContact(contactId);
+      contact.favorite = typeof explicitVal === 'boolean' ? explicitVal : !contact.favorite;
+      renderApp();
+      showToast(contact.favorite ? 'Добавлено в избранные' : 'Удалено из избранных');
+    }
+
+    function handleUserAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        state.userCustomPhotoUrl = e.target.result;
+        state.userHasPhoto = true;
+        closeSheet();
+        renderApp();
+        showToast('Фотография профиля обновлена');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function restoreUserPhoto(message) {
+      state.userCustomPhotoUrl = '';
+      state.userHasPhoto = true;
+      closeSheet();
+      renderApp();
+      showToast(message || 'Фотография профиля сохранена');
+    }
+
+    function removeUserPhoto() {
+      state.userHasPhoto = false;
+      state.userCustomPhotoUrl = '';
+      closeSheet();
+      renderApp();
+      showToast('Фотография профиля удалена');
+    }
+
+    function goToScreen(id, opts = {}) {
+      closeSheet();
+      if (opts.chatId) state.activeChatId = opts.chatId;
+      if (opts.contactId) state.activeContactId = opts.contactId;
+      if (opts.tab) state.activeTab = opts.tab;
+
+      if (id === 'chats' && !opts.tab) {
+        state.activeTab = 'chats';
+      }
+
+      if (state.history[state.history.length - 1] !== id) {
+        state.history.push(id);
+      }
+      state.screen = id;
+
+      if (id === 'call-active') {
+        startCallTimer();
+      } else if (id !== 'chat-call') {
+        stopCallTimer();
+      }
+
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function goBack() {
+      const sheet = document.getElementById('sheetContainer');
+      if (sheet && !sheet.classList.contains('hidden')) {
+        closeSheet();
+        return;
+      }
+      state.history.pop();
+      const prev = state.history[state.history.length - 1] || 'chats';
+      state.screen = prev;
+      if (prev === 'chats') state.activeTab = 'chats';
+      updateExternalPanels();
+      renderApp();
+    }
+
+    function openPreviewMode(mode) {
+      state.previewMode = mode;
+      state.previewCaption = mode === 'photo'
+        ? 'Фото стенда с камеры, проверьте маркировку'
+        : 'Регламент ИБ, согласовать до пятницы';
+      goToScreen('preview');
+    }
+
+    function openGroupWizard(step) {
+      state.groupWizardStep = step;
+      goToScreen('group-new');
+    }
+
+    function startCall(name) {
+      state.callContactName = name || 'Коврова Оксана';
+      state.callPhase = 'dialing';
+      state.callSeconds = 0;
+      state.callMuted = false;
+      state.callSpeaker = true;
+      state.callHold = false;
+      state.callKeypad = false;
+      goToScreen('call-active');
+      setTimeout(() => {
+        if (state.screen === 'call-active' && state.callPhase === 'dialing') {
+          state.callPhase = 'active';
+          state.callSeconds = 1;
+          renderApp();
+        }
+      }, 1100);
+    }
+
+    function startCallTimer() {
+      if (callInterval) return;
+      callInterval = setInterval(() => {
+        if (state.callPhase === 'active') {
+          state.callSeconds += 1;
+          const t1 = document.getElementById('activeCallTimer');
+          const t2 = document.getElementById('pillCallTimer');
+          if (t1) t1.textContent = formatTimer(state.callSeconds);
+          if (t2) t2.textContent = formatTimer(state.callSeconds);
+        }
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      clearInterval(callInterval);
+      callInterval = null;
+    }
+
+    function endCallAndLog() {
+      const dur = state.callSeconds > 0 ? formatTimer(state.callSeconds) : '00:14';
+      stopCallTimer();
+      const targetChat = state.activeChatId === 'alpha' ? 'kovrova' : state.activeChatId;
+      if (state.messages[targetChat]) {
+        state.messages[targetChat].push({
+          id: 'm' + Date.now(),
+          dir: 'in',
+          type: 'call',
+          variant: 'ok',
+          title: 'Исходящий вызов',
+          sub: `Состоялся · ${dur}`
+        });
+      }
+      goToScreen('chat', { chatId: targetChat });
+      showToast(`Вызов завершён (${dur})`);
+    }
+
+    /* =========================================================================
+       3. ПЕРЕКЛЮЧАТЕЛИ ВНЕШНЕЙ СЦЕНЫ (ТЕМА, СЕКРЕТНЫЙ ЧАТ, THUMB ZONE)
+       ========================================================================= */
+    function toggleTheme() {
+      state.darkTheme = !state.darkTheme;
+      const dev = document.getElementById('iosDevice');
+      if (dev) dev.classList.toggle('dark-ios', state.darkTheme);
+      updateExternalPanels();
+      renderApp();
+      showToast(state.darkTheme ? 'Включена тёмная тема iOS' : 'Включена светлая тема iOS');
+    }
+
+    function toggleSecretChat() {
+      state.secretChat = !state.secretChat;
+      if (state.secretChat) {
+        state.deleteScope = 'all';
+      }
+      updateExternalPanels();
+      renderApp();
+      showToast(state.secretChat
+        ? 'Режим: Секретный чат (без синхронизации, удаление необратимо)'
+        : 'Режим: Обычный защищённый чат (точка–точка)'
+      );
+    }
+
+    function toggleThumbZone() {
+      state.showThumbZone = !state.showThumbZone;
+      const overlay = document.getElementById('thumbZoneOverlay');
+      if (overlay) overlay.classList.toggle('visible', state.showThumbZone);
+      updateExternalPanels();
+    }
+
+    function updateExternalPanels() {
+      const dThemeDot = document.getElementById('desktopThemeDot');
+      const dThemeLbl = document.getElementById('desktopThemeLabel');
+      const mThemeBtn = document.getElementById('mobileThemeBtn');
+      if (dThemeDot) dThemeDot.className = 'w-2 h-2 rounded-full ' + (state.darkTheme ? 'bg-[#2D9CDB]' : 'bg-amber-300');
+      if (dThemeLbl) dThemeLbl.textContent = state.darkTheme ? 'Тёмная тема' : 'Светлая тема';
+      if (mThemeBtn) mThemeBtn.textContent = state.darkTheme ? 'Светлая' : 'Тёмная';
+
+      const dSecDot = document.getElementById('desktopSecretDot');
+      const dSecLbl = document.getElementById('desktopSecretLabel');
+      const mSecBtn = document.getElementById('mobileSecretBtn');
+      const pHint = document.getElementById('panelChannelHint');
+      if (dSecDot) dSecDot.className = 'w-2 h-2 rounded-full ' + (state.secretChat ? 'bg-violet-400' : 'bg-emerald-400');
+      if (dSecLbl) dSecLbl.textContent = state.secretChat ? 'Чат: Секретный' : 'Чат: Обычный';
+      if (mSecBtn) mSecBtn.textContent = state.secretChat ? 'Секретный' : 'Обычный';
+      if (pHint) {
+        pHint.textContent = state.secretChat ? 'Секретный · 1 устр.' : 'Точка–точка · ГОСТ';
+        pHint.className = state.secretChat ? 'text-[10px] font-mono text-violet-300' : 'text-[10px] font-mono text-emerald-300';
+      }
+
+      const tzBadge = document.getElementById('thumbZoneBadge');
+      if (tzBadge) {
+        tzBadge.textContent = state.showThumbZone ? 'ВКЛ' : 'ВЫКЛ';
+        tzBadge.className = state.showThumbZone
+          ? 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300'
+          : 'font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300';
+      }
+
+      document.querySelectorAll('#desktopScreenNav [data-screen]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.screen === state.screen);
+      });
+
+      // Цвет системного статус-бара и Home Indicator на тёмных экранах
+      const isDarkScreen = ['camera', 'call-in', 'call-active', 'lock'].includes(state.screen);
+      const sb = document.getElementById('iosStatusBar');
+      const hb = document.getElementById('iosHomeBar');
+      if (sb) {
+        sb.style.backgroundColor = isDarkScreen ? '#0A2038' : 'var(--bg)';
+        sb.style.color = isDarkScreen ? '#FFFFFF' : 'var(--ink)';
+      }
+      if (hb) {
+        hb.style.backgroundColor = isDarkScreen ? '#0A2038' : 'var(--surface)';
+        hb.style.color = isDarkScreen ? '#FFFFFF' : 'var(--ink)';
+      }
+    }
+
+    /* =========================================================================
+       4. НИЖНЯЯ НАВИГАЦИЯ (ВКЛЮЧАЕТ «ИЗБРАННЫЕ» ДЛЯ ЗАКРЫТИЯ P18)
+       ========================================================================= */
+    function renderTabBar(activeKey) {
+      const tabs = [
+        { key: 'chats',     label: 'Чаты',      icon: '#i-chat',  badge: '3', action: `goToScreen('chats', { tab: 'chats' })` },
+        { key: 'favorites', label: 'Избранные', icon: '#i-star',  badge: '',  action: `goToScreen('chats', { tab: 'favorites' })` },
+        { key: 'contacts',  label: 'Контакты',  icon: '#i-users', badge: '',  action: `goToScreen('chats', { tab: 'contacts' })` },
+        { key: 'profile',   label: 'Профиль',   icon: '#i-user',  badge: '',  action: `goToScreen('profile', { tab: 'profile' })` }
+      ];
+
+      return `
+        <nav class="px-2 pt-2 pb-2 flex items-center justify-around shrink-0 border-t" style="background-color: var(--surface); border-color: var(--line);">
+          ${tabs.map(t => {
+            const active = activeKey === t.key;
+            return `
+              <button onclick="${t.action}" class="ios-tap relative flex-1 flex flex-col items-center gap-1 py-1 rounded-xl cursor-pointer" style="color: ${active ? 'var(--primary)' : 'var(--muted)'};">
+                ${t.badge ? `<span class="absolute top-0.5 right-4 min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold text-white flex items-center justify-center" style="background-color: var(--danger);">${t.badge}</span>` : ''}
+                <svg class="ic" viewBox="0 0 24 24"><use href="${t.icon}"/></svg>
+                <span class="text-[10px] font-semibold leading-none">${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    /* =========================================================================
+       5. ЭКРАН 01 · СПИСОК ЧАТОВ / ИЗБРАННЫЕ / КОНТАКТЫ (Т1, P2, P5, P11, P18)
+       ========================================================================= */
+    function renderChatsScreen() {
+      // Вкладка «Контакты» (адресная книга организации)
+      if (state.activeTab === 'contacts') {
+        return `
+          <div class="px-4 pt-1 pb-3 shrink-0" style="background-color: var(--bg);">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: var(--ink-2);">
+                <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+                ViPNet Connect
+              </span>
+              <button onclick="openGroupWizard(1)" class="ios-tap text-xs font-semibold px-2.5 py-1.5 rounded-full cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary-ink);">+ Группа</button>
+            </div>
+            <h1 class="text-[28px] font-bold tracking-tight leading-none mb-3">Контакты</h1>
+            <button onclick="goToScreen('search')" class="ios-tap w-full h-10 px-3 rounded-xl flex items-center gap-2 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--muted);">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+              <span class="text-[13.5px]">Поиск по фамилии, отделу или внутреннему</span>
+            </button>
+          </div>
+          <div class="flex-1 app-scroll px-4 pb-4 space-y-1.5">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-1 pb-1" style="color: var(--muted);">Адресная книга организации · ${CONTACTS.length}</div>
+            ${CONTACTS.map(c => `
+              <div onclick="goToScreen('contact', { contactId: '${c.id}' })" class="ios-tap rounded-2xl p-3 flex items-center gap-3 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                ${renderAvatar(c, '', c.online, 'var(--surface)')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[14px] font-semibold truncate">${c.fullName}</div>
+                  <div class="text-[11.5px] truncate mt-0.5" style="color: var(--muted);">${c.role}</div>
+                </div>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded-md shrink-0" style="background-color: var(--surface-soft); color: var(--ink-2);">вн. ${c.ext}</span>
+              </div>
+            `).join('')}
+          </div>
+          ${renderTabBar('contacts')}
+        `;
+      }
+
+      // Вкладка «Избранные» (закрывает проблему P18)
+      if (state.activeTab === 'favorites') {
+        const favContacts = CONTACTS.filter(c => c.favorite);
+        return `
+          <div class="px-4 pt-1 pb-3 shrink-0" style="background-color: var(--bg);">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: var(--ink-2);">
+                <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+                ViPNet Connect
+              </span>
+            </div>
+            <h1 class="text-[28px] font-bold tracking-tight leading-none mb-2">Избранные</h1>
+            <p class="text-xs" style="color: var(--muted);">Быстрый доступ к ключевым коллегам и рабочим группам.</p>
+          </div>
+          <div class="flex-1 app-scroll px-4 pb-4 space-y-2">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-1" style="color: var(--muted);">Коллеги</div>
+            ${favContacts.map(c => `
+              <div onclick="goToScreen('chat', { chatId: '${c.id}' })" class="ios-tap rounded-2xl p-3 flex items-center gap-3 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                ${renderAvatar(c, '', c.online, 'var(--surface)')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[14px] font-semibold truncate">${c.fullName}</div>
+                  <div class="text-[11.5px] truncate mt-0.5" style="color: var(--muted);">${c.dept} · вн. ${c.ext}</div>
+                </div>
+                <svg class="ic ic--sm text-amber-500" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+              </div>
+            `).join('')}
+
+            ${state.groupFavorite ? `
+              <div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-2" style="color: var(--muted);">Группы</div>
+              <div onclick="goToScreen('chat', { chatId: 'alpha' })" class="ios-tap rounded-2xl p-3 flex items-center gap-3 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                <div class="avatar avatar--group"><svg class="ic" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[14px] font-semibold truncate">Проект «Альфа»</div>
+                  <div class="text-[11.5px] truncate mt-0.5" style="color: var(--muted);">92 участника · сервер организации</div>
+                </div>
+                <svg class="ic ic--sm text-amber-500" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+              </div>
+            ` : ''}
+          </div>
+          ${renderTabBar('favorites')}
+        `;
+      }
+
+      // Основной список «Чаты»
+      const allThreads = [
+        {
+          id: 'kovrova',
+          name: 'Коврова Оксана',
+          isGroup: false,
+          unread: 2,
+          favorite: getContact('kovrova').favorite,
+          time: '09:41',
+          preview: state.messages.kovrova[state.messages.kovrova.length - 1]?.text || 'Акт за август подписан, отправляю копию.',
+          missed: false
+        },
+        {
+          id: 'alpha',
+          name: 'Проект «Альфа»',
+          isGroup: true,
+          unread: 0,
+          favorite: state.groupFavorite,
+          time: '08:55',
+          preview: 'Винокуров: Созвон по проекту «Альфа» переносим на 15:00.',
+          missed: false
+        },
+        {
+          id: 'matveeva',
+          name: 'Матвеева Софья',
+          isGroup: false,
+          unread: 1,
+          favorite: getContact('matveeva').favorite,
+          time: '08:12',
+          preview: 'Пропущенный вызов · 08:12',
+          missed: true
+        },
+        {
+          id: 'vinokurov',
+          name: 'Винокуров Георгий',
+          isGroup: false,
+          unread: 0,
+          favorite: getContact('vinokurov').favorite,
+          time: '12 авг',
+          preview: 'Регламент_ИБ_v3.pdf · 2,4 МБ',
+          isFile: true
+        }
+      ];
+
+      const filteredThreads = allThreads.filter(t => {
+        if (state.chatFilter === 'unread') return t.unread > 0;
+        if (state.chatFilter === 'groups') return t.isGroup;
+        if (state.chatFilter === 'favorites') return t.favorite;
+        return true;
+      });
+
+      const filters = [
+        { id: 'all', label: 'Все' },
+        { id: 'unread', label: 'Непрочитанные 3' },
+        { id: 'groups', label: 'Группы' },
+        { id: 'favorites', label: 'Избранные' }
+      ];
+
+      return `
+        <div class="px-4 pt-1 pb-2 shrink-0" style="background-color: var(--bg);">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: var(--ink-2);">
+              <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              ViPNet Connect
+            </span>
+            <button onclick="openGroupWizard(1)" class="ios-tap text-xs font-semibold px-2.5 py-1 rounded-full cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary-ink);">+ Группа</button>
+          </div>
+          <h1 class="text-[28px] font-bold tracking-tight leading-none mb-2.5">Чаты</h1>
+
+          <!-- Индикатор защищённости ViPNet Client (P2) -->
+          <div class="mb-2.5 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--secure);"></span>
+            <span>Соединение защищено</span>
+            <span class="ml-auto font-normal text-[10.5px] opacity-85">ViPNet Client · ГОСТ</span>
+          </div>
+
+          <!-- Поле перехода в поиск (Т1) -->
+          <button onclick="goToScreen('search')" class="ios-tap w-full h-10 px-3 mb-2.5 rounded-xl flex items-center gap-2 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--muted); box-shadow: var(--shadow-sm);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <span class="text-[13.5px]">Поиск по чатам и коллегам</span>
+          </button>
+
+          <!-- Рабочие фильтры -->
+          <div class="flex gap-1.5 chip-scroll pb-1">
+            ${filters.map(f => {
+              const active = state.chatFilter === f.id;
+              return `
+                <button
+                  onclick="state.chatFilter='${f.id}'; renderApp();"
+                  class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  style="${active ? 'background-color: var(--ink); color: var(--surface);' : 'background-color: var(--surface); color: var(--ink-2); border: 1px solid var(--line);'}"
+                >
+                  ${f.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="flex-1 app-scroll px-3 pb-3 space-y-1">
+          ${filteredThreads.map(t => {
+            const avatarHtml = t.isGroup
+              ? `<div class="avatar avatar--group"><svg class="ic" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>`
+              : renderAvatar(getContact(t.id), '', getContact(t.id).online, 'var(--surface)');
+            return `
+              <button onclick="goToScreen('chat', { chatId: '${t.id}' })" class="ios-tap w-full px-2.5 py-2.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                ${avatarHtml}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[14.5px] font-semibold truncate">${t.name}</span>
+                    ${t.favorite ? `<svg class="ic ic--xs text-amber-500 shrink-0" viewBox="0 0 24 24"><use href="#i-star"/></svg>` : ''}
+                  </div>
+                  <div class="text-[12.5px] truncate mt-0.5 flex items-center gap-1" style="color: ${t.missed ? 'var(--danger)' : 'var(--muted)'};">
+                    ${t.missed ? `<svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-phone-x"/></svg>` : ''}
+                    ${t.isFile ? `<svg class="ic ic--xs" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-file"/></svg>` : ''}
+                    <span class="truncate">${escapeHtml(t.preview)}</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="text-[11px]" style="color: var(--muted);">${t.time}</span>
+                  ${t.unread > 0 ? `<span class="min-w-[19px] h-[19px] px-1.5 rounded-full text-[10.5px] font-bold text-white flex items-center justify-center" style="background-color: ${t.missed ? 'var(--danger)' : 'var(--primary)'};">${t.unread}</span>` : '<span class="h-[19px]"></span>'}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${renderTabBar('chats')}
+      `;
+    }
+
+    /* =========================================================================
+       6. ЭКРАНЫ 02 И 03 · ЖИВОЙ ПОИСК И ПУСТОЕ СОСТОЯНИЕ (Т1, P5)
+       ========================================================================= */
+    function renderSearchScreen(forceEmpty = false) {
+      const q = forceEmpty ? 'Кос' : state.searchQuery;
+      const ql = q.trim().toLowerCase();
+
+      const matchedContacts = ql ? CONTACTS.filter(c => `${c.fullName} ${c.dept} ${c.ext}`.toLowerCase().includes(ql)) : [];
+      const matchedSnippets = ql && 'проверила корпус платы по заявке ковровой о. д., всё в норме'.includes(ql)
+        ? [{ chatId: 'matveeva', author: 'Матвеева Софья', date: 'Вчера', text: '…проверила корпус платы по заявке Ковровой О. Д., всё в норме…' }]
+        : [];
+
+      const isEmpty = ql.length > 0 && matchedContacts.length === 0 && matchedSnippets.length === 0;
+
+      return `
+        <div class="px-3 pt-1 pb-2 flex items-center gap-2 shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <div class="flex-1 h-10 px-3 rounded-xl flex items-center gap-2" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <input
+              id="liveSearchInput"
+              value="${escapeHtml(q)}"
+              oninput="state.searchQuery=this.value; if(state.screen==='search-empty') state.screen='search'; renderSearchResultsOnly();"
+              placeholder="Фамилия, отдел или слово из чата"
+              class="flex-1 bg-transparent text-[14px] outline-none"
+            />
+            ${q ? `<button onclick="state.searchQuery=''; if(state.screen==='search-empty') state.screen='search'; renderApp();" class="ios-tap w-6 h-6 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--surface-soft); color: var(--muted);" aria-label="Очистить"><svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>` : ''}
+          </div>
+        </div>
+
+        <!-- Явное указание области поиска (закрывает P5) -->
+        <div class="mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px]" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--muted);">
+          <svg class="ic ic--sm shrink-0" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+          <span>Область поиска: контакты, чаты и локальная история</span>
+        </div>
+
+        <div id="searchResultsBox" class="flex-1 app-scroll px-4 pb-6">
+          ${renderSearchBodyHtml(q, matchedContacts, matchedSnippets, isEmpty)}
+        </div>
+      `;
+    }
+
+    function renderSearchBodyHtml(q, matchedContacts, matchedSnippets, isEmpty) {
+      if (!q.trim()) {
+        return `
+          <div class="pt-3 space-y-2">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider px-1" style="color: var(--muted);">Быстрые запросы (сценарий Т1)</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="state.searchQuery='ков'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">ков (Коврова)</button>
+              <button onclick="state.searchQuery='мат'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">мат (Матвеева)</button>
+              <button onclick="state.searchQuery='Кос'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">Кос (пустой поиск)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (isEmpty) {
+        return `
+          <div class="flex flex-col items-center text-center pt-7 px-3">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-3" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--muted);">
+              <svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-search-x"/></svg>
+            </div>
+            <h3 class="text-base font-bold">Ничего не найдено</h3>
+            <p class="text-xs mt-1 leading-relaxed max-w-[270px]" style="color: var(--muted);">
+              По запросу «${escapeHtml(q)}» совпадений нет. Проверьте раскладку или выберите коллегу из адресной книги.
+            </p>
+            <div class="mt-4">
+              <div class="text-[11px] mb-2" style="color: var(--muted);">Возможно, вы искали:</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                <button onclick="state.searchQuery='Коврова'; state.screen='search'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">Коврова</button>
+                <button onclick="state.searchQuery='Матвеева'; state.screen='search'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">Матвеева</button>
+                <button onclick="state.searchQuery='Винокуров'; state.screen='search'; renderApp();" class="ios-tap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">Винокуров</button>
+              </div>
+            </div>
+            <button onclick="state.searchQuery=''; state.screen='search'; renderApp();" class="ios-tap mt-5 w-full h-11 rounded-2xl text-xs font-semibold cursor-pointer" style="background-color: var(--primary); color: #fff;">
+              Сбросить запрос
+            </button>
+            <p class="text-[11px] mt-3" style="color: var(--muted);">Секретные чаты в общий поиск не попадают.</p>
+          </div>
+        `;
+      }
+
+      let html = '';
+      if (matchedContacts.length > 0) {
+        html += `<div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-2 pb-1.5" style="color: var(--muted);">Контакты · ${matchedContacts.length}</div><div class="space-y-1.5">`;
+        html += matchedContacts.map(c => `
+          <div onclick="goToScreen('chat', { chatId: '${c.id}' })" class="ios-tap rounded-2xl p-3 flex items-center gap-3 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+            ${renderAvatar(c, '', c.online, 'var(--surface)')}
+            <div class="flex-1 min-w-0">
+              <div class="text-[14px] font-semibold truncate">${highlightMatch(c.fullName, q)}</div>
+              <div class="text-[11.5px] truncate mt-0.5" style="color: var(--muted);">${escapeHtml(c.role)}</div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0" style="background-color: var(--primary-soft); color: var(--primary-ink);">Чат</span>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      if (matchedSnippets.length > 0) {
+        html += `<div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-4 pb-1.5" style="color: var(--muted);">Сообщения · ${matchedSnippets.length}</div><div class="space-y-1.5">`;
+        html += matchedSnippets.map(s => `
+          <div onclick="goToScreen('chat', { chatId: '${s.chatId}' })" class="ios-tap rounded-2xl p-3 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="flex items-center gap-1.5 text-[11.5px] font-semibold" style="color: var(--ink-2);">
+              <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-chat"/></svg>
+              <span>${s.author} · ${s.date}</span>
+            </div>
+            <p class="text-[12.5px] mt-1 leading-snug" style="color: var(--muted);">${highlightMatch(s.text, q)}</p>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      html += `<p class="text-[11px] px-1 pt-4 leading-relaxed" style="color: var(--muted);">Поиск идёт по адресной книге организации и локальной истории. Секретные чаты защищены от индексации.</p>`;
+      return html;
+    }
+
+    function renderSearchResultsOnly() {
+      const box = document.getElementById('searchResultsBox');
+      if (!box) return;
+      const q = state.searchQuery;
+      const ql = q.trim().toLowerCase();
+      const matchedContacts = ql ? CONTACTS.filter(c => `${c.fullName} ${c.dept} ${c.ext}`.toLowerCase().includes(ql)) : [];
+      const matchedSnippets = ql && 'проверила корпус платы по заявке ковровой о. д., всё в норме'.includes(ql)
+        ? [{ chatId: 'matveeva', author: 'Матвеева Софья', date: 'Вчера', text: '…проверила корпус платы по заявке Ковровой О. Д., всё в норме…' }]
+        : [];
+      const isEmpty = ql.length > 0 && matchedContacts.length === 0 && matchedSnippets.length === 0;
+      box.innerHTML = renderSearchBodyHtml(q, matchedContacts, matchedSnippets, isEmpty);
+    }
+
+    /* =========================================================================
+       7. ЭКРАНЫ 04 И 14 · ЧАТ 1:1 / ГРУППОВОЙ ЧАТ / ЧАТ ВО ВРЕМЯ ЗВОНКА (Т2, Т4, P2, P3, P15)
+       ========================================================================= */
+    function renderChatScreen(withActiveCallPill = false) {
+      const isGroup = state.activeChatId === 'alpha';
+      const contact = isGroup ? null : getContact(state.activeChatId);
+      const title = isGroup ? 'Проект «Альфа»' : contact.shortName;
+      const subtitle = isGroup ? '92 участника · сервер организации' : (contact.online ? 'В сети' : 'Был(а) 15 мин назад');
+      const msgs = state.messages[state.activeChatId] || state.messages.kovrova;
+
+      // Плашка защищённости канала (P2: различаем точка–точка, ConServer и Секретный чат)
+      let secBarHtml = '';
+      if (isGroup) {
+        secBarHtml = `
+          <button onclick="openSecSheet('group')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold cursor-pointer" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <svg class="ic ic--sm" style="color: var(--secure);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <span>Защищённый групповой чат · ConServer</span>
+            <svg class="ic ic--xs ml-auto opacity-75" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+        `;
+      } else if (state.secretChat) {
+        secBarHtml = `
+          <button onclick="openSecSheet('secret')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold cursor-pointer" style="background-color: var(--secret-soft); border: 1px solid var(--secret-border); color: var(--secret-ink);">
+            <svg class="ic ic--sm" style="color: var(--secret);" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+            <span>Секретный чат · без синхронизации</span>
+            <svg class="ic ic--xs ml-auto opacity-75" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+        `;
+      } else {
+        secBarHtml = `
+          <button onclick="openSecSheet('p2p')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold cursor-pointer" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <svg class="ic ic--sm" style="color: var(--secure);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <span>Защищённый канал · точка–точка</span>
+            <svg class="ic ic--xs ml-auto opacity-75" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+        `;
+      }
+
+      const callPillHtml = withActiveCallPill ? `
+        <button onclick="goToScreen('call-active')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-2xl flex items-center gap-2.5 text-left text-white cursor-pointer" style="background-color: #0E2C46; box-shadow: 0 8px 18px rgba(14,44,70,0.28);">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[11.5px] font-semibold truncate">Звонок с ${state.callContactName} · <span id="pillCallTimer" class="font-mono">${formatTimer(state.callSeconds)}</span></div>
+            <div class="text-[10px] text-sky-200/80">Соединение защищено · нажмите, чтобы вернуться</div>
+          </div>
+          <span class="text-[11px] font-bold text-sky-300 shrink-0">К вызову</span>
+        </button>
+      ` : '';
+
+      const headerAvatarHtml = isGroup
+        ? `<div class="avatar avatar--sm avatar--group"><svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>`
+        : renderAvatar(contact, 'avatar--sm', contact.online, 'var(--bg)');
+
+      return `
+        <!-- Шапка чата (одна точка присутствия на аватаре, без дубля перед «В сети») -->
+        <div class="px-3 py-1.5 flex items-center gap-2.5 shrink-0">
+          <button onclick="goToScreen('chats')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <button onclick="${isGroup ? `goToScreen('group')` : `goToScreen('contact', { contactId: '${contact.id}' })`}" class="ios-tap flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer">
+            ${headerAvatarHtml}
+            <div class="min-w-0">
+              <div class="text-[15px] font-semibold truncate">${title}</div>
+              <div class="text-[11px] truncate" style="color: var(--muted);">${subtitle}</div>
+            </div>
+          </button>
+          ${!isGroup ? `
+            <button onclick="startCall('${contact.shortName}')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Позвонить">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
+            </button>
+          ` : ''}
+          <button onclick="${isGroup ? `goToScreen('group')` : `openChatMenuSheet()`}" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Меню">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-more"/></svg>
+          </button>
+        </div>
+
+        ${withActiveCallPill ? callPillHtml : secBarHtml}
+
+        <!-- Лента сообщений -->
+        <div id="chatThreadScroll" class="flex-1 app-scroll px-4 pb-4 space-y-2.5">
+          <div class="flex justify-center my-2">
+            <span class="px-3 py-1 rounded-full text-[10.5px] font-semibold" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--muted);">Сегодня</span>
+          </div>
+
+          ${msgs.map(m => {
+            if (m.type === 'call') {
+              const styles = {
+                ok:     { bg: 'var(--secure-soft)', color: 'var(--secure)', icon: '#i-phone-out', titleColor: 'var(--ink)' },
+                missed: { bg: 'var(--danger-soft)', color: 'var(--danger)', icon: '#i-phone-x',   titleColor: 'var(--danger)' },
+                cancel: { bg: 'var(--warn-soft)',   color: 'var(--warn)',   icon: '#i-phone-out', titleColor: 'var(--ink)' },
+                fail:   { bg: 'var(--surface-soft)',color: 'var(--muted)',  icon: '#i-phone-x',   titleColor: 'var(--ink)' }
+              };
+              const st = styles[m.variant] || styles.ok;
+              return `
+                <div class="flex justify-start">
+                  <div class="w-[288px] max-w-full p-2.5 rounded-2xl flex items-center gap-2.5" style="background-color: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);">
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color: ${st.bg}; color: ${st.color};">
+                      <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="${st.icon}"/></svg>
+                    </span>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-semibold" style="color: ${st.titleColor};">${m.title}</div>
+                      <div class="text-[10.5px] mt-0.5" style="color: var(--muted);">${m.sub}</div>
+                    </div>
+                    ${m.variant === 'missed' ? `<button onclick="startCall('${title}')" class="ios-tap text-[11px] font-bold shrink-0 cursor-pointer" style="color: var(--primary);">Перезвонить</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }
+
+            if (m.type === 'file') {
+              return `
+                <div class="flex ${m.dir === 'out' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[82%] space-y-1">
+                    <div class="p-2.5 rounded-2xl" style="background-color: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);">
+                      <button onclick="openFileSheet('${escapeHtml(m.fileName)}', '${escapeHtml(m.fileMeta)}', '${escapeHtml(m.time)}')" class="ios-tap w-full flex items-center gap-2.5 text-left cursor-pointer">
+                        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${m.isPhoto ? 'var(--secure-soft)' : 'var(--danger-soft)'}; color: ${m.isPhoto ? 'var(--secure)' : 'var(--danger)'};">
+                          <svg class="ic" viewBox="0 0 24 24"><use href="${m.isPhoto ? '#i-image' : '#i-file'}"/></svg>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                          <div class="text-[12.5px] font-semibold truncate">${escapeHtml(m.fileName)}</div>
+                          <div class="text-[10.5px]" style="color: var(--muted);">${escapeHtml(m.fileMeta)}</div>
+                        </div>
+                        <span class="text-[11px] font-bold shrink-0" style="color: var(--primary);">Открыть</span>
+                      </button>
+                      ${m.caption ? `<div class="text-[12px] pt-2 mt-2 border-t" style="border-color: var(--line); color: var(--ink-2);">Подпись: «${escapeHtml(m.caption)}»</div>` : ''}
+                    </div>
+                    <div class="text-[10px] px-1 ${m.dir === 'out' ? 'text-right' : ''}" style="color: var(--muted);">${m.time}</div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const isOut = m.dir === 'out';
+            return `
+              <div class="flex ${isOut ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[80%] space-y-1">
+                  ${m.sender ? `<div class="text-[10.5px] font-semibold px-1" style="color: var(--primary);">${escapeHtml(m.sender)}</div>` : ''}
+                  <div class="px-3.5 py-2.5 rounded-2xl text-[13.5px] leading-snug" style="${isOut ? 'background-color: var(--primary); color: #FFFFFF; border-bottom-right-radius: 5px;' : 'background-color: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 5px; box-shadow: var(--shadow-sm);'}">
+                    ${escapeHtml(m.text)}
+                  </div>
+                  <div class="text-[10px] px-1 flex items-center gap-1 ${isOut ? 'justify-end' : ''}" style="color: var(--muted);">
+                    <span>${m.time}</span>
+                    ${isOut ? `<svg class="ic ic--xs" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-double-check"/></svg>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Поле ввода сообщения -->
+        <form onsubmit="sendChatMessage(event)" class="px-3 py-2 flex items-center gap-2 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+          <button type="button" onclick="openAttachSheet()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary);" aria-label="Вложения">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-clip"/></svg>
+          </button>
+          <input id="chatComposerInput" placeholder="Сообщение" class="flex-1 h-9 px-3.5 rounded-full text-[13.5px] outline-none" style="background-color: var(--surface-soft);" />
+          <button type="submit" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 cursor-pointer" style="background-color: var(--primary);" aria-label="Отправить">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-send"/></svg>
+          </button>
+        </form>
+      `;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatComposerInput');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      const list = state.messages[state.activeChatId];
+      if (list) {
+        list.push({
+          id: 'm' + Date.now(),
+          dir: 'out',
+          type: 'text',
+          text: val,
+          time: '09:42',
+          read: true
+        });
+      }
+      inp.value = '';
+      renderApp();
+      const box = document.getElementById('chatThreadScroll');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    /* =========================================================================
+       8. ЭКРАН 05 · КАМЕРА С ЯВНЫМ ПЕРЕКЛЮЧАТЕЛЕМ ФОТО / ВИДЕО (Т3, P13)
+       ========================================================================= */
+    function renderCameraScreen() {
+      const isPhoto = state.cameraMode === 'photo';
+      return `
+        <div class="flex-1 flex flex-col justify-between text-white relative overflow-hidden" style="background: linear-gradient(165deg, #0A2038 0%, #152E47 55%, #091726 100%);">
+          <div class="px-4 py-2 flex items-center justify-between z-10">
+            <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full bg-white/10 flex items-center justify-center cursor-pointer" aria-label="Закрыть">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg>
+            </button>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 flex items-center gap-1.5">
+              <svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              Шифрование ViPNet Client
+            </span>
+            <button onclick="showToast('Вспышка: Авто')" class="ios-tap w-9 h-9 rounded-full bg-white/10 flex items-center justify-center cursor-pointer" aria-label="Вспышка">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-flash"/></svg>
+            </button>
+          </div>
+
+          <!-- Видоискатель камеры (сюжет из исходного макета — ключ и замок / рабочее место) -->
+          <div class="mx-4 flex-1 my-2 rounded-3xl relative overflow-hidden flex flex-col items-center justify-center border border-white/15" style="background: radial-gradient(circle at 50% 42%, #2B4563 0%, #101A28 100%);">
+            <div class="w-24 h-24 rounded-3xl bg-white/10 border border-white/20 flex items-center justify-center mb-3">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"><rect x="4.8" y="10.5" width="14.4" height="9.6" rx="2.6"/><path d="M8.2 10.5V7.7a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">${isPhoto ? 'Кадр готов · 4032×3024' : 'Запись видео · 1080p'}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Файл не сохраняется в общую галерею iOS</div>
+          </div>
+
+          <!-- Переключатель режимов: ФОТО первым с явной подсветкой (исправляет P13) -->
+          <div class="px-6 pt-2 pb-4 flex flex-col items-center gap-4">
+            <div class="inline-flex p-1 rounded-full bg-white/10 border border-white/10">
+              <button onclick="state.cameraMode='photo'; renderApp();" class="ios-tap px-4 py-1 rounded-full text-xs font-bold cursor-pointer" style="${isPhoto ? 'background-color: #FBBF24; color: #0F1B2D;' : 'color: #CBD5E1;'}">
+                ФОТО
+              </button>
+              <button onclick="state.cameraMode='video'; renderApp();" class="ios-tap px-4 py-1 rounded-full text-xs font-bold cursor-pointer" style="${!isPhoto ? 'background-color: #FBBF24; color: #0F1B2D;' : 'color: #CBD5E1;'}">
+                ВИДЕО
+              </button>
+            </div>
+
+            <div class="w-full flex items-center justify-between px-4">
+              <button onclick="openPreviewMode('photo')" class="ios-tap w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center cursor-pointer" aria-label="Галерея">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-image"/></svg>
+              </button>
+              <button onclick="openPreviewMode('photo')" class="ios-tap w-16 h-16 rounded-full border-4 border-white flex items-center justify-center cursor-pointer" aria-label="Снять">
+                <span class="w-12 h-12 rounded-full ${isPhoto ? 'bg-white' : 'bg-rose-500'}"></span>
+              </button>
+              <button onclick="showToast('Камера переключена')" class="ios-tap w-11 h-11 rounded-full bg-white/15 flex items-center justify-center cursor-pointer" aria-label="Сменить камеру">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. ЭКРАН 06 · ПРЕДПРОСМОТР И ОТПРАВКА ФАЙЛА С ЕДИНОЙ ПОДПИСЬЮ (Т3, P2, P10)
+       ========================================================================= */
+    function renderPreviewScreen() {
+      const isPhoto = state.previewMode === 'photo';
+      const fileName = isPhoto ? 'img_31231.jpg' : 'Регламент_ИБ_v3.pdf';
+      const fileMeta = isPhoto ? 'JPEG · 4,8 МБ · снимок с камеры' : 'PDF · 2,4 МБ · документ';
+      const kovrova = getContact('kovrova');
+
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Отправить файл</h2>
+          <button onclick="goToScreen('chat')" class="ios-tap text-sm font-semibold px-2 cursor-pointer" style="color: var(--muted);">Отмена</button>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-4 space-y-3">
+          <div class="rounded-2xl p-5 flex flex-col items-center text-center" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-2.5" style="background-color: ${isPhoto ? 'var(--secure-soft)' : 'var(--danger-soft)'}; color: ${isPhoto ? 'var(--secure)' : 'var(--danger)'};">
+              <svg class="ic ic--lg" viewBox="0 0 24 24"><use href="${isPhoto ? '#i-image' : '#i-file'}"/></svg>
+            </div>
+            <div class="text-[14.5px] font-bold">${fileName}</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">${fileMeta}</div>
+          </div>
+
+          <!-- Единый термин «Подпись» для фото и документов (закрывает P10) -->
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5">
+              <label for="fileCaptionInput" class="block text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--muted);">Подпись</label>
+              <input id="fileCaptionInput" value="${escapeHtml(state.previewCaption)}" oninput="state.previewCaption=this.value;" class="w-full text-sm bg-transparent outline-none" />
+              <div class="text-[11px] mt-1" style="color: var(--muted);">Единая подпись для фото, видео и документов</div>
+            </div>
+            <div class="p-3.5 border-t flex items-center gap-3" style="border-color: var(--line);">
+              ${renderAvatar(kovrova, 'avatar--sm', false)}
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold">Коврова Оксана</div>
+                <div class="text-[11px]" style="color: var(--muted);">Кому · ${state.secretChat ? 'Секретный чат' : 'Личный чат'}</div>
+              </div>
+              <button onclick="goToScreen('share')" class="ios-tap text-xs font-semibold cursor-pointer" style="color: var(--primary);">Изменить</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl flex items-start gap-2.5" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <svg class="ic shrink-0 mt-0.5" style="color: var(--secure);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <div>
+              <div class="text-xs font-bold">Файл зашифрован ViPNet Client</div>
+              <div class="text-[11px] mt-0.5 leading-snug opacity-90">Передача напрямую «точка–точка», без промежуточных серверов.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+          <button onclick="confirmSendFile()" class="ios-tap w-full h-12 rounded-2xl font-semibold text-sm text-white flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--primary);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-send"/></svg>
+            <span>Отправить</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function confirmSendFile() {
+      const isPhoto = state.previewMode === 'photo';
+      const list = state.messages.kovrova;
+      list.push({
+        id: 'm' + Date.now(),
+        dir: 'out',
+        type: 'file',
+        isPhoto,
+        fileName: isPhoto ? 'img_31231.jpg' : 'Регламент_ИБ_v3.pdf',
+        fileMeta: isPhoto ? 'JPEG · 4,8 МБ' : 'PDF · 2,4 МБ',
+        caption: state.previewCaption.trim(),
+        time: '09:42'
+      });
+      goToScreen('chat', { chatId: 'kovrova' });
+      showToast('Файл зашифрован и отправлен');
+    }
+
+    /* =========================================================================
+       10. ЭКРАН 07 · ОСОЗНАННОЕ УДАЛЕНИЕ ВЛОЖЕНИЯ (Т4, P4)
+       ========================================================================= */
+    function renderDeleteScreen() {
+      const isSecret = state.secretChat;
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--ink-2);" aria-label="Закрыть">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Удаление вложения</h2>
+          <span class="w-9"></span>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-4 space-y-3.5">
+          <!-- Карточка файла с единой датой (Сегодня, 09:12) -->
+          <div class="rounded-2xl p-3 flex items-center gap-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[13px] font-bold truncate">Акт_август_2026.pdf</div>
+              <div class="text-[11px]" style="color: var(--muted);">PDF · 2,4 МБ · Сегодня, 09:12</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-sm font-bold mb-2 px-0.5">Объём удаления:</div>
+            <div class="space-y-2">
+              ${!isSecret ? `
+                <button onclick="state.deleteScope='self'; renderApp();" class="ios-tap w-full p-3.5 rounded-2xl flex items-start gap-3 text-left cursor-pointer" style="background-color: var(--surface); border: 1.5px solid ${state.deleteScope === 'self' ? 'var(--primary)' : 'var(--line)'};">
+                  <span class="w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0" style="border-color: ${state.deleteScope === 'self' ? 'var(--primary)' : 'var(--muted)'};">
+                    ${state.deleteScope === 'self' ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--primary);"></span>` : ''}
+                  </span>
+                  <div>
+                    <div class="text-[13.5px] font-semibold">Только у себя</div>
+                    <div class="text-[11.5px] mt-0.5 leading-snug" style="color: var(--muted);">У Ковровой О. Д. файл сохранится, у вас исчезнет из переписки.</div>
+                  </div>
+                </button>
+              ` : ''}
+
+              <button onclick="state.deleteScope='all'; renderApp();" class="ios-tap w-full p-3.5 rounded-2xl flex items-start gap-3 text-left cursor-pointer" style="background-color: var(--danger-soft); border: 1.5px solid var(--danger);">
+                <span class="w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0" style="border-color: var(--danger);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--danger);"></span>
+                </span>
+                <div>
+                  <div class="text-[13.5px] font-bold" style="color: var(--danger);">Удалить у всех (необратимо)</div>
+                  <div class="text-[11.5px] mt-0.5 leading-snug" style="color: var(--ink-2);">Файл исчезнет и у вас, и у Ковровой О. Д. Восстановить его не получится.</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl flex items-start gap-2 text-[11.5px]" style="background-color: ${isSecret ? 'var(--secret-soft)' : 'var(--warn-soft)'}; border: 1px solid ${isSecret ? 'var(--secret-border)' : 'var(--warn-border)'}; color: ${isSecret ? 'var(--secret-ink)' : 'var(--warn)'};">
+            <svg class="ic ic--sm shrink-0 mt-0.5" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+            <span>${isSecret
+              ? 'Активен Секретный чат: локальное удаление отключено, файл удаляется одновременно у обоих собеседников.'
+              : 'Чат с Ковровой Оксаной — обычный защищённый. Удаление «у всех» доступно в течение 48 часов.'
+            }</span>
+          </div>
+        </div>
+
+        <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+          <button onclick="executeDeleteFile()" class="ios-tap flex-1 h-12 rounded-2xl font-semibold text-sm text-white cursor-pointer" style="background-color: var(--danger);">Удалить</button>
+          <button onclick="goToScreen('chat')" class="ios-tap flex-1 h-12 rounded-2xl font-semibold text-sm cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+        </div>
+      `;
+    }
+
+    function executeDeleteFile() {
+      state.messages.kovrova = state.messages.kovrova.filter(m => m.id !== 'm2');
+      goToScreen('chat', { chatId: 'kovrova' });
+      showToast(state.deleteScope === 'all' ? 'Файл удалён у всех участников' : 'Файл удалён только у вас');
+    }
+
+    /* =========================================================================
+       11. ЭКРАНЫ 08 И 09 · МОЙ ПРОФИЛЬ (Т5, Т9, P8, P9) И ПРОФИЛЬ КОНТАКТА
+       ========================================================================= */
+    function renderProfileScreen() {
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goToScreen('chats')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Мой профиль</h2>
+          <button onclick="showToast('Изменения профиля сохранены')" class="ios-tap text-sm font-semibold px-2 cursor-pointer" style="color: var(--primary);">Сохранить</button>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-4 space-y-3.5">
+          <div class="flex flex-col items-center text-center pt-1">
+            <button onclick="openAvatarSheet()" class="ios-tap relative cursor-pointer" aria-label="Изменить фото профиля">
+              ${renderUserAvatar('avatar--lg')}
+              <span class="absolute -right-0.5 -bottom-0.5 w-8 h-8 rounded-full flex items-center justify-center shadow" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--primary);">
+                <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-camera"/></svg>
+              </span>
+            </button>
+            <div class="text-lg font-bold mt-2">Иванов Иван</div>
+            <div class="text-xs" style="color: var(--muted);">Ведущий инженер · отдел внедрения</div>
+            <div class="flex gap-4 mt-2 text-xs font-semibold">
+              <button onclick="openAvatarSheet()" class="ios-tap cursor-pointer" style="color: var(--primary);">Изменить фото</button>
+              <button onclick="openPhotoDeleteSheet()" class="ios-tap cursor-pointer" style="color: var(--danger);">Удалить фото</button>
+            </div>
+          </div>
+
+          <!-- Разделение «О себе» и системного статуса «Присутствие» (закрывает стомпер Т9 и P8) -->
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5">
+              <label class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--muted);">Имя в организации</label>
+              <input value="Иванов Иван" class="w-full text-sm font-medium bg-transparent outline-none" />
+            </div>
+            <div class="p-3.5 border-t" style="border-color: var(--line);">
+              <label for="bioInput" class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--muted);">О себе (свободная подпись)</label>
+              <textarea id="bioInput" rows="2" oninput="state.userBio=this.value;" class="w-full text-sm bg-transparent outline-none resize-none leading-snug">${escapeHtml(state.userBio)}</textarea>
+              <div class="text-[11px] mt-1" style="color: var(--muted);">Видят коллеги в карточке контакта. Не влияет на доступность звонков.</div>
+            </div>
+            <button onclick="openPresenceSheet()" class="ios-tap w-full p-3.5 border-t flex items-center justify-between text-left cursor-pointer" style="border-color: var(--line);">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted);">Присутствие (системный статус)</div>
+                <div class="text-sm font-semibold mt-0.5 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full" style="background-color: ${state.userPresence === 'В сети' ? 'var(--secure)' : 'var(--warn)'};"></span>
+                  <span>${state.userPresence}</span>
+                </div>
+                <div class="text-[11px] mt-0.5" style="color: var(--muted);">Определяет, можно ли вам позвонить прямо сейчас</div>
+              </div>
+              <svg class="ic ic--sm" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+          </div>
+
+          <div class="rounded-2xl p-3.5 flex items-center gap-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--secure-soft); color: var(--secure);">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-bold">Ключи ViPNet Client</div>
+              <div class="text-[11px]" style="color: var(--muted);">Активны · плановая смена 12.03.2027</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold" style="background-color: var(--secure-soft); color: var(--secure-ink);">Защищено</span>
+          </div>
+        </div>
+
+        ${renderTabBar('profile')}
+      `;
+    }
+
+    function renderContactScreen() {
+      const c = getContact(state.activeContactId);
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Профиль контакта</h2>
+          <button onclick="toggleContactFavorite('${c.id}')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: ${c.favorite ? '#E0A400' : 'var(--muted)'};" aria-label="Избранное">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+          </button>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-6 space-y-3.5">
+          <div class="flex flex-col items-center text-center pt-1">
+            ${renderAvatar(c, 'avatar--lg', false)}
+            <div class="text-lg font-bold mt-2.5">${c.fullName}</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">${c.role}</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--muted);">АО «ИнфоТеКС»</div>
+            <div class="flex gap-2.5 mt-3 w-full">
+              <button onclick="goToScreen('chat', { chatId: '${c.id}' })" class="ios-tap flex-1 h-10 rounded-xl font-semibold text-xs text-white flex items-center justify-center gap-1.5 cursor-pointer" style="background-color: var(--primary);">
+                <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-chat"/></svg>
+                <span>Написать</span>
+              </button>
+              <button onclick="startCall('${c.shortName}')" class="ios-tap flex-1 h-10 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line); color: var(--primary);">
+                <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
+                <span>Позвонить</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5 flex items-center gap-3">
+              <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
+              <div>
+                <div class="text-xs font-bold font-mono">${c.ext}</div>
+                <div class="text-[11px]" style="color: var(--muted);">Внутренний номер ViPNet</div>
+              </div>
+            </div>
+            <div class="p-3.5 border-t flex items-center gap-3" style="border-color: var(--line);">
+              <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-users"/></svg>
+              <div>
+                <div class="text-xs font-semibold">${c.dept}</div>
+                <div class="text-[11px]" style="color: var(--muted);">Подразделение</div>
+              </div>
+            </div>
+            <div class="p-3.5 border-t flex items-center justify-between" style="border-color: var(--line);">
+              <div class="flex items-center gap-3">
+                <svg class="ic ic--sm text-amber-500" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+                <span class="text-xs font-semibold">В избранном</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" ${c.favorite ? 'checked' : ''} onchange="toggleContactFavorite('${c.id}', this.checked)"><i></i></label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       12. ЭКРАНЫ 10 И 11 · ГРУППА 92 УЧАСТНИКА (Т7, P6, P16) И МАСТЕР СОЗДАНИЯ (Т6, P7)
+       ========================================================================= */
+    function renderGroupScreen() {
+      const q = state.groupSearch.trim().toLowerCase();
+      const filteredMembers = CONTACTS.filter(c => !q || `${c.fullName} ${c.dept}`.toLowerCase().includes(q));
+
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Информация о группе</h2>
+          <span class="w-9"></span>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-6 space-y-3.5">
+          <!-- Исправлено: везде единое число 92 участника -->
+          <div class="flex flex-col items-center text-center pt-1">
+            <div class="avatar avatar--lg avatar--group"><svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>
+            <div class="text-lg font-bold mt-2">Проект «Альфа»</div>
+            <div class="text-xs" style="color: var(--muted);">92 участника · создана 12 августа 2026</div>
+          </div>
+
+          <div class="px-3 py-2.5 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <svg class="ic ic--sm" style="color: var(--secure);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <span>Групповой чат · трафик через сервер организации</span>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-bell"/></svg>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold">Уведомления</div>
+                  <div class="text-[11px] truncate" style="color: var(--muted);">Упоминания приходят всегда</div>
+                </div>
+              </div>
+              <label class="ios-switch"><input type="checkbox" ${state.groupNotifications ? 'checked' : ''} onchange="state.groupNotifications=this.checked; showToast(this.checked ? 'Уведомления включены' : 'Уведомления отключены');"><i></i></label>
+            </div>
+            <div class="p-3.5 border-t flex items-center justify-between gap-2" style="border-color: var(--line);">
+              <div class="flex items-center gap-3">
+                <svg class="ic ic--sm text-amber-500" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+                <span class="text-xs font-semibold">В избранном</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" ${state.groupFavorite ? 'checked' : ''} onchange="state.groupFavorite=this.checked; showToast(this.checked ? 'Группа добавлена в избранные' : 'Удалена из избранных');"><i></i></label>
+            </div>
+          </div>
+
+          <!-- Поиск по 92 участникам (закрывает P16) -->
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5 flex items-center justify-between">
+              <span class="text-xs font-bold">Участники · 92</span>
+              <button onclick="openGroupWizard(2)" class="ios-tap text-xs font-semibold cursor-pointer" style="color: var(--primary);">Пригласить</button>
+            </div>
+            <div class="px-3 pb-2.5">
+              <div class="h-9 px-3 rounded-xl flex items-center gap-2" style="background-color: var(--surface-soft);">
+                <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+                <input value="${escapeHtml(state.groupSearch)}" oninput="state.groupSearch=this.value; renderApp();" placeholder="Найти среди 92 участников" class="flex-1 bg-transparent text-xs outline-none" />
+              </div>
+            </div>
+            <div class="divide-y" style="border-color: var(--line);">
+              <div class="px-3.5 py-2.5 flex items-center gap-2.5">
+                ${renderUserAvatar('avatar--sm')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold">Иванов Иван</div>
+                  <div class="text-[10.5px]" style="color: var(--muted);">Вы · администратор группы</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--surface-soft);">Вы</span>
+              </div>
+              ${filteredMembers.map(c => `
+                <div onclick="goToScreen('contact', { contactId: '${c.id}' })" class="ios-tap px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer" style="border-top: 1px solid var(--line);">
+                  ${renderAvatar(c, 'avatar--sm', false)}
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold truncate">${c.shortName}</div>
+                    <div class="text-[10.5px] truncate" style="color: var(--muted);">${c.dept}</div>
+                  </div>
+                  ${c.id === 'kovrova' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--primary-soft); color: var(--primary-ink);">Админ</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Изолированная зона опасных действий с правильной иконкой выхода (P6) -->
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--danger-soft); border: 1px solid var(--danger-border);">
+            <div class="px-3.5 pt-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--danger);">Опасные действия</div>
+            <button onclick="openLeaveGroupSheet()" class="ios-tap w-full px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer" style="color: var(--danger);">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-logout"/></svg>
+              <span class="text-sm font-semibold">Выйти из группы</span>
+              <span class="ml-auto text-[11px] opacity-80">история сохранится</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* 3-шаговый мастер создания группы (закрывает Т6 и P7) */
+    function renderGroupNewScreen() {
+      const step = state.groupWizardStep;
+      const selectedObjects = CONTACTS.filter(c => state.newGroupMembers.includes(c.id));
+
+      const stepper = `
+        <div class="flex items-center justify-center gap-2 py-2 px-4 text-[11px] font-semibold shrink-0">
+          <span class="flex items-center gap-1.5" style="color: ${step >= 1 ? 'var(--primary)' : 'var(--muted)'};">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white" style="background-color: ${step > 1 ? 'var(--secure)' : 'var(--primary)'};">${step > 1 ? '✓' : '1'}</span>
+            Имя
+          </span>
+          <span class="w-4 h-px" style="background-color: var(--line);"></span>
+          <span class="flex items-center gap-1.5" style="color: ${step >= 2 ? 'var(--primary)' : 'var(--muted)'};">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style="${step === 2 ? 'background-color: var(--primary); color: #fff;' : step > 2 ? 'background-color: var(--secure); color: #fff;' : 'background-color: var(--surface-soft); color: var(--muted);'}">${step > 2 ? '✓' : '2'}</span>
+            Участники
+          </span>
+          <span class="w-4 h-px" style="background-color: var(--line);"></span>
+          <span class="flex items-center gap-1.5" style="color: ${step === 3 ? 'var(--primary)' : 'var(--muted)'};">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style="${step === 3 ? 'background-color: var(--primary); color: #fff;' : 'background-color: var(--surface-soft); color: var(--muted);'}">3</span>
+            Готово
+          </span>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      let footerHtml = '';
+
+      if (step === 1) {
+        bodyHtml = `
+          <div class="flex-1 app-scroll px-4 pt-3 space-y-3.5">
+            <div class="flex flex-col items-center">
+              <div class="avatar avatar--lg avatar--group"><svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>
+            </div>
+            <div class="rounded-2xl p-3.5" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <label for="newGroupInput" class="block text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--muted);">Название группы</label>
+              <input id="newGroupInput" value="${escapeHtml(state.newGroupName)}" oninput="state.newGroupName=this.value;" placeholder="Например: Проект «Бета»" class="w-full text-sm font-semibold bg-transparent outline-none" />
+            </div>
+            <div class="p-3.5 rounded-2xl flex items-start gap-2.5 text-xs" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+              <svg class="ic ic--sm shrink-0 mt-0.5" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              <span>Групповые чаты до 100 сотрудников работают через защищённый сервер ConServer внутри контура организации.</span>
+            </div>
+          </div>
+        `;
+        footerHtml = `
+          <button onclick="openGroupWizard(2)" class="ios-tap w-full h-12 rounded-2xl font-semibold text-sm text-white cursor-pointer" style="background-color: var(--primary);">Далее · выбрать участников</button>
+        `;
+      } else if (step === 2) {
+        bodyHtml = `
+          <!-- Лента выбранных участников (только реальные люди, без названия группы!) -->
+          <div class="px-4 pb-2 flex gap-1.5 chip-scroll shrink-0">
+            ${selectedObjects.map(c => `
+              <button onclick="toggleNewGroupMember('${c.id}')" class="ios-tap inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs font-semibold shrink-0 cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                <span class="relative w-5 h-5 rounded-full overflow-hidden text-[9px] text-white flex items-center justify-center shrink-0 ${c.color}" style="background: ${c.color ? '' : 'linear-gradient(150deg, #7C8AA5, #5A6880)'};">
+                  <span>${c.initials}</span>
+                  ${c.photo ? `<img src="${c.photo}" alt="" onerror="handleAvatarError(this, '${c.fallbackPhoto || ''}')" class="absolute inset-0 w-full h-full object-cover" style="object-position: center 20%;" />` : ''}
+                </span>
+                <span>${c.shortName.split(' ')[0]}</span>
+                <span style="color: var(--muted);">✕</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex-1 app-scroll px-4 pb-4 space-y-1.5">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider px-1 pt-1" style="color: var(--muted);">Адресная книга организации</div>
+            ${CONTACTS.map(c => {
+              const checked = state.newGroupMembers.includes(c.id);
+              return `
+                <button onclick="toggleNewGroupMember('${c.id}')" class="ios-tap w-full p-3 rounded-2xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                  ${renderAvatar(c, 'avatar--sm', false)}
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold truncate">${c.fullName}</div>
+                    <div class="text-[11px] truncate" style="color: var(--muted);">${c.dept}</div>
+                  </div>
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-white shrink-0" style="${checked ? 'background-color: var(--primary);' : 'border: 1.5px solid var(--muted);'}">
+                    ${checked ? `<svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-check"/></svg>` : ''}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        footerHtml = `
+          <button onclick="openGroupWizard(3)" class="ios-tap w-full h-12 rounded-2xl font-semibold text-sm text-white cursor-pointer" style="background-color: var(--primary);">Далее · выбрано ${selectedObjects.length}</button>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="flex-1 app-scroll px-4 pt-2 pb-4 space-y-3.5">
+            <div class="rounded-2xl p-4 flex items-center gap-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <div class="avatar avatar--group"><svg class="ic" viewBox="0 0 24 24"><use href="#i-users"/></svg></div>
+              <div>
+                <div class="text-base font-bold">${escapeHtml(state.newGroupName || 'Новая группа')}</div>
+                <div class="text-xs" style="color: var(--muted);">Участников: ${selectedObjects.length + 1} (включая вас)</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-3.5 space-y-2" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--muted);">Приглашённые коллеги</div>
+              ${selectedObjects.map(c => `
+                <div class="flex items-center gap-2.5 py-1">
+                  ${renderAvatar(c, 'avatar--sm', false)}
+                  <div class="text-xs font-semibold">${c.fullName}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        footerHtml = `
+          <button onclick="finishCreateGroup()" class="ios-tap w-full h-12 rounded-2xl font-semibold text-sm text-white cursor-pointer" style="background-color: var(--secure);">Создать группу</button>
+        `;
+      }
+
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="${step > 1 ? `openGroupWizard(${step - 1})` : `goBack()`}" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Новая группа</h2>
+          <button onclick="goToScreen('chats')" class="ios-tap text-xs font-semibold px-2 cursor-pointer" style="color: var(--muted);">Отмена</button>
+        </div>
+        ${stepper}
+        ${bodyHtml}
+        <div class="p-4 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+          ${footerHtml}
+        </div>
+      `;
+    }
+
+    function toggleNewGroupMember(id) {
+      if (state.newGroupMembers.includes(id)) {
+        if (state.newGroupMembers.length > 1) {
+          state.newGroupMembers = state.newGroupMembers.filter(x => x !== id);
+        } else {
+          showToast('В группе должен быть минимум 1 участник');
+        }
+      } else {
+        state.newGroupMembers.push(id);
+      }
+      renderApp();
+    }
+
+    function finishCreateGroup() {
+      goToScreen('group');
+      showToast(`Группа «${state.newGroupName || 'Проект «Бета»'}» создана`);
+    }
+
+    /* =========================================================================
+       13. ЭКРАНЫ 12 И 13 · ВХОДЯЩИЙ И АКТИВНЫЙ ГОЛОСОВОЙ ВЫЗОВ (Т8, P19)
+       ========================================================================= */
+    function renderCallInScreen() {
+      const caller = getContact('kovrova');
+      return `
+        <div class="flex-1 flex flex-col justify-between text-white px-6 py-4" style="background: linear-gradient(165deg, #0A2038 0%, #123E60 52%, #0A2B46 100%);">
+          <div class="flex justify-center pt-2">
+            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-200 flex items-center gap-1.5">
+              <svg class="ic ic--xs text-emerald-300" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              Защищённая сеть · ViPNet
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center text-center">
+            ${renderAvatar(caller, 'avatar--lg', false, 'var(--surface)', 'width:108px;height:108px;font-size:32px;box-shadow:0 12px 32px rgba(0,0,0,0.35);')}
+            <div class="text-2xl font-bold mt-4">${caller.shortName}</div>
+            <div class="text-xs text-sky-200 mt-1.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+              <span>Входящий защищённый вызов</span>
+            </div>
+            <div class="font-mono text-xs text-slate-300 mt-1">внутренний ${caller.ext}</div>
+          </div>
+
+          <div class="flex items-start justify-between px-3 pb-4">
+            <button onclick="goToScreen('chats')" class="ios-tap flex flex-col items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <span class="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg" style="background-color: var(--danger);"><svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-phone-x"/></svg></span>
+              <span>Отклонить</span>
+            </button>
+            <button onclick="goToScreen('chat', { chatId: 'kovrova' })" class="ios-tap flex flex-col items-center gap-2 text-[11px] text-slate-200 mt-1.5 cursor-pointer">
+              <span class="w-[52px] h-[52px] rounded-full bg-white/15 border border-white/15 flex items-center justify-center text-white"><svg class="ic" viewBox="0 0 24 24"><use href="#i-chat"/></svg></span>
+              <span>Сообщением</span>
+            </button>
+            <button onclick="state.callContactName='${caller.shortName}'; state.callPhase='active'; state.callSeconds=1; goToScreen('call-active');" class="ios-tap flex flex-col items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <span class="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg" style="background-color: var(--secure);"><svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-phone"/></svg></span>
+              <span>Принять</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCallActiveScreen() {
+      const isDialing = state.callPhase === 'dialing';
+      const callContact = getContactByName(state.callContactName);
+      return `
+        <div class="flex-1 flex flex-col justify-between text-white px-6 py-4" style="background: linear-gradient(165deg, #0A2038 0%, #123E60 52%, #0A2B46 100%);">
+          <div class="flex justify-center pt-1">
+            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-200 flex items-center gap-1.5">
+              <svg class="ic ic--xs text-emerald-300" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              Соединение защищено · точка–точка
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center text-center">
+            ${renderAvatar(callContact, 'avatar--lg', false, 'var(--surface)', 'width:104px;height:104px;font-size:30px;box-shadow:0 12px 32px rgba(0,0,0,0.35);')}
+            <div class="text-2xl font-bold mt-3.5">${escapeHtml(state.callContactName)}</div>
+            <div id="activeCallTimer" class="font-mono text-sm text-sky-100 mt-1 tracking-wider">
+              ${isDialing ? 'Соединение…' : (state.callHold ? 'На удержании · ' + formatTimer(state.callSeconds) : formatTimer(state.callSeconds))}
+            </div>
+            <div class="text-[11px] text-emerald-300 mt-1 flex items-center gap-1.5">
+              <svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              <span>Ключи ViPNet Client активны</span>
+            </div>
+          </div>
+
+          <!-- Полный набор управления вызовом (закрывает P19, исправлено состояние микрофона) -->
+          <div class="grid grid-cols-3 gap-y-4 gap-x-2 px-2">
+            <button onclick="state.callMuted=!state.callMuted; renderApp();" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+              <span class="w-14 h-14 rounded-full flex items-center justify-center border" style="${state.callMuted ? 'background-color: #FFFFFF; color: #0F1B2D;' : 'background-color: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.15);'}">
+                <svg class="ic" viewBox="0 0 24 24"><use href="${state.callMuted ? '#i-mic-off' : '#i-mic'}"/></svg>
+              </span>
+              <span>${state.callMuted ? 'Микрофон выкл.' : 'Микрофон'}</span>
+            </button>
+
+            <button onclick="state.callSpeaker=!state.callSpeaker; renderApp();" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+              <span class="w-14 h-14 rounded-full flex items-center justify-center border" style="${state.callSpeaker ? 'background-color: rgba(52,211,153,0.22); border-color: rgba(52,211,153,0.5); color: #6EE7B7;' : 'background-color: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.15);'}">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-speaker"/></svg>
+              </span>
+              <span>Динамик</span>
+            </button>
+
+            <button onclick="state.callHold=!state.callHold; renderApp();" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+              <span class="w-14 h-14 rounded-full flex items-center justify-center border" style="${state.callHold ? 'background-color: #FBBF24; color: #0F1B2D;' : 'background-color: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.15);'}">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-pause"/></svg>
+              </span>
+              <span>Удержать</span>
+            </button>
+
+            <button onclick="state.callKeypad=!state.callKeypad; showToast(state.callKeypad ? 'Тональный набор открыт' : 'Клавиатура скрыта');" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+              <span class="w-14 h-14 rounded-full bg-white/12 border border-white/15 flex items-center justify-center"><svg class="ic" viewBox="0 0 24 24"><use href="#i-keypad"/></svg></span>
+              <span>Клавиатура</span>
+            </button>
+
+            <button onclick="showToast('Конференц-вызов доступен через ConServer')" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+              <span class="w-14 h-14 rounded-full bg-white/12 border border-white/15 flex items-center justify-center"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span>
+              <span>Добавить</span>
+            </button>
+
+            <button onclick="showToast('Видеосвязь отключена политикой ИБ')" class="ios-tap flex flex-col items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+              <span class="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center"><svg class="ic" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+              <span>Видео</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center gap-3 pb-2">
+            <button onclick="goToScreen('chat-call')" class="ios-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-sky-200 cursor-pointer">
+              <svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-arrow-down"/></svg>
+              <span>Свернуть в чат</span>
+            </button>
+            <button onclick="endCallAndLog()" class="ios-tap flex flex-col items-center gap-1.5 text-xs text-slate-200 cursor-pointer">
+              <span class="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg" style="background-color: var(--danger);"><svg class="ic ic--lg" viewBox="0 0 24 24"><use href="#i-phone-x"/></svg></span>
+              <span>Завершить</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       14. ЭКРАН 15 · ШАРИНГ ИЗ ДРУГИХ ПРИЛОЖЕНИЙ С НАВИГАЦИЕЙ МЕЖДУ ШАГАМИ (P17)
+       ========================================================================= */
+    function renderShareScreen() {
+      const recipient = getContact(state.shareRecipientId);
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="${state.shareStep === 2 ? `state.shareStep=1; renderApp();` : `goBack()`}" class="ios-tap text-xs font-semibold px-2 py-1.5 cursor-pointer" style="color: var(--primary);">
+            ${state.shareStep === 2 ? '← Получатель' : 'Отмена'}
+          </button>
+          <div class="text-center">
+            <div class="text-[15px] font-bold">Поделиться в ViPNet</div>
+            <div class="text-[10.5px]" style="color: var(--muted);">Шаг ${state.shareStep} из 2 · ${state.shareStep === 1 ? 'Кому отправить' : 'Подпись и отправка'}</div>
+          </div>
+          <span class="w-14"></span>
+        </div>
+
+        ${state.shareStep === 1 ? `
+          <div class="flex-1 app-scroll px-4 pb-4 space-y-2">
+            <div class="rounded-2xl p-3 flex items-center gap-3 mb-2" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--primary-soft); color: var(--primary);"><svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-file"/></svg></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Схема_узла_ViPNet.pdf</div>
+                <div class="text-[11px]" style="color: var(--muted);">Из приложения «Файлы» · 1,6 МБ</div>
+              </div>
+            </div>
+            <div class="text-[10.5px] font-bold uppercase tracking-wider px-1" style="color: var(--muted);">Выберите получателя</div>
+            ${CONTACTS.map(c => `
+              <button onclick="state.shareRecipientId='${c.id}'; state.shareStep=2; renderApp();" class="ios-tap w-full p-3 rounded-2xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
+                ${renderAvatar(c, 'avatar--sm', false)}
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold truncate">${c.fullName}</div>
+                  <div class="text-[11px] truncate" style="color: var(--muted);">${c.dept}</div>
+                </div>
+                <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="flex-1 app-scroll px-4 pb-4 space-y-3">
+            <div class="rounded-2xl p-3.5 flex items-center justify-between" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatar(recipient, 'avatar--sm', false)}
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${recipient.fullName}</div>
+                  <div class="text-[11px]" style="color: var(--muted);">Получатель · личный чат</div>
+                </div>
+              </div>
+              <button onclick="state.shareStep=1; renderApp();" class="ios-tap text-xs font-semibold shrink-0 cursor-pointer" style="color: var(--primary);">Изменить</button>
+            </div>
+
+            <div class="rounded-2xl p-3.5" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <label class="block text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--muted);">Подпись к файлу</label>
+              <textarea rows="3" oninput="state.shareNote=this.value;" class="w-full text-sm bg-transparent outline-none resize-none">${escapeHtml(state.shareNote)}</textarea>
+            </div>
+
+            <div class="p-3 rounded-xl flex items-center gap-2 text-xs font-semibold" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              <span>Будет зашифровано ViPNet Client перед отправкой</span>
+            </div>
+          </div>
+          <div class="p-4 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button onclick="goToScreen('chat', { chatId: '${recipient.id}' }); showToast('Отправлено: ${escapeHtml(recipient.shortName)}');" class="ios-tap w-full h-12 rounded-2xl font-semibold text-sm text-white cursor-pointer" style="background-color: var(--primary);">Отправить в чат</button>
+          </div>
+        `}
+      `;
+    }
+
+    /* =========================================================================
+       15. ЭКРАН 16 · ЭКРАН БЛОКИРОВКИ (P15, P20: ПРАВИЛЬНОЕ НАПИСАНИЕ VIPNET)
+       ========================================================================= */
+    function renderLockScreen() {
+      return `
+        <div class="flex-1 flex flex-col items-center text-white px-5 pb-4" style="background: linear-gradient(170deg, #0A2038 0%, #13405F 48%, #0A2B46 100%);">
+          <div class="text-[72px] font-light tracking-tight leading-none mt-8">9:41</div>
+          <div class="text-sm text-sky-100/80 mt-1">Среда, 16 декабря</div>
+
+          <button onclick="goToScreen('chat', { chatId: 'kovrova' })" class="ios-tap w-full mt-8 p-3.5 rounded-2xl text-left backdrop-blur-md cursor-pointer" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
+            <div class="flex items-center gap-2 text-[11px] text-sky-100 mb-1.5">
+              <span class="w-4 h-4 rounded flex items-center justify-center" style="background: linear-gradient(150deg,#2D9CDB,#0C9F6E);">
+                <svg class="ic ic--xs text-white" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              </span>
+              <span class="font-semibold">ViPNet Connect</span>
+              <span class="ml-auto opacity-75">сейчас</span>
+            </div>
+            <div class="text-xs font-bold">Коврова Оксана</div>
+            <div class="text-xs text-slate-200 mt-0.5">Акт за август подписан, отправляю копию.</div>
+            <div class="mt-2 flex items-center gap-1.5 text-[10.5px] text-emerald-300">
+              <svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+              <span>Защищённое сообщение · нажмите, чтобы открыть чат</span>
+            </div>
+          </button>
+
+          <div class="mt-auto text-center text-[11px] text-sky-100/75">Нажмите на уведомление, чтобы перейти в переписку</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       16. МОДАЛЬНЫЕ ШТОРКИ IOS (BOTTOM SHEETS)
+       ========================================================================= */
+    function openSheet(innerHtml) {
+      const container = document.getElementById('sheetContainer');
+      const content = document.getElementById('sheetContent');
+      if (!container || !content) return;
+      content.innerHTML = `
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0">
+          <div class="w-9 h-1 rounded-full opacity-25" style="background-color: var(--ink);"></div>
+        </div>
+        <div class="app-scroll px-4 pb-6 pt-1">
+          ${innerHtml}
+        </div>
+      `;
+      container.classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      const container = document.getElementById('sheetContainer');
+      if (container) container.classList.add('hidden');
+    }
+
+    function openSecSheet(mode) {
+      const titles = {
+        p2p:    { t: 'Защищённый канал · точка–точка', d: 'Переписка и файлы идут напрямую между вашими устройствами без промежуточных серверов.' },
+        group:  { t: 'Защищённый групповой чат', d: 'Сообщения шифруются ViPNet Client (ГОСТ 28147-89, 256 бит) и передаются через сервер ConServer внутри контура заказчика.' },
+        secret: { t: 'Секретный чат', d: 'Прикладное шифрование без синхронизации между устройствами. Удаление сообщений и файлов всегда необратимо.' }
+      };
+      const item = titles[mode] || titles.p2p;
+      openSheet(`
+        <h3 class="text-base font-bold">${item.t}</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">${item.d}</p>
+        <div class="mt-3.5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--secure-soft); color: var(--secure);"><svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+            <div><div class="text-xs font-bold">Шифрование ViPNet Client</div><div class="text-[11px]" style="color: var(--muted);">ГОСТ 28147-89 · ключи 256 бит</div></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--surface-soft); color: var(--ink-2);"><svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+            <div><div class="text-xs font-bold">Ключи активны</div><div class="text-[11px]" style="color: var(--muted);">Плановая смена 12.03.2027</div></div>
+          </div>
+        </div>
+        <button onclick="closeSheet()" class="ios-tap mt-4 w-full h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Понятно</button>
+      `);
+    }
+
+    function openAttachSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Вложение</h3>
+        <p class="text-xs mt-0.5 mb-3" style="color: var(--muted);">Файлы шифруются ViPNet Client перед отправкой.</p>
+        <div class="space-y-1.5">
+          <button onclick="goToScreen('camera')" class="ios-tap w-full p-2.5 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--primary-soft); color: var(--primary);"><svg class="ic" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+            <div class="flex-1"><div class="text-xs font-bold">Камера</div><div class="text-[11px]" style="color: var(--muted);">Снять фото или видео (Т3)</div></div>
+            <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+          <button onclick="openPreviewMode('photo')" class="ios-tap w-full p-2.5 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--primary-soft); color: var(--primary);"><svg class="ic" viewBox="0 0 24 24"><use href="#i-image"/></svg></span>
+            <div class="flex-1"><div class="text-xs font-bold">Фото или видео</div><div class="text-[11px]" style="color: var(--muted);">Из галереи устройства</div></div>
+            <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+          <button onclick="openPreviewMode('doc')" class="ios-tap w-full p-2.5 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--primary-soft); color: var(--primary);"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg></span>
+            <div class="flex-1"><div class="text-xs font-bold">Документ</div><div class="text-[11px]" style="color: var(--muted);">PDF, DOCX, XLSX, ZIP · до 2 ГБ</div></div>
+            <svg class="ic ic--xs" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+        </div>
+        <button onclick="closeSheet()" class="ios-tap mt-3 w-full h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+      `);
+    }
+
+    function openFileSheet(name, meta, time) {
+      openSheet(`
+        <div class="p-3 rounded-2xl flex items-center gap-3 mb-3" style="background-color: var(--surface-soft);">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--danger-soft); color: var(--danger);"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg></span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${name}</div>
+            <div class="text-[11px]" style="color: var(--muted);">${meta} · Сегодня, ${time}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <button onclick="closeSheet(); showToast('Документ открыт в защищённом просмотрщике');" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-download"/></svg>
+            <span class="text-xs font-semibold">Открыть</span>
+          </button>
+          <button onclick="goToScreen('share')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" style="color: var(--ink-2);" viewBox="0 0 24 24"><use href="#i-forward"/></svg>
+            <span class="text-xs font-semibold">Переслать</span>
+          </button>
+          <button onclick="goToScreen('delete')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>
+            <div>
+              <div class="text-xs font-bold">Удалить файл</div>
+              <div class="text-[10.5px] opacity-85">Уточним, у кого удалить (Т4)</div>
+            </div>
+          </button>
+        </div>
+      `);
+    }
+
+    function openChatMenuSheet() {
+      const c = getContact(state.activeChatId);
+      openSheet(`
+        <h3 class="text-base font-bold">${c.fullName}</h3>
+        <p class="text-xs mt-0.5 mb-3" style="color: var(--muted);">${c.role}</p>
+        <div class="space-y-1.5">
+          <button onclick="goToScreen('contact', { contactId: '${c.id}' })" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-user"/></svg>
+            <span class="text-xs font-semibold">Профиль контакта</span>
+          </button>
+          <button onclick="goToScreen('search')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <span class="text-xs font-semibold">Поиск в переписке</span>
+          </button>
+          <button onclick="closeSheet(); showToast('История очищена только на этом устройстве');" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>
+            <div>
+              <div class="text-xs font-bold">Очистить историю</div>
+              <div class="text-[10.5px] opacity-85">Только на этом устройстве</div>
+            </div>
+          </button>
+        </div>
+      `);
+    }
+
+    function openAvatarSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Фотография профиля</h3>
+        <p class="text-xs mt-0.5 mb-3" style="color: var(--muted);">Фото отображается коллегам в корпоративной адресной книге.</p>
+        <div class="space-y-1.5">
+          <button onclick="restoreUserPhoto('Снимок профиля сохранён')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-camera"/></svg>
+            <span class="text-xs font-semibold">Сделать фото</span>
+          </button>
+          <button onclick="document.getElementById('avatarFileInput').click()" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+            <svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-image"/></svg>
+            <span class="text-xs font-semibold">Выбрать из галереи</span>
+          </button>
+          ${!state.userHasPhoto ? `
+            <button onclick="restoreUserPhoto('Корпоративное фото восстановлено')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary-ink);">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
+              <span class="text-xs font-semibold">Вернуть фото из адресной книги</span>
+            </button>
+          ` : ''}
+        </div>
+        <button onclick="closeSheet()" class="ios-tap mt-3 w-full h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+      `);
+    }
+
+    function openPhotoDeleteSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Удалить фотографию профиля?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Фото исчезнет из вашего профиля и у коллег в адресной книге. Вместо него будут отображаться инициалы «ИИ».</p>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="removeUserPhoto()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Удалить фото</button>
+          <button onclick="closeSheet(); showToast('Удаление фото отменено');" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+        </div>
+      `);
+    }
+
+    function openPresenceSheet() {
+      const options = ['В сети', 'Не беспокоить', 'Отошёл'];
+      openSheet(`
+        <h3 class="text-base font-bold">Статус присутствия</h3>
+        <p class="text-xs mt-0.5 mb-3" style="color: var(--muted);">Системный статус доступности для звонков и сообщений (Т5).</p>
+        <div class="space-y-1.5">
+          ${options.map(opt => `
+            <button onclick="state.userPresence='${opt}'; closeSheet(); renderApp(); showToast('Статус присутствия: ${opt}');" class="ios-tap w-full p-3 rounded-xl flex items-center justify-between text-left cursor-pointer" style="background-color: var(--surface-soft);">
+              <span class="text-xs font-semibold">${opt}</span>
+              ${state.userPresence === opt ? `<svg class="ic ic--sm" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-check"/></svg>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openLeaveGroupSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Выйти из группы «Проект «Альфа»»?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Вы перестанете получать новые сообщения. История переписки сохранится на этом устройстве.</p>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="closeSheet(); goToScreen('chats'); showToast('Вы вышли из группы «Проект «Альфа»»');" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Выйти</button>
+          <button onclick="closeSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Остаться</button>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       17. ГЛАВНЫЙ РЕНДЕР И НАВИГАЦИЯ ПОРТФОЛИО
+       ========================================================================= */
+    function renderApp() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      switch (state.screen) {
+        case 'chats':        root.innerHTML = renderChatsScreen(); break;
+        case 'search':       root.innerHTML = renderSearchScreen(false); break;
+        case 'search-empty': root.innerHTML = renderSearchScreen(true); break;
+        case 'chat':         root.innerHTML = renderChatScreen(false); break;
+        case 'chat-call':    root.innerHTML = renderChatScreen(true); break;
+        case 'camera':       root.innerHTML = renderCameraScreen(); break;
+        case 'preview':      root.innerHTML = renderPreviewScreen(); break;
+        case 'delete':       root.innerHTML = renderDeleteScreen(); break;
+        case 'profile':      root.innerHTML = renderProfileScreen(); break;
+        case 'contact':      root.innerHTML = renderContactScreen(); break;
+        case 'group':        root.innerHTML = renderGroupScreen(); break;
+        case 'group-new':    root.innerHTML = renderGroupNewScreen(); break;
+        case 'call-in':      root.innerHTML = renderCallInScreen(); break;
+        case 'call-active':  root.innerHTML = renderCallActiveScreen(); break;
+        case 'share':        root.innerHTML = renderShareScreen(); break;
+        case 'lock':         root.innerHTML = renderLockScreen(); break;
+        default:             root.innerHTML = renderChatsScreen();
+      }
+
+      if (state.screen === 'chat' || state.screen === 'chat-call') {
+        const box = document.getElementById('chatThreadScroll');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+
+      updateExternalPanels();
+    }
+
+    function handleBackToCase(event) {
+      try {
+        if (document.referrer && document.referrer.includes('vipnet-connect.html')) {
+          event.preventDefault();
+          window.history.back();
+          return false;
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSheet();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>

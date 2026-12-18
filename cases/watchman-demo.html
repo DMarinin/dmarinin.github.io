@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вочман — Process Mining</title>
+  <link rel="canonical" href="https://dmarinin.github.io/cases/watchman-demo.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='0' y='0' width='28' height='28' rx='6' fill='%23526BF5'/%3E%3Crect x='6.5' y='12' width='3.2' height='5.5' rx='0.6' fill='%23FFFFFF' opacity='0.88'/%3E%3Crect x='12.4' y='5.5' width='3.2' height='12' rx='0.6' fill='%23FFFFFF'/%3E%3Crect x='18.3' y='8.5' width='3.2' height='9' rx='0.6' fill='%23FFFFFF' opacity='0.92'/%3E%3Crect x='6.5' y='19.5' width='15' height='2.6' rx='0.6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ ЗСМ (СВЕТЛАЯ ТЕМА) И ПЕРЕМЕННЫЕ ПЛОТНОСТИ
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F3F4F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8F9FC;
+      --bg-hover: #F3F4F9;
+      --border: #E4E6EF;
+      --border-strong: #D1D5E2;
+
+      --primary: #526BF5;
+      --primary-hover: #4059E0;
+      --primary-soft: #EEF2FE;
+      --primary-border: rgba(82, 107, 245, 0.35);
+
+      --text-main: #1A1D26;
+      --text-sec: #6B7280;
+      --text-muted: #9CA3AF;
+
+      --ok-bg: #E6F7F0;
+      --ok-text: #065F46;
+      --ok-bar: #10B981;
+
+      --warn-bg: #FEF4E2;
+      --warn-text: #92400E;
+      --warn-bar: #F59E0B;
+
+      --crit-bg: #FDECEC;
+      --crit-text: #991B1B;
+      --crit-bar: #EF4444;
+
+      --shadow-card: 0 1px 2px rgba(26, 29, 38, 0.04);
+      --shadow-md: 0 8px 24px rgba(26, 29, 38, 0.10);
+      --shadow-drawer: -8px 0 32px rgba(26, 29, 38, 0.12);
+
+      /* Геометрия Стандартного режима */
+      --h-header: 52px;
+      --h-toolbar: 44px;
+      --h-bottombar: 40px;
+      --gap-grid: 14px;
+      --pad-page: 16px;
+      --pad-card: 16px;
+      --radius-card: 12px;
+      --row-h: 38px;
+      --th-h: 34px;
+      --cell-pad: 8px 12px;
+      --table-fs: 12.5px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* Компактный режим (инсайт пользователей: до 2x больше данных на экране) */
+    body.compact-mode {
+      --h-header: 40px;
+      --h-toolbar: 32px;
+      --h-bottombar: 30px;
+      --gap-grid: 6px;
+      --pad-page: 8px;
+      --pad-card: 8px;
+      --radius-card: 6px;
+      --row-h: 24px;
+      --th-h: 26px;
+      --cell-pad: 3px 8px;
+      --table-fs: 11.5px;
+    }
+
+    html.dark {
+      --bg-canvas: #10131A;
+      --bg-surface: #171B24;
+      --bg-subtle: #1D222E;
+      --bg-hover: #242A38;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+
+      --primary: #7A92FA;
+      --primary-hover: #93A6FB;
+      --primary-soft: rgba(122, 146, 250, 0.16);
+      --primary-border: rgba(122, 146, 250, 0.36);
+
+      --text-main: #E7EAF2;
+      --text-sec: #9AA3B5;
+      --text-muted: #6C7589;
+
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-text: #4ADE80;
+      --ok-bar: #10B981;
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #FBBF24;
+      --warn-bar: #F59E0B;
+
+      --crit-bg: rgba(239, 68, 68, 0.14);
+      --crit-text: #F87171;
+      --crit-bar: #EF4444;
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.56);
+
+      --control-bg: #222735;
+      --control-hover: #2B3143;
+      --chip-bg: #232938;
+      --heat-ok-bg: rgba(16, 185, 129, 0.20);
+      --heat-ok-text: #6EE7B7;
+      --heat-warn-bg: rgba(245, 158, 11, 0.20);
+      --heat-warn-text: #FCD34D;
+      --heat-crit-bg: rgba(239, 68, 68, 0.22);
+      --heat-crit-text: #FCA5A5;
+      --heat-indigo-bg: rgba(122, 146, 250, 0.24);
+      --heat-indigo-text: #DDD6FE;
+    }
+
+    :root {
+      --control-bg: #EEF1F6;
+      --control-hover: #E7EBF2;
+      --chip-bg: #F1F3F8;
+      --heat-ok-bg: #E6F7F0;
+      --heat-ok-text: #065F46;
+      --heat-warn-bg: #FEF4E2;
+      --heat-warn-text: #92400E;
+      --heat-crit-bg: #FDECEC;
+      --heat-crit-text: #991B1B;
+      --heat-indigo-bg: #EEF2FE;
+      --heat-indigo-text: #312E81;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Тонкие скроллбары 6px, невидимые в покое, проявляющиеся при наведении */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    *:hover {
+      scrollbar-color: #CBD5E1 transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 999px;
+    }
+    *:hover::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНЯЯ ШАПКА ЗСМ
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--h-header);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--pad-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: height 0.18s ease, padding 0.18s ease;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .app-grid-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+      transition: background 0.15s, color 0.15s;
+    }
+    .app-grid-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    body.compact-mode .brand-logo {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    body.compact-mode .brand-name {
+      font-size: 14px;
+    }
+
+    /* Однострочные вкладки без вертикального скролла */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .main-nav::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      position: relative;
+      height: 100%;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sec);
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    body.compact-mode .nav-item {
+      font-size: 12px;
+      padding: 0 9px;
+    }
+    .nav-item:hover { color: var(--text-main); }
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 0;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+    body.compact-mode .avatar {
+      width: 24px;
+      height: 24px;
+      font-size: 10px;
+    }
+
+    /* ==========================================================================
+       3. ПАНЕЛЬ ИНСТРУМЕНТОВ ПРОЦЕССА (ФИЛЬТРЫ, ПЛОТНОСТЬ, РЕЖИМ РЕДАКТИРОВАНИЯ)
+       ========================================================================== */
+    .context-toolbar {
+      min-height: var(--h-toolbar);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px var(--pad-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: all 0.18s ease;
+    }
+    body.compact-mode .context-toolbar {
+      padding: 3px var(--pad-page);
+      gap: 8px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .process-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    body.compact-mode .process-name {
+      font-size: 12.5px;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .period-select {
+      height: 28px;
+      padding: 0 24px 0 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: var(--control-bg);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .period-select:hover { background: var(--control-hover); }
+    body.compact-mode .period-select {
+      height: 24px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+    .period-select:focus {
+      background: var(--bg-surface);
+      border-color: var(--primary);
+    }
+
+    .meta-inline {
+      font-size: 12px;
+      color: var(--text-sec);
+      white-space: nowrap;
+    }
+    body.compact-mode .meta-inline {
+      font-size: 11px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Сегментированный переключатель без внешней рамки (стандарт ЗСМ) */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--control-bg);
+      border: none;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    body.compact-mode .segmented {
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    body.compact-mode .seg-btn {
+      height: 21px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+    .seg-btn:hover { color: var(--text-main); }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Бесшовная тональная метка горячей клавиши без рамки */
+    .kbd-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-sec);
+      background: rgba(82, 107, 245, 0.08);
+      border: none;
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 16px;
+    }
+    .seg-btn.active .kbd-hint {
+      color: var(--primary);
+      background: rgba(82, 107, 245, 0.11);
+    }
+
+    /* Тумблер «Режим редактирования» прямо на фоне тулбара без внешней рамки */
+    .edit-switch-btn {
+      height: 28px;
+      padding: 0 4px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s;
+    }
+    body.compact-mode .edit-switch-btn {
+      height: 24px;
+      padding: 0 2px;
+      gap: 7px;
+    }
+    .edit-switch-btn:hover .edit-toggle-label { color: var(--primary); }
+    .edit-switch-btn.active { color: var(--primary); }
+
+    .edit-toggle-label {
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    body.compact-mode .edit-toggle-label { font-size: 11.5px; }
+
+    .switch-track {
+      display: inline-flex;
+      flex-shrink: 0;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      position: relative;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+    .edit-switch-btn.active .switch-track,
+    .switch-track.on {
+      background: #526BF5;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .edit-switch-btn.active .switch-thumb,
+    .switch-track.on .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .edit-mode-active .context-toolbar {
+      background: #FAF9FF;
+      border-bottom-color: rgba(82, 107, 245, 0.22);
+    }
+    html.dark .edit-mode-active .context-toolbar {
+      background: rgba(122, 146, 250, 0.07);
+      border-bottom-color: rgba(122, 146, 250, 0.28);
+    }
+
+    /* Тумблер внутри правой панели настройки */
+    .switch {
+      display: inline-flex;
+      flex-shrink: 0;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .switch.on { background: #526BF5; }
+    .switch.on::after { transform: translateX(16px); }
+
+    /* ==========================================================================
+       4. РАБОЧАЯ ОБЛАСТЬ, КАРТОЧКИ И ВИДЖЕТЫ
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: var(--pad-page);
+      padding-bottom: calc(var(--h-bottombar) + var(--pad-page));
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-grid);
+      transition: padding 0.18s ease, gap 0.18s ease;
+    }
+
+    .screen-pane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-grid);
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+      gap: var(--gap-grid);
+      align-items: stretch;
+    }
+    @media (max-width: 1140px) {
+      .grid-split { grid-template-columns: 1fr; }
+    }
+
+    .widget-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.2s, box-shadow 0.2s, border-radius 0.18s;
+    }
+
+    .edit-mode-active .widget-card.editable-widget {
+      border: 1.5px dashed var(--primary);
+      box-shadow: 0 0 0 3px rgba(82, 107, 245, 0.10);
+    }
+
+    .widget-header {
+      padding: 10px var(--pad-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 42px;
+      transition: padding 0.18s ease;
+    }
+    body.compact-mode .widget-header {
+      padding: 5px var(--pad-card);
+      min-height: 32px;
+      gap: 6px;
+    }
+
+    .widget-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .widget-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    body.compact-mode .widget-title {
+      font-size: 12.5px;
+    }
+
+    .count-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sec);
+      background: var(--control-bg);
+      border: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .widget-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Мини-легенда в заголовке виджета (видна только в компактном режиме) */
+    .inline-mini-legend {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--text-sec);
+      background: var(--control-bg);
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    body.compact-mode .inline-mini-legend.active-legend {
+      display: inline-flex;
+    }
+    .mini-grad {
+      width: 44px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    /* Стандартная полоса легенды под заголовком (скрывается в компактном режиме) */
+    .legend-bar {
+      padding: 6px var(--pad-card);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+    body.compact-mode .legend-bar {
+      display: none !important;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .legend-grad {
+      width: 84px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+    }
+    .legend-pill {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--control-bg);
+      border: none;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 8px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      height: 26px;
+      width: 150px;
+      padding: 0 8px 0 26px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--control-bg);
+      font-size: 11.5px;
+      color: var(--text-main);
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    body.compact-mode .search-input {
+      height: 22px;
+      width: 130px;
+      font-size: 11px;
+    }
+    .search-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--primary);
+    }
+
+    /* Кнопки ЗСМ */
+    .btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+    body.compact-mode .btn-sm {
+      height: 22px;
+      padding: 0 7px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-neutral {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-neutral:hover { background: var(--bg-subtle); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-sec);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .hm-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    body.compact-mode .hm-btn {
+      height: 22px;
+      padding: 0 7px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+    .hm-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .edit-mode-active .hm-btn {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.25);
+    }
+    .edit-mode-active .hm-btn:hover { background: var(--primary-hover); }
+
+    /* ==========================================================================
+       5. ТАБЛИЦЫ (АДАПТИВНАЯ ПЛОТНОСТЬ 38px -> 24px)
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 430px;
+      scrollbar-gutter: stable;
+    }
+    .table-wrap.log-wrap {
+      max-height: 290px;
+    }
+    body.compact-mode .table-wrap {
+      max-height: 410px;
+    }
+    body.compact-mode .table-wrap.log-wrap {
+      max-height: 270px;
+    }
+
+    table.zsm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--table-fs);
+      text-align: left;
+    }
+    table.zsm-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: var(--th-h);
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+      font-weight: 600;
+      font-size: 11px;
+      padding: var(--cell-pad);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    table.zsm-table thead th.sortable {
+      cursor: pointer;
+    }
+    table.zsm-table thead th.sortable:hover {
+      color: var(--primary);
+    }
+    .sort-ind {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 10px;
+      color: var(--primary);
+    }
+
+    table.zsm-table tbody tr {
+      height: var(--row-h);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+      cursor: pointer;
+    }
+    table.zsm-table tbody tr:last-child { border-bottom: none; }
+    table.zsm-table tbody tr:hover { background: var(--bg-hover); }
+    table.zsm-table tbody tr.selected { background: var(--primary-soft); }
+    table.zsm-table tbody tr.selected td:first-child {
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    table.zsm-table tbody tr.node-highlight {
+      background: rgba(82, 107, 245, 0.06);
+    }
+    table.zsm-table tbody td {
+      padding: var(--cell-pad);
+      color: var(--text-main);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    /* Ячейки тепловой карты */
+    .hm-cell {
+      position: relative;
+      font-weight: 600;
+      transition: background-color 0.18s, color 0.18s;
+    }
+    .hm-dot-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hm-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .hm-bar-track {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 2px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(26, 29, 38, 0.10);
+      overflow: hidden;
+    }
+    body.compact-mode .hm-bar-track {
+      bottom: 1px;
+      height: 2px;
+    }
+    .hm-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Статусный чип без лишней рамки */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--chip-bg);
+      color: var(--text-main);
+      border: none;
+      white-space: nowrap;
+    }
+    body.compact-mode .chip {
+      height: 18px;
+      padding: 0 6px;
+      font-size: 10.5px;
+    }
+
+    .route-mini {
+      display: inline-block;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-sec);
+      font-size: 11px;
+      vertical-align: middle;
+    }
+    body.compact-mode .route-mini {
+      max-width: 140px;
+      font-size: 10.5px;
+    }
+
+    /* ==========================================================================
+       6. KPI-БЛОК (СТАНДАРТНЫЙ: 6 КАРТОЧЕК -> КОМПАКТНЫЙ: ТОНКАЯ ЛЕНТА 32px)
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--gap-grid);
+    }
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sec);
+    }
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Компактная лента KPI (~32px) */
+    body.compact-mode .kpi-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 5px 12px;
+      min-height: 32px;
+    }
+    body.compact-mode .kpi-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 5px;
+    }
+    body.compact-mode .kpi-label::after { content: ':'; }
+    body.compact-mode .kpi-val { font-size: 12.5px; }
+    body.compact-mode .kpi-sub { display: none; }
+
+    /* ==========================================================================
+       7. ОРТОГОНАЛЬНЫЙ ГРАФ ПРОЦЕССА (SVG viewBox="0 0 680 620")
+       ========================================================================== */
+    .graph-stage {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      background: var(--bg-subtle);
+      border-radius: 0 0 var(--radius-card) var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+    body.compact-mode .graph-stage {
+      min-height: 360px;
+      padding: 4px;
+    }
+
+    .graph-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .graph-svg {
+      width: 100%;
+      max-width: 660px;
+      height: auto;
+      max-height: 460px;
+      display: block;
+      transition: transform 0.18s ease;
+      transform-origin: center center;
+    }
+    body.compact-mode .graph-svg {
+      max-height: 400px;
+    }
+
+    .graph-node {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+    .graph-node:hover rect.node-box {
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+
+    .graph-corner-info {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .graph-corner-info strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      border-radius: 7px;
+      background: var(--control-bg);
+      padding: 2px;
+      gap: 2px;
+    }
+    .zoom-btn {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sec);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    body.compact-mode .zoom-btn {
+      height: 19px;
+      padding: 0 5px;
+      font-size: 10.5px;
+    }
+    .zoom-btn:hover {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .graph-corner-info {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    html.dark .graph-node rect.node-box {
+      fill: var(--bg-surface);
+      stroke: var(--border-strong);
+    }
+    html.dark .graph-node text {
+      fill: var(--text-main);
+    }
+    html.dark .graph-node text[fill="#6B7280"] {
+      fill: var(--text-sec);
+    }
+    html.dark .graph-svg g[style*="pointer-events:none"] rect {
+      fill: var(--bg-surface);
+      stroke: var(--border-strong);
+    }
+    html.dark .graph-svg g[style*="pointer-events:none"] text {
+      fill: var(--text-main);
+    }
+    html.dark .step-pill.common {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    html.dark .step-pill.deviate {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    html.dark .step-pill.reject {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    html.dark .step-pill.empty {
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    /* ==========================================================================
+       8. МАТРИЦА ПОСЛЕДОВАТЕЛЬНОСТИ ЭТАПОВ (ВАРИАНТИВНОСТЬ)
+       ========================================================================== */
+    .matrix-scroll {
+      overflow-x: auto;
+      padding: 10px var(--pad-card);
+    }
+    body.compact-mode .matrix-scroll {
+      padding: 6px var(--pad-card);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px 6px;
+      font-size: 11.5px;
+    }
+    body.compact-mode .matrix-table {
+      border-spacing: 4px 3px;
+      font-size: 11px;
+    }
+    .matrix-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      width: 100%;
+      min-width: 132px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+    body.compact-mode .step-pill {
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      min-width: 118px;
+    }
+    .step-pill.common { background: #E6F7F0; color: #065F46; border-color: #C6F0DF; }
+    .step-pill.deviate { background: #FEF4E2; color: #92400E; border-color: #FDE2B8; }
+    .step-pill.reject { background: #FDECEC; color: #991B1B; border-color: #FACDCD; }
+    .step-pill.empty {
+      background: transparent;
+      color: #D1D5DB;
+      border: 1px dashed #E4E6EF;
+      cursor: default;
+    }
+    .step-pill.highlighted {
+      box-shadow: 0 0 0 2px var(--primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       9. НИЖНЯЯ ПАНЕЛЬ ВКЛАДОК (ОДНОСТРОЧНАЯ)
+       ========================================================================== */
+    .bottombar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      height: var(--h-bottombar);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 0 var(--pad-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: height 0.18s ease;
+    }
+    .bottom-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .bottom-tabs::-webkit-scrollbar { display: none; }
+
+    .btab {
+      position: relative;
+      height: 100%;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-sec);
+      white-space: nowrap;
+    }
+    body.compact-mode .btab {
+      font-size: 11.5px;
+      padding: 0 9px;
+    }
+    .btab:hover { color: var(--text-main); }
+    .btab.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .btab.active::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    .bottom-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       10. ПРАВАЯ ВЫДВИЖНАЯ ПАНЕЛЬ ЗСМ (.drawer) «НАСТРОЙКА ТЕПЛОВОЙ КАРТЫ»
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(26, 29, 38, 0.20);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: 420px;
+      max-width: 94vw;
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 18px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .drawer-sub {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+    .drawer-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+    }
+    .drawer-close:hover {
+      background: rgba(26, 29, 38, 0.06);
+      color: var(--text-main);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .col-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .col-pill {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .col-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .palette-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .palette-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+    .palette-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .palette-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .palette-bar {
+      height: 7px;
+      border-radius: 999px;
+      width: 100%;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sec);
+    }
+    .field-input {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 12px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--primary); }
+
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .range-wrap input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .zsm-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .zsm-check input {
+      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .drawer-footer {
+      padding: 12px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    /* Тост-уведомление */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 48px;
+      z-index: 90;
+      background: #1A1D26;
+      color: #FFFFFF;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .main-nav, .meta-inline, .bottom-status { display: none; }
+    }
+    @media (max-width: 1280px) { .back-label { display: none; } }
+  </style>
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+</head>
+<body>
+  <div id="appShell" style="display:flex; flex-direction:column; min-height:100vh;">
+    <!-- ==================== 1. ВЕРХНЯЯ ШАПКА ЗСМ ==================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" style="position:relative;">
+          <button class="app-grid-btn" title="Сервисы платформы Сфера" onclick="toggleAppMenu()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="6.6" y="2" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="11.2" y="2" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="2" y="6.6" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="6.6" y="6.6" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="11.2" y="6.6" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="2" y="11.2" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="6.6" y="11.2" width="2.8" height="2.8" rx="0.5"/>
+              <rect x="11.2" y="11.2" width="2.8" height="2.8" rx="0.5"/>
+            </svg>
+          </button>
+          <div id="appMenuPopover" class="hidden" style="position:absolute; top:calc(100% + 8px); left:0; width:272px; background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-md); z-index:60; overflow:hidden;">
+            <div style="padding:10px 14px; border-bottom:1px solid var(--border); font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
+              Сервисы платформы Сфера
+            </div>
+            <div style="padding:6px; display:grid; gap:4px;">
+              <div style="padding:8px 10px; border-radius:8px; background:var(--primary-soft); color:var(--primary); font-weight:600; font-size:13px; display:flex; justify-content:space-between;">
+                <span>Вочман · Process Mining</span><span>Активен</span>
+              </div>
+              <a href="./zsm-demo.html" style="padding:8px 10px; border-radius:8px; color:var(--text-main); font-size:13px; display:flex; justify-content:space-between; text-decoration:none;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+                <span>Зонтичный мониторинг (ЗСМ)</span><span style="color:var(--text-muted);">→</span>
+              </a>
+              <a href="./capacity-demo.html" style="padding:8px 10px; border-radius:8px; color:var(--text-main); font-size:13px; display:flex; justify-content:space-between; text-decoration:none;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+                <span>Сфера.Мощности</span><span style="color:var(--text-muted);">→</span>
+              </a>
+            </div>
+          </div>
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="28" height="28" rx="6" fill="#526BF5"/>
+              <rect x="6.5" y="12" width="3.2" height="5.5" rx="0.6" fill="#FFFFFF" opacity="0.88"/>
+              <rect x="12.4" y="5.5" width="3.2" height="12" rx="0.6" fill="#FFFFFF"/>
+              <rect x="18.3" y="8.5" width="3.2" height="9" rx="0.6" fill="#FFFFFF" opacity="0.92"/>
+              <rect x="6.5" y="19.5" width="15" height="2.6" rx="0.6" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <span class="brand-name">вочман</span>
+        </div>
+
+        <nav class="main-nav" aria-label="Разделы Вочман">
+          <button class="nav-item active" onclick="switchScreen('events')">Process Mining</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Process Discovery</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Аудит</button>
+          <button class="nav-item" onclick="switchScreen('events')">События</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Администрирование</button>
+          <button class="nav-item" onclick="openDrawer(state.activeScreen === 'events' ? 'instances' : 'variants')">Настройка виджетов</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+          <a href="./watchman.html" title="К кейсу" style="display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; margin-right:8px; border-radius:999px; border:1px solid var(--border, #D5D9E0); color:var(--text-muted, #5B6372); font-size:12px; font-weight:500; text-decoration:none; white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5"/></svg>
+            <span class="back-label">К кейсу</span>
+            </a>
+        <button class="icon-btn" title="Поиск по ID заявки" onclick="document.getElementById('instSearch')?.focus()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Переключить тему День / Ночь" onclick="toggleTheme()">
+          <svg id="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="ico-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <button class="icon-btn" title="Горячие клавиши" onclick="showToast('Клавиша C — переключение плотности таблиц')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <div class="avatar" title="Процессный аналитик">ПА</div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. ПАНЕЛЬ ИНСТРУМЕНТОВ ПРОЦЕССА ==================== -->
+    <section class="context-toolbar">
+      <div class="toolbar-left">
+        <span class="process-name">Рассмотрение корпоративной кредитной заявки</span>
+        <span class="toolbar-sep"></span>
+        <select class="period-select tnum" aria-label="Период анализа" onchange="showToast('Период обновлён: ' + this.value)">
+          <option value="01.08.2024 – 31.08.2024" selected>01.08.2024 – 31.08.2024</option>
+          <option value="01.07.2024 – 31.07.2024">01.07.2024 – 31.07.2024</option>
+          <option value="01.06.2024 – 31.08.2024">Квартал (06–08.2024)</option>
+        </select>
+        <span class="meta-inline tnum">Экземпляров: <strong>1 480</strong> · Вариантов: <strong>10</strong> · SLA: <strong>72ч</strong></span>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- ПЕРЕКЛЮЧАТЕЛЬ ПЛОТНОСТИ -->
+        <div class="segmented" role="group" aria-label="Плотность отображения" title="Переключить плотность отображения (клавиша C)">
+          <button class="seg-btn active" id="btnDensityStd" onclick="setDensity('standard')">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2.5" width="12" height="3" rx="0.8"/>
+              <rect x="2" y="6.8" width="12" height="3" rx="0.8"/>
+              <rect x="2" y="11" width="12" height="2.5" rx="0.8"/>
+            </svg>
+            Стандартный
+          </button>
+          <button class="seg-btn" id="btnDensityCmp" onclick="setDensity('compact')">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="2" y1="3" x2="14" y2="3"/>
+              <line x1="2" y1="6.3" x2="14" y2="6.3"/>
+              <line x1="2" y1="9.6" x2="14" y2="9.6"/>
+              <line x1="2" y1="13" x2="14" y2="13"/>
+            </svg>
+            Компактный
+            <span class="kbd-hint">C</span>
+          </button>
+        </div>
+
+        <span class="toolbar-sep"></span>
+
+        <!-- Тумблер «Режим редактирования» -->
+        <button type="button" class="edit-switch-btn" id="editToggle" role="switch" aria-checked="false" onclick="toggleEditMode()">
+          <span class="edit-toggle-label">Режим редактирования</span>
+          <span class="switch-track" id="editSwitch"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. РАБОЧАЯ ОБЛАСТЬ ==================== -->
+    <main class="workspace">
+      <!-- ==================== ЭКРАН 1: ЖУРНАЛ СОБЫТИЙ ==================== -->
+      <section id="screenEvents" class="screen-pane">
+        <div class="grid-split">
+          <!-- Левый виджет: Выбранные экземпляры процесса -->
+          <div class="widget-card editable-widget">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Выбранные экземпляры процесса</h2>
+                <span class="count-badge tnum" id="instCount">14 из 1 480</span>
+                <div class="inline-mini-legend" id="miniLegendInstances"></div>
+              </div>
+              <div class="widget-actions">
+                <div class="search-box">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="text" class="search-input" id="instSearch" placeholder="Поиск по ID..." oninput="renderInstances()" />
+                </div>
+                <button class="hm-btn" onclick="openDrawer('instances')" title="Настроить тепловую карту">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+                  </svg>
+                  Тепловая карта
+                </button>
+              </div>
+            </div>
+
+            <div class="legend-bar" id="legendInstances"></div>
+
+            <div class="table-wrap">
+              <table class="zsm-table">
+                <thead>
+                  <tr>
+                    <th class="sortable" onclick="sortInstances('id')">ID заявки <span class="sort-ind" id="sort_id"></span></th>
+                    <th class="sortable" onclick="sortInstances('steps')">Этапов <span class="sort-ind" id="sort_steps"></span></th>
+                    <th class="sortable" onclick="sortInstances('rework')">Возвратов <span class="sort-ind" id="sort_rework"></span></th>
+                    <th class="sortable" onclick="sortInstances('durH')">Длительность <span class="sort-ind" id="sort_durH"></span></th>
+                    <th>SLA-статус</th>
+                  </tr>
+                </thead>
+                <tbody id="instancesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Правый виджет: Граф процесса -->
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Граф процесса</h2>
+              </div>
+              <div class="widget-actions">
+                <div class="segmented" role="group" aria-label="Метрика на стрелках">
+                  <button class="seg-btn active" data-gmetric="freq" onclick="setGraphMetric('freq')">Частота</button>
+                  <button class="seg-btn" data-gmetric="avg" onclick="setGraphMetric('avg')">Ср. время</button>
+                  <button class="seg-btn" data-gmetric="max" onclick="setGraphMetric('max')">Макс. время</button>
+                  <button class="seg-btn" data-gmetric="rework" onclick="setGraphMetric('rework')">Возвраты</button>
+                </div>
+                <div class="zoom-group">
+                  <button class="zoom-btn" title="Уменьшить" onclick="zoomGraph(-0.1)">−</button>
+                  <button class="zoom-btn tnum" id="zoomLabel1" title="100%" onclick="resetZoom()">100%</button>
+                  <button class="zoom-btn" title="Увеличить" onclick="zoomGraph(0.1)">+</button>
+                  <button class="zoom-btn" title="Вписать" onclick="resetZoom()">Вписать</button>
+                </div>
+              </div>
+            </div>
+            <div class="graph-stage" id="graphStageEvents"></div>
+          </div>
+        </div>
+
+        <!-- Нижний виджет: Журнал событий -->
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-title-wrap">
+              <h2 class="widget-title">Журнал событий</h2>
+              <span class="count-badge tnum" id="logCount">0 записей</span>
+              <span class="count-badge hidden" id="logInstBadge" style="color:var(--primary); background:var(--primary-soft); border-color:var(--primary-border);"></span>
+            </div>
+            <div class="widget-actions">
+              <button class="btn btn-sm btn-outline hidden" id="btnResetLogFilters" onclick="resetEventFilters()">Сбросить фильтр</button>
+              <select class="period-select" id="logStageFilter" aria-label="Фильтр по этапу" onchange="setStageFilter(this.value)">
+                <option value="">Все этапы</option>
+                <option value="Регистрация заявки">Регистрация заявки</option>
+                <option value="Автоматическая проверка">Автоматическая проверка</option>
+                <option value="Доп. верификация">Доп. верификация</option>
+                <option value="Ручной андеррайтинг">Ручной андеррайтинг</option>
+                <option value="Принятие решения">Принятие решения</option>
+                <option value="Выдача и подписание">Выдача и подписание</option>
+                <option value="Отказ по заявке">Отказ по заявке</option>
+              </select>
+              <button class="btn btn-sm btn-neutral" onclick="exportLogCSV()" title="Экспорт журнала в CSV">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap log-wrap">
+            <table class="zsm-table">
+              <thead>
+                <tr>
+                  <th>ID экземпляра</th>
+                  <th>Этап процесса</th>
+                  <th>Исполнитель / Система</th>
+                  <th>Статус</th>
+                  <th>Время начала</th>
+                  <th>Длительность</th>
+                  <th>Ожидание</th>
+                </tr>
+              </thead>
+              <tbody id="eventLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ЭКРАН 2: ВАРИАНТИВНОСТЬ ==================== -->
+      <section id="screenVariants" class="screen-pane hidden">
+        <!-- Верхний блок: Характеристики экземпляров (6 KPI) -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Средняя сетка -->
+        <div class="grid-split">
+          <!-- Левый виджет: Выбранные варианты процесса -->
+          <div class="widget-card editable-widget">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Выбранные варианты процесса</h2>
+                <span class="count-badge tnum" id="varCount">5 из 10</span>
+                <div class="inline-mini-legend" id="miniLegendVariants"></div>
+              </div>
+              <div class="widget-actions">
+                <button class="hm-btn" onclick="openDrawer('variants')" title="Настроить тепловую карту">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+                  </svg>
+                  Тепловая карта
+                </button>
+              </div>
+            </div>
+
+            <div class="legend-bar" id="legendVariants"></div>
+
+            <div class="table-wrap">
+              <table class="zsm-table">
+                <thead>
+                  <tr>
+                    <th style="width:32px;">
+                      <input type="checkbox" id="chkAllVariants" style="accent-color:var(--primary); width:14px; height:14px; cursor:pointer;" onchange="toggleAllVariants(this.checked)" />
+                    </th>
+                    <th>Вариант</th>
+                    <th>Экземпляры</th>
+                    <th>Доля, %</th>
+                    <th>Ср. длительность</th>
+                    <th>Возвраты</th>
+                    <th>Маршрут</th>
+                  </tr>
+                </thead>
+                <tbody id="variantsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Правый виджет: Граф выбранных вариантов -->
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Граф выбранных вариантов</h2>
+              </div>
+              <div class="widget-actions">
+                <div class="segmented" role="group" aria-label="Метрика на стрелках">
+                  <button class="seg-btn active" data-gmetric="freq" onclick="setGraphMetric('freq')">Частота</button>
+                  <button class="seg-btn" data-gmetric="avg" onclick="setGraphMetric('avg')">Ср. время</button>
+                  <button class="seg-btn" data-gmetric="max" onclick="setGraphMetric('max')">Макс. время</button>
+                  <button class="seg-btn" data-gmetric="rework" onclick="setGraphMetric('rework')">Возвраты</button>
+                </div>
+                <div class="zoom-group">
+                  <button class="zoom-btn" title="Уменьшить" onclick="zoomGraph(-0.1)">−</button>
+                  <button class="zoom-btn tnum" id="zoomLabel2" title="100%" onclick="resetZoom()">100%</button>
+                  <button class="zoom-btn" title="Увеличить" onclick="zoomGraph(0.1)">+</button>
+                  <button class="zoom-btn" title="Вписать" onclick="resetZoom()">Вписать</button>
+                </div>
+              </div>
+            </div>
+            <div class="graph-stage" id="graphStageVariants"></div>
+          </div>
+        </div>
+
+        <!-- Нижний виджет: Матрица последовательности этапов -->
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-title-wrap">
+              <h2 class="widget-title">Матрица последовательности этапов</h2>
+              <span class="count-badge">Клик по этапу подсвечивает совпадения</span>
+            </div>
+            <div class="widget-actions" style="font-size:11px; color:var(--text-sec); gap:10px;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="hm-dot" style="background:#10B981"></span>Общий этап</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="hm-dot" style="background:#F59E0B"></span>Отклонение</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="hm-dot" style="background:#EF4444"></span>Возврат / отказ</span>
+            </div>
+          </div>
+          <div class="matrix-scroll" id="matrixContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 4. НИЖНЯЯ ПАНЕЛЬ ВКЛАДОК ==================== -->
+    <footer class="bottombar">
+      <div class="bottom-tabs" role="tablist">
+        <button class="btab active" id="btabEvents" role="tab" onclick="switchScreen('events')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          Журнал событий
+        </button>
+        <button class="btab" id="btabVariants" role="tab" onclick="switchScreen('variants')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1"/></svg>
+          Вариантивность
+        </button>
+      </div>
+      <div class="bottom-status tnum" id="densityStatus">Плотность: Стандартный (клавиша C)</div>
+    </footer>
+  </div>
+
+  <!-- ==================== 5. ПРАВАЯ ПАНЕЛЬ ЗСМ «НАСТРОЙКА ТЕПЛОВОЙ КАРТЫ» ==================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer(false)"></div>
+  <aside class="drawer" id="heatmapDrawer" aria-label="Настройка тепловой карты">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">Настройка тепловой карты</div>
+        <div class="drawer-sub" id="drawerSub">Виджет «Выбранные экземпляры процесса»</div>
+      </div>
+      <button class="drawer-close" title="Закрыть" onclick="closeDrawer(false)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-footer">
+      <button class="btn btn-primary" onclick="closeDrawer(true)">Сохранить</button>
+      <button class="btn btn-outline" onclick="closeDrawer(false)">Отменить</button>
+      <button class="btn btn-ghost" style="margin-left:auto;" onclick="resetDrawerDefaults()">Сбросить</button>
+    </div>
+  </aside>
+
+  <!-- Тост-уведомление -->
+  <div class="toast" id="toast">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. ДАННЫЕ ПРОЦЕССА «ВОЧМАН» (14 ЭКЗЕМПЛЯРОВ, 10 ВАРИАНТОВ, 12+ СОБЫТИЙ)
+       ========================================================================== */
+    const INSTANCES = [
+      { id: 'CR-40811', steps: 5,  rework: 0, durH: 18,  sla: 'В норме',     nodes: ['Start','N1','N2','N3L','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40812', steps: 8,  rework: 2, durH: 112, sla: 'Просрочена',  nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40813', steps: 6,  rework: 0, durH: 42,  sla: 'В норме',     nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40814', steps: 10, rework: 3, durH: 146, sla: 'Просрочена',  nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5r','e_5r_e'] },
+      { id: 'CR-40815', steps: 5,  rework: 0, durH: 22,  sla: 'В норме',     nodes: ['Start','N1','N2','N3L','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40816', steps: 7,  rework: 1, durH: 68,  sla: 'Риск SLA',    nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40817', steps: 5,  rework: 0, durH: 31,  sla: 'Отказ',       nodes: ['Start','N1','N2','N3L','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5r','e_5r_e'] },
+      { id: 'CR-40818', steps: 9,  rework: 2, durH: 124, sla: 'Просрочена',  nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40819', steps: 6,  rework: 1, durH: 58,  sla: 'Риск SLA',    nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5r','e_5r_e'] },
+      { id: 'CR-40820', steps: 5,  rework: 0, durH: 19,  sla: 'В норме',     nodes: ['Start','N1','N2','N3L','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40821', steps: 6,  rework: 0, durH: 47,  sla: 'В норме',     nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40822', steps: 8,  rework: 2, durH: 94,  sla: 'Просрочена',  nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40823', steps: 5,  rework: 0, durH: 26,  sla: 'В норме',     nodes: ['Start','N1','N2','N3L','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5l','e_5l_e'] },
+      { id: 'CR-40824', steps: 7,  rework: 1, durH: 74,  sla: 'Просрочена',  nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5r','e_5r_e'] }
+    ];
+
+    const STAGE_ACTORS = {
+      'Регистрация заявки': 'Портал ДБО (АБС)',
+      'Автоматическая проверка': 'Скоринг-движок v4',
+      'Доп. верификация': 'Смирнова Е.А. (Верификация)',
+      'Ручной андеррайтинг': 'Волков Д.И. (Андеррайтинг)',
+      'Принятие решения': 'Кредитный комитет',
+      'Выдача и подписание': 'Кузнецов П.Р. (Операции)',
+      'Отказ по заявке': 'Автоуведомление CRM'
+    };
+
+    function buildEventLog() {
+      const logs = [];
+      INSTANCES.forEach((inst, idx) => {
+        const baseDay = 2 + idx;
+        const dd = String(baseDay).padStart(2, '0');
+        const isManual = inst.nodes.includes('N3R');
+        const isReject = inst.nodes.includes('N5R');
+        const rows = [
+          { stage: 'Регистрация заявки', status: 'Выполнено', start: `${dd}.08 09:05`, durH: 0.4, wait: '10м' },
+          { stage: 'Регистрация заявки', status: 'Выполнено', start: `${dd}.08 09:35`, durH: 0.8, wait: '15м' },
+          { stage: 'Автоматическая проверка', status: 'Выполнено', start: `${dd}.08 10:25`, durH: 1.2, wait: '5м' },
+          { stage: 'Автоматическая проверка', status: 'Выполнено', start: `${dd}.08 11:40`, durH: 1.5, wait: '20м' },
+          { stage: isManual ? 'Ручной андеррайтинг' : 'Доп. верификация', status: inst.rework > 0 ? 'Возврат' : 'Выполнено', start: `${dd}.08 13:10`, durH: isManual ? 14.5 : 4.2, wait: isManual ? '3ч 10м' : '40м' }
+        ];
+        if (inst.rework > 0) {
+          rows.push({ stage: 'Автоматическая проверка', status: 'Возврат', start: `${String(baseDay + 1).padStart(2, '0')}.08 09:00`, durH: 2.1, wait: '1ч 20м' });
+          rows.push({ stage: 'Ручной андеррайтинг', status: inst.rework > 1 ? 'Возврат' : 'Выполнено', start: `${String(baseDay + 1).padStart(2, '0')}.08 12:30`, durH: 22.0, wait: '5ч 45м' });
+        }
+        if (inst.rework > 1) {
+          rows.push({ stage: 'Автоматическая проверка', status: 'Возврат', start: `${String(baseDay + 2).padStart(2, '0')}.08 11:00`, durH: 1.8, wait: '2ч 00м' });
+          rows.push({ stage: 'Ручной андеррайтинг', status: 'Выполнено', start: `${String(baseDay + 2).padStart(2, '0')}.08 15:00`, durH: 28.5, wait: '6ч 10м' });
+        }
+        rows.push(
+          { stage: 'Принятие решения', status: 'Выполнено', start: `${String(baseDay + 2).padStart(2, '0')}.08 16:20`, durH: 3.5, wait: '1ч 05м' },
+          { stage: 'Принятие решения', status: 'Выполнено', start: `${String(baseDay + 3).padStart(2, '0')}.08 10:15`, durH: 2.4, wait: '35м' },
+          { stage: isReject ? 'Отказ по заявке' : 'Выдача и подписание', status: isReject ? 'Отказ' : 'Выполнено', start: `${String(baseDay + 3).padStart(2, '0')}.08 13:30`, durH: isReject ? 0.6 : 4.8, wait: '25м' },
+          { stage: isReject ? 'Отказ по заявке' : 'Выдача и подписание', status: isReject ? 'Отказ' : 'Выполнено', start: `${String(baseDay + 3).padStart(2, '0')}.08 16:40`, durH: isReject ? 0.3 : 2.1, wait: '10м' }
+        );
+        rows.forEach(r => {
+          logs.push({
+            id: inst.id,
+            stage: r.stage,
+            actor: STAGE_ACTORS[r.stage],
+            status: r.status,
+            start: r.start,
+            durH: r.durH,
+            wait: r.wait
+          });
+        });
+      });
+      return logs;
+    }
+    const EVENT_LOG = buildEventLog();
+
+    const VARIANTS = [
+      { id: 'В1',  count: 486, share: 32.8, avgDurH: 21,  medDurH: 18,  avgEvents: 5.0, rework: 0, route: 'Рег → Авто → Вериф → Реш → Выдача',
+        nodes: ['Start','N1','N2','N3L','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Доп. верификация',t:'common'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] },
+      { id: 'В2',  count: 312, share: 21.1, avgDurH: 46,  medDurH: 41,  avgEvents: 5.4, rework: 0, route: 'Рег → Авто → Андерр → Реш → Выдача',
+        nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_3r_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] },
+      { id: 'В3',  count: 214, share: 14.5, avgDurH: 98,  medDurH: 88,  avgEvents: 7.8, rework: 2, route: 'Рег → Авто → Андерр ↺ Авто → Выдача',
+        nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Автоматическая проверка',t:'reject'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] },
+      { id: 'В4',  count: 142, share: 9.6,  avgDurH: 29,  medDurH: 26,  avgEvents: 5.0, rework: 0, route: 'Рег → Авто → Вериф → Реш → Отказ',
+        nodes: ['Start','N1','N2','N3L','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_4_5r','e_5r_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Доп. верификация',t:'common'},{n:'Принятие решения',t:'common'},{n:'Отказ по заявке',t:'reject'}] },
+      { id: 'В5',  count: 108, share: 7.3,  avgDurH: 54,  medDurH: 49,  avgEvents: 5.2, rework: 0, route: 'Рег → Авто → Андерр → Реш → Отказ',
+        nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_3r_4','e_4_5r','e_5r_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Принятие решения',t:'common'},{n:'Отказ по заявке',t:'reject'}] },
+      { id: 'В6',  count: 74,  share: 5.0,  avgDurH: 132, medDurH: 121, avgEvents: 9.2, rework: 3, route: 'Рег → Авто → Андерр ↺×2 → Отказ',
+        nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5r','e_5r_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Автоматическая проверка',t:'reject'},{n:'Принятие решения',t:'common'},{n:'Отказ по заявке',t:'reject'}] },
+      { id: 'В7',  count: 52,  share: 3.5,  avgDurH: 64,  medDurH: 59,  avgEvents: 6.4, rework: 1, route: 'Рег → Авто → Андерр ↺ Авто → Реш',
+        nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Автоматическая проверка',t:'reject'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] },
+      { id: 'В8',  count: 41,  share: 2.8,  avgDurH: 37,  medDurH: 34,  avgEvents: 6.0, rework: 0, route: 'Рег → Авто → Вериф → Андерр → Выдача',
+        nodes: ['Start','N1','N2','N3L','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3l','e_3l_4','e_3r_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Доп. верификация',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] },
+      { id: 'В9',  count: 29,  share: 2.0,  avgDurH: 84,  medDurH: 79,  avgEvents: 7.0, rework: 1, route: 'Рег → Авто → Андерр ↺ Авто → Отказ',
+        nodes: ['Start','N1','N2','N3R','N4','N5R','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5r','e_5r_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Автоматическая проверка',t:'reject'},{n:'Отказ по заявке',t:'reject'}] },
+      { id: 'В10', count: 22,  share: 1.5,  avgDurH: 158, medDurH: 149, avgEvents: 10.4,rework: 3, route: 'Рег → Авто → Андерр ↺×3 → Выдача',
+        nodes: ['Start','N1','N2','N3R','N4','N5L','End'], edges: ['e_s_1','e_1_2','e_2_3r','e_loop','e_3r_4','e_4_5l','e_5l_e'],
+        steps: [{n:'Регистрация заявки',t:'common'},{n:'Автоматическая проверка',t:'common'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Автоматическая проверка',t:'reject'},{n:'Ручной андеррайтинг',t:'deviate'},{n:'Принятие решения',t:'common'},{n:'Выдача и подписание',t:'common'}] }
+    ];
+
+    /* ==========================================================================
+       2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И КОНФИГУРАЦИЯ ТЕПЛОВЫХ КАРТ
+       ========================================================================== */
+    function createDefaultHeatmap() {
+      return {
+        instances: {
+          title: 'Выбранные экземпляры процесса',
+          enabled: true,
+          style: 'soft', // 'soft' | 'bar' | 'dot'
+          activeCol: 'durH',
+          columns: {
+            steps:  { label: 'Этапов',       enabled: true, palette: 'semantic', mode: 'percentile', pLow: 10, pHigh: 90, slaNorm: 6,  slaCrit: 9 },
+            rework: { label: 'Возвратов',    enabled: true, palette: 'semantic', mode: 'manual',     pLow: 10, pHigh: 90, slaNorm: 0,  slaCrit: 2 },
+            durH:   { label: 'Длительность', enabled: true, palette: 'semantic', mode: 'percentile', pLow: 10, pHigh: 90, slaNorm: 36, slaCrit: 72 }
+          }
+        },
+        variants: {
+          title: 'Выбранные варианты процесса',
+          enabled: true,
+          style: 'soft',
+          activeCol: 'avgDurH',
+          columns: {
+            count:   { label: 'Экземпляры',      enabled: true, palette: 'indigo',   mode: 'percentile', pLow: 10, pHigh: 90, slaNorm: 100, slaCrit: 300 },
+            share:   { label: 'Доля, %',         enabled: true, palette: 'reverse',  mode: 'percentile', pLow: 10, pHigh: 90, slaNorm: 5,   slaCrit: 20 },
+            avgDurH: { label: 'Ср. длительность',enabled: true, palette: 'semantic', mode: 'percentile', pLow: 10, pHigh: 90, slaNorm: 40,  slaCrit: 90 },
+            rework:  { label: 'Возвраты',        enabled: true, palette: 'semantic', mode: 'manual',     pLow: 10, pHigh: 90, slaNorm: 0,   slaCrit: 2 }
+          }
+        }
+      };
+    }
+
+    const state = {
+      activeScreen: 'events',
+      density: 'standard', // 'standard' | 'compact'
+      editMode: false,
+      graphMetric: 'freq', // 'freq' | 'avg' | 'max' | 'rework'
+      graphZoom: 1,
+      selectedInstanceId: 'CR-40812',
+      stageFilter: '',
+      highlightedStage: '',
+      sort: { col: null, dir: 'asc' },
+      selectedVariants: new Set(['В1', 'В2', 'В3', 'В4', 'В5']),
+      heatmap: createDefaultHeatmap(),
+      drawer: { open: false, widgetKey: 'instances', backup: null }
+    };
+
+    /* ==========================================================================
+       3. РАСЧЁТ ТЕПЛОВОЙ КАРТЫ И ФОРМАТИРОВАНИЕ
+       ========================================================================== */
+    function formatHours(h) {
+      if (h < 24) return `${Number.isInteger(h) ? h : h.toFixed(1)}ч`;
+      const d = Math.floor(h / 24);
+      const r = Math.round(h % 24);
+      return `${d}д ${String(r).padStart(2, '0')}ч`;
+    }
+
+    function getPaletteGradient(palette) {
+      if (palette === 'indigo') return 'linear-gradient(90deg, #EEF2FE 0%, #C5B9FF 55%, #93A6FB 100%)';
+      if (palette === 'reverse') return 'linear-gradient(90deg, #FDECEC 0%, #FEF4E2 50%, #E6F7F0 100%)';
+      return 'linear-gradient(90deg, #E6F7F0 0%, #FEF4E2 50%, #FDECEC 100%)';
+    }
+
+    function computeCellHeat(val, rows, colKey, widgetKey) {
+      const cfg = state.heatmap[widgetKey];
+      const col = cfg.columns[colKey];
+      if (!cfg.enabled || !col || !col.enabled) return { active: false };
+
+      let t = 0;
+      if (col.mode === 'manual') {
+        if (val <= col.slaNorm) t = 0.08;
+        else if (val >= col.slaCrit) t = 0.95;
+        else t = 0.5;
+      } else {
+        const vals = rows.map(r => Number(r[colKey])).sort((a, b) => a - b);
+        const lo = vals[Math.floor((vals.length - 1) * (col.pLow / 100))];
+        const hi = vals[Math.floor((vals.length - 1) * (col.pHigh / 100))];
+        t = hi === lo ? 0 : Math.max(0, Math.min(1, (val - lo) / (hi - lo)));
+      }
+
+      let bg, color, bar;
+      if (col.palette === 'indigo') {
+        const a = 0.08 + t * 0.28;
+        const isDark = document.documentElement.classList.contains('dark');
+        bg = isDark ? `rgba(122, 146, 250, ${(0.14 + t * 0.26).toFixed(2)})` : `rgba(82, 107, 245, ${a.toFixed(2)})`;
+        color = isDark ? 'var(--heat-indigo-text)' : (t > 0.65 ? '#312E81' : '#1A1D26');
+        bar = '#526BF5';
+      } else {
+        const score = col.palette === 'reverse' ? (1 - t) : t;
+        if (score < 0.34) {
+          bg = 'var(--heat-ok-bg)'; color = 'var(--heat-ok-text)'; bar = '#10B981';
+        } else if (score < 0.68) {
+          bg = 'var(--heat-warn-bg)'; color = 'var(--heat-warn-text)'; bar = '#F59E0B';
+        } else {
+          bg = 'var(--heat-crit-bg)'; color = 'var(--heat-crit-text)'; bar = '#EF4444';
+        }
+      }
+
+      return { active: true, style: cfg.style, bg, color, bar, pct: Math.round(t * 100) };
+    }
+
+    function renderHmTd(text, val, rows, colKey, widgetKey) {
+      const h = computeCellHeat(val, rows, colKey, widgetKey);
+      if (!h.active) return `<td class="tnum">${text}</td>`;
+      if (h.style === 'dot') {
+        return `<td class="hm-cell tnum"><span class="hm-dot-wrap"><span class="hm-dot" style="background:${h.bar}"></span><span>${text}</span></span></td>`;
+      }
+      if (h.style === 'bar') {
+        return `<td class="hm-cell tnum" style="background:${h.bg}; color:${h.color};">
+          <span>${text}</span>
+          <div class="hm-bar-track"><div class="hm-bar-fill" style="width:${Math.max(12, h.pct)}%; background:${h.bar};"></div></div>
+        </td>`;
+      }
+      return `<td class="hm-cell tnum" style="background:${h.bg}; color:${h.color};">${text}</td>`;
+    }
+
+    function renderLegends(widgetKey, barId, miniId) {
+      const cfg = state.heatmap[widgetKey];
+      const barEl = document.getElementById(barId);
+      const miniEl = document.getElementById(miniId);
+      if (!cfg.enabled) {
+        barEl.classList.add('hidden');
+        miniEl.classList.remove('active-legend');
+        return;
+      }
+      barEl.classList.remove('hidden');
+      miniEl.classList.add('active-legend');
+
+      const col = cfg.columns[cfg.activeCol];
+      const grad = getPaletteGradient(col.palette);
+      const modeText = col.mode === 'percentile'
+        ? `P${col.pLow}–P${col.pHigh}`
+        : `SLA ≤${col.slaNorm} / ≥${col.slaCrit}`;
+      const activeCols = Object.values(cfg.columns).filter(c => c.enabled).length;
+
+      barEl.innerHTML = `
+        <div class="legend-left">
+          <span>Норма</span>
+          <span class="legend-grad" style="background:${grad}"></span>
+          <span>Отклонение</span>
+          <span class="legend-pill tnum">${col.label}: ${modeText}</span>
+        </div>
+        <span class="tnum">Подсвечено столбцов: <strong>${activeCols}</strong></span>
+      `;
+
+      miniEl.innerHTML = `
+        <span>Шкала</span>
+        <span class="mini-grad" style="background:${grad}"></span>
+        <span class="tnum">${modeText}</span>
+      `;
+    }
+
+    /* ==========================================================================
+       4. РЕНДЕР ЭКРАНА 1: ЖУРНАЛ СОБЫТИЙ
+       ========================================================================== */
+    function renderInstances() {
+      renderLegends('instances', 'legendInstances', 'miniLegendInstances');
+      const q = (document.getElementById('instSearch')?.value || '').trim().toLowerCase();
+      let rows = INSTANCES.filter(r => !q || r.id.toLowerCase().includes(q) || r.sla.toLowerCase().includes(q));
+
+      if (state.sort.col) {
+        const { col, dir } = state.sort;
+        rows = [...rows].sort((a, b) => {
+          const av = a[col], bv = b[col];
+          const cmp = typeof av === 'string' ? av.localeCompare(bv) : av - bv;
+          return dir === 'asc' ? cmp : -cmp;
+        });
+      }
+
+      ['id', 'steps', 'rework', 'durH'].forEach(k => {
+        const el = document.getElementById('sort_' + k);
+        if (el) el.textContent = state.sort.col === k ? (state.sort.dir === 'asc' ? '▲' : '▼') : '';
+      });
+
+      document.getElementById('instCount').textContent = `${rows.length} из 1 480`;
+
+      const tbody = document.getElementById('instancesBody');
+      tbody.innerHTML = rows.map(r => {
+        const isSel = state.selectedInstanceId === r.id;
+        const hasNode = state.highlightedStage && EVENT_LOG.some(e => e.id === r.id && e.stage === state.highlightedStage);
+        const dotCol = r.sla === 'В норме' ? '#10B981' : (r.sla === 'Риск SLA' ? '#F59E0B' : (r.sla === 'Отказ' ? '#6B7280' : '#EF4444'));
+        return `
+          <tr class="${isSel ? 'selected' : ''} ${hasNode ? 'node-highlight' : ''}" onclick="selectInstance('${r.id}')">
+            <td class="tnum" style="font-weight:600; color:var(--primary);">${r.id}</td>
+            ${renderHmTd(r.steps, r.steps, INSTANCES, 'steps', 'instances')}
+            ${renderHmTd(r.rework, r.rework, INSTANCES, 'rework', 'instances')}
+            ${renderHmTd(formatHours(r.durH), r.durH, INSTANCES, 'durH', 'instances')}
+            <td><span class="chip"><span class="hm-dot" style="background:${dotCol}"></span>${r.sla}</span></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function sortInstances(col) {
+      if (state.sort.col === col) {
+        state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sort.col = col;
+        state.sort.dir = 'desc';
+      }
+      renderInstances();
+    }
+
+    function renderEventLog() {
+      const rows = EVENT_LOG.filter(e => {
+        const byInst = !state.selectedInstanceId || e.id === state.selectedInstanceId;
+        const byStage = !state.stageFilter || e.stage === state.stageFilter;
+        return byInst && byStage;
+      });
+
+      const instBadge = document.getElementById('logInstBadge');
+      if (state.selectedInstanceId) {
+        instBadge.textContent = `Экземпляр: ${state.selectedInstanceId}`;
+        instBadge.classList.remove('hidden');
+      } else {
+        instBadge.classList.add('hidden');
+      }
+
+      document.getElementById('btnResetLogFilters').classList.toggle('hidden', !(state.stageFilter || !state.selectedInstanceId));
+      document.getElementById('logCount').textContent = `${rows.length} записей`;
+
+      const tbody = document.getElementById('eventLogBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">События по выбранному фильтру не найдены</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(e => {
+        const dotCol = e.status === 'Выполнено' ? '#10B981' : (e.status === 'Возврат' ? '#F59E0B' : '#EF4444');
+        const durBg = e.durH >= 14 ? 'var(--heat-crit-bg)' : (e.durH >= 4 ? 'var(--heat-warn-bg)' : 'var(--heat-ok-bg)');
+        const durCol = e.durH >= 14 ? 'var(--heat-crit-text)' : (e.durH >= 4 ? 'var(--heat-warn-text)' : 'var(--heat-ok-text)');
+        return `
+          <tr>
+            <td class="tnum" style="font-weight:600; color:var(--primary);">${e.id}</td>
+            <td style="font-weight:500;">${e.stage}</td>
+            <td style="color:var(--text-sec);">${e.actor}</td>
+            <td><span class="chip"><span class="hm-dot" style="background:${dotCol}"></span>${e.status}</span></td>
+            <td class="tnum" style="color:var(--text-sec);">${e.start}</td>
+            <td class="hm-cell tnum" style="background:${durBg}; color:${durCol};">${formatHours(e.durH)}</td>
+            <td class="tnum" style="color:var(--text-sec);">${e.wait}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportLogCSV() {
+      const rows = EVENT_LOG.filter(e => (!state.selectedInstanceId || e.id === state.selectedInstanceId) && (!state.stageFilter || e.stage === state.stageFilter));
+      const header = 'ID экземпляра;Этап процесса;Исполнитель;Статус;Время начала;Длительность (ч);Ожидание\n';
+      const body = rows.map(e => `${e.id};${e.stage};${e.actor};${e.status};${e.start};${e.durH};${e.wait}`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vochman_events_${state.selectedInstanceId || 'all'}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Экспортировано ${rows.length} событий в CSV`);
+    }
+
+    /* ==========================================================================
+       5. РЕНДЕР ЭКРАНА 2: ВАРИАНТИВНОСТЬ
+       ========================================================================== */
+    function renderKPIs() {
+      const sel = VARIANTS.filter(v => state.selectedVariants.has(v.id));
+      const active = sel.length ? sel : VARIANTS;
+
+      const totalInst = active.reduce((s, v) => s + v.count, 0);
+      const totalEvents = Math.round(active.reduce((s, v) => s + v.count * v.avgEvents, 0));
+      const avgDur = active.reduce((s, v) => s + v.avgDurH * v.count, 0) / totalInst;
+      const medDur = active.reduce((s, v) => s + v.medDurH * v.count, 0) / totalInst;
+      const reworkInst = active.filter(v => v.rework > 0).reduce((s, v) => s + v.count, 0);
+      const reworkPct = (reworkInst / totalInst) * 100;
+
+      const items = [
+        { label: 'Экземпляры', val: totalInst.toLocaleString('ru-RU'), sub: `${((totalInst / 1480) * 100).toFixed(1)}% от базы` },
+        { label: 'Варианты', val: `${state.selectedVariants.size} из 10`, sub: 'Отмечено в таблице' },
+        { label: 'События', val: totalEvents.toLocaleString('ru-RU'), sub: 'Суммарно по трассам' },
+        { label: 'Ср. длительность', val: formatHours(avgDur), sub: 'Целевой SLA: 72ч' },
+        { label: 'Медианная длит.', val: formatHours(medDur), sub: '50-й перцентиль' },
+        { label: 'Доля возвратов', val: `${reworkPct.toFixed(1)}%`, sub: `${reworkInst} экз. с возвратом` }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = items.map(c => `
+        <div class="kpi-card">
+          <span class="kpi-label">${c.label}</span>
+          <span class="kpi-val tnum">${c.val}</span>
+          <span class="kpi-sub tnum">${c.sub}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderVariants() {
+      renderLegends('variants', 'legendVariants', 'miniLegendVariants');
+      document.getElementById('varCount').textContent = `${state.selectedVariants.size} из 10`;
+      document.getElementById('chkAllVariants').checked = state.selectedVariants.size === VARIANTS.length;
+
+      const tbody = document.getElementById('variantsBody');
+      tbody.innerHTML = VARIANTS.map(v => {
+        const checked = state.selectedVariants.has(v.id);
+        return `
+          <tr class="${checked ? 'selected' : ''}" onclick="toggleVariant('${v.id}')">
+            <td onclick="event.stopPropagation()">
+              <input type="checkbox" ${checked ? 'checked' : ''} style="accent-color:var(--primary); width:14px; height:14px; cursor:pointer;" onchange="toggleVariant('${v.id}')" />
+            </td>
+            <td style="font-weight:600; color:var(--primary);">${v.id}</td>
+            ${renderHmTd(v.count, v.count, VARIANTS, 'count', 'variants')}
+            ${renderHmTd(`${v.share.toFixed(1)}%`, v.share, VARIANTS, 'share', 'variants')}
+            ${renderHmTd(formatHours(v.avgDurH), v.avgDurH, VARIANTS, 'avgDurH', 'variants')}
+            ${renderHmTd(v.rework, v.rework, VARIANTS, 'rework', 'variants')}
+            <td><span class="route-mini" title="${v.route}">${v.route}</span></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderMatrix() {
+      const sel = VARIANTS.filter(v => state.selectedVariants.has(v.id));
+      const container = document.getElementById('matrixContainer');
+      if (!sel.length) {
+        container.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">Отметьте хотя бы один вариант в таблице выше</div>`;
+        return;
+      }
+
+      const maxSteps = Math.max(...sel.map(v => v.steps.length));
+      const head = sel.map(v => `<th>${v.id} <span class="tnum" style="color:var(--text-muted); font-weight:500;">(${v.share}%)</span></th>`).join('');
+
+      const rows = Array.from({ length: maxSteps }, (_, stepIdx) => {
+        const cells = sel.map(v => {
+          const st = v.steps[stepIdx];
+          if (!st) return `<td><span class="step-pill empty">—</span></td>`;
+          const hi = state.highlightedStage === st.n ? 'highlighted' : '';
+          return `<td><button class="step-pill ${st.t} ${hi}" onclick="toggleStageHighlight('${st.n}')">${st.n}</button></td>`;
+        }).join('');
+        return `<tr><td class="tnum" style="color:var(--text-muted); font-weight:600; padding-right:8px;">Шаг ${stepIdx + 1}</td>${cells}</tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="matrix-table">
+          <thead><tr><th>Этап</th>${head}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function toggleStageHighlight(stageName) {
+      state.highlightedStage = state.highlightedStage === stageName ? '' : stageName;
+      renderMatrix();
+      renderGraph('graphStageVariants');
+    }
+
+    /* ==========================================================================
+       6. ОРТОГОНАЛЬНЫЙ ГРАФ ПРОЦЕССА (SVG viewBox="0 0 680 620")
+       ========================================================================== */
+    const GRAPH_NODES = [
+      { id: 'Start', type: 'start', cx: 340, cy: 28, r: 13, label: 'Старт' },
+      { id: 'N1', type: 'box', x: 235, y: 68,  w: 210, h: 42, label: 'Регистрация заявки',      freq: '1 480 экз.', avg: '1ч 10м',  max: '4ч 20м',  rework: '0 возвр.' },
+      { id: 'N2', type: 'box', x: 235, y: 156, w: 210, h: 42, label: 'Автоматическая проверка', freq: '1 862 экз.', avg: '2ч 40м',  max: '11ч 00м', rework: '382 возвр.' },
+      { id: 'N3L',type: 'box', x: 65,  y: 266, w: 200, h: 42, label: 'Доп. верификация',        freq: '669 экз.',   avg: '5ч 15м',  max: '18ч 30м', rework: '0 возвр.' },
+      { id: 'N3R',type: 'box', x: 415, y: 266, w: 200, h: 42, label: 'Ручной андеррайтинг',     freq: '1 193 экз.', avg: '24ч 30м', max: '78ч 00м', rework: '382 возвр.', accent: 'warn' },
+      { id: 'N4', type: 'box', x: 235, y: 378, w: 210, h: 42, label: 'Принятие решения',        freq: '1 480 экз.', avg: '4ч 50м',  max: '19ч 10м', rework: '0 возвр.' },
+      { id: 'N5L',type: 'box', x: 85,  y: 486, w: 200, h: 40, label: 'Выдача и подписание',     freq: '1 127 экз.', avg: '6ч 10м',  max: '22ч 00м', rework: '0 возвр.', accent: 'ok' },
+      { id: 'N5R',type: 'box', x: 395, y: 486, w: 200, h: 40, label: 'Отказ по заявке',         freq: '353 экз.',   avg: '1ч 20м',  max: '5ч 40м',  rework: '0 возвр.', accent: 'crit' },
+      { id: 'End', type: 'end', cx: 340, cy: 588, r: 13, label: 'Финиш' }
+    ];
+
+    const GRAPH_EDGES = [
+      { id: 'e_s_1',  d: 'M 340 41 L 340 66',                                                                        badge: null,           freq: '1 480', avg: '0м',    max: '0м',    rework: '0',   isLoop: false },
+      { id: 'e_1_2',  d: 'M 340 110 L 340 154',                                                                      badge: { x: 340, y: 132 }, freq: '1 480', avg: '1ч 10м',max: '4ч 20м',rework: '0',   isLoop: false },
+      { id: 'e_2_3l', d: 'M 340 198 L 340 214 Q 340 224 330 224 L 175 224 Q 165 224 165 234 L 165 264',              badge: { x: 248, y: 224 }, freq: '669',   avg: '1ч 35м',max: '6ч 10м',rework: '0',   isLoop: false },
+      { id: 'e_2_3r', d: 'M 340 198 L 340 214 Q 340 224 350 224 L 505 224 Q 515 224 515 234 L 515 264',              badge: { x: 432, y: 224 }, freq: '811',   avg: '3ч 20м',max: '14ч 00м',rework: '0',  isLoop: false },
+      { id: 'e_loop', d: 'M 615 287 L 642 287 Q 652 287 652 277 L 652 187 Q 652 177 642 177 L 447 177',              badge: { x: 652, y: 232 }, freq: '382',   avg: '19ч 40м',max:'54ч 00м',rework: '382', isLoop: true  },
+      { id: 'e_3l_4', d: 'M 165 308 L 165 326 Q 165 336 175 336 L 330 336 Q 340 336 340 346 L 340 376',              badge: { x: 248, y: 336 }, freq: '669',   avg: '2ч 10м',max: '9ч 00м',rework: '0',   isLoop: false },
+      { id: 'e_3r_4', d: 'M 515 308 L 515 326 Q 515 336 505 336 L 350 336 Q 340 336 340 346 L 340 376',              badge: { x: 432, y: 336 }, freq: '811',   avg: '6ч 45м',max: '28ч 00м',rework: '0',  isLoop: false },
+      { id: 'e_4_5l', d: 'M 340 420 L 340 436 Q 340 446 330 446 L 195 446 Q 185 446 185 456 L 185 484',              badge: { x: 262, y: 446 }, freq: '1 127', avg: '1ч 50м',max: '7ч 20м',rework: '0',   isLoop: false },
+      { id: 'e_4_5r', d: 'M 340 420 L 340 436 Q 340 446 350 446 L 485 446 Q 495 446 495 456 L 495 484',              badge: { x: 418, y: 446 }, freq: '353',   avg: '45м',   max: '3ч 10м',rework: '0',   isLoop: false },
+      { id: 'e_5l_e', d: 'M 185 526 L 185 542 Q 185 552 195 552 L 330 552 Q 340 552 340 562 L 340 573',              badge: null,           freq: '1 127', avg: '0м',    max: '0м',    rework: '0',   isLoop: false },
+      { id: 'e_5r_e', d: 'M 495 526 L 495 542 Q 495 552 485 552 L 350 552 Q 340 552 340 562 L 340 573',              badge: null,           freq: '353',   avg: '0м',    max: '0м',    rework: '0',   isLoop: false }
+    ];
+
+    function renderGraph(containerId) {
+      const container = document.getElementById(containerId);
+      const isEvents = state.activeScreen === 'events';
+
+      let activeNodes = null;
+      let activeEdges = null;
+      let infoText = 'Кликните на узел для фильтрации связанных строк';
+
+      if (isEvents && state.selectedInstanceId) {
+        const inst = INSTANCES.find(i => i.id === state.selectedInstanceId);
+        if (inst) {
+          activeNodes = new Set(inst.nodes);
+          activeEdges = new Set(inst.edges);
+          infoText = `Маршрут <strong>${inst.id}</strong> · ${inst.steps} этапов · ${formatHours(inst.durH)}`;
+        }
+      } else if (!isEvents && state.selectedVariants.size > 0) {
+        activeNodes = new Set();
+        activeEdges = new Set();
+        VARIANTS.filter(v => state.selectedVariants.has(v.id)).forEach(v => {
+          v.nodes.forEach(n => activeNodes.add(n));
+          v.edges.forEach(e => activeEdges.add(e));
+        });
+        infoText = `Отмечено вариантов: <strong>${state.selectedVariants.size} из 10</strong>`;
+      }
+
+      const edgesSvg = GRAPH_EDGES.map(e => {
+        const isOn = !activeEdges || activeEdges.has(e.id);
+        const op = isOn ? 1 : 0.16;
+        const stroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? '#526BF5' : '#94A3B8');
+        const sw = activeEdges && isOn ? 2.1 : 1.5;
+        const marker = e.isLoop ? 'url(#arr-warn)' : (activeEdges && isOn ? 'url(#arr-primary)' : 'url(#arr-gray)');
+        return `<path d="${e.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${op}"
+                      stroke-dasharray="${e.isLoop ? '5 4' : 'none'}" marker-end="${marker}" />`;
+      }).join('');
+
+      const nodesSvg = GRAPH_NODES.map(n => {
+        const isOn = !activeNodes || activeNodes.has(n.id);
+        const op = isOn ? 1 : 0.22;
+
+        if (n.type === 'start') {
+          return `
+            <g class="graph-node" opacity="${op}">
+              <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="#EEF2FE" stroke="#526BF5" stroke-width="1.8" />
+              <polygon points="${n.cx - 3},${n.cy - 5} ${n.cx - 3},${n.cy + 5} ${n.cx + 5},${n.cy}" fill="#526BF5" />
+            </g>`;
+        }
+        if (n.type === 'end') {
+          return `
+            <g class="graph-node" opacity="${op}">
+              <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.8" />
+              <circle cx="${n.cx}" cy="${n.cy}" r="8" fill="#4B5563" />
+            </g>`;
+        }
+
+        const isHi = state.highlightedStage === n.label || state.stageFilter === n.label;
+        let stroke = isHi ? '#526BF5' : (activeNodes && isOn ? '#526BF5' : '#CBD5E1');
+        let fill = '#FFFFFF';
+        if (n.accent === 'warn') { stroke = isHi ? '#526BF5' : '#F59E0B'; fill = '#FFFBEB'; }
+        if (n.accent === 'ok')   { stroke = isHi ? '#526BF5' : '#10B981'; fill = '#ECFDF5'; }
+        if (n.accent === 'crit') { stroke = isHi ? '#526BF5' : '#EF4444'; fill = '#FEF2F2'; }
+
+        const cx = n.x + n.w / 2;
+        const sub = n[state.graphMetric];
+        return `
+          <g class="graph-node" opacity="${op}" onclick="clickGraphNode('${n.label}')">
+            <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"
+                  fill="${fill}" stroke="${stroke}" stroke-width="${isHi ? 2.2 : 1.4}" />
+            <text x="${cx}" y="${n.y + 17}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1A1D26">${n.label}</text>
+            <text x="${cx}" y="${n.y + 32}" text-anchor="middle" font-size="10.5" fill="#6B7280" style="font-variant-numeric:tabular-nums;">${sub}</text>
+          </g>`;
+      }).join('');
+
+      const badgesSvg = GRAPH_EDGES.filter(e => e.badge).map(e => {
+        const isOn = !activeEdges || activeEdges.has(e.id);
+        const op = isOn ? 1 : 0.16;
+        const txt = String(e[state.graphMetric]);
+        if (state.graphMetric === 'rework' && txt === '0') return '';
+
+        const bw = Math.max(36, txt.length * 6.8 + 14);
+        const bh = 18;
+        const bx = e.badge.x - bw / 2;
+        const by = e.badge.y - bh / 2;
+        const bStroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? '#526BF5' : '#D8DCE6');
+        const bText = e.isLoop ? '#92400E' : (activeEdges && isOn ? '#4338CA' : '#374151');
+
+        return `
+          <g opacity="${op}" style="pointer-events:none;">
+            <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="9" fill="#FFFFFF" stroke="${bStroke}" stroke-width="1" />
+            <text x="${e.badge.x}" y="${e.badge.y + 3.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${bText}" style="font-variant-numeric:tabular-nums;">${txt}</text>
+          </g>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="graph-svg-wrap">
+          <svg class="graph-svg" viewBox="0 0 680 620" preserveAspectRatio="xMidYMid meet" style="transform:scale(${state.graphZoom});">
+            <defs>
+              <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94A3B8" />
+              </marker>
+              <marker id="arr-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#526BF5" />
+              </marker>
+              <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B" />
+              </marker>
+            </defs>
+            <g id="layer-edges">${edgesSvg}</g>
+            <g id="layer-nodes">${nodesSvg}</g>
+            <g id="layer-badges">${badgesSvg}</g>
+          </svg>
+        </div>
+        <div class="graph-corner-info">
+          <span class="hm-dot" style="background:var(--primary)"></span>
+          <span>${infoText}</span>
+        </div>
+      `;
+    }
+
+    function clickGraphNode(stageLabel) {
+      if (state.activeScreen === 'events') {
+        state.stageFilter = state.stageFilter === stageLabel ? '' : stageLabel;
+        state.highlightedStage = state.stageFilter;
+        document.getElementById('logStageFilter').value = state.stageFilter;
+        renderInstances();
+        renderEventLog();
+        renderGraph('graphStageEvents');
+        showToast(state.stageFilter ? `Фильтр по этапу: «${stageLabel}»` : 'Фильтр по этапу сброшен');
+      } else {
+        toggleStageHighlight(stageLabel);
+      }
+    }
+
+    /* ==========================================================================
+       7. ПРАВАЯ ПАНЕЛЬ ЗСМ «НАСТРОЙКА ТЕПЛОВОЙ КАРТЫ»
+       ========================================================================== */
+    function openDrawer(widgetKey) {
+      if (!state.editMode) toggleEditMode(true);
+      state.drawer.open = true;
+      state.drawer.widgetKey = widgetKey;
+      state.drawer.backup = JSON.parse(JSON.stringify(state.heatmap[widgetKey]));
+      document.getElementById('drawerSub').textContent = `Виджет «${state.heatmap[widgetKey].title}»`;
+      renderDrawerBody();
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('heatmapDrawer').classList.add('open');
+    }
+
+    function closeDrawer(save) {
+      if (!save && state.drawer.backup) {
+        state.heatmap[state.drawer.widgetKey] = state.drawer.backup;
+        renderAll();
+      } else if (save) {
+        showToast('Настройки тепловой карты сохранены');
+      }
+      state.drawer.open = false;
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('heatmapDrawer').classList.remove('open');
+    }
+
+    function resetDrawerDefaults() {
+      state.heatmap[state.drawer.widgetKey] = createDefaultHeatmap()[state.drawer.widgetKey];
+      renderDrawerBody();
+      renderAll();
+      showToast('Настройки сброшены по умолчанию');
+    }
+
+    function renderDrawerBody() {
+      const wKey = state.drawer.widgetKey;
+      const cfg = state.heatmap[wKey];
+      const col = cfg.columns[cfg.activeCol];
+
+      const colPills = Object.entries(cfg.columns).map(([k, c]) => `
+        <button class="col-pill ${cfg.activeCol === k ? 'active' : ''}" onclick="selectDrawerCol('${k}')">
+          <span class="hm-dot" style="background:${c.enabled ? '#526BF5' : '#CBD5E1'}"></span>
+          ${c.label}
+        </button>
+      `).join('');
+
+      document.getElementById('drawerBody').innerHTML = `
+        <!-- Карточка 1: Основные параметры виджета -->
+        <div class="drawer-card">
+          <div class="drawer-card-title">Отображение тепловой карты</div>
+          <div class="form-row">
+            <div>
+              <div class="form-label">Включить тепловую карту</div>
+              <div class="form-hint">Подсветка числовых столбцов виджета</div>
+            </div>
+            <div class="switch ${cfg.enabled ? 'on' : ''}" onclick="updateWidgetCfg('enabled', ${!cfg.enabled})"></div>
+          </div>
+
+          <div style="${!cfg.enabled ? 'opacity:0.45; pointer-events:none;' : ''}">
+            <div class="form-label" style="margin-bottom:6px;">Стиль ячеек</div>
+            <div class="segmented" style="width:100%;">
+              <button class="seg-btn ${cfg.style === 'soft' ? 'active' : ''}" style="flex:1;" onclick="updateWidgetCfg('style', 'soft')">Мягкая заливка</button>
+              <button class="seg-btn ${cfg.style === 'bar' ? 'active' : ''}" style="flex:1;" onclick="updateWidgetCfg('style', 'bar')">Заливка + шкала</button>
+              <button class="seg-btn ${cfg.style === 'dot' ? 'active' : ''}" style="flex:1;" onclick="updateWidgetCfg('style', 'dot')">Индикатор</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточка 2: Выбор столбца и индивидуальная палитра -->
+        <div class="drawer-card" style="${!cfg.enabled ? 'opacity:0.45; pointer-events:none;' : ''}">
+          <div class="drawer-card-title">Настройка столбца</div>
+          <div class="col-pills">${colPills}</div>
+
+          <label class="zsm-check" style="margin-top:2px;">
+            <input type="checkbox" ${col.enabled ? 'checked' : ''} onchange="updateColCfg('enabled', this.checked)" />
+            Окрашивать столбец «${col.label}»
+          </label>
+
+          <div class="palette-list" style="${!col.enabled ? 'opacity:0.45; pointer-events:none;' : ''}">
+            <button class="palette-item ${col.palette === 'semantic' ? 'active' : ''}" onclick="updateColCfg('palette', 'semantic')">
+              <div class="palette-head"><span>Семантическая</span><span style="font-size:10.5px; color:var(--text-muted);">Зелёный → Янтарный → Коралловый</span></div>
+              <div class="palette-bar" style="background:linear-gradient(90deg, #A7F3D0 0%, #FDE68A 50%, #FCA5A5 100%)"></div>
+            </button>
+            <button class="palette-item ${col.palette === 'indigo' ? 'active' : ''}" onclick="updateColCfg('palette', 'indigo')">
+              <div class="palette-head"><span>Индиго (ЗСМ)</span><span style="font-size:10.5px; color:var(--text-muted);">Последовательная шкала</span></div>
+              <div class="palette-bar" style="background:linear-gradient(90deg, #EEF2FE 0%, #C5B9FF 55%, #526BF5 100%)"></div>
+            </button>
+            <button class="palette-item ${col.palette === 'reverse' ? 'active' : ''}" onclick="updateColCfg('palette', 'reverse')">
+              <div class="palette-head"><span>Обратная</span><span style="font-size:10.5px; color:var(--text-muted);">Коралловый → Зелёный</span></div>
+              <div class="palette-bar" style="background:linear-gradient(90deg, #FCA5A5 0%, #FDE68A 50%, #A7F3D0 100%)"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Карточка 3: Метод расчёта порогов -->
+        <div class="drawer-card" style="${!cfg.enabled || !col.enabled ? 'opacity:0.45; pointer-events:none;' : ''}">
+          <div class="drawer-card-title">Метод расчёта порогов («${col.label}»)</div>
+          <div class="segmented" style="width:100%;">
+            <button class="seg-btn ${col.mode === 'percentile' ? 'active' : ''}" style="flex:1;" onclick="updateColCfg('mode', 'percentile')">Перцентили (P10–P90)</button>
+            <button class="seg-btn ${col.mode === 'manual' ? 'active' : ''}" style="flex:1;" onclick="updateColCfg('mode', 'manual')">Ручные пороги SLA</button>
+          </div>
+
+          ${col.mode === 'percentile' ? `
+            <div class="range-wrap">
+              <div class="form-row tnum"><span class="form-label">Нижняя граница: P${col.pLow}</span></div>
+              <input type="range" min="0" max="40" value="${col.pLow}" oninput="updateColCfg('pLow', Number(this.value))" />
+              <div class="form-row tnum"><span class="form-label">Верхняя граница: P${col.pHigh}</span></div>
+              <input type="range" min="60" max="100" value="${col.pHigh}" oninput="updateColCfg('pHigh', Number(this.value))" />
+            </div>
+          ` : `
+            <div class="field-grid-2">
+              <div class="field-group">
+                <label>Норма (до)</label>
+                <input type="number" class="field-input tnum" value="${col.slaNorm}" oninput="updateColCfg('slaNorm', Number(this.value))" />
+              </div>
+              <div class="field-group">
+                <label>Критично (от)</label>
+                <input type="number" class="field-input tnum" value="${col.slaCrit}" oninput="updateColCfg('slaCrit', Number(this.value))" />
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function selectDrawerCol(colKey) {
+      state.heatmap[state.drawer.widgetKey].activeCol = colKey;
+      renderDrawerBody();
+      renderAll();
+    }
+
+    function updateWidgetCfg(prop, val) {
+      state.heatmap[state.drawer.widgetKey][prop] = val;
+      renderDrawerBody();
+      renderAll();
+    }
+
+    function updateColCfg(prop, val) {
+      const cfg = state.heatmap[state.drawer.widgetKey];
+      cfg.columns[cfg.activeCol][prop] = val;
+      renderDrawerBody();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       8. УПРАВЛЕНИЕ ПЛОТНОСТЬЮ, ЭКРАНАМИ И СОБЫТИЯМИ
+       ========================================================================== */
+    function setDensity(mode) {
+      state.density = mode;
+      const isCompact = mode === 'compact';
+      document.body.classList.toggle('compact-mode', isCompact);
+      document.getElementById('btnDensityStd').classList.toggle('active', !isCompact);
+      document.getElementById('btnDensityCmp').classList.toggle('active', isCompact);
+      document.getElementById('densityStatus').textContent = isCompact
+        ? 'Плотность: Компактный — до 2× больше данных (клавиша C)'
+        : 'Плотность: Стандартный (клавиша C)';
+    }
+
+    function toggleAppMenu() {
+      const pop = document.getElementById('appMenuPopover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const moon = document.getElementById('ico-moon');
+      const sun = document.getElementById('ico-sun');
+      if (moon) moon.classList.toggle('hidden', isDark);
+      if (sun) sun.classList.toggle('hidden', !isDark);
+      renderAll();
+      showToast(isDark ? 'Включена ночная тема' : 'Включена дневная тема');
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('appMenuPopover');
+      if (pop && !pop.classList.contains('hidden') && !e.target.closest('.brand')) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    function switchScreen(screen) {
+      state.activeScreen = screen;
+      document.getElementById('screenEvents').classList.toggle('hidden', screen !== 'events');
+      document.getElementById('screenVariants').classList.toggle('hidden', screen !== 'variants');
+      document.getElementById('btabEvents').classList.toggle('active', screen === 'events');
+      document.getElementById('btabVariants').classList.toggle('active', screen === 'variants');
+      renderAll();
+    }
+
+    function toggleEditMode(forceState) {
+      state.editMode = typeof forceState === 'boolean' ? forceState : !state.editMode;
+      document.getElementById('appShell').classList.toggle('edit-mode-active', state.editMode);
+      document.getElementById('editToggle').classList.toggle('active', state.editMode);
+      document.getElementById('editToggle').setAttribute('aria-checked', String(state.editMode));
+      document.getElementById('editSwitch').classList.toggle('on', state.editMode);
+    }
+
+    function selectInstance(id) {
+      state.selectedInstanceId = state.selectedInstanceId === id ? null : id;
+      renderInstances();
+      renderEventLog();
+      renderGraph('graphStageEvents');
+    }
+
+    function setStageFilter(stage) {
+      state.stageFilter = stage;
+      state.highlightedStage = stage;
+      renderInstances();
+      renderEventLog();
+      renderGraph('graphStageEvents');
+    }
+
+    function resetEventFilters() {
+      state.stageFilter = '';
+      state.highlightedStage = '';
+      state.selectedInstanceId = 'CR-40812';
+      document.getElementById('logStageFilter').value = '';
+      renderInstances();
+      renderEventLog();
+      renderGraph('graphStageEvents');
+    }
+
+    function toggleVariant(id) {
+      if (state.selectedVariants.has(id)) state.selectedVariants.delete(id);
+      else state.selectedVariants.add(id);
+      renderKPIs();
+      renderVariants();
+      renderMatrix();
+      renderGraph('graphStageVariants');
+    }
+
+    function toggleAllVariants(checked) {
+      state.selectedVariants = checked ? new Set(VARIANTS.map(v => v.id)) : new Set();
+      renderKPIs();
+      renderVariants();
+      renderMatrix();
+      renderGraph('graphStageVariants');
+    }
+
+    function setGraphMetric(metric) {
+      state.graphMetric = metric;
+      document.querySelectorAll('[data-gmetric]').forEach(b => b.classList.toggle('active', b.dataset.gmetric === metric));
+      renderGraph('graphStageEvents');
+      renderGraph('graphStageVariants');
+    }
+
+    function zoomGraph(delta) {
+      state.graphZoom = Math.max(0.7, Math.min(1.4, Number((state.graphZoom + delta).toFixed(2))));
+      const pct = `${Math.round(state.graphZoom * 100)}%`;
+      document.getElementById('zoomLabel1').textContent = pct;
+      document.getElementById('zoomLabel2').textContent = pct;
+      renderGraph('graphStageEvents');
+      renderGraph('graphStageVariants');
+    }
+
+    function resetZoom() {
+      state.graphZoom = 1;
+      document.getElementById('zoomLabel1').textContent = '100%';
+      document.getElementById('zoomLabel2').textContent = '100%';
+      renderGraph('graphStageEvents');
+      renderGraph('graphStageVariants');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function renderAll() {
+      renderInstances();
+      renderEventLog();
+      renderKPIs();
+      renderVariants();
+      renderMatrix();
+      renderGraph('graphStageEvents');
+      renderGraph('graphStageVariants');
+    }
+
+    // Горячая клавиша C для переключения плотности и Escape для закрытия панели
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.drawer.open) {
+        closeDrawer(false);
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C' || e.key === 'с' || e.key === 'С') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        setDensity(state.density === 'standard' ? 'compact' : 'standard');
+      }
+    });
+
+    renderAll();
+  </script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Вочман" data-demo-summary="Тепловая карта процессов · Компактный режим · Граф с петлями возврата" data-case-url="./watchman.html"></script>
+</body>
+</html>
