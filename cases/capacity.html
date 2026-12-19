@@ -91,6 +91,160 @@
     .hairline-t { border-top: 1px solid var(--hairline); }
     .hairline-b { border-bottom: 1px solid var(--hairline); }
 
+    /* Материалы исследования: карточки-ссылки на PDF */
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .research-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+    .research-card:hover {
+      border-color: rgba(138, 180, 248, 0.45);
+      background: rgba(17, 21, 29, 0.86);
+      transform: translateY(-2px);
+    }
+    .research-card:focus-visible {
+      outline: 2px solid #8AB4F8;
+      outline-offset: 3px;
+    }
+    .research-cover {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1190 / 664;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 10px;
+      border: 1px solid rgba(242, 245, 249, 0.08);
+      background: #07080B;
+    }
+    .research-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .research-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--accent-ice);
+    }
+    .research-type {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border: 1px solid rgba(242, 245, 249, 0.12);
+      border-radius: 999px;
+      background: rgba(242, 245, 249, 0.03);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .research-card h3 {
+      margin: 0;
+      font-family: 'Manrope', 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .research-card p {
+      flex: 1 1 auto;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(242, 245, 249, 0.74);
+    }
+    .research-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(242, 245, 249, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .research-meta span + span::before {
+      content: '·';
+      margin-right: 6px;
+      color: rgba(141, 149, 165, 0.55);
+    }
+    .research-open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-ice);
+      transition: color 0.25s ease;
+    }
+    .research-card:hover .research-open {
+      color: var(--text-primary);
+    }
+    .research-open svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      transition: transform 0.25s ease;
+    }
+    .research-card:hover .research-open svg {
+      transform: translate(2px, -2px);
+    }
+    .research-note {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+    .research-note .k {
+      flex: 0 0 auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-ice);
+    }
+    .research-note p { margin: 0; }
+    @media (max-width: 1279px) {
+      .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 639px) {
+      .research-grid { grid-template-columns: 1fr; }
+      .research-card { padding: 20px; }
+      .research-note { flex-direction: column; gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .research-card, .research-open, .research-open svg { transition: none !important; }
+      .research-card:hover { transform: none; }
+      .research-card:hover .research-open svg { transform: none; }
+    }
+
     /* Плавное появление секций при прокрутке */
     .editorial-fade {
       opacity: 0;
@@ -162,6 +316,7 @@
         <a href="#findings" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Находки</a>
         <a href="#compare" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Было → Стало</a>
         <a href="#metrics" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Метрики</a>
+        <a href="#research" class="px-3 py-1.5 rounded-full text-xs text-muted hover:text-snow transition-colors">Материалы</a>
       </nav>
 
       <!-- Правая колонка: переход в интерактивный прототип -->
@@ -432,7 +587,7 @@
           </div>
           <h3 class="font-display font-medium text-xl text-snow">Фокус на доверии к модели</h3>
           <p class="text-sm text-muted leading-relaxed">
-            Анализ показал прямую связь между доверием к прогнозу и успехом в задачах 3–4. Базовые сценарии ориентации и бюджета уже работали (83–100%), поэтому дорожную карту сфокусировали на 5 приоритетах, которые раскрывают логику прогноза и убирают эффект «чёрного ящика».
+            Ключевой барьер — доверие к прогнозу (ДП 2,8/5): без объяснения модели участники не доверяют цифре, а матрица связности читается как «чёрный ящик». Базовые сценарии ориентации и создания метрики уже работали (83%, 5 из 6 без подсказок), поэтому дорожную карту сфокусировали на 5 приоритетах, которые раскрывают логику прогноза и снимают барьер непрозрачности.
           </p>
         </div>
 
@@ -622,7 +777,7 @@
           </div>
 
           <div class="pt-4 hairline-t text-xs text-muted flex flex-wrap justify-between gap-2 tnum">
-            <span>NPS: <strong class="font-mono text-snow">0</strong> (2 промоутера / 2 нейтральных / 2 критика)</span>
+            <span>ИР (NPS): <strong class="font-mono text-snow">−33</strong> (1 промоутер / 2 нейтральных / 3 критика)</span>
             <span>Доверие: <strong class="font-mono text-snow">2,8 / 5</strong></span>
           </div>
         </div>
@@ -745,6 +900,96 @@
       <p class="mt-4 text-xs text-muted leading-relaxed tnum">
         * Задача 7 выполнялась подвыборкой из 3 участников (ИТ-аналитик и владельцы ИС). Из-за малой выборки (N = 6) и стенда с демо-данными количественные доли интерпретируются как индикаторы приоритетов, а перепроверка на реальных метриках заказчика вынесена в следующий спринт.
       </p>
+    </section>
+
+    <!-- ================= 9. МАТЕРИАЛЫ ИССЛЕДОВАНИЯ (PDF-ПАКЕТ) ================= -->
+    <section id="research" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade" aria-labelledby="research-title">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-ice" style="font-size:11px; text-transform:uppercase; letter-spacing:0.2em;">Исследовательский пакет · 4 документа</div>
+          <h2 id="research-title" class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">
+            Материалы <span class="text-ice font-normal sm:whitespace-nowrap">исследования</span>
+          </h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Четыре PDF-документа в едином стиле портфолио: от плана и набора тестов до списка метрик и итогового отчёта. Открываются в новой вкладке.
+        </p>
+      </div>
+
+      <div class="research-grid">
+        <a class="research-card card-surface" href="../assets/docs/capacity/plan-issledovaniya.pdf" target="_blank" rel="noopener">
+          <img class="research-cover" src="../assets/img/research/plan-issledovaniya-cover.webp" width="1190" height="664" alt="" loading="lazy" decoding="async" />
+          <div class="research-card-top">
+            <span class="research-num">01</span>
+            <span class="research-type">План · RQ1–RQ6</span>
+          </div>
+          <h3>План юзабилити-исследования</h3>
+          <p>Цель и контекст продукта, исследовательские вопросы RQ1–RQ6, профили A/B/C, протокол 60-минутной сессии и красные флаги.</p>
+          <div class="research-meta">
+            <span>PDF</span><span>4 стр.</span><span>904 КБ</span>
+          </div>
+          <span class="research-open">
+            <span>Открыть PDF</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10"/></svg>
+          </span>
+        </a>
+
+        <a class="research-card card-surface" href="../assets/docs/capacity/nabor-testov-i-gayd.pdf" target="_blank" rel="noopener">
+          <img class="research-cover" src="../assets/img/research/nabor-testov-i-gayd-cover.webp" width="1190" height="664" alt="" loading="lazy" decoding="async" />
+          <div class="research-card-top">
+            <span class="research-num">02</span>
+            <span class="research-type">Поле · 7 задач</span>
+          </div>
+          <h3>Набор тестов и модерационный гайд</h3>
+          <p>Вступительный скрипт, 7 задач с формулировками и критериями успеха, ретро-вопросы, финальные шкалы и правила модератора.</p>
+          <div class="research-meta">
+            <span>PDF</span><span>4 стр.</span><span>815 КБ</span>
+          </div>
+          <span class="research-open">
+            <span>Открыть PDF</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10"/></svg>
+          </span>
+        </a>
+
+        <a class="research-card card-surface" href="../assets/docs/capacity/spisok-metrik.pdf" target="_blank" rel="noopener">
+          <img class="research-cover" src="../assets/img/research/spisok-metrik-cover.webp" width="1190" height="664" alt="" loading="lazy" decoding="async" />
+          <div class="research-card-top">
+            <span class="research-num">03</span>
+            <span class="research-type">Метрики · 3 класса</span>
+          </div>
+          <h3>Список метрик юзабилити-исследования</h3>
+          <p>Поведенческие, эффективностные и субъективные метрики, формула Лансера, правила расчёта и 4 качественных маркера наблюдения.</p>
+          <div class="research-meta">
+            <span>PDF</span><span>3 стр.</span><span>730 КБ</span>
+          </div>
+          <span class="research-open">
+            <span>Открыть PDF</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10"/></svg>
+          </span>
+        </a>
+
+        <a class="research-card card-surface" href="../assets/docs/capacity/otchet-po-rezultatam.pdf" target="_blank" rel="noopener">
+          <img class="research-cover" src="../assets/img/research/otchet-po-rezultatam-cover.webp" width="1190" height="664" alt="" loading="lazy" decoding="async" />
+          <div class="research-card-top">
+            <span class="research-num">04</span>
+            <span class="research-type">Итоги · P1–P7</span>
+          </div>
+          <h3>Отчёт по результатам исследования</h3>
+          <p>Резюме, участники, результаты 7 задач, находки P1–P7, субъективные метрики, 5 приоритетов и приложения А–В.</p>
+          <div class="research-meta">
+            <span>PDF</span><span>9 стр.</span><span>1522 КБ</span>
+          </div>
+          <span class="research-open">
+            <span>Открыть PDF</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.75 11.25L11.25 4.75M6 4.75H11.25V10"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="research-note">
+        <span class="k">NDA · демо-данные</span>
+        <p>Названия систем, метрики и даты обезличены; все значения модельные. Выборка N = 6: количественные доли читаются как индикаторы приоритетов, а не статистические оценки.</p>
+      </div>
     </section>
   </main>
 
