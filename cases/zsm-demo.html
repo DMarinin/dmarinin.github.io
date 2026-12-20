@@ -2759,26 +2759,29 @@
       const sevBadge = ev.severity === 'critical' ? 'badge-crit' : ev.severity === 'warning' ? 'badge-warn' : 'badge-norm';
       const sparkColor = ev.severity === 'critical' ? '#E5484D' : ev.severity === 'warning' ? '#D9822B' : '#27AE60';
 
+      // Главное действие — внизу панели; остальные действия — сразу под заголовком
       const footer = [];
       if (ev.incidentId !== '—') {
         footer.push(`<button class="btn btn-primary btn-sm" onclick="closeDrawer(); openIncident('${ev.incidentId}')">Открыть разбор ${ev.incidentId} →</button>`);
       } else {
         footer.push(`<button class="btn btn-primary btn-sm" onclick="eventAction('${ev.id}','create-inc')">+ Создать инцидент из события</button>`);
       }
-      if (ev.status === 'Новое') footer.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','take')">Взять в работу</button>`);
-      else if (ev.status === 'В работе') footer.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','process')">✓ Обработать</button>`);
-      if (!sil) footer.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','silence')">${ICONS.mute} Приглушить…</button>`);
-      if (ev.isNoisy) footer.push(`<button class="btn btn-ghost btn-sm" onclick="eventAction('${ev.id}','calibrate')">Калибровать порог</button>`);
+      const headActions = [];
+      if (ev.status === 'Новое') headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','take')">Взять в работу</button>`);
+      else if (ev.status === 'В работе') headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','process')">✓ Обработать</button>`);
+      if (!sil) headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','silence')">${ICONS.mute} Приглушить…</button>`);
+      if (ev.isNoisy) headActions.push(`<button class="btn btn-ghost btn-sm" onclick="eventAction('${ev.id}','calibrate')">Калибровать порог</button>`);
 
       const html = `
         <div class="drawer-head">
-          <div>
+          <div style="flex:1;min-width:0;">
             <h2 style="font-size:17px;font-weight:700;line-height:1.3;">${h(ev.title)}</h2>
             <div class="flex-center flex-wrap" style="margin-top:6px;">
               <span class="badge ${sevBadge}">${sevLabel}</span>
               <span class="mono text-sec" style="font-size:12px;">${ev.id} · ${ev.time}</span>
               <span class="badge ${ev.status === 'Новое' ? 'badge-neutral' : ev.status === 'В работе' ? 'badge-primary' : 'badge-norm'}">${ev.status}</span>
             </div>
+            ${headActions.length ? `<div class="flex-center flex-wrap" style="margin-top:8px;gap:6px;" aria-label="Действия с событием">${headActions.join('')}</div>` : ''}
           </div>
           <button class="drawer-close" onclick="closeDrawer()" aria-label="Закрыть">${ICONS.close}</button>
         </div>
@@ -2839,7 +2842,7 @@
             </div>
           </div>
         </div>
-        <div class="drawer-foot" style="flex-wrap:wrap;">
+        <div class="drawer-foot">
           ${footer.join('')}
         </div>
       `;
