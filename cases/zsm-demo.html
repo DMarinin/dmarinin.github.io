@@ -1072,6 +1072,23 @@
     .link-btn:hover { text-decoration: underline; }
     @media (max-width: 1080px) { .widget-grid { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .guide-panel { left: 8px; right: 8px; bottom: 8px; width: auto; } }
+    /* Перенос находок «Спутника»: анимация линий графиков и мини-тренды в таблицах */
+    .ts-line { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: tsLineDraw 0.9s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
+    @keyframes tsLineDraw { to { stroke-dashoffset: 0; } }
+    .ts-live-dot { transform-box: fill-box; transform-origin: center; animation: tsPulse 1.8s ease-in-out infinite; }
+    @keyframes tsPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2); opacity: 0.3; } }
+    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
+    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
+    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
+    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
+    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
+    .trend-cell { display: flex; align-items: center; gap: 8px; }
+    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ev-spark { flex-shrink: 0; opacity: 0.95; }
+    @media (prefers-reduced-motion: reduce) {
+      .ts-line, .spark-line { animation: none; stroke-dashoffset: 0; }
+      .ts-live-dot, .spark-end { animation: none; opacity: 1; }
+    }
   </style>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
@@ -1527,6 +1544,57 @@
     function fmtNum(n) { return Number(n).toLocaleString('ru-RU'); }
     /** Безопасная вставка текста в HTML-шаблон */
     function h(s) { return escHtml(s); }
+    // --- spark-trends: мини-тренды (спарклайны) для таблиц и KPI (находка из кейса «Спутник») ---
+    function makeSpark(seed, n = 12, slope = 0.6, spread = 0.6) {
+      let s = 0; const str = String(seed);
+      for (let i = 0; i < str.length; i++) s = (s * 31 + str.charCodeAt(i)) % 9973;
+      const out = []; let v = 30 + (s % 18);
+      const step = (n > 1 ? 40 / (n - 1) : 0) * slope;
+      for (let i = 0; i < n; i++) {
+        const noise = (Math.sin(s * 0.13 + i * 1.7) * 6 + Math.cos(i * 0.9 + (s % 5)) * 3.5) * spread;
+        v = Math.max(6, Math.min(94, v + step * (0.75 + ((s >> 3) % 5) / 10) + noise * 0.35));
+        out.push(Math.round(v * 10) / 10);
+      }
+      return out;
+    }
+    function sparkSvg(vals, color, w = 92, h = 24, sw = 1.4) {
+      const pad = 3, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const xy = vals.map((v, i) => [pad + (i / Math.max(1, vals.length - 1)) * (w - pad * 2), h - pad - ((v - min) / span) * (h - pad * 2)]);
+      const pts = xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const last = xy[xy.length - 1];
+      return '<svg class="spark-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline class="spark-line" pathLength="1" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="' + pts + '"/><circle class="spark-end" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.1" fill="' + color + '"/></svg>';
+    }
+    function sparkDelta(vals) {
+      const a = vals[0], b = vals[vals.length - 1];
+      return Math.round(((b - a) / Math.max(1e-6, Math.abs(a))) * 100);
+    }
+    function sparkDeltaLabel(vals) {
+      const d = sparkDelta(vals);
+      return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%';
+    }
+    function trendCell(vals, color, w = 88, h = 24) {
+      return '<div class="trend-cell">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+    function trendRow(vals, color, w = 96, h = 24) {
+      return '<div class="kpi-spark-row">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+
+    const _evSparkCache = {};
+    function eventSparkValues(ev) {
+      if (_evSparkCache[ev.id]) return _evSparkCache[ev.id];
+      const num = parseInt(String(ev.id).replace(/\D/g, ''), 10) || 1;
+      let vals = [];
+      for (let i = 0; i < 10; i++) {
+        const wave = Math.sin(i * 0.9 + num) * 6 + Math.cos(i * 1.7 + num * 0.3) * 3;
+        const trend = ev.severity === 'critical' ? i * 7.5 : ev.severity === 'warning' ? i * 3.5 : -i * 4.5;
+        vals.push(Math.max(6, Math.min(96, 28 + trend + wave + (num % 9))));
+      }
+      if (/восстановлен|вернулась|норм|заверш/i.test(ev.title || '')) vals = vals.slice().reverse();
+      _evSparkCache[ev.id] = vals;
+      return vals;
+    }
+    function evSparkColor(ev) { return ev.severity === 'critical' ? 'var(--crit-accent)' : ev.severity === 'warning' ? 'var(--warn-accent)' : 'var(--norm-accent)'; }
+
 
     const LS = {
       get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -2429,8 +2497,13 @@
             <div class="text-sec" style="font-size:11.5px;">${h(ev.isName)} · ${ev.zone}${isRealRoot && meta ? ' · ' + h(shortText(meta.cause, 92)) : ''}${sil ? ' · ' + h(sil.scopeLabel) + ' · ' + h(sil.author) : ''}</div>
           </td>
           <td>
-            <div class="mono" style="font-size:12px;">${ev.metric}</div>
-            <div style="font-size:12px;"><strong>${h(ev.value)}</strong> <span class="text-sec">(норма ${h(ev.normRange)})</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="min-width:0;">
+                <div class="mono" style="font-size:12px;">${ev.metric}</div>
+                <div style="font-size:12px;"><strong>${h(ev.value)}</strong> <span class="text-sec">(норма ${h(ev.normRange)})</span></div>
+              </div>
+              <div class="ev-spark" title="Тренд метрики за 15 минут">${sparkSvg(eventSparkValues(ev), evSparkColor(ev), 56, 20, 1.3)}</div>
+            </div>
           </td>
           <td class="mono" style="font-size:12px;">${ev.ke}</td>
           <td><span class="badge ${ev.status === 'Новое' ? 'badge-neutral' : ev.status === 'В работе' ? 'badge-primary' : 'badge-norm'}">${ev.status}</span></td>
@@ -4257,7 +4330,14 @@
           <line x1="${x(markerIdx)}" y1="${padT}" x2="${x(markerIdx)}" y2="${H - padB}" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3 3"/>
           <text x="${x(markerIdx) > W - 150 ? x(markerIdx) - 5 : x(markerIdx) + 5}" y="${padT + 10}" text-anchor="${x(markerIdx) > W - 150 ? 'end' : 'start'}" fill="var(--primary)" font-size="10" font-weight="700">${cfg.markerLabel}</text>
 
-          ${cfg.series.filter(sr => isSeriesVisible(sr.key)).map(sr => `<path d="${linePath(sr.key)}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"/>`).join('')}
+          ${cfg.series.filter(sr => isSeriesVisible(sr.key)).map((sr, sIdx) => `<path class="ts-line" style="animation-delay:${(sIdx * 0.08).toFixed(2)}s" d="${linePath(sr.key)}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"/>`).join('')}
+
+          ${(() => {
+            const firstSr = cfg.series.find(sr => isSeriesVisible(sr.key));
+            if (!firstSr) return '';
+            const lp = pts[n - 1];
+            return `<circle class="ts-live-dot" cx="${x(n - 1).toFixed(1)}" cy="${y(lp[firstSr.key]).toFixed(1)}" r="3.6" fill="${firstSr.color}"/>`;
+          })()}
 
           ${dotSeries && isSeriesVisible(dotSeries.key) ? pts.map((p, i) => compareOp(p[dotSeries.key], dotSeries.op, dotSeries.val) ? `<circle cx="${x(i)}" cy="${y(p[dotSeries.key])}" r="3.2" fill="${dotSeries.color}"/>` : '').join('') : ''}
 
@@ -4341,9 +4421,9 @@
       if (ctx.cfg.id === 'sre-sla') {
         const loaded = ctx.incidentLoad;
         const rows = [
-          ['БС-442 · Выплата зарплаты по реестрам', '99.94%', loaded ? '36%' : '82%', loaded ? '3,2×' : '0,7×', loaded ? '<span class="badge badge-warn">Повышенный расход</span>' : '<span class="badge badge-norm">Норма</span>'],
-          ['БС-118 · Переводы СБП (ФЛ/ЮЛ)', '99.91%', loaded ? '33%' : '84%', loaded ? '2,9×' : '0,6×', loaded ? '<span class="badge badge-crit">Риск нарушения SLA</span>' : '<span class="badge badge-norm">Норма</span>'],
-          ['БС-205 · Кредитный конвейер МСБ', '99.98%', '80%', '0,4×', '<span class="badge badge-norm">Норма</span>']
+          { name: 'БС-442 · Выплата зарплаты по реестрам', sla: '99.94%', budget: loaded ? '36%' : '82%', burn: loaded ? '3,2×' : '0,7×', status: loaded ? '<span class="badge badge-warn">Повышенный расход</span>' : '<span class="badge badge-norm">Норма</span>', trend: loaded ? [92, 89, 85, 80, 74, 68, 61, 54, 47, 42, 38, 36] : [80, 80.5, 81, 81.4, 81.8, 82, 82.1, 82.2, 82.3, 82.2, 82.1, 82], color: loaded ? 'var(--warn-accent)' : 'var(--norm-accent)' },
+          { name: 'БС-118 · Переводы СБП (ФЛ/ЮЛ)', sla: '99.91%', budget: loaded ? '33%' : '84%', burn: loaded ? '2,9×' : '0,6×', status: loaded ? '<span class="badge badge-crit">Риск нарушения SLA</span>' : '<span class="badge badge-norm">Норма</span>', trend: loaded ? [94, 91, 88, 84, 78, 71, 64, 56, 49, 42, 37, 33] : [82, 82.5, 83, 83.2, 83.5, 83.6, 83.7, 83.8, 83.9, 84, 84.1, 84], color: loaded ? 'var(--crit-accent)' : 'var(--norm-accent)' },
+          { name: 'БС-205 · Кредитный конвейер МСБ', sla: '99.98%', budget: '80%', burn: '0,4×', status: '<span class="badge badge-norm">Норма</span>', trend: [81, 81.2, 80.8, 81.1, 80.6, 80.4, 80.7, 80.3, 80.2, 80.4, 80.1, 80], color: 'var(--norm-accent)' }
         ];
         return `
           <div class="card card-pad">
@@ -4353,12 +4433,17 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Бизнес-сервис</th><th>Доступность 30 дн.</th><th>Запас SLA</th><th>Burn rate</th><th>Статус</th></tr></thead>
-                <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="tnum">${r[1]}</td><td class="tnum">${r[2]}</td><td class="tnum">${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody>
+                <thead><tr><th>Бизнес-сервис</th><th>Доступность 30 дн.</th><th>Запас SLA</th><th>Burn rate</th><th>Тренд запаса SLA (24 ч)</th><th>Статус</th></tr></thead>
+                <tbody>${rows.map(r => `<tr><td>${r.name}</td><td class="tnum">${r.sla}</td><td class="tnum">${r.budget}</td><td class="tnum">${r.burn}</td><td>${trendCell(r.trend, r.color)}</td><td>${r.status}</td></tr>`).join('')}</tbody>
               </table>
             </div>
           </div>`;
       }
+      const sqlRows = [
+        { q: 'SELECT * FROM salary_registers WHERE status = $1 FOR UPDATE', db: 'corp_pay_prod', avg: '620 мс', p99: '1 480 мс', p99Color: 'var(--crit-accent)', calls: '312', status: '<span class="badge badge-crit">Блокировка</span>', trend: [1070, 1090, 1110, 1140, 1125, 1180, 1220, 1260, 1290, 1350, 1410, 1480], color: 'var(--crit-accent)' },
+        { q: 'UPDATE sbp_transfers SET state = $1 WHERE id = $2', db: 'sbp_gw_prod', avg: '195 мс', p99: '418 мс', p99Color: 'var(--warn-accent)', calls: '1 140', status: '<span class="badge badge-warn">Задержка</span>', trend: [350, 356, 349, 362, 358, 371, 380, 386, 392, 401, 408, 418], color: 'var(--warn-accent)' },
+        { q: 'SELECT token_hash FROM oauth_sessions WHERE user_id = $1', db: 'auth_prod', avg: '14 мс', p99: '32 мс', p99Color: 'inherit', calls: '2 480', status: '<span class="badge badge-norm">Норма</span>', trend: [33, 32, 31, 33, 32, 31, 32, 33, 31, 32, 31, 32], color: 'var(--norm-accent)' }
+      ];
       return `
         <div class="card card-pad">
           <div class="flex-between flex-wrap mb-3">
@@ -4367,11 +4452,9 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Запрос</th><th>База данных</th><th>Среднее время</th><th>P99</th><th>Вызовов / мин</th><th>Статус</th></tr></thead>
+              <thead><tr><th>Запрос</th><th>База данных</th><th>Среднее время</th><th>P99</th><th>Тренд P99 (24 ч)</th><th>Вызовов / мин</th><th>Статус</th></tr></thead>
               <tbody>
-                <tr><td class="mono" style="font-size:12px;">SELECT * FROM salary_registers WHERE status = $1 FOR UPDATE</td><td>corp_pay_prod</td><td>620 мс</td><td><strong style="color:var(--crit-accent);">1 480 мс</strong></td><td class="tnum">312</td><td><span class="badge badge-crit">Блокировка</span></td></tr>
-                <tr><td class="mono" style="font-size:12px;">UPDATE sbp_transfers SET state = $1 WHERE id = $2</td><td>sbp_gw_prod</td><td>195 мс</td><td><strong style="color:var(--warn-accent);">418 мс</strong></td><td class="tnum">1 140</td><td><span class="badge badge-warn">Задержка</span></td></tr>
-                <tr><td class="mono" style="font-size:12px;">SELECT token_hash FROM oauth_sessions WHERE user_id = $1</td><td>auth_prod</td><td>14 мс</td><td>32 мс</td><td class="tnum">2 480</td><td><span class="badge badge-norm">Норма</span></td></tr>
+                ${sqlRows.map(r => `<tr><td class="mono" style="font-size:12px;">${r.q}</td><td>${r.db}</td><td>${r.avg}</td><td><strong style="color:${r.p99Color};">${r.p99}</strong></td><td>${trendCell(r.trend, r.color)}</td><td class="tnum">${r.calls}</td><td>${r.status}</td></tr>`).join('')}
               </tbody>
             </table>
           </div>

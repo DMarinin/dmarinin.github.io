@@ -1197,6 +1197,24 @@
       overflow: hidden;
     }
 
+    /* spark-trends: анимация линий графиков и мини-тренды в таблицах (находки из кейса «Спутник») */
+    .chart-svg .line-anim { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: chartLineDraw 1s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
+    @keyframes chartLineDraw { to { stroke-dashoffset: 0; } }
+    .chart-svg .live-pulse { transform-box: fill-box; transform-origin: center; animation: chartPulse 1.8s ease-in-out infinite; }
+    @keyframes chartPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2.1); opacity: 0.3; } }
+    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
+    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
+    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
+    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
+    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
+    .trend-cell { display: flex; align-items: center; gap: 8px; }
+    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    @media (prefers-reduced-motion: reduce) {
+      .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
+      .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
+    }
+
     /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
     .toast-stack {
       position: fixed;
@@ -1941,6 +1959,54 @@
       return 'corr-neg-high';
     }
 
+    // --- spark-trends: мини-тренды (спарклайны) для таблиц и KPI (находка из кейса «Спутник») ---
+    function makeSpark(seed, n = 12, slope = 0.6, spread = 0.6) {
+      let s = 0; const str = String(seed);
+      for (let i = 0; i < str.length; i++) s = (s * 31 + str.charCodeAt(i)) % 9973;
+      const out = []; let v = 30 + (s % 18);
+      const step = (n > 1 ? 40 / (n - 1) : 0) * slope;
+      for (let i = 0; i < n; i++) {
+        const noise = (Math.sin(s * 0.13 + i * 1.7) * 6 + Math.cos(i * 0.9 + (s % 5)) * 3.5) * spread;
+        v = Math.max(6, Math.min(94, v + step * (0.75 + ((s >> 3) % 5) / 10) + noise * 0.35));
+        out.push(Math.round(v * 10) / 10);
+      }
+      return out;
+    }
+    function sparkSvg(vals, color, w = 92, h = 24, sw = 1.4) {
+      const pad = 3, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const xy = vals.map((v, i) => [pad + (i / Math.max(1, vals.length - 1)) * (w - pad * 2), h - pad - ((v - min) / span) * (h - pad * 2)]);
+      const pts = xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const last = xy[xy.length - 1];
+      return '<svg class="spark-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline class="spark-line" pathLength="1" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="' + pts + '"/><circle class="spark-end" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.1" fill="' + color + '"/></svg>';
+    }
+    function sparkDelta(vals) {
+      const a = vals[0], b = vals[vals.length - 1];
+      return Math.round(((b - a) / Math.max(1e-6, Math.abs(a))) * 100);
+    }
+    function sparkDeltaLabel(vals) {
+      const d = sparkDelta(vals);
+      return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%';
+    }
+    function trendCell(vals, color, w = 88, h = 24) {
+      return '<div class="trend-cell">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+    function trendRow(vals, color, w = 96, h = 24) {
+      return '<div class="kpi-spark-row">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+    function planTrendCell(p) {
+      const vals = makeSpark(p.id + p.code, 12, p.isExhaustionSoon ? 0.7 : 0.28, 0.45);
+      const col = p.isExhaustionSoon ? 'var(--crit-text)' : (p.status === 'Неактуальный' ? 'var(--warn-text)' : 'var(--ok-text)');
+      return trendCell(vals, col, 88, 24);
+    }
+
+    function bmTrendCell(bm, growth) {
+      const g = Number(growth) || 0;
+      const col = g > 25 ? 'var(--crit-text)' : 'var(--ok-text)';
+      const vals = makeSpark(bm.id + 'bm', 12, (g >= 0 ? 1 : -1) * Math.max(0.12, Math.abs(g) / 95), 0.35);
+      const lab = (g >= 0 ? '+' : '−') + Math.abs(g) + '%';
+      return '<div class="trend-cell">' + sparkSvg(vals, col, 88, 24) + '<span class="trend-delta" style="color:' + col + ';">' + lab + '</span></div>';
+    }
+
     function formatNum(n) {
       return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     }
@@ -2185,12 +2251,13 @@
                     <th>Дата актуализации</th>
                     <th>Ближайшее исчерпание</th>
                     <th>Потребность (CPU / ОЗУ)</th>
+                    <th>Тренд (14 дн.)</th>
                     <th>Статус</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${filtered.length === 0 ? `
-                    <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">Планы по заданным фильтрам не найдены</td></tr>
+                    <tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Планы по заданным фильтрам не найдены</td></tr>
                   ` : filtered.map(p => `
                     <tr class="row-clickable" onclick="openPlan('${p.id}', 'tm')">
                       <td>
@@ -2203,6 +2270,7 @@
                         ${p.nearestExhaustion}
                       </td>
                       <td class="mono" style="font-size:12px; color:var(--text-secondary);">${p.need.cpu} · ${p.need.ram}</td>
+                      <td>${planTrendCell(p)}</td>
                       <td>${statusBadgeHtml(p)}</td>
                     </tr>
                   `).join('')}
@@ -3049,7 +3117,8 @@
           ` : ''}
 
           <polyline points="${histGrayPts}" fill="none" stroke="var(--chart-hist)" stroke-width="1.7" />
-          <polyline points="${histBluePts}" fill="none" stroke="var(--chart-blue)" stroke-width="2" />
+          <polyline class="line-anim" points="${histBluePts}" fill="none" stroke="var(--chart-blue)" stroke-width="2" />
+          <circle class="live-pulse" cx="${xFor(sim.todayIdx).toFixed(1)}" cy="${yFor(sim.fullUtil[sim.todayIdx]).toFixed(1)}" r="3.6" fill="var(--chart-blue)" />
           <polyline points="${forecastBluePts}" fill="none" stroke="var(--chart-blue)" stroke-width="2" stroke-dasharray="5 4" />
 
           ${sim.histMetric.map((v, i) => `<circle cx="${xFor(i)}" cy="${yFor(v)}" r="3" fill="var(--chart-hist)" />`).join('')}
@@ -3390,11 +3459,12 @@
           <circle cx="${xFor(todayIdx)}" cy="${H - pad.bottom}" r="4" fill="var(--chart-axis)" />
 
           ${tmChartShowHistory ? `
-            <path d="${stepD}" fill="none" stroke="var(--chart-blue)" stroke-width="1.7" />
-            <polyline points="${trendPts}" fill="none" stroke="var(--chart-violet)" stroke-width="1.7" />
+            <path class="line-anim" d="${stepD}" fill="none" stroke="var(--chart-blue)" stroke-width="1.7" />
+            <polyline class="line-anim" style="animation-delay:0.1s" points="${trendPts}" fill="none" stroke="var(--chart-violet)" stroke-width="1.7" />
           ` : ''}
 
-          <polyline points="${autoPts}" fill="none" stroke="var(--chart-green)" stroke-width="2" />
+          <polyline class="line-anim" style="animation-delay:0.18s" points="${autoPts}" fill="none" stroke="var(--chart-green)" stroke-width="2" />
+          <circle class="live-pulse" cx="${xFor(todayIdx)}" cy="${yFor(histStep[todayIdx])}" r="3.6" fill="var(--chart-blue)" />
           <polyline points="${manualPts}" fill="none" stroke="var(--chart-blue)" stroke-width="1.8" stroke-dasharray="4 4" />
 
           <circle cx="${peakX}" cy="${peakAutoY}" r="4.5" fill="var(--chart-amber)" stroke="var(--bg-surface)" stroke-width="1.5" />
@@ -3637,6 +3707,7 @@
                     <th>Единица измерения</th>
                     <th>Текущий уровень</th>
                     <th>Прогноз с «Что если»</th>
+                    <th>Тренд (12 мес.)</th>
                     <th>Тип</th>
                   </tr>
                 </thead>
@@ -3653,6 +3724,7 @@
                         <td class="mono" style="font-weight:600; color:${effectiveGrowth > 25 ? 'var(--crit-text)' : 'var(--ok-text)'};">
                           ${formatNum(projected)} (${effectiveGrowth >= 0 ? '+' : ''}${effectiveGrowth}%)
                         </td>
+                        <td>${bmTrendCell(bm, effectiveGrowth)}</td>
                         <td><span class="badge ${bm.type === 'Корпоративная' ? 'badge-info' : 'badge-neutral'}">${bm.type}</span></td>
                       </tr>
                     `;

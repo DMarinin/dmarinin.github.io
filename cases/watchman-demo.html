@@ -1620,6 +1620,24 @@
       gap: 8px;
     }
 
+    /* spark-trends: анимация линий графиков и мини-тренды в таблицах (находки из кейса «Спутник») */
+    .chart-svg .line-anim { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: chartLineDraw 1s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
+    @keyframes chartLineDraw { to { stroke-dashoffset: 0; } }
+    .chart-svg .live-pulse { transform-box: fill-box; transform-origin: center; animation: chartPulse 1.8s ease-in-out infinite; }
+    @keyframes chartPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2.1); opacity: 0.3; } }
+    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
+    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
+    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
+    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
+    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
+    .trend-cell { display: flex; align-items: center; gap: 8px; }
+    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    @media (prefers-reduced-motion: reduce) {
+      .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
+      .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
+    }
+
     /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
     .toast-stack {
       position: fixed;
@@ -1963,6 +1981,7 @@
                     <th>Доля, %</th>
                     <th>Ср. длительность</th>
                     <th>Возвраты</th>
+                    <th>Тренд (7 дн.)</th>
                     <th>Маршрут</th>
                   </tr>
                 </thead>
@@ -2319,6 +2338,47 @@
     /* ==========================================================================
        4. РЕНДЕР ЭКРАНА 1: ЖУРНАЛ СОБЫТИЙ
        ========================================================================== */
+    // --- spark-trends: мини-тренды (спарклайны) для таблиц и KPI (находка из кейса «Спутник») ---
+    function makeSpark(seed, n = 12, slope = 0.6, spread = 0.6) {
+      let s = 0; const str = String(seed);
+      for (let i = 0; i < str.length; i++) s = (s * 31 + str.charCodeAt(i)) % 9973;
+      const out = []; let v = 30 + (s % 18);
+      const step = (n > 1 ? 40 / (n - 1) : 0) * slope;
+      for (let i = 0; i < n; i++) {
+        const noise = (Math.sin(s * 0.13 + i * 1.7) * 6 + Math.cos(i * 0.9 + (s % 5)) * 3.5) * spread;
+        v = Math.max(6, Math.min(94, v + step * (0.75 + ((s >> 3) % 5) / 10) + noise * 0.35));
+        out.push(Math.round(v * 10) / 10);
+      }
+      return out;
+    }
+    function sparkSvg(vals, color, w = 92, h = 24, sw = 1.4) {
+      const pad = 3, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const xy = vals.map((v, i) => [pad + (i / Math.max(1, vals.length - 1)) * (w - pad * 2), h - pad - ((v - min) / span) * (h - pad * 2)]);
+      const pts = xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const last = xy[xy.length - 1];
+      return '<svg class="spark-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline class="spark-line" pathLength="1" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="' + pts + '"/><circle class="spark-end" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.1" fill="' + color + '"/></svg>';
+    }
+    function sparkDelta(vals) {
+      const a = vals[0], b = vals[vals.length - 1];
+      return Math.round(((b - a) / Math.max(1e-6, Math.abs(a))) * 100);
+    }
+    function sparkDeltaLabel(vals) {
+      const d = sparkDelta(vals);
+      return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%';
+    }
+    function trendCell(vals, color, w = 88, h = 24) {
+      return '<div class="trend-cell">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+    function trendRow(vals, color, w = 96, h = 24) {
+      return '<div class="kpi-spark-row">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
+    }
+    function variantTrendCell(v) {
+      const slope = v.share >= 18 ? 0.55 : v.share >= 10 ? 0.25 : -0.2;
+      const vals = makeSpark('variant-' + v.id, 10, slope, 0.55);
+      const col = slope < 0 ? 'var(--ok-bar)' : (v.rework > 0 ? 'var(--crit-bar)' : 'var(--warn-bar)');
+      return trendCell(vals, col, 84, 22);
+    }
+
     function renderInstances() {
       renderLegends('instances', 'legendInstances', 'miniLegendInstances');
       const q = (document.getElementById('instSearch')?.value || '').trim().toLowerCase();
@@ -2436,12 +2496,12 @@
       const reworkPct = (reworkInst / totalInst) * 100;
 
       const items = [
-        { label: 'Экземпляры', val: totalInst.toLocaleString('ru-RU'), sub: `${((totalInst / 1480) * 100).toFixed(1)}% от базы` },
-        { label: 'Варианты', val: `${state.selectedVariants.size} из 10`, sub: 'Отмечено в таблице' },
-        { label: 'События', val: totalEvents.toLocaleString('ru-RU'), sub: 'Суммарно по трассам' },
-        { label: 'Ср. длительность', val: formatHours(avgDur), sub: 'Целевой SLA: 72ч' },
-        { label: 'Медианная длит.', val: formatHours(medDur), sub: '50-й перцентиль' },
-        { label: 'Доля возвратов', val: `${reworkPct.toFixed(1)}%`, sub: `${reworkInst} экз. с возвратом` }
+        { label: 'Экземпляры', val: totalInst.toLocaleString('ru-RU'), sub: `${((totalInst / 1480) * 100).toFixed(1)}% от базы`, spark: makeSpark('wm-inst', 10, 0.4, 0.4), color: 'var(--primary)' },
+        { label: 'Варианты', val: `${state.selectedVariants.size} из 10`, sub: 'Отмечено в таблице', spark: makeSpark('wm-var', 10, 0.12, 0.3), color: 'var(--primary)' },
+        { label: 'События', val: totalEvents.toLocaleString('ru-RU'), sub: 'Суммарно по трассам', spark: makeSpark('wm-ev', 10, 0.45, 0.4), color: 'var(--primary)' },
+        { label: 'Ср. длительность', val: formatHours(avgDur), sub: 'Целевой SLA: 72ч', spark: makeSpark('wm-avg', 10, 0.5, 0.4), color: 'var(--warn-bar)' },
+        { label: 'Медианная длит.', val: formatHours(medDur), sub: '50-й перцентиль', spark: makeSpark('wm-med', 10, 0.25, 0.35), color: 'var(--ok-bar)' },
+        { label: 'Доля возвратов', val: `${reworkPct.toFixed(1)}%`, sub: `${reworkInst} экз. с возвратом`, spark: makeSpark('wm-rw', 10, 0.55, 0.4), color: 'var(--crit-bar)' }
       ];
 
       document.getElementById('kpiGrid').innerHTML = items.map(c => `
@@ -2449,6 +2509,7 @@
           <span class="kpi-label">${c.label}</span>
           <span class="kpi-val tnum">${c.val}</span>
           <span class="kpi-sub tnum">${c.sub}</span>
+          <div class="kpi-spark-row">${sparkSvg(c.spark, c.color, 96, 22)}<span class="trend-delta" style="color:${c.color};">${sparkDeltaLabel(c.spark)}</span></div>
         </div>
       `).join('');
     }
@@ -2471,6 +2532,7 @@
             ${renderHmTd(`${v.share.toFixed(1)}%`, v.share, VARIANTS, 'share', 'variants')}
             ${renderHmTd(formatHours(v.avgDurH), v.avgDurH, VARIANTS, 'avgDurH', 'variants')}
             ${renderHmTd(v.rework, v.rework, VARIANTS, 'rework', 'variants')}
+            <td>${variantTrendCell(v)}</td>
             <td><span class="route-mini" title="${v.route}">${v.route}</span></td>
           </tr>`;
       }).join('');
