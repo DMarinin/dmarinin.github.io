@@ -550,10 +550,7 @@
       font-size: 13px;
       transition: border-color 0.15s ease;
     }
-    .input-field:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    .input-field:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .input-with-icon {
       position: relative;
       display: inline-flex;
@@ -1148,6 +1145,9 @@
       z-index: 50;
       overflow: hidden;
     }
+
+    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
     .toast-stack {

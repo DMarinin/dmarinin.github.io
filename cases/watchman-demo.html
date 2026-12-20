@@ -437,10 +437,7 @@
       font-size: 11.5px;
       border-radius: 6px;
     }
-    .period-select:focus {
-      background: var(--bg-surface);
-      border-color: var(--primary);
-    }
+    .period-select:focus { background: var(--bg-surface); outline: 2px solid var(--primary); outline-offset: -1px; }
 
     .meta-inline {
       font-size: 12px;
@@ -803,10 +800,7 @@
       width: 130px;
       font-size: 11px;
     }
-    .search-input:focus {
-      background: var(--bg-surface);
-      border-color: var(--primary);
-    }
+    .search-input:focus { background: var(--bg-surface); outline: 2px solid var(--primary); outline-offset: -1px; }
 
     /* Кнопки ЗСМ */
     .btn {
@@ -1583,7 +1577,7 @@
       font-size: 12px;
       outline: none;
     }
-    .field-input:focus { border-color: var(--primary); }
+    .field-input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 
     .range-wrap {
       display: flex;
@@ -1637,6 +1631,9 @@
       .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
       .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
     }
+
+    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
     /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
     .toast-stack {

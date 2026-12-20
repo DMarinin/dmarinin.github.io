@@ -691,10 +691,7 @@
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input:focus, .select:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--brand-soft);
-    }
+    .input:focus, .select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
     .input:disabled {
       background: var(--bg-disabled);
       color: var(--text-secondary);
@@ -1214,6 +1211,9 @@
       .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
       .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
     }
+
+    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
     /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
     .toast-stack {

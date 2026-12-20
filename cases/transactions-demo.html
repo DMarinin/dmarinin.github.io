@@ -343,11 +343,7 @@
     }
     .input, .select { height: 36px; padding: 0 11px; }
     .textarea { padding: 9px 11px; resize: vertical; min-height: 76px; }
-    .input:focus, .select:focus, .textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .input[readonly], .input:disabled {
       background: var(--track);
       color: var(--text-2);
@@ -591,12 +587,7 @@
       border-color: var(--border);
       background: var(--surface-2);
     }
-    .zsm-cell-input:focus, .zsm-cell-select:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    .zsm-cell-input:focus, .zsm-cell-select:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--surface); }
     .zsm-cell-select option {
       background: var(--surface);
       color: var(--text);
@@ -818,6 +809,12 @@
       .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
       .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
     }
+
+    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .zsm-level-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .zsm-level-select:focus-visible { outline: none; }
 
     /* Уведомления (Тосты): правый нижний угол, цвет по типу */
     .toast-stack {

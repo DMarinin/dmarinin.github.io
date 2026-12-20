@@ -485,7 +485,9 @@
       transition: border-color 0.15s;
     }
     .input-sm, .select-sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
-    .input:focus, .select:focus { border-color: var(--primary); }
+    .input:focus, .select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .thresh-level-wrap:focus-within { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .thresh-level-wrap select:focus-visible { outline: none; }
 
     /* Вкладки строго в одну линию без вертикального скроллбара */
     .tabs {
