@@ -9,6 +9,9 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
   <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
 <style>
@@ -117,7 +120,7 @@
     }
   </style>
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0F241E" />
+  <meta name="theme-color" content="#07080B" />
   <meta name="author" content="Дмитрий Маринин" />
   <meta name="robots" content="index,follow" />
   <meta property="og:type" content="article" />
@@ -131,7 +134,6 @@
   <meta name="twitter:description" content="Кейс Product Designer (X5 Retail Group, 2020–2021): проектирование мобильного приложения быстрой доставки «Перекрёсток» для iOS и Android — ключевые сценарии, краевые состояния и UI Kit." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-perekrestok.css" />
-  <link rel="stylesheet" href="../assets/css/case-skin.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -325,7 +327,7 @@
       </div>
 
       <!-- 4 переключаемые вкладки -->
-      <div id="scenarioTabs" class="flex flex-wrap gap-2 mb-8" role="group" aria-label="Ключевые сценарии приложения">
+      <div id="scenarioTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Ключевые сценарии приложения">
         <button type="button" data-sc="geo" class="sc-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">Выбор адреса и геозоны</button>
         <button type="button" data-sc="catalog" class="sc-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Каталог, «Вы уже покупали» и замены</button>
         <button type="button" data-sc="onboarding" class="sc-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Онбординг и карта клуба</button>
@@ -658,6 +660,5 @@
       fadeEls.forEach(el => el.classList.add('is-visible'));
     }
   </script>
-  <script src="../assets/js/case-skin.js" defer></script>
 </body>
 </html>

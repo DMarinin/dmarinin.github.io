@@ -1,71 +1,122 @@
-# Дмитрий Маринин — портфолио · редакция 2026
+# Портфолио Дмитрия Маринина — версия для GitHub Pages
 
-Статический сайт-портфолио Lead UX/UI Designer / Design Lead. Новая редакция построена вокруг идеи **«Сложное — понятным»**: редакционная типографика, дымчатый шалфей, тёмная ель, лайм и ягодный акцент, живая WebGL-сцена «хаос → порядок» и 13 кейсов с интерактивными прототипами.
+Это статическая сборка портфолио: HTML, CSS и локальные ассеты. Сборка не требует Node.js, базы данных или серверной части — достаточно загрузить содержимое папки в репозиторий.
 
-Сборка не требует Node.js, базы данных или серверной части: это HTML, CSS, JS и локальные ассеты, которые публикуются на GitHub Pages из ветки `main` (корень репозитория).
+## Что уже сделано
 
-## Что изменилось
+- Все внутренние ссылки проверены: 13 кейсов и живые прототипы открываются.
+- Картинки переведены в WebP и уменьшены до разумных размеров: обложка `t1-transactions` была 7,7 МБ, стала ~0,1 МБ. Внешние фото с Unsplash в прототипах скачаны локально.
+- Видео для хиро-блока перекодировано без аудиодорожки: 3,25 МБ → ~1,3 МБ, с ключевым кадром каждые 0,5 с — скролл-скраббинг стал заметно отзывчивее (перемотка ~4 мс вместо ~80 мс).
+- Tailwind CSS собран локально для каждой страницы (`assets/css/tailwind-*.css`), CDN-скрипт `cdn.tailwindcss.com` больше не используется. Внешними остались только шрифты Google Fonts.
+- Добавлены `favicon.svg`, `apple-touch-icon.png`, `og-cover.png`.
+- Добавлены базовые meta-теги, Open Graph и Twitter Card.
+- Добавлены `404.html` (сама определяет корень сайта, в том числе для `/REPO/`), `robots.txt` и `.nojekyll` (важно для GitHub Pages).
+- Старые страницы вне 13 кейсов (`architecture`, `messenger`, `uc`, `perekrestok-redesign`, `_pk1`) в сборку не включены.
+- Убраны неиспользуемые дубли и битые ссылки на логотипы.
 
-- **Новая главная страница** (`index.html`): собственная дизайн-система, самостоятельный CSS (`assets/css/home.css`) и JS (`assets/js/home.js`) без Tailwind и внешних CDN.
-- **WebGL-сцена в hero**: 3 375 частиц (на десктопе) собираются из шума в упорядоченную решётку, реагируют на курсор и вращаются. Палитра сцены — мятно-изумрудные частицы, лаймовые и ягодные акценты на тёмно-еловой подложке. Three.js (r160, MIT) лежит локально в `assets/vendor/three.min.js` и подгружается после первой отрисовки. При `prefers-reduced-motion`, отсутствии WebGL или отключённом JS показывается статичный постер `assets/img/redesign/signal-poster.webp`.
-- **13 кейсов** сгруппированы по компаниям (Т1, РСХБ Интекс, X5 Retail Group, ИнфоТеКС), доступны фильтры с View Transitions (и мягким фолбэком), а из блока «Опыт» можно сразу перейти к кейсам нужной компании.
-- **Блок «Подход»**: три интерактивные вкладки с доступной клавиатурной навигацией и собственной анимированной инфографикой (рост команды, дизайн-система и AI-контур, динамика SUS).
-- **Опыт, образование, резюме и контакты**: таймлайн 2017–2026, скачивание PDF, копирование контактов с тостом, прямое открытие Telegram / почты / телефона.
-- **Страницы кейсов** получили единый фирменный слой (`assets/css/case-skin.css`, `assets/js/case-skin.js`): шрифты, палитра, шапка с логотипом, исправленные ARIA-роли фильтров и контраст мелких подписей. Содержимое и интерактивные прототипы сохранены.
-- **404.html**, favicon, apple-touch-icon и обложка `assets/og-cover.png` перерисованы под новую айдентику.
-- **Шрифты локальные**: Unbounded, Onest, JetBrains Mono (`assets/fonts/`) — без запросов к Google Fonts.
+## Как опубликовать на GitHub Pages
+
+1. Создайте репозиторий на GitHub. Для личного сайта удобно назвать его `username.github.io`, для проекта — любым другим именем.
+2. Загрузите **содержимое** папки `deploy` в корень репозитория (не саму папку `deploy`).
+   - Через веб-интерфейс GitHub: `Add file → Upload files`, перетащите файлы и папки.
+   - Или через Git:
+     ```bash
+     git init
+     git add .
+     git commit -m "Portfolio"
+     git branch -M main
+     git remote add origin https://github.com/USERNAME/REPO.git
+     git push -u origin main
+     ```
+3. Откройте `Settings → Pages`.
+4. В разделе `Build and deployment` выберите `Deploy from a branch`.
+5. Укажите ветку `main` и папку `/ (root)`, сохраните.
+6. Через 1–2 минуты сайт будет доступен по адресу:
+   - `https://USERNAME.github.io/` — если репозиторий называется `USERNAME.github.io`;
+   - `https://USERNAME.github.io/REPO/` — если это обычный репозиторий.
+
+Все ссылки в сборке относительные, поэтому она работает и в корне домена, и в подпапке `/REPO/`.
+
+## Что нужно добавить вручную
+
+### 1. PDF-резюме
+
+Файл уже лежит в сборке: `assets/docs/CV_Dmitry_Marinin_RU.pdf` (207 КБ). На него ведёт кнопка «Резюме PDF» на главной (скачивается как `Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf`). Если захотите обновить резюме — просто замените файл, сохранив имя.
+
+### 2. Абсолютные URL для соцсетей (после публикации)
+
+Сейчас `og:image` и `twitter:image` указывают на относительный путь `assets/og-cover.png`. Для корректных превью в Telegram, LinkedIn и X замените их на абсолютный адрес, например:
+
+```html
+<meta property="og:image" content="https://USERNAME.github.io/REPO/assets/og-cover.png" />
+<meta name="twitter:image" content="https://USERNAME.github.io/REPO/assets/og-cover.png" />
+```
+
+Также после публикации можно добавить:
+
+```html
+<link rel="canonical" href="https://USERNAME.github.io/REPO/" />
+```
+
+и `sitemap.xml` с абсолютными адресами страниц.
+
+### 3. Свой домен (опционально)
+
+Если нужен собственный домен:
+
+1. `Settings → Pages → Custom domain`.
+2. Укажите домен и создайте `CNAME`-запись у регистратора.
+3. GitHub сам создаст файл `CNAME` в репозитории.
+
+## Фото товаров в демо «Перекрёсток»
+
+В демо `cases/perekrestok-demo.html` вместо векторных заглушек стоят локальные фото из `assets/img/perekrestok/products/` (внешних запросов нет). Все фото — WebP 512×512 с прозрачным фоном (вырезаны из исходников Wikimedia Commons), чтобы крупное фото в карточке товара лежало на любом фоне без белого прямоугольника:
+
+| Файл | Источник | Автор | Лицензия |
+| --- | --- | --- | --- |
+| `danone-5.webp` | [File:Magerquark.jpg](https://commons.wikimedia.org/wiki/File:Magerquark.jpg) | Elskeletto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `zelenaya-grain.webp` | [File:Творог ТМ Cело Зелёное, Удмуртия, Глазов-молоко 01.jpg](https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3_%D0%A2%D0%9C_C%D0%B5%D0%BB%D0%BE_%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D0%BE%D0%B5,_%D0%A3%D0%B4%D0%BC%D1%83%D1%80%D1%82%D0%B8%D1%8F,_%D0%93%D0%BB%D0%B0%D0%B7%D0%BE%D0%B2-%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE_01.jpg) | Retired electrician | CC0 |
+| `prostokvashino-curd.webp` | [File:Творог ТМ Молочный знак, Брянская область, Клинцовский район, пос.Первого Мая 02.jpg](https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3_%D0%A2%D0%9C_%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B9_%D0%B7%D0%BD%D0%B0%D0%BA,_%D0%91%D1%80%D1%8F%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C,_%D0%9A%D0%BB%D0%B8%D0%BD%D1%86%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD,_%D0%BF%D0%BE%D1%81.%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B3%D0%BE_%D0%9C%D0%B0%D1%8F_02.jpg) | Retired electrician | CC0 |
+| `cream-cheese.webp` | [File:2019-10-12 15 30 50 A closed carton of Harris Teeter Plain Cream Cheese Spread…](https://commons.wikimedia.org/wiki/File:2019-10-12_15_30_50_A_closed_carton_of_Harris_Teeter_Plain_Cream_Cheese_Spread_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg) | Famartin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `bananas.webp` | [File:Bananas (white background).jpg](https://commons.wikimedia.org/wiki/File:Bananas_(white_background).jpg) | Justus Blümer | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `ciabatta.webp` | [File:Pains 2624.JPG](https://commons.wikimedia.org/wiki/File:Pains_2624.JPG) | Daniel*D | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `avocado.webp` | [File:Avocado Hass - single and halved.jpg](https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg) | Ivar Leidus | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
+Фото иллюстративные: на упаковках видны другие марки (Speisequark, «Село Зелёное», «Молочный знак», Harris Teeter), а названия товаров в демо — вымышленные или взяты для сценария. Для лицензий CC BY / CC BY-SA при публикации сохраняйте эту таблицу (или ссылку на неё) как указание авторства; файлы Creative Commons можно заменить своими фото без изменения кода — достаточно положить их под теми же именами (оптимально WebP 512×512 с прозрачным фоном и отступами ~3–4% по краям).
+
+## Локальная проверка
+
+Откройте `index.html` в браузере. Для проверки именно в условиях сайта можно запустить любой статический сервер в папке `deploy`, например:
+
+```bash
+npx serve .
+```
+
+или
+
+```bash
+python -m http.server 8000
+```
 
 ## Структура
 
 ```
-index.html                         — главная страница
-cases/                             — 13 кейсов и 13 интерактивных прототипов
-assets/css/home.css                — дизайн-система главной
-assets/js/home.js                  — интерактив главной и WebGL-сцена
-assets/vendor/three.min.js         — Three.js r160 (MIT)
-assets/css/case-skin.css           — единый слой страниц кейсов
-assets/js/case-skin.js             — фирменная шапка и ARIA-фиксы кейсов
-assets/fonts/                      — локальные WOFF2 и fonts.css
-assets/img/redesign/               — портреты и постер WebGL-сцены
-assets/img/                        — обложки и скриншоты кейсов
-assets/docs/                       — PDF-резюме и материалы исследований
-assets/og-cover.png                — обложка для соцсетей (1200×630)
-404.html                           — страница ошибки
-robots.txt, sitemap.xml, .nojekyll — служебные файлы GitHub Pages
+index.html                  — главная
+cases/                      — 13 кейсов и интерактивные прототипы
+assets/css/                 — локально собранный Tailwind CSS (по файлу на страницу)
+assets/img/                 — обложки, скриншоты и аватары (WebP)
+assets/video/               — видео для хиро-блока
+assets/js/                  — защита десктопных прототипов на мобильных
+assets/docs/                — сюда положить PDF-резюме
+assets/og-cover.png         — обложка для соцсетей
+assets/favicon.svg          — иконка сайта
+assets/apple-touch-icon.png — иконка для iOS
+404.html                    — страница ошибки
+robots.txt                  — правила для поисковиков
+.nojekyll                   — отключает Jekyll на GitHub Pages
+README.md                   — эта инструкция (в репозиторий можно не загружать)
 ```
 
-## Доступность и поведение
+## Если нужен полный офлайн
 
-- Семантическая разметка, видимый фокус, skip-link, `aria-current`, `aria-live` для фильтров и тоста.
-- Вкладки компетенций работают с клавиатуры (стрелки, Home/End).
-- `prefers-reduced-motion`: отключаются WebGL, кастомный курсор, счётчики и бегущая строка; контент показывается сразу.
-- Без JavaScript видны все 13 кейсов, текст и постер hero-сцены.
-- Проверено axe-core (WCAG 2.1 A/AA): главная и все 13 страниц кейсов — без нарушений.
-
-## Локальный просмотр
-
-```bash
-python -m http.server 4174
-# открыть http://127.0.0.1:4174/
-```
-
-## Публикация
-
-GitHub Pages раздаёт ветку `main` из корня репозитория. Достаточно запушить изменения:
-
-```bash
-git add .
-git commit -m "Redesign: Сложное — понятным"
-git push origin main
-```
-
-## Лицензии и материалы
-
-- **Three.js** — MIT (`assets/vendor/three.min.js`).
-- **Unbounded**, **Onest**, **JetBrains Mono** — SIL Open Font License, файлы лежат в `assets/fonts/`.
-- Обложки кейсов, портреты и PDF-резюме — материалы портфолио Дмитрия Маринина.
-- Постер WebGL-сцены и обложка `og-cover.png` получены программно из интерфейса сайта.
-
-## Контакты
-
-Telegram: [@MarininD](https://t.me/MarininD) · Email: dmarinin@gmail.com · Телефон: +7 (964) 877-41-05 · Москва
+Шрифты Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`) подключены внешними ссылками. Если сайт должен открываться совсем без интернета, скачайте нужные гарнитуры (Inter, Manrope, JetBrains Mono, Roboto) в `assets/fonts/`, замените `<link>` на локальный `@font-face` в `assets/css/fonts.css` и подключите его на страницах. На обычную публикацию на GitHub Pages это не влияет.

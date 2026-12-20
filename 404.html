@@ -5,154 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Страница не найдена — Дмитрий Маринин</title>
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#ECEFE7" />
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080B'/%3E%3Cpath d='M15 47V17h6.4L32 34.2 42.6 17H49v30h-6.2V28.4L32 45.2 21.2 28.4V47Z' fill='%23F2F5F9'/%3E%3Ccircle cx='49' cy='47' r='3.2' fill='%238AB4F8'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#07080B" />
   <style>
-    :root {
-      --paper: #ECEFE7;
-      --spruce: #0F241E;
-      --lime: #D7F26B;
-      --fern: #1C5C46;
-      --berry: #D9577F;
-      --muted: #5A625D;
-      --line: rgba(15, 36, 30, 0.16);
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    }
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    ::selection { background: var(--lime); color: var(--spruce); }
-    html, body { margin: 0; min-height: 100%; }
     body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background:
-        radial-gradient(46% 46% at 88% 8%, rgba(28, 92, 70, 0.14), transparent 70%),
-        var(--paper);
-      color: var(--spruce);
-      font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(ellipse 60% 50% at 70% 10%, rgba(138,180,248,0.12), transparent 70%), #07080B;
+      color: #F2F5F9; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
     }
-    .wrap {
-      width: min(100% - 48px, 1320px);
-      margin-inline: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-    header { padding: 26px 0; }
-    .brand {
-      display: inline-flex; align-items: center; gap: 10px;
-      color: var(--spruce); text-decoration: none;
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: 1.1rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1;
-    }
-    .mark {
-      position: relative; display: grid; place-items: center;
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--spruce); color: var(--paper);
-      font-size: 15px; font-weight: 700;
-    }
-    .mark::after {
-      content: ""; position: absolute; right: 5px; bottom: 5px;
-      width: 5px; height: 5px; border-radius: 50%; background: var(--lime);
-    }
-    main {
-      flex: 1; display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 40px; align-items: center;
-      padding: 36px 0 56px;
-    }
-    .code {
-      margin: 0;
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: clamp(5.5rem, 16vw, 14.5rem);
-      font-weight: 800;
-      line-height: 0.8;
-      letter-spacing: -0.04em;
-      color: var(--fern);
-      margin-left: -0.04em;
-      white-space: nowrap;
-    }
-    .code span { color: var(--berry); }
-    .label {
-      display: inline-flex; align-items: center; gap: 10px;
-      margin-bottom: 22px;
-      font-size: 0.86rem; font-weight: 550; color: var(--muted);
-    }
-    .label::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--spruce); }
-    h1 {
-      margin: 0 0 18px;
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: clamp(1.75rem, 3.2vw, 3rem);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.04em;
-      text-wrap: balance;
-    }
-    p {
-      margin: 0 0 30px; max-width: 42ch;
-      color: var(--muted); font-size: 1.05rem; line-height: 1.62;
-    }
-    .cta {
-      display: inline-flex; align-items: center; gap: 12px;
-      min-height: 56px; padding: 0 11px 0 24px;
-      border-radius: 999px; background: var(--spruce); color: var(--paper);
-      font-size: 0.98rem; font-weight: 600; text-decoration: none;
-      transition: background-color 0.25s ease;
-    }
-    .cta:hover { background: var(--fern); }
-    .cta-icon {
-      display: grid; place-items: center; width: 36px; height: 36px;
-      border-radius: 50%; background: var(--lime); color: var(--spruce);
-      transition: transform 0.4s var(--ease-out);
-    }
-    .cta:hover .cta-icon { transform: translateY(2px); }
-    .bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
-      padding: 20px 0 26px; border-top: 1px solid var(--line);
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted);
-    }
-    :focus-visible { outline: 2px solid var(--fern); outline-offset: 4px; border-radius: 8px; }
-    @media (max-width: 860px) {
-      main { grid-template-columns: 1fr; gap: 20px; align-content: center; padding: 16px 0 44px; }
-      .code { font-size: clamp(6rem, 33vw, 12rem); margin-bottom: 8px; }
-    }
+    main { max-width: 560px; width: 100%; }
+    .eyebrow { font: 500 11px/1.4 'JetBrains Mono', 'Consolas', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8AB4F8; }
+    h1 { font-size: clamp(64px, 14vw, 120px); line-height: 0.9; letter-spacing: -0.06em; margin: 18px 0 22px; font-weight: 600; }
+    p { color: #8D95A5; line-height: 1.65; margin: 0 0 30px; font-size: 16px; }
+    a { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: #F2F5F9; color: #07080B; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+    a:hover { background: #8AB4F8; }
+    .line { width: 64px; height: 1px; background: rgba(242,245,249,0.18); margin: 34px 0 0; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="./index.html" aria-label="Дмитрий Маринин — на главную">
-        <span class="mark" aria-hidden="true">м</span>
-        <span>маринин</span>
-      </a>
-    </header>
-
-    <main>
-      <div aria-hidden="true">
-        <p class="code">404<span>.</span></p>
-      </div>
-      <div>
-        <div class="label">Маршрут не найден</div>
-        <h1>Здесь ничего нет — кроме повода вернуться к системе.</h1>
-        <p>Похоже, страница переехала или в ссылке опечатка. На главной — 13 кейсов, живые прототипы и контакты.</p>
-        <a class="cta" id="homeLink" href="./index.html">
-          <span>На главную</span>
-          <span class="cta-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v9.5M4 9l4 4 4-4"/></svg>
-          </span>
-        </a>
-      </div>
-    </main>
-
-    <div class="bar">
-      <span>Дмитрий Маринин · Lead UX/UI Designer / Design Lead</span>
-      <span>Москва · 55.75° N</span>
-    </div>
-  </div>
-
+  <main>
+    <div class="eyebrow">Ошибка 404 · маршрут не найден</div>
+    <h1>404</h1>
+    <p>Похоже, этой страницы больше нет или в ссылке опечатка. Вернитесь на главную — там 13 кейсов и живые прототипы.</p>
+    <a id="homeLink" href="./index.html">← На главную</a>
+    <div class="line"></div>
+  </main>
   <script>
     /* GitHub Pages отдаёт 404.html для любого несуществующего адреса, в том числе вложенного.
        Определяем корень сайта: для project pages это /REPO/, для user pages, своего домена и
