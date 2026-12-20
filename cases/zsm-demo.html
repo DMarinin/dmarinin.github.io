@@ -2641,7 +2641,7 @@
               <div class="flex-center flex-wrap">
                 <button class="btn btn-sm btn-ghost" onclick="bulkEventAction('process')">✓ Обработать</button>
                 <button class="btn btn-sm btn-ghost" onclick="bulkEventAction('close')">✕ Закрыть в архив</button>
-                <button class="btn btn-sm btn-ghost" onclick="bulkEventAction('silence')">${ICONS.mute} Приглушить…</button>
+                <button class="btn btn-sm btn-ghost" onclick="bulkEventAction('silence')">Приглушить…</button>
                 <button class="btn btn-sm btn-outline" onclick="bulkEventAction('inc')">+ Создать инцидент</button>
                 <button class="btn btn-sm btn-ghost" onclick="state.evSelected.clear(); render();">Снять выбор</button>
               </div>
@@ -2769,7 +2769,7 @@
       const headActions = [];
       if (ev.status === 'Новое') headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','take')">Взять в работу</button>`);
       else if (ev.status === 'В работе') headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','process')">✓ Обработать</button>`);
-      if (!sil) headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','silence')">${ICONS.mute} Приглушить…</button>`);
+      if (!sil) headActions.push(`<button class="btn btn-outline btn-sm" onclick="eventAction('${ev.id}','silence')">Приглушить…</button>`);
       if (ev.isNoisy) headActions.push(`<button class="btn btn-ghost btn-sm" onclick="eventAction('${ev.id}','calibrate')">Калибровать порог</button>`);
 
       const html = `
@@ -3007,7 +3007,7 @@
           </div>
         </div>
         <div class="drawer-foot">
-          <button class="btn btn-primary" onclick="applySilence()">${ICONS.mute} Приглушить (${activeTargets.length})</button>
+          <button class="btn btn-primary" onclick="applySilence()">Приглушить (${activeTargets.length})</button>
           <button class="btn btn-outline" onclick="closeDrawer()">Отменить</button>
         </div>
       `;
