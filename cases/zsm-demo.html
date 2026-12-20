@@ -1028,6 +1028,19 @@
     .gs-empty { padding: 22px; text-align: center; color: var(--text-sec); font-size: 13px; }
     .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-sec); }
     .role-focus { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 12px; border-radius: var(--radius-lg); background: var(--primary-soft); border: 1px solid var(--primary-border); }
+    /* Липкая строка статуса ленты событий: всегда видна внизу экрана при скроллинге */
+    .ev-status-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 15;
+      margin: 12px -18px -16px;
+      padding: 10px 18px 11px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      box-shadow: 0 -10px 22px -16px rgba(20, 24, 38, 0.28);
+    }
+    html.dark .ev-status-bar { box-shadow: 0 -10px 22px -16px rgba(0, 0, 0, 0.55); }
     .link-btn { color: var(--primary); font-weight: 600; font-size: 12.5px; }
     .link-btn:hover { text-decoration: underline; }
     @media (max-width: 1080px) { .widget-grid { grid-template-columns: 1fr; } }
@@ -2057,6 +2070,12 @@
       if (window.__zsmFeedTimer) clearInterval(window.__zsmFeedTimer);
       window.__zsmFeedTimer = setInterval(feedTick, 15000);
     }
+    function toggleEvAutoRefresh() {
+      state.evAutoRefresh = !state.evAutoRefresh;
+      toast(state.evAutoRefresh ? 'Лента обновляется каждые 15 секунд' : 'Автообновление приостановлено — контекст ленты зафиксирован');
+      render();
+      updateGuide();
+    }
     function feedTick() {
       if (state.route !== 'events') return;
       if (!state.evAutoRefresh) return;
@@ -2431,8 +2450,6 @@
             </div>
 
             <div class="flex-center flex-wrap">
-              <button class="btn btn-sm ${state.evAutoRefresh ? 'btn-ghost' : 'btn-outline'}" onclick="state.evAutoRefresh=!state.evAutoRefresh; render(); toast(state.evAutoRefresh ? 'Лента обновляется каждые 15 секунд' : 'Автообновление приостановлено — контекст ленты зафиксирован');">${state.evAutoRefresh ? ICONS.pause : ICONS.play} ${state.evAutoRefresh ? 'Лента: 15 с' : 'Лента на паузе'}</button>
-
               <label class="flex-center" style="font-size:12.5px;cursor:pointer;padding:4px 8px;border-radius:7px;background:var(--bg-subtle);border:1px solid var(--border);">
                 <input type="checkbox" ${state.evGroupNoise ? 'checked' : ''} onchange="state.evGroupNoise=this.checked; state.evPage=1; render();" style="accent-color: var(--primary);" />
                 <span>Группировка каскадов</span>
@@ -2543,8 +2560,8 @@
             </table>
           </div>
 
-          <!-- Нижний статус-бар и пагинация -->
-          <div class="flex-between flex-wrap mt-3" style="padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;">
+          <!-- Нижний статус-бар и пагинация (закреплён внизу экрана при скроллинге) -->
+          <div class="ev-status-bar flex-between flex-wrap" style="font-size:12.5px;">
             <div class="flex-center flex-wrap">
               <span>Всего событий: <strong>${filtered.length}</strong> / ${state.events.length}</span>
               <span class="text-muted">|</span>
@@ -2554,7 +2571,7 @@
             </div>
 
             <div class="flex-center flex-wrap">
-              <button class="btn btn-sm btn-ghost" onclick="state.evAutoRefresh=!state.evAutoRefresh; render();">${ICONS.refresh} ${state.evAutoRefresh ? 'Автообновление: Вкл (15с)' : 'Автообновление отключено'}</button>
+              <button class="btn btn-sm ${state.evAutoRefresh ? 'btn-ghost' : 'btn-outline'}" onclick="toggleEvAutoRefresh()" aria-pressed="${!state.evAutoRefresh}" title="${state.evAutoRefresh ? 'Поставить автообновление ленты на паузу' : 'Возобновить автообновление ленты'}">${state.evAutoRefresh ? ICONS.pause : ICONS.play} ${state.evAutoRefresh ? 'Автообновление: Вкл (15 с)' : 'Автообновление: Пауза'}</button>
               <button class="btn btn-sm btn-ghost" ${state.evPage <= 1 ? 'disabled' : ''} onclick="state.evPage--; render();" aria-label="Предыдущая страница">←</button>
               <span class="text-sec">Стр. ${state.evPage} из ${totalPages}</span>
               <button class="btn btn-sm btn-ghost" ${state.evPage >= totalPages ? 'disabled' : ''} onclick="state.evPage++; render();" aria-label="Следующая страница">→</button>
