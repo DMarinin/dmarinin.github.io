@@ -1084,7 +1084,6 @@
     @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
     .trend-cell { display: flex; align-items: center; gap: 8px; }
     .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .ev-spark { flex-shrink: 0; opacity: 0.95; }
     @media (prefers-reduced-motion: reduce) {
       .ts-line, .spark-line { animation: none; stroke-dashoffset: 0; }
       .ts-live-dot, .spark-end { animation: none; opacity: 1; }
@@ -1579,21 +1578,6 @@
       return '<div class="kpi-spark-row">' + sparkSvg(vals, color, w, h) + '<span class="trend-delta" style="color:' + color + ';">' + sparkDeltaLabel(vals) + '</span></div>';
     }
 
-    const _evSparkCache = {};
-    function eventSparkValues(ev) {
-      if (_evSparkCache[ev.id]) return _evSparkCache[ev.id];
-      const num = parseInt(String(ev.id).replace(/\D/g, ''), 10) || 1;
-      let vals = [];
-      for (let i = 0; i < 10; i++) {
-        const wave = Math.sin(i * 0.9 + num) * 6 + Math.cos(i * 1.7 + num * 0.3) * 3;
-        const trend = ev.severity === 'critical' ? i * 7.5 : ev.severity === 'warning' ? i * 3.5 : -i * 4.5;
-        vals.push(Math.max(6, Math.min(96, 28 + trend + wave + (num % 9))));
-      }
-      if (/восстановлен|вернулась|норм|заверш/i.test(ev.title || '')) vals = vals.slice().reverse();
-      _evSparkCache[ev.id] = vals;
-      return vals;
-    }
-    function evSparkColor(ev) { return ev.severity === 'critical' ? 'var(--crit-accent)' : ev.severity === 'warning' ? 'var(--warn-accent)' : 'var(--norm-accent)'; }
 
 
     const LS = {
@@ -2497,13 +2481,8 @@
             <div class="text-sec" style="font-size:11.5px;">${h(ev.isName)} · ${ev.zone}${isRealRoot && meta ? ' · ' + h(shortText(meta.cause, 92)) : ''}${sil ? ' · ' + h(sil.scopeLabel) + ' · ' + h(sil.author) : ''}</div>
           </td>
           <td>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <div style="min-width:0;">
-                <div class="mono" style="font-size:12px;">${ev.metric}</div>
-                <div style="font-size:12px;"><strong>${h(ev.value)}</strong> <span class="text-sec">(норма ${h(ev.normRange)})</span></div>
-              </div>
-              <div class="ev-spark" title="Тренд метрики за 15 минут">${sparkSvg(eventSparkValues(ev), evSparkColor(ev), 56, 20, 1.3)}</div>
-            </div>
+            <div class="mono" style="font-size:12px;">${ev.metric}</div>
+            <div style="font-size:12px;"><strong>${h(ev.value)}</strong> <span class="text-sec">(норма ${h(ev.normRange)})</span></div>
           </td>
           <td class="mono" style="font-size:12px;">${ev.ke}</td>
           <td><span class="badge ${ev.status === 'Новое' ? 'badge-neutral' : ev.status === 'В работе' ? 'badge-primary' : 'badge-norm'}">${ev.status}</span></td>

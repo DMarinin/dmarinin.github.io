@@ -2497,10 +2497,10 @@
 
       const items = [
         { label: 'Экземпляры', val: totalInst.toLocaleString('ru-RU'), sub: `${((totalInst / 1480) * 100).toFixed(1)}% от базы`, spark: makeSpark('wm-inst', 10, 0.4, 0.4), color: 'var(--primary)' },
-        { label: 'Варианты', val: `${state.selectedVariants.size} из 10`, sub: 'Отмечено в таблице', spark: makeSpark('wm-var', 10, 0.12, 0.3), color: 'var(--primary)' },
-        { label: 'События', val: totalEvents.toLocaleString('ru-RU'), sub: 'Суммарно по трассам', spark: makeSpark('wm-ev', 10, 0.45, 0.4), color: 'var(--primary)' },
+        { label: 'Варианты', val: `${state.selectedVariants.size} из 10`, sub: 'Отмечено в таблице' },
+        { label: 'События', val: totalEvents.toLocaleString('ru-RU'), sub: 'Суммарно по трассам' },
         { label: 'Ср. длительность', val: formatHours(avgDur), sub: 'Целевой SLA: 72ч', spark: makeSpark('wm-avg', 10, 0.5, 0.4), color: 'var(--warn-bar)' },
-        { label: 'Медианная длит.', val: formatHours(medDur), sub: '50-й перцентиль', spark: makeSpark('wm-med', 10, 0.25, 0.35), color: 'var(--ok-bar)' },
+        { label: 'Медианная длит.', val: formatHours(medDur), sub: '50-й перцентиль' },
         { label: 'Доля возвратов', val: `${reworkPct.toFixed(1)}%`, sub: `${reworkInst} экз. с возвратом`, spark: makeSpark('wm-rw', 10, 0.55, 0.4), color: 'var(--crit-bar)' }
       ];
 
@@ -2509,7 +2509,7 @@
           <span class="kpi-label">${c.label}</span>
           <span class="kpi-val tnum">${c.val}</span>
           <span class="kpi-sub tnum">${c.sub}</span>
-          <div class="kpi-spark-row">${sparkSvg(c.spark, c.color, 96, 22)}<span class="trend-delta" style="color:${c.color};">${sparkDeltaLabel(c.spark)}</span></div>
+          ${c.spark ? `<div class="kpi-spark-row">${sparkSvg(c.spark, c.color, 96, 22)}<span class="trend-delta" style="color:${c.color};">${sparkDeltaLabel(c.spark)}</span></div>` : ''}
         </div>
       `).join('');
     }
