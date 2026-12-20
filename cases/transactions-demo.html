@@ -801,7 +801,7 @@
       flex-shrink: 0;
     }
 
-    /* Уведомления (Тосты) */
+    /* Уведомления (Тосты): правый нижний угол, цвет по типу */
     .toast-stack {
       position: fixed;
       bottom: 20px;
@@ -809,24 +809,36 @@
       z-index: 80;
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
+      max-width: min(420px, calc(100vw - 40px));
       pointer-events: none;
     }
     .toast {
-      pointer-events: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      pointer-events: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-md);
       border-radius: 10px;
       padding: 10px 14px;
       font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
       color: var(--text);
       display: flex;
-      align-items: center;
-      gap: 9px;
-      max-width: 380px;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+      word-break: break-word;
       animation: toastIn 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    .toast svg { flex-shrink: 0; margin-top: 1px; }
+    .toast.out { opacity: 0; transform: translateY(6px); }
+    .toast.toast-success { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .toast.toast-error { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit); }
+    .toast.toast-warning { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .toast.toast-info { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1032,7 +1044,7 @@
   </aside>
 
   <!-- Стек уведомлений (без alert/confirm) -->
-  <div class="toast-stack" id="toastStack"></div>
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
 
   <script>
     /* ==========================================================================
@@ -1816,19 +1828,37 @@
       </svg>`;
     }
 
-    function showToast(msg, tone = 'ok') {
+    // Всплывающие сообщения: правый нижний угол, стопка, цвет по типу (green / red / yellow / neutral)
+    const TOAST_ICONS = {
+      success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>',
+      error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+    const TOAST_KINDS = { success: 'success', ok: 'success', error: 'error', crit: 'error', warning: 'warning', warn: 'warning', info: 'info' };
+    function classifyToast(msg) {
+      const t = String(msg || '').toLowerCase();
+      if (/не удалось|ошибк|таймаут|не найден|нет прав|доступен только|доступно только/.test(t)) return 'error';
+      if (/удал[её]н[оа]?(?![а-яё])|уже добавлен|сброш|исключен[оы]? из/.test(t)) return 'warning';
+      if (/сохран|создан|добавлен|переведен|переведена|успешно|синхронизирован|применен|применены|проверен|проверено|выполнен|выполнено|обновлен|обновлено|отправлен|утвержден|выгружен|сформирован|подключён|подключен/.test(t)) return 'success';
+      return 'info';
+    }
+    function showToast(msg, type) {
       const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const kind = TOAST_KINDS[type] || classifyToast(msg);
+      while (stack.children.length >= 4) stack.removeChild(stack.firstElementChild);
       const el = document.createElement('div');
-      el.className = 'toast';
-      const dotClass = tone === 'crit' ? 'dot-crit' : tone === 'warn' ? 'dot-warn' : 'dot-ok';
-      el.innerHTML = `<span class="dot ${dotClass}"></span><span>${escapeHtml(msg)}</span>`;
+      el.className = 'toast toast-' + kind;
+      el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      const safe = String(msg == null ? '' : msg).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      el.innerHTML = TOAST_ICONS[kind] + '<span>' + safe + '</span>';
       stack.appendChild(el);
+      const ttl = kind === 'error' ? 4200 : kind === 'warning' ? 3600 : 3000;
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(6px)';
-        el.style.transition = 'opacity 0.2s, transform 0.2s';
-        setTimeout(() => el.remove(), 220);
-      }, 3200);
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 240);
+      }, ttl);
     }
 
     function escapeHtml(str) {

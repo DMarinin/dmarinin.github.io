@@ -1197,34 +1197,45 @@
       overflow: hidden;
     }
 
-    /* Toast */
-    .toast {
+    /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
+    .toast-stack {
       position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translate(-50%, 16px);
-      opacity: 0;
-      pointer-events: none;
+      right: 20px;
+      bottom: 20px;
       z-index: 95;
-      background: #1B1E28;
-      color: #F4F6FB;
-      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: min(420px, calc(100vw - 40px));
+      pointer-events: none;
+    }
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+      padding: 10px 14px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: opacity 0.2s, transform 0.2s;
+      line-height: 1.4;
+      border: 1px solid transparent;
+      box-shadow: 0 10px 26px rgba(20, 24, 38, 0.18);
+      animation: toastIn 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      word-break: break-word;
+      pointer-events: none;
     }
-    [data-theme="dark"] .toast {
-      background: #2A2F42;
-      border: 1px solid var(--border-strong);
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
+    .toast svg { flex-shrink: 0; margin-top: 1px; }
+    .toast.out { opacity: 0; transform: translateY(6px); }
+    .toast.toast-success { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .toast.toast-error { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit-text); }
+    .toast.toast-warning { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .toast.toast-info { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     input[type="range"] {
@@ -1403,12 +1414,7 @@
   </div>
 
   <!-- ================= TOAST УВЕДОМЛЕНИЕ ================= -->
-  <div id="toast" class="toast">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8AB4F8" stroke-width="2.2">
-      <polyline points="20 6 9 17 4 12"></polyline>
-    </svg>
-    <span id="toastText">Готово</span>
-  </div>
+  <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
 
   <!-- ================= ЛОГИКА ПРИЛОЖЕНИЯ ================= -->
   <script>
@@ -1868,15 +1874,37 @@
     // =========================================================================
     // 2. УТИЛИТЫ (ТОСТ, ТЕМА, СТАТУСЫ, УВЕДОМЛЕНИЯ)
     // =========================================================================
-    let toastTimeout = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      const txt = document.getElementById('toastText');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+    // Всплывающие сообщения: правый нижний угол, стопка, цвет по типу (green / red / yellow / neutral)
+    const TOAST_ICONS = {
+      success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>',
+      error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+    const TOAST_KINDS = { success: 'success', ok: 'success', error: 'error', crit: 'error', warning: 'warning', warn: 'warning', info: 'info' };
+    function classifyToast(msg) {
+      const t = String(msg || '').toLowerCase();
+      if (/не удалось|ошибк|таймаут|не найден/.test(t)) return 'error';
+      if (/исключен[оы]? из расчёт|исключены из расчёта|сброш|уже |не выполнен|приостановлен|на паузу/.test(t)) return 'warning';
+      if (/сохран|создан|добавлен|утвержден|утверждена|переведен|выгруз|выгружен|отправлен|отмечены прочитанными|включен[оа]? в расчёт|включены в модель|экспортирован/.test(t)) return 'success';
+      return 'info';
+    }
+    function showToast(msg, type) {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const kind = TOAST_KINDS[type] || classifyToast(msg);
+      while (stack.children.length >= 4) stack.removeChild(stack.firstElementChild);
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + kind;
+      el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      const safe = String(msg == null ? '' : msg).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      el.innerHTML = TOAST_ICONS[kind] + '<span>' + safe + '</span>';
+      stack.appendChild(el);
+      const ttl = kind === 'error' ? 4200 : kind === 'warning' ? 3600 : 3000;
+      setTimeout(() => {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 240);
+      }, ttl);
     }
 
     function toggleTheme() {
