@@ -5282,21 +5282,23 @@
       const processedCnt = info.primary ? state.events.filter(e => e.incidentId === 'INC-023841' && e.status === 'Обработано').length : st.processedCount || 0;
 
       return `
-        <div class="page-header">
-          <div>
+        <div class="page-header" style="align-items:flex-start; gap:12px 16px;">
+          <div style="flex:1 1 320px; min-width:0;">
             <div class="breadcrumbs"><button onclick="navigate('home')">Главная</button> › <button onclick="gotoActiveEvents()">Панель событий</button> › <span>Разбор инцидента · ${info.id}</span></div>
             <h1 class="page-title">${h(info.fullTitle)}</h1>
+            <div class="flex-center flex-wrap" style="margin-top:8px;">
+              ${st.closed
+                ? `<span class="badge badge-norm">ЗАКРЫТ · MTTR 41 мин</span>`
+                : `<span class="badge ${info.primary ? 'badge-crit' : 'badge-warn'}" id="wr-sla-chip">${info.primary ? 'КРИТИЧЕСКИЙ' : 'ИНЦИДЕНТ'} · до нарушения SLA ${formatSlaLeft(left)}</span>`}
+              ${st.escalated && !st.closed ? '<span class="badge badge-warn">2-я линия · администраторы БД</span>' : ''}
+            </div>
           </div>
-          <div class="flex-center flex-wrap">
-            ${st.closed
-              ? `<span class="badge badge-norm">ЗАКРЫТ · MTTR 41 мин</span>`
-              : `<span class="badge ${info.primary ? 'badge-crit' : 'badge-warn'}" id="wr-sla-chip">${info.primary ? 'КРИТИЧЕСКИЙ' : 'ИНЦИДЕНТ'} · до нарушения SLA ${formatSlaLeft(left)}</span>`}
-            ${st.escalated && !st.closed ? '<span class="badge badge-warn">2-я линия · администраторы БД</span>' : ''}
+          <div class="flex-center flex-wrap" style="flex-shrink:0; justify-content:flex-end; margin-left:auto; margin-top:21px;">
             <button class="btn btn-outline btn-sm" onclick="navigate('graph')">Граф КЕ</button>
             ${!st.closed ? (st.escalated
               ? `<button class="btn btn-outline btn-sm" onclick="escalateIncident()">На 2-й линии · БД ✓</button>`
-              : `<button class="btn btn-primary btn-sm" onclick="escalateIncident()">Передать на 2-ю линию (БД)</button>`) : ''}
-            ${!st.closed ? `<button class="btn btn-outline btn-sm" onclick="openCloseIncidentModal()">Закрыть инцидент…</button>` : ''}
+              : `<button class="btn btn-outline btn-sm" onclick="escalateIncident()">Передать на 2-ю линию (БД)</button>`) : ''}
+            ${!st.closed ? `<button class="btn btn-primary btn-sm" onclick="openCloseIncidentModal()">Закрыть инцидент…</button>` : ''}
           </div>
         </div>
 
