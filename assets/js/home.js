@@ -506,10 +506,10 @@
       world.rotation.y = 0.58;
       scene.add(world);
 
-      var colA = new THREE.Color('#5B70FF');
-      var colB = new THREE.Color('#DCE4FF');
-      var colC = new THREE.Color('#FF6B3D');
-      var colD = new THREE.Color('#D8FF4A');
+      var colA = new THREE.Color('#62C79C');
+      var colB = new THREE.Color('#E9F7D5');
+      var colC = new THREE.Color('#F08CA9');
+      var colD = new THREE.Color('#D7F26B');
 
       /* ---------- Частицы ---------- */
       var count = tile * tile * tile;
@@ -529,7 +529,7 @@
             randoms[idx * 3 + 2] = Math.random();
             var seed = Math.random();
             seeds[idx] = seed;
-            accents[idx] = seed > 0.945 ? 1.0 : (seed > 0.915 ? 2.0 : 0.0);
+            accents[idx] = seed > 0.948 ? 1.0 : (seed > 0.902 ? 2.0 : 0.0);
             idx++;
           }
         }
@@ -620,7 +620,7 @@
         '  vec3 col = mix(uColorA, uColorB, vMix);',
         '  if (vAccent > 0.5 && vAccent < 1.5) col = uColorC;',
         '  else if (vAccent >= 1.5) col = uColorD;',
-        '  col = mix(col, vec3(1.0, 0.86, 0.8), vHeat * 0.35);',
+        '  col = mix(col, vec3(0.95, 0.99, 0.82), vHeat * 0.4);',
         '  float alpha = (core * 0.92 + halo * 0.12) * vAlpha;',
         '  gl_FragColor = vec4(col * (0.82 + core * 0.55), alpha);',
         '}'
@@ -660,7 +660,7 @@
         uniforms: {
           uTime: pUniforms.uTime,
           uReveal: pUniforms.uReveal,
-          uColor: { value: new THREE.Color('#7387FF') }
+          uColor: { value: new THREE.Color('#7AD4AE') }
         },
         vertexShader: [
           'uniform float uTime;',
@@ -704,8 +704,8 @@
         ring.rotation.set(rxRot, ryRot, rzRot);
         return ring;
       }
-      var ringA = makeRing(4.35, 4.0, 0xFF6B3D, 0.32, 1.18, 0.42, -0.35);
-      var ringB = makeRing(4.5, 3.85, 0x7A8DFF, 0.24, -0.95, -0.52, 0.62);
+      var ringA = makeRing(4.35, 4.0, 0xD7F26B, 0.3, 1.18, 0.42, -0.35);
+      var ringB = makeRing(4.5, 3.85, 0xF08CA9, 0.24, -0.95, -0.52, 0.62);
       rings.add(ringA, ringB);
       world.add(rings);
 

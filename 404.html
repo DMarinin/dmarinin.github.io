@@ -5,29 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Страница не найдена — Дмитрий Маринин</title>
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#F2F3EE" />
+  <meta name="theme-color" content="#ECEFE7" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./assets/fonts/fonts.css" />
   <style>
     :root {
-      --chalk: #F2F3EE;
-      --ink: #0B0D12;
-      --blue: #2136F5;
-      --orange: #FF5B2E;
-      --muted: #585E6E;
-      --line: rgba(11, 13, 18, 0.14);
+      --paper: #ECEFE7;
+      --spruce: #0F241E;
+      --lime: #D7F26B;
+      --fern: #1C5C46;
+      --berry: #D9577F;
+      --muted: #5A625D;
+      --line: rgba(15, 36, 30, 0.16);
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
     * { box-sizing: border-box; }
+    ::selection { background: var(--lime); color: var(--spruce); }
     html, body { margin: 0; min-height: 100%; }
     body {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(46% 46% at 88% 8%, rgba(33, 54, 245, 0.1), transparent 70%),
-        var(--chalk);
-      color: var(--ink);
+        radial-gradient(46% 46% at 88% 8%, rgba(28, 92, 70, 0.14), transparent 70%),
+        var(--paper);
+      color: var(--spruce);
       font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
@@ -42,19 +44,19 @@
     header { padding: 26px 0; }
     .brand {
       display: inline-flex; align-items: center; gap: 10px;
-      color: var(--ink); text-decoration: none;
+      color: var(--spruce); text-decoration: none;
       font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: 1.1rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1;
+      font-size: 1.1rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1;
     }
     .mark {
       position: relative; display: grid; place-items: center;
       width: 34px; height: 34px; border-radius: 10px;
-      background: var(--ink); color: var(--chalk);
+      background: var(--spruce); color: var(--paper);
       font-size: 15px; font-weight: 700;
     }
     .mark::after {
       content: ""; position: absolute; right: 5px; bottom: 5px;
-      width: 5px; height: 5px; border-radius: 50%; background: var(--orange);
+      width: 5px; height: 5px; border-radius: 50%; background: var(--lime);
     }
     main {
       flex: 1; display: grid;
@@ -68,25 +70,25 @@
       font-size: clamp(5.5rem, 16vw, 14.5rem);
       font-weight: 800;
       line-height: 0.8;
-      letter-spacing: -0.075em;
-      color: var(--blue);
-      margin-left: -0.05em;
+      letter-spacing: -0.04em;
+      color: var(--fern);
+      margin-left: -0.04em;
       white-space: nowrap;
     }
-    .code span { color: var(--orange); }
+    .code span { color: var(--berry); }
     .label {
       display: inline-flex; align-items: center; gap: 10px;
       margin-bottom: 22px;
       font-size: 0.86rem; font-weight: 550; color: var(--muted);
     }
-    .label::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--ink); }
+    .label::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--spruce); }
     h1 {
       margin: 0 0 18px;
       font-family: 'Unbounded', 'Onest', sans-serif;
       font-size: clamp(1.75rem, 3.2vw, 3rem);
       font-weight: 600;
       line-height: 1.12;
-      letter-spacing: -0.05em;
+      letter-spacing: -0.04em;
       text-wrap: balance;
     }
     p {
@@ -96,23 +98,23 @@
     .cta {
       display: inline-flex; align-items: center; gap: 12px;
       min-height: 56px; padding: 0 11px 0 24px;
-      border-radius: 999px; background: var(--ink); color: var(--chalk);
+      border-radius: 999px; background: var(--spruce); color: var(--paper);
       font-size: 0.98rem; font-weight: 600; text-decoration: none;
       transition: background-color 0.25s ease;
     }
-    .cta:hover { background: var(--blue); }
+    .cta:hover { background: var(--fern); }
     .cta-icon {
       display: grid; place-items: center; width: 36px; height: 36px;
-      border-radius: 50%; background: var(--orange); color: var(--ink);
+      border-radius: 50%; background: var(--lime); color: var(--spruce);
       transition: transform 0.4s var(--ease-out);
     }
     .cta:hover .cta-icon { transform: translateY(2px); }
     .bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
       padding: 20px 0 26px; border-top: 1px solid var(--line);
-      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted);
     }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+    :focus-visible { outline: 2px solid var(--fern); outline-offset: 4px; border-radius: 8px; }
     @media (max-width: 860px) {
       main { grid-template-columns: 1fr; gap: 20px; align-content: center; padding: 16px 0 44px; }
       .code { font-size: clamp(6rem, 33vw, 12rem); margin-bottom: 8px; }

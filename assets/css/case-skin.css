@@ -6,24 +6,27 @@
 @import url('../fonts/fonts.css');
 
 :root {
-  --bg-base: #0B0D12;
-  --bg-surface: #11141D;
-  --text-primary: #F2F3EE;
-  --text-muted: #A7ABB9;
-  --accent-ice: #93A3FF;
-  --hairline: rgba(242, 243, 238, 0.14);
-  --hairline-strong: rgba(242, 243, 238, 0.28);
+  --bg-base: #0F241E;
+  --bg-surface: #152E26;
+  --text-primary: #ECEFE7;
+  --text-muted: #A9B8B0;
+  --accent-ice: #D7F26B;
+  --lime: #D7F26B;
+  --spruce: #0F241E;
+  --paper: #ECEFE7;
+  --hairline: rgba(236, 239, 231, 0.15);
+  --hairline-strong: rgba(236, 239, 231, 0.32);
 }
 
 html, body {
-  background-color: #0B0D12 !important;
-  color: #F2F3EE;
+  background-color: #0F241E !important;
+  color: #ECEFE7;
   font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body::selection, ::selection { background: #2136F5; color: #F2F3EE; }
+body::selection, ::selection { background: #D7F26B !important; color: #0F241E !important; }
 
 /* Заголовки: фирменный Unbounded только в hero, остальное — плотный Onest */
 .font-display {
@@ -35,29 +38,49 @@ main h1.font-display {
   font-weight: 600 !important;
   font-size: clamp(2rem, 3.55vw, 3.05rem) !important;
   line-height: 1.1 !important;
-  letter-spacing: -0.052em !important;
+  letter-spacing: -0.04em !important;
 }
 .font-sans, .font-body { font-family: 'Onest', system-ui, sans-serif !important; }
 .font-mono { font-family: 'JetBrains Mono', 'Consolas', monospace !important; }
 
 /* Токены Tailwind → палитра портфолио */
-.bg-obsidian { background-color: #0B0D12 !important; }
-.bg-snow { background-color: #F2F3EE !important; }
-.text-snow { color: #F2F3EE !important; }
-.text-ice { color: #93A3FF !important; }
-.text-muted { color: #A7ABB9 !important; }
-.border-ice { border-color: rgba(147, 163, 255, 0.5) !important; }
+.bg-obsidian { background-color: #0F241E !important; }
+.bg-snow { background-color: #ECEFE7 !important; }
+.text-snow { color: #ECEFE7 !important; }
+.text-ice { color: #D7F26B !important; }
+.text-muted { color: #A9B8B0 !important; }
+.border-ice { border-color: rgba(215, 242, 107, 0.5) !important; }
+
+/* Варианты ice-утилит Tailwind (прозрачности, hover, градиенты) → лайм */
+[class~="bg-ice"] { background-color: var(--lime) !important; }
+[class~="bg-ice/10"], [class~="bg-ice/[0.1]"] { background-color: rgba(215, 242, 107, 0.11) !important; }
+[class~="bg-ice/15"], [class~="bg-ice/[0.12]"] { background-color: rgba(215, 242, 107, 0.15) !important; }
+[class~="bg-ice/[0.03]"] { background-color: rgba(215, 242, 107, 0.04) !important; }
+[class~="bg-ice/35"] { background-color: rgba(215, 242, 107, 0.35) !important; }
+[class~="bg-ice/45"] { background-color: rgba(215, 242, 107, 0.45) !important; }
+[class~="bg-ice/70"] { background-color: rgba(215, 242, 107, 0.7) !important; }
+[class~="hover:bg-ice/[0.05]"]:hover, [class~="hover:bg-ice/[0.1]"]:hover, [class~="hover:bg-ice/[0.20]"]:hover { background-color: rgba(215, 242, 107, 0.12) !important; }
+[class~="hover:bg-ice/20"]:hover, [class~="hover:bg-ice/[0.2]"]:hover { background-color: rgba(215, 242, 107, 0.22) !important; }
+[class~="hover:bg-ice"]:hover { background-color: var(--lime) !important; color: #0F241E !important; }
+[class~="border-ice/25"], [class~="border-ice/30"] { border-color: rgba(215, 242, 107, 0.3) !important; }
+[class~="border-ice/40"], [class~="border-ice/45"] { border-color: rgba(215, 242, 107, 0.45) !important; }
+[class~="border-ice/50"], [class~="border-ice/75"] { border-color: rgba(215, 242, 107, 0.55) !important; }
+[class~="hover:border-ice/50"]:hover { border-color: rgba(215, 242, 107, 0.55) !important; }
+[class~="hover:border-ice/60"]:hover, [class~="hover:border-ice/70"]:hover { border-color: rgba(215, 242, 107, 0.65) !important; }
+[class~="hover:border-ice/75"]:hover { border-color: rgba(215, 242, 107, 0.8) !important; }
+[class~="hover:text-ice"]:hover, [class~="text-ice/75"] { color: var(--lime) !important; }
+[class~="from-ice"], [class~="to-ice"] { background-image: linear-gradient(90deg, #D7F26B, #64C9A0) !important; }
 
 /* Шапка кейса */
 header.fixed, header.site-header, .glass-header {
-  background: rgba(11, 13, 18, 0.84) !important;
+  background: rgba(15, 36, 30, 0.86) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border-bottom: 1px solid rgba(242, 243, 238, 0.12) !important;
+  border-bottom: 1px solid rgba(236, 239, 231, 0.13) !important;
   box-shadow: none !important;
 }
 .header-blur-feather, .site-header .header-blur-feather {
-  background: linear-gradient(180deg, rgba(11, 13, 18, 0.6) 0%, rgba(11, 13, 18, 0) 100%) !important;
+  background: linear-gradient(180deg, rgba(15, 36, 30, 0.68) 0%, rgba(15, 36, 30, 0) 100%) !important;
 }
 
 /* Фирменный знак и компактная кнопка возврата */
@@ -67,12 +90,12 @@ header.fixed, header.site-header, .glass-header {
   gap: 9px;
   flex: none;
   margin-right: 4px;
-  color: #F2F3EE !important;
+  color: #ECEFE7 !important;
   text-decoration: none;
   font-family: 'Unbounded', 'Onest', sans-serif;
   font-size: 1rem;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   line-height: 1;
   transition: opacity 0.2s ease;
 }
@@ -83,8 +106,8 @@ header.fixed, header.site-header, .glass-header {
   place-items: center;
   width: 32px; height: 32px;
   border-radius: 9px;
-  background: #F2F3EE;
-  color: #0B0D12;
+  background: #ECEFE7;
+  color: #0F241E;
   font-family: 'Unbounded', 'Onest', sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -97,14 +120,14 @@ header.fixed, header.site-header, .glass-header {
   right: 4px; bottom: 4px;
   width: 5px; height: 5px;
   border-radius: 50%;
-  background: #FF5B2E;
+  background: #D9577F;
 }
 .skin-hide-crumb { display: none !important; }
 
 header a[href*="index.html#cases"] {
   background: transparent !important;
-  border-color: rgba(242, 243, 238, 0.24) !important;
-  color: #F2F3EE !important;
+  border-color: rgba(236, 239, 231, 0.26) !important;
+  color: #ECEFE7 !important;
   font-family: 'Onest', system-ui, sans-serif !important;
   font-size: 0.8rem !important;
   font-weight: 550 !important;
@@ -112,8 +135,8 @@ header a[href*="index.html#cases"] {
   transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
 }
 header a[href*="index.html#cases"]:hover {
-  background: rgba(242, 243, 238, 0.08) !important;
-  border-color: rgba(242, 243, 238, 0.48) !important;
+  background: rgba(236, 239, 231, 0.08) !important;
+  border-color: rgba(236, 239, 231, 0.5) !important;
 }
 
 @media (max-width: 1023px) {
@@ -134,32 +157,32 @@ header a[href*="index.html#cases"]:hover {
 
 /* Поверхности и стекло */
 .optical-pill, .card-surface {
-  background: rgba(17, 20, 29, 0.72) !important;
-  border-color: rgba(242, 243, 238, 0.14) !important;
+  background: rgba(21, 46, 38, 0.74) !important;
+  border-color: rgba(236, 239, 231, 0.15) !important;
 }
 .optical-glass {
-  background: rgba(17, 20, 29, 0.78) !important;
-  border-color: rgba(242, 243, 238, 0.14) !important;
+  background: rgba(21, 46, 38, 0.8) !important;
+  border-color: rgba(236, 239, 231, 0.15) !important;
 }
 
 /* Акценты и фокус */
 :focus-visible {
-  outline: 2px solid #93A3FF;
+  outline: 2px solid #D7F26B;
   outline-offset: 3px;
 }
 
 a, button { -webkit-tap-highlight-color: transparent; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0B0D12; }
-::-webkit-scrollbar-thumb { background: rgba(242, 243, 238, 0.2); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #93A3FF; }
+::-webkit-scrollbar-track { background: #0F241E; }
+::-webkit-scrollbar-thumb { background: rgba(236, 239, 231, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #D7F26B; }
 
 /* Контраст мелких статусных подписей в унаследованных таблицах и схемах */
-.text-muted\/70, .text-muted\/80 { color: rgba(242, 243, 238, 0.74) !important; }
+.text-muted\/70, .text-muted\/80 { color: rgba(236, 239, 231, 0.76) !important; }
 .text-\[\#EF4444\]\/90 { color: #FF8A8A !important; }
 .bg-emerald-600.text-white { background-color: #047857 !important; }
-.bg-\[\#F94D1C\] { color: #0B0D12 !important; }
+.bg-\[\#F94D1C\] { color: #0F241E !important; }
 .bg-\[\#22C55E\]\/80 { background-color: #15803D !important; color: #FFFFFF !important; }
 .bg-\[\#EF4444\]\/90 { background-color: #C92A2A !important; color: #FFFFFF !important; }
 .text-\[\#526BF5\] { color: #3346D3 !important; }
