@@ -1,0 +1,177 @@
+/* ==========================================================================
+   Единый визуальный слой для страниц кейсов
+   Подключается после собственных стилей страницы и аккуратно перекрашивает
+   тёмную тему под систему «Сложное — понятным»
+   ========================================================================== */
+@import url('../fonts/fonts.css');
+
+:root {
+  --bg-base: #0B0D12;
+  --bg-surface: #11141D;
+  --text-primary: #F2F3EE;
+  --text-muted: #A7ABB9;
+  --accent-ice: #93A3FF;
+  --hairline: rgba(242, 243, 238, 0.14);
+  --hairline-strong: rgba(242, 243, 238, 0.28);
+}
+
+html, body {
+  background-color: #0B0D12 !important;
+  color: #F2F3EE;
+  font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::selection, ::selection { background: #2136F5; color: #F2F3EE; }
+
+/* Заголовки: фирменный Unbounded только в hero, остальное — плотный Onest */
+.font-display {
+  font-family: 'Onest', system-ui, sans-serif !important;
+  letter-spacing: -0.035em;
+}
+main h1.font-display {
+  font-family: 'Unbounded', 'Onest', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: clamp(2rem, 3.55vw, 3.05rem) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.052em !important;
+}
+.font-sans, .font-body { font-family: 'Onest', system-ui, sans-serif !important; }
+.font-mono { font-family: 'JetBrains Mono', 'Consolas', monospace !important; }
+
+/* Токены Tailwind → палитра портфолио */
+.bg-obsidian { background-color: #0B0D12 !important; }
+.bg-snow { background-color: #F2F3EE !important; }
+.text-snow { color: #F2F3EE !important; }
+.text-ice { color: #93A3FF !important; }
+.text-muted { color: #A7ABB9 !important; }
+.border-ice { border-color: rgba(147, 163, 255, 0.5) !important; }
+
+/* Шапка кейса */
+header.fixed, header.site-header, .glass-header {
+  background: rgba(11, 13, 18, 0.84) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  border-bottom: 1px solid rgba(242, 243, 238, 0.12) !important;
+  box-shadow: none !important;
+}
+.header-blur-feather, .site-header .header-blur-feather {
+  background: linear-gradient(180deg, rgba(11, 13, 18, 0.6) 0%, rgba(11, 13, 18, 0) 100%) !important;
+}
+
+/* Фирменный знак и компактная кнопка возврата */
+.skin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  margin-right: 4px;
+  color: #F2F3EE !important;
+  text-decoration: none;
+  font-family: 'Unbounded', 'Onest', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+.skin-brand:hover { opacity: 0.82; }
+.skin-brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: #F2F3EE;
+  color: #0B0D12;
+  font-family: 'Unbounded', 'Onest', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.skin-brand-mark::after {
+  content: "";
+  position: absolute;
+  right: 4px; bottom: 4px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #FF5B2E;
+}
+.skin-hide-crumb { display: none !important; }
+
+header a[href*="index.html#cases"] {
+  background: transparent !important;
+  border-color: rgba(242, 243, 238, 0.24) !important;
+  color: #F2F3EE !important;
+  font-family: 'Onest', system-ui, sans-serif !important;
+  font-size: 0.8rem !important;
+  font-weight: 550 !important;
+  letter-spacing: 0 !important;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+header a[href*="index.html#cases"]:hover {
+  background: rgba(242, 243, 238, 0.08) !important;
+  border-color: rgba(242, 243, 238, 0.48) !important;
+}
+
+@media (max-width: 1023px) {
+  header nav { display: none !important; }
+}
+.skin-duo { flex-wrap: wrap; }
+.skin-duo > a { flex: 1 1 220px; }
+
+@media (max-width: 639px) {
+  .skin-brand-name { display: none; }
+  .skin-brand { margin-right: 0; }
+  main h1.font-display { font-size: clamp(1.75rem, 7.6vw, 2.35rem) !important; }
+}
+
+@media (max-width: 380px) {
+  header a[href*="index.html#cases"] { padding-left: 8px !important; padding-right: 10px !important; font-size: 0.74rem !important; }
+}
+
+/* Поверхности и стекло */
+.optical-pill, .card-surface {
+  background: rgba(17, 20, 29, 0.72) !important;
+  border-color: rgba(242, 243, 238, 0.14) !important;
+}
+.optical-glass {
+  background: rgba(17, 20, 29, 0.78) !important;
+  border-color: rgba(242, 243, 238, 0.14) !important;
+}
+
+/* Акценты и фокус */
+:focus-visible {
+  outline: 2px solid #93A3FF;
+  outline-offset: 3px;
+}
+
+a, button { -webkit-tap-highlight-color: transparent; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0B0D12; }
+::-webkit-scrollbar-thumb { background: rgba(242, 243, 238, 0.2); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #93A3FF; }
+
+/* Контраст мелких статусных подписей в унаследованных таблицах и схемах */
+.text-muted\/70, .text-muted\/80 { color: rgba(242, 243, 238, 0.74) !important; }
+.text-\[\#EF4444\]\/90 { color: #FF8A8A !important; }
+.bg-emerald-600.text-white { background-color: #047857 !important; }
+.bg-\[\#F94D1C\] { color: #0B0D12 !important; }
+.bg-\[\#22C55E\]\/80 { background-color: #15803D !important; color: #FFFFFF !important; }
+.bg-\[\#EF4444\]\/90 { background-color: #C92A2A !important; color: #FFFFFF !important; }
+.text-\[\#526BF5\] { color: #3346D3 !important; }
+.bg-\[\#3B82F6\] { background-color: #1D4ED8 !important; }
+
+/* Мягкое появление hero-контента без изменения логики страницы */
+@media (prefers-reduced-motion: no-preference) {
+  main > section:first-of-type {
+    animation: skinHeroIn 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  @keyframes skinHeroIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+}

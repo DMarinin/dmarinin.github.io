@@ -9,9 +9,6 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
   <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
 <style>
@@ -117,7 +114,7 @@
     }
   </style>
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#07080B" />
+  <meta name="theme-color" content="#0B0D12" />
   <meta name="author" content="Дмитрий Маринин" />
   <meta name="robots" content="index,follow" />
   <meta property="og:type" content="article" />
@@ -131,6 +128,7 @@
   <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование интерфейса настольного квантового телефона ViPNet Quantum Phone, UX-аудит P1–P20 и юзабилити-исследование на 10 сессиях." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet-qphone.css" />
+  <link rel="stylesheet" href="../assets/css/case-skin.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -454,7 +452,7 @@
           <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Находки, изменившие логику звонков и <span class="text-ice font-normal sm:whitespace-nowrap">режим квантовой защиты</span></h2>
         </div>
 
-        <div id="findingFilters" class="flex flex-wrap gap-2 shrink-0" role="tablist" aria-label="Фильтр находок по приоритету">
+        <div id="findingFilters" class="flex flex-wrap gap-2 shrink-0" role="group" aria-label="Фильтр находок по приоритету">
           <button type="button" data-priority="all" class="finding-filter-btn card-surface inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 cursor-pointer transition-all">Все (9)</button>
           <button type="button" data-priority="critical" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Критические</button>
           <button type="button" data-priority="high" class="finding-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow cursor-pointer transition-all">Высокие</button>
@@ -487,7 +485,7 @@
       </div>
 
       <!-- Вкладки модулей -->
-      <div id="moduleTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Выбор модуля интерфейса">
+      <div id="moduleTabs" class="flex flex-wrap gap-2 mb-8" role="group" aria-label="Выбор модуля интерфейса">
         <button type="button" data-tab="quantum" class="module-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">Квантовая защита вызова</button>
         <button type="button" data-tab="home" class="module-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Экран ожидания и BLF</button>
         <button type="button" data-tab="dial" class="module-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Набор, контакты и журнал</button>
@@ -1049,5 +1047,6 @@
     }
   </script>
   <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="ViPNet Quantum Phone" data-demo-summary="Экран ожидания · Квантовая защита вызова · Набор и журнал · Ключи QSS"></script>
+  <script src="../assets/js/case-skin.js" defer></script>
 </body>
 </html>
