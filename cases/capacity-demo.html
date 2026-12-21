@@ -9,107 +9,108 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="../assets/css/t1-ds.css" />
   <style>
     /* =========================================================================
        1. ДИЗАЙН-ТОКЕНЫ В ЕДИНОМ СТАНДАРТЕ (СВЕТЛАЯ И ТЁМНАЯ ТЕМЫ)
        ========================================================================= */
     :root {
-      --bg-canvas: #F4F5FA;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F8F9FC;
-      --bg-hover: #F1F2F9;
-      --bg-input: #FFFFFF;
-      --bg-disabled: #ECEEF5;
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --bg-input: var(--t1-bg-input);
+      --bg-disabled: var(--t1-bg-disabled);
 
-      --text-primary: #1B1E28;
-      --text-secondary: #5B6172;
-      --text-muted: #868D9E;
+      --text-primary: var(--t1-text-primary);
+      --text-secondary: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --border-default: #E4E6F0;
-      --border-strong: #CDD1E0;
-      --border-focus: #526BF5;
+      --border-default: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
+      --border-focus: var(--t1-accent);
 
-      --brand: #526BF5;
-      --brand-hover: #4059E0;
-      --brand-soft: #EEF2FE;
-      --brand-border: #CFD9FD;
+      --brand: var(--t1-accent);
+      --brand-hover: var(--t1-accent-hover);
+      --brand-soft: var(--t1-accent-soft);
+      --brand-border: var(--t1-accent-border);
 
-      --ok-text: #15803D;
-      --ok-bg: #ECFDF5;
-      --ok-border: #A7F3D0;
+      --ok-text: var(--t1-ok);
+      --ok-bg: var(--t1-ok-bg);
+      --ok-border: var(--t1-ok-border);
 
-      --warn-text: #C2410C;
-      --warn-bg: #FFF7ED;
-      --warn-border: #FED7AA;
+      --warn-text: var(--t1-warn);
+      --warn-bg: var(--t1-warn-bg);
+      --warn-border: var(--t1-warn-border);
 
-      --crit-text: #DC2626;
-      --crit-bg: #FEF2F2;
-      --crit-border: #FECACA;
+      --crit-text: var(--t1-crit);
+      --crit-bg: var(--t1-crit-bg);
+      --crit-border: var(--t1-crit-border);
 
-      --info-text: #1D4ED8;
-      --info-bg: #EFF6FF;
-      --info-border: #BFDBFE;
+      --info-text: var(--t1-info);
+      --info-bg: var(--t1-info-bg);
+      --info-border: var(--t1-info-border);
 
-      --shadow-sm: 0 1px 2px rgba(20, 24, 38, 0.04);
+      --shadow-sm: var(--t1-shadow-sm);
       --shadow-drawer: -12px 0 36px rgba(15, 18, 32, 0.14);
       --shadow-modal: 0 24px 60px rgba(15, 18, 32, 0.22);
 
-      --chart-grid: #EAECF4;
-      --chart-axis: #9AA1B2;
-      --chart-hist: #94A3B8;
-      --chart-blue: #3B82F6;
-      --chart-green: #16A34A;
-      --chart-violet: #7C3AED;
-      --chart-amber: #F59E0B;
-      --chart-orange: #F97316;
-      --chart-red: #EF4444;
-      --chart-purple: #C026D3;
+      --chart-grid: var(--t1-chart-grid);
+      --chart-axis: var(--t1-chart-axis);
+      --chart-hist: var(--t1-chart-hist);
+      --chart-blue: var(--t1-chart-blue);
+      --chart-green: var(--t1-chart-green);
+      --chart-violet: var(--t1-chart-violet);
+      --chart-amber: var(--t1-chart-amber);
+      --chart-orange: var(--t1-chart-orange);
+      --chart-red: var(--t1-chart-red);
+      --chart-purple: var(--t1-chart-purple);
     }
 
     [data-theme="dark"] {
-      --bg-canvas: #0E1016;
-      --bg-surface: #161923;
-      --bg-subtle: #1C202C;
-      --bg-hover: #222736;
-      --bg-input: #12151E;
-      --bg-disabled: #1D212D;
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --bg-input: var(--t1-bg-input);
+      --bg-disabled: var(--t1-bg-disabled);
 
-      --text-primary: #F1F4FA;
-      --text-secondary: #A4ACBE;
-      --text-muted: #767E94;
+      --text-primary: var(--t1-text-primary);
+      --text-secondary: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --border-default: #262B3A;
-      --border-strong: #373E54;
-      --border-focus: #93A6FB;
+      --border-default: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
+      --border-focus: var(--t1-accent);
 
-      --brand: #7A92FA;
-      --brand-hover: #93A6FB;
-      --brand-soft: rgba(122, 146, 250, 0.16);
-      --brand-border: rgba(122, 146, 250, 0.45);
+      --brand: var(--t1-accent);
+      --brand-hover: var(--t1-accent-hover);
+      --brand-soft: var(--t1-accent-soft);
+      --brand-border: var(--t1-accent-border);
 
-      --ok-text: #4ADE80;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-border: rgba(74, 222, 128, 0.35);
+      --ok-text: var(--t1-ok);
+      --ok-bg: var(--t1-ok-bg);
+      --ok-border: var(--t1-ok-border);
 
-      --warn-text: #FB923C;
-      --warn-bg: rgba(249, 115, 22, 0.14);
-      --warn-border: rgba(251, 146, 60, 0.35);
+      --warn-text: var(--t1-warn);
+      --warn-bg: var(--t1-warn-bg);
+      --warn-border: var(--t1-warn-border);
 
-      --crit-text: #F87171;
-      --crit-bg: rgba(239, 68, 68, 0.14);
-      --crit-border: rgba(248, 113, 113, 0.38);
+      --crit-text: var(--t1-crit);
+      --crit-bg: var(--t1-crit-bg);
+      --crit-border: var(--t1-crit-border);
 
-      --info-text: #60A5FA;
-      --info-bg: rgba(59, 130, 246, 0.15);
-      --info-border: rgba(96, 165, 250, 0.35);
+      --info-text: var(--t1-info);
+      --info-bg: var(--t1-info-bg);
+      --info-border: var(--t1-info-border);
 
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: var(--t1-shadow-sm);
       --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
       --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
 
-      --chart-grid: #242938;
-      --chart-axis: #7B839A;
-      --chart-hist: #64748B;
+      --chart-grid: var(--t1-chart-grid);
+      --chart-axis: var(--t1-chart-axis);
+      --chart-hist: var(--t1-chart-hist);
     }
 
     /* =========================================================================
@@ -691,7 +692,6 @@
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input:focus, .select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
     .input:disabled {
       background: var(--bg-disabled);
       color: var(--text-secondary);
@@ -1194,67 +1194,6 @@
       overflow: hidden;
     }
 
-    /* spark-trends: анимация линий графиков и мини-тренды в таблицах (находки из кейса «Спутник») */
-    .chart-svg .line-anim { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: chartLineDraw 1s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
-    @keyframes chartLineDraw { to { stroke-dashoffset: 0; } }
-    .chart-svg .live-pulse { transform-box: fill-box; transform-origin: center; animation: chartPulse 1.8s ease-in-out infinite; }
-    @keyframes chartPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2.1); opacity: 0.3; } }
-    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
-    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
-    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
-    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
-    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
-    .trend-cell { display: flex; align-items: center; gap: 8px; }
-    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .kpi-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-    @media (prefers-reduced-motion: reduce) {
-      .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
-      .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
-    }
-
-    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
-    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-    /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
-    .toast-stack {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 95;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      max-width: min(420px, calc(100vw - 40px));
-      pointer-events: none;
-    }
-    .toast {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      max-width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.4;
-      border: 1px solid transparent;
-      box-shadow: 0 10px 26px rgba(20, 24, 38, 0.18);
-      animation: toastIn 0.2s ease;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      word-break: break-word;
-      pointer-events: none;
-    }
-    .toast svg { flex-shrink: 0; margin-top: 1px; }
-    .toast.out { opacity: 0; transform: translateY(6px); }
-    .toast.toast-success { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
-    .toast.toast-error { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit-text); }
-    .toast.toast-warning { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-    .toast.toast-info { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary); }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
 
     input[type="range"] {
       accent-color: var(--brand);

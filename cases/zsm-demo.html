@@ -5,79 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Зонтичный мониторинг (ЗСМ) — Сфера</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/zsm-demo.html" />
+  <link rel="stylesheet" href="../assets/css/t1-ds.css" />
   <style>
     /* ==========================================================================
        1. ДИЗАЙН-ТОКЕНЫ (ТОЧНАЯ ПАЛИТРА ЗСМ + МЯГКАЯ ТЁМНАЯ ТЕМА)
        ========================================================================== */
     :root {
-      --bg-canvas: #F2F3F8;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F7F8FC;
-      --bg-hover: #EFEFF6;
-      --border: #E3E6EE;
-      --border-strong: #CFD4E2;
-      --text-main: #1F2329;
-      --text-sec: #646B7A;
-      --text-muted: #8C93A4;
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --border: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
+      --text-main: var(--t1-text-primary);
+      --text-sec: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --primary: #526BF5;
-      --primary-hover: #4059E0;
-      --primary-soft: rgba(82, 107, 245, 0.10);
-      --primary-border: rgba(82, 107, 245, 0.32);
+      --primary: var(--t1-accent);
+      --primary-hover: var(--t1-accent-hover);
+      --primary-soft: var(--t1-accent-soft);
+      --primary-border: var(--t1-accent-border);
 
-      --crit-bg: #FEF0F0;
-      --crit-border: #F8C9C9;
-      --crit-accent: #E5484D;
+      --crit-bg: var(--t1-crit-bg);
+      --crit-border: var(--t1-crit-border);
+      --crit-accent: var(--t1-crit);
 
-      --warn-bg: #FEF9E1;
-      --warn-border: #F5E09D;
-      --warn-accent: #D9822B;
+      --warn-bg: var(--t1-warn-bg);
+      --warn-border: var(--t1-warn-border);
+      --warn-accent: var(--t1-warn);
 
-      --norm-bg: #EAFAF1;
-      --norm-border: #B7E4C7;
-      --norm-accent: #27AE60;
+      --norm-bg: var(--t1-ok-bg);
+      --norm-border: var(--t1-ok-border);
+      --norm-accent: var(--t1-ok);
 
-      --shadow-sm: 0 1px 2px rgba(20, 24, 38, 0.04);
-      --shadow-md: 0 8px 24px rgba(20, 24, 38, 0.08);
-      --shadow-lg: 0 18px 48px rgba(15, 18, 30, 0.16);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 12px;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-sm: var(--t1-shadow-sm);
+      --shadow-md: var(--t1-shadow-md);
+      --shadow-lg: var(--t1-shadow-lg);
+      --radius-sm: var(--t1-radius-sm);
+      --radius-md: var(--t1-radius-md);
+      --radius-lg: var(--t1-radius-lg);
+      --font-sans: var(--t1-font-sans);
+      --font-mono: var(--t1-font-mono);
     }
 
     html.dark {
-      --bg-canvas: #10131A;
-      --bg-surface: #171B24;
-      --bg-subtle: #1D222E;
-      --bg-hover: #242A38;
-      --border: rgba(255, 255, 255, 0.07);
-      --border-strong: rgba(255, 255, 255, 0.12);
-      --text-main: #E7EAF2;
-      --text-sec: #9AA3B5;
-      --text-muted: #6C7589;
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --border: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
+      --text-main: var(--t1-text-primary);
+      --text-sec: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --primary: #7A92FA;
-      --primary-hover: #93A6FB;
-      --primary-soft: rgba(122, 146, 250, 0.16);
-      --primary-border: rgba(122, 146, 250, 0.36);
+      --primary: var(--t1-accent);
+      --primary-hover: var(--t1-accent-hover);
+      --primary-soft: var(--t1-accent-soft);
+      --primary-border: var(--t1-accent-border);
 
-      --crit-bg: rgba(229, 72, 77, 0.12);
-      --crit-border: rgba(229, 72, 77, 0.28);
-      --crit-accent: #FF6B70;
+      --crit-bg: var(--t1-crit-bg);
+      --crit-border: var(--t1-crit-border);
+      --crit-accent: var(--t1-crit);
 
-      --warn-bg: rgba(217, 130, 43, 0.13);
-      --warn-border: rgba(217, 130, 43, 0.28);
-      --warn-accent: #F2A950;
+      --warn-bg: var(--t1-warn-bg);
+      --warn-border: var(--t1-warn-border);
+      --warn-accent: var(--t1-warn);
 
-      --norm-bg: rgba(39, 174, 96, 0.12);
-      --norm-border: rgba(39, 174, 96, 0.28);
-      --norm-accent: #46C97D;
+      --norm-bg: var(--t1-ok-bg);
+      --norm-border: var(--t1-ok-border);
+      --norm-accent: var(--t1-ok);
 
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
-      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.52);
+      --shadow-sm: var(--t1-shadow-sm);
+      --shadow-md: var(--t1-shadow-md);
+      --shadow-lg: var(--t1-shadow-lg);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -485,9 +486,6 @@
       transition: border-color 0.15s;
     }
     .input-sm, .select-sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
-    .input:focus, .select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
-    .thresh-level-wrap:focus-within { outline: 2px solid var(--primary); outline-offset: -1px; }
-    .thresh-level-wrap select:focus-visible { outline: none; }
 
     /* Вкладки строго в одну линию без вертикального скроллбара */
     .tabs {
@@ -904,54 +902,6 @@
       max-height: none;
     }
 
-    /* Всплывающие информационные сообщения: правый нижний угол, цвет по типу */
-    .toast-container {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      max-width: min(440px, calc(100vw - 40px));
-      pointer-events: none;
-    }
-    .toast-container.above-bar { bottom: 68px; }
-    .toast-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      max-width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.4;
-      border: 1px solid transparent;
-      box-shadow: var(--shadow-md);
-      animation: toast-in 0.22s ease;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      word-break: break-word;
-      pointer-events: none;
-    }
-    .toast-item svg { flex-shrink: 0; margin-top: 1px; }
-    .toast-item.out { opacity: 0; transform: translateY(6px); }
-    .toast-item.toast-success { background: #E8F8EF; border-color: #A9E2C2; color: #146C3E; }
-    .toast-item.toast-error { background: #FDECEC; border-color: #F3BFBF; color: #B32F34; }
-    .toast-item.toast-warning { background: #FFF5D9; border-color: #F0D890; color: #8A5A0E; }
-    .toast-item.toast-info { background: #F0F2F8; border-color: #D5DAE8; color: #3A4254; }
-    html.dark .toast-item.toast-success { background: rgba(39, 174, 96, 0.18); border-color: rgba(70, 201, 125, 0.42); color: #8BE8B2; }
-    html.dark .toast-item.toast-error { background: rgba(229, 72, 77, 0.2); border-color: rgba(255, 107, 112, 0.45); color: #FFA3A6; }
-    html.dark .toast-item.toast-warning { background: rgba(217, 130, 43, 0.2); border-color: rgba(242, 169, 80, 0.45); color: #F7C383; }
-    html.dark .toast-item.toast-info { background: #242B39; border-color: rgba(255, 255, 255, 0.12); color: #E7EAF2; }
-    @keyframes toast-in {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .toast-item { animation: none; transition: none; }
-    }
 
     /* Адаптивность */
     @media (max-width: 1080px) {
@@ -970,7 +920,6 @@
     /* ==========================================================================
        4. РАСШИРЕННЫЕ КОМПОНЕНТЫ: СЦЕНАРИИ, ПОДАВЛЕНИЯ, МАСТЕР, КОНСТРУКТОР
        ========================================================================== */
-    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 
@@ -1074,22 +1023,6 @@
     .link-btn:hover { text-decoration: underline; }
     @media (max-width: 1080px) { .widget-grid { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .guide-panel { left: 8px; right: 8px; bottom: 8px; width: auto; } }
-    /* Перенос находок «Спутника»: анимация линий графиков и мини-тренды в таблицах */
-    .ts-line { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: tsLineDraw 0.9s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
-    @keyframes tsLineDraw { to { stroke-dashoffset: 0; } }
-    .ts-live-dot { transform-box: fill-box; transform-origin: center; animation: tsPulse 1.8s ease-in-out infinite; }
-    @keyframes tsPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2); opacity: 0.3; } }
-    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
-    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
-    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
-    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
-    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
-    .trend-cell { display: flex; align-items: center; gap: 8px; }
-    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    @media (prefers-reduced-motion: reduce) {
-      .ts-line, .spark-line { animation: none; stroke-dashoffset: 0; }
-      .ts-live-dot, .spark-end { animation: none; opacity: 1; }
-    }
   </style>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
@@ -4314,13 +4247,13 @@
           <line x1="${x(markerIdx)}" y1="${padT}" x2="${x(markerIdx)}" y2="${H - padB}" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3 3"/>
           <text x="${x(markerIdx) > W - 150 ? x(markerIdx) - 5 : x(markerIdx) + 5}" y="${padT + 10}" text-anchor="${x(markerIdx) > W - 150 ? 'end' : 'start'}" fill="var(--primary)" font-size="10" font-weight="700">${cfg.markerLabel}</text>
 
-          ${cfg.series.filter(sr => isSeriesVisible(sr.key)).map((sr, sIdx) => `<path class="ts-line" style="animation-delay:${(sIdx * 0.08).toFixed(2)}s" d="${linePath(sr.key)}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"/>`).join('')}
+          ${cfg.series.filter(sr => isSeriesVisible(sr.key)).map((sr, sIdx) => `<path class="line-anim" style="animation-delay:${(sIdx * 0.08).toFixed(2)}s" d="${linePath(sr.key)}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"/>`).join('')}
 
           ${(() => {
             const firstSr = cfg.series.find(sr => isSeriesVisible(sr.key));
             if (!firstSr) return '';
             const lp = pts[n - 1];
-            return `<circle class="ts-live-dot" cx="${x(n - 1).toFixed(1)}" cy="${y(lp[firstSr.key]).toFixed(1)}" r="3.6" fill="${firstSr.color}"/>`;
+            return `<circle class="live-pulse" cx="${x(n - 1).toFixed(1)}" cy="${y(lp[firstSr.key]).toFixed(1)}" r="3.6" fill="${firstSr.color}"/>`;
           })()}
 
           ${dotSeries && isSeriesVisible(dotSeries.key) ? pts.map((p, i) => compareOp(p[dotSeries.key], dotSeries.op, dotSeries.val) ? `<circle cx="${x(i)}" cy="${y(p[dotSeries.key])}" r="3.2" fill="${dotSeries.color}"/>` : '').join('') : ''}

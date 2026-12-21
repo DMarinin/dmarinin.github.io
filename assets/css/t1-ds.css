@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Т1 Сфера · Единая дизайн-система интерактивных демо (t1-ds.css)
+   Общие токены и правила для: ЗСМ, Сфера.Мощности, Вочман,
+   Транзакционный мониторинг, ИИ для поддержки, ИИ-ассистент «Спутник».
+
+   Подключение (ПЕРЕД инлайн-стилями демо):
+     <link rel="stylesheet" href="../assets/css/t1-ds.css" />
+   Тёмная тема: html[data-theme="dark"] или html.dark.
+   Документация: T1-DESIGN-SYSTEM.md
+   ========================================================================== */
+
+:root {
+  /* --- Поверхности (светлая тема) --- */
+  --t1-bg-canvas: #F4F5F8;
+  --t1-bg-surface: #FFFFFF;
+  --t1-bg-subtle: #F8F9FC;
+  --t1-bg-hover: #F1F3F9;
+  --t1-bg-track: #EEF1F6;
+  --t1-bg-input: #FFFFFF;
+  --t1-bg-disabled: #ECEEF5;
+
+  /* --- Текст --- */
+  --t1-text-primary: #181B25;
+  --t1-text-secondary: #5A6275;
+  --t1-text-muted: #858FA3;
+
+  /* --- Линии --- */
+  --t1-border: #E4E7EE;
+  --t1-border-strong: #CFD5E2;
+
+  /* --- Единый акцент (индиго #526BF5) --- */
+  --t1-accent: #526BF5;
+  --t1-accent-hover: #4059E0;
+  --t1-accent-soft: rgba(82, 107, 245, 0.10);
+  --t1-accent-border: rgba(82, 107, 245, 0.32);
+
+  /* --- Статусы: текст/иконки, фон, рамка, сплошная заливка (точки, бары) --- */
+  --t1-ok: #15803D;
+  --t1-ok-bg: #ECFDF3;
+  --t1-ok-border: #A7F3D0;
+  --t1-ok-bar: #10B981;
+  --t1-warn: #B45309;
+  --t1-warn-bg: #FFF7ED;
+  --t1-warn-border: #FDE68A;
+  --t1-warn-bar: #F59E0B;
+  --t1-crit: #B91C1C;
+  --t1-crit-bg: #FEF2F2;
+  --t1-crit-border: #FECACA;
+  --t1-crit-bar: #EF4444;
+  --t1-info: #1D4ED8;
+  --t1-info-bg: #EFF6FF;
+  --t1-info-border: #BFDBFE;
+  --t1-teal: #0D9488;
+  --t1-teal-bg: #CCFBF1;
+
+  /* --- Графики: тонкие линии 1.2–1.8px, лёгкие заливки --- */
+  --t1-chart-grid: #EAECF4;
+  --t1-chart-axis: #9AA1B2;
+  --t1-chart-hist: #94A3B8;
+  --t1-chart-blue: #3B82F6;
+  --t1-chart-green: #16A34A;
+  --t1-chart-violet: #7C3AED;
+  --t1-chart-amber: #F59E0B;
+  --t1-chart-orange: #F97316;
+  --t1-chart-red: #EF4444;
+  --t1-chart-purple: #C026D3;
+
+  /* --- Возвышение --- */
+  --t1-shadow-sm: 0 1px 2px rgba(18, 24, 38, 0.04);
+  --t1-shadow-md: 0 8px 24px rgba(18, 24, 38, 0.08);
+  --t1-shadow-lg: 0 18px 48px rgba(15, 18, 30, 0.16);
+
+  /* --- Радиусы --- */
+  --t1-radius-sm: 6px;
+  --t1-radius-md: 10px;
+  --t1-radius-lg: 12px;
+  --t1-radius-pill: 9999px;
+
+  /* --- Типографика --- */
+  --t1-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --t1-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* --- Движение --- */
+  --t1-dur-fast: 0.15s;
+  --t1-dur-base: 0.22s;
+  --t1-dur-slow: 0.8s;
+  --t1-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+
+  /* --- Слои --- */
+  --t1-z-drawer: 90;
+  --t1-z-modal: 100;
+  --t1-z-toast: 120;
+}
+
+html[data-theme="dark"],
+html.dark {
+  --t1-bg-canvas: #0E1016;
+  --t1-bg-surface: #151822;
+  --t1-bg-subtle: #1B1F2D;
+  --t1-bg-hover: #222736;
+  --t1-bg-track: #1E222D;
+  --t1-bg-input: #12151E;
+  --t1-bg-disabled: #1D212D;
+
+  --t1-text-primary: #F0F3F9;
+  --t1-text-secondary: #9FA8BC;
+  --t1-text-muted: #727C92;
+
+  --t1-border: rgba(255, 255, 255, 0.08);
+  --t1-border-strong: #374058;
+
+  --t1-accent: #7A92FA;
+  --t1-accent-hover: #93A6FB;
+  --t1-accent-soft: rgba(122, 146, 250, 0.16);
+  --t1-accent-border: rgba(122, 146, 250, 0.38);
+
+  --t1-ok: #4ADE80;
+  --t1-ok-bg: rgba(34, 197, 94, 0.14);
+  --t1-ok-border: rgba(74, 222, 128, 0.35);
+  --t1-warn: #FBBF24;
+  --t1-warn-bg: rgba(245, 158, 11, 0.14);
+  --t1-warn-border: rgba(245, 158, 11, 0.32);
+  --t1-crit: #F87171;
+  --t1-crit-bg: rgba(239, 68, 68, 0.14);
+  --t1-crit-border: rgba(239, 68, 68, 0.34);
+  --t1-info: #60A5FA;
+  --t1-info-bg: rgba(59, 130, 246, 0.15);
+  --t1-info-border: rgba(59, 130, 246, 0.32);
+  --t1-teal: #14B8A6;
+  --t1-teal-bg: rgba(20, 184, 166, 0.18);
+
+  --t1-chart-grid: #242938;
+  --t1-chart-axis: #7B839A;
+  --t1-chart-hist: #64748B;
+
+  --t1-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --t1-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+  --t1-shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.52);
+}
+
+/* ==========================================================================
+   1. ФОКУС: одна синяя обводка 2px, без второй рамки и ореола
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--t1-accent);
+  outline-offset: 2px;
+}
+.input:focus, .select:focus, .textarea:focus,
+.input-field:focus, .input-control:focus,
+.zsm-cell-input:focus, .zsm-cell-select:focus,
+.search-input:focus, .period-select:focus, .field-input:focus {
+  outline: 2px solid var(--t1-accent);
+  outline-offset: -1px;
+}
+.thresh-level-wrap:focus-within,
+.zsm-level-wrap:focus-within {
+  outline: 2px solid var(--t1-accent);
+  outline-offset: -1px;
+}
+.thresh-level-wrap select:focus-visible,
+.zsm-level-select:focus-visible,
+.sputnik-textarea:focus-visible {
+  outline: none;
+}
+.input-shell:focus-within { background: var(--t1-bg-surface); }
+.input-shell:has(.sputnik-textarea:focus) { outline: 2px solid var(--t1-accent); outline-offset: -1px; }
+input[type="range"]:focus-visible { outline: 2px solid var(--t1-accent); outline-offset: 2px; }
+
+/* ==========================================================================
+   2. ВСПЛЫВАЮЩИЕ СООБЩЕНИЯ (ТОСТЫ): правый нижний угол, стек, цвет по типу
+   ========================================================================== */
+.toast-stack,
+.toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--t1-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 40px));
+  pointer-events: none;
+}
+.toast-container.above-bar { bottom: 68px; }
+.toast-container.toast-center {
+  left: 50%;
+  right: auto;
+  bottom: 18px;
+  transform: translateX(-50%);
+  align-items: center;
+}
+.toast-stack > .toast,
+.toast-container > .toast,
+.toast-stack > .toast-item,
+.toast-container > .toast-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--t1-radius-md);
+  font-family: var(--t1-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  box-shadow: var(--t1-shadow-md);
+  animation: t1-toast-in var(--t1-dur-base) ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  word-break: break-word;
+  pointer-events: none;
+}
+.toast-stack > .toast svg,
+.toast-container > .toast svg,
+.toast-stack > .toast-item svg,
+.toast-container > .toast-item svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.toast-stack > .toast.out,
+.toast-container > .toast.out,
+.toast-stack > .toast-item.out,
+.toast-container > .toast-item.out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.toast.toast-success, .toast-item.toast-success { background: var(--t1-ok-bg); border-color: var(--t1-ok-border); color: var(--t1-ok); }
+.toast.toast-error, .toast-item.toast-error { background: var(--t1-crit-bg); border-color: var(--t1-crit-border); color: var(--t1-crit); }
+.toast.toast-warning, .toast-item.toast-warning { background: var(--t1-warn-bg); border-color: var(--t1-warn-border); color: var(--t1-warn); }
+.toast.toast-info, .toast-item.toast-info { background: var(--t1-bg-track); border-color: var(--t1-border-strong); color: var(--t1-text-primary); }
+@keyframes t1-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   3. ГРАФИКИ И МИНИ-ТРЕНДЫ: прорисовка линий, пульс, спарклайны
+   ========================================================================== */
+.line-anim {
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  animation: t1-line-draw var(--t1-dur-slow) var(--t1-ease) forwards;
+}
+@keyframes t1-line-draw { to { stroke-dashoffset: 0; } }
+.live-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: t1-pulse 1.8s ease-in-out infinite;
+}
+@keyframes t1-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(2.1); opacity: 0.3; }
+}
+.spark-svg { display: block; flex-shrink: 0; overflow: visible; }
+.spark-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: t1-spark-draw var(--t1-dur-slow) ease-out forwards;
+}
+.spark-end { animation: t1-spark-fade 0.3s ease 0.5s both; }
+@keyframes t1-spark-draw { to { stroke-dashoffset: 0; } }
+@keyframes t1-spark-fade { from { opacity: 0; } to { opacity: 1; } }
+.trend-cell { display: flex; align-items: center; gap: 8px; }
+.trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+
+/* ==========================================================================
+   4. REDUCED MOTION: анимации отключаются, состояние сразу финальное
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
+  .live-pulse, .spark-end { animation: none; opacity: 1; }
+  .toast-stack > .toast,
+  .toast-container > .toast,
+  .toast-stack > .toast-item,
+  .toast-container > .toast-item { animation: none; transition: none; }
+}

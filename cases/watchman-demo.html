@@ -9,41 +9,42 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/t1-ds.css" />
   <style>
     /* ==========================================================================
        1. ДИЗАЙН-ТОКЕНЫ ЗСМ (СВЕТЛАЯ ТЕМА) И ПЕРЕМЕННЫЕ ПЛОТНОСТИ
        ========================================================================== */
     :root {
-      --bg-canvas: #F3F4F8;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F8F9FC;
-      --bg-hover: #F3F4F9;
-      --border: #E4E6EF;
-      --border-strong: #D1D5E2;
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --border: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
 
-      --primary: #526BF5;
-      --primary-hover: #4059E0;
-      --primary-soft: #EEF2FE;
-      --primary-border: rgba(82, 107, 245, 0.35);
+      --primary: var(--t1-accent);
+      --primary-hover: var(--t1-accent-hover);
+      --primary-soft: var(--t1-accent-soft);
+      --primary-border: var(--t1-accent-border);
 
-      --text-main: #1A1D26;
-      --text-sec: #6B7280;
-      --text-muted: #9CA3AF;
+      --text-main: var(--t1-text-primary);
+      --text-sec: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --ok-bg: #E6F7F0;
-      --ok-text: #065F46;
-      --ok-bar: #10B981;
+      --ok-bg: var(--t1-ok-bg);
+      --ok-text: var(--t1-ok);
+      --ok-bar: var(--t1-ok-bar);
 
-      --warn-bg: #FEF4E2;
-      --warn-text: #92400E;
-      --warn-bar: #F59E0B;
+      --warn-bg: var(--t1-warn-bg);
+      --warn-text: var(--t1-warn);
+      --warn-bar: var(--t1-warn-bar);
 
-      --crit-bg: #FDECEC;
-      --crit-text: #991B1B;
-      --crit-bar: #EF4444;
+      --crit-bg: var(--t1-crit-bg);
+      --crit-text: var(--t1-crit);
+      --crit-bar: var(--t1-crit-bar);
 
-      --shadow-card: 0 1px 2px rgba(26, 29, 38, 0.04);
-      --shadow-md: 0 8px 24px rgba(26, 29, 38, 0.10);
+      --shadow-card: var(--t1-shadow-sm);
+      --shadow-md: var(--t1-shadow-md);
       --shadow-drawer: -8px 0 32px rgba(26, 29, 38, 0.12);
 
       /* Геометрия Стандартного режима */
@@ -53,13 +54,13 @@
       --gap-grid: 14px;
       --pad-page: 16px;
       --pad-card: 16px;
-      --radius-card: 12px;
+      --radius-card: var(--t1-radius-lg);
       --row-h: 38px;
       --th-h: 34px;
       --cell-pad: 8px 12px;
       --table-fs: 12.5px;
 
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-sans: var(--t1-font-sans);
     }
 
     /* Компактный режим (инсайт пользователей: до 2x больше данных на экране) */
@@ -78,36 +79,36 @@
     }
 
     html.dark {
-      --bg-canvas: #10131A;
-      --bg-surface: #171B24;
-      --bg-subtle: #1D222E;
-      --bg-hover: #242A38;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      --bg-canvas: var(--t1-bg-canvas);
+      --bg-surface: var(--t1-bg-surface);
+      --bg-subtle: var(--t1-bg-subtle);
+      --bg-hover: var(--t1-bg-hover);
+      --border: var(--t1-border);
+      --border-strong: var(--t1-border-strong);
 
-      --primary: #7A92FA;
-      --primary-hover: #93A6FB;
-      --primary-soft: rgba(122, 146, 250, 0.16);
-      --primary-border: rgba(122, 146, 250, 0.36);
+      --primary: var(--t1-accent);
+      --primary-hover: var(--t1-accent-hover);
+      --primary-soft: var(--t1-accent-soft);
+      --primary-border: var(--t1-accent-border);
 
-      --text-main: #E7EAF2;
-      --text-sec: #9AA3B5;
-      --text-muted: #6C7589;
+      --text-main: var(--t1-text-primary);
+      --text-sec: var(--t1-text-secondary);
+      --text-muted: var(--t1-text-muted);
 
-      --ok-bg: rgba(16, 185, 129, 0.14);
-      --ok-text: #4ADE80;
-      --ok-bar: #10B981;
+      --ok-bg: var(--t1-ok-bg);
+      --ok-text: var(--t1-ok);
+      --ok-bar: var(--t1-ok-bar);
 
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-text: #FBBF24;
-      --warn-bar: #F59E0B;
+      --warn-bg: var(--t1-warn-bg);
+      --warn-text: var(--t1-warn);
+      --warn-bar: var(--t1-warn-bar);
 
-      --crit-bg: rgba(239, 68, 68, 0.14);
-      --crit-text: #F87171;
-      --crit-bar: #EF4444;
+      --crit-bg: var(--t1-crit-bg);
+      --crit-text: var(--t1-crit);
+      --crit-bar: var(--t1-crit-bar);
 
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-card: var(--t1-shadow-sm);
+      --shadow-md: var(--t1-shadow-md);
       --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.56);
 
       --control-bg: #222735;
@@ -437,7 +438,7 @@
       font-size: 11.5px;
       border-radius: 6px;
     }
-    .period-select:focus { background: var(--bg-surface); outline: 2px solid var(--primary); outline-offset: -1px; }
+    .period-select:focus { background: var(--bg-surface); }
 
     .meta-inline {
       font-size: 12px;
@@ -800,7 +801,7 @@
       width: 130px;
       font-size: 11px;
     }
-    .search-input:focus { background: var(--bg-surface); outline: 2px solid var(--primary); outline-offset: -1px; }
+    .search-input:focus { background: var(--bg-surface); }
 
     /* Кнопки ЗСМ */
     .btn {
@@ -1577,7 +1578,6 @@
       font-size: 12px;
       outline: none;
     }
-    .field-input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 
     .range-wrap {
       display: flex;
@@ -1614,70 +1614,6 @@
       gap: 8px;
     }
 
-    /* spark-trends: анимация линий графиков и мини-тренды в таблицах (находки из кейса «Спутник») */
-    .chart-svg .line-anim { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: chartLineDraw 1s cubic-bezier(0.25, 0.6, 0.3, 1) forwards; }
-    @keyframes chartLineDraw { to { stroke-dashoffset: 0; } }
-    .chart-svg .live-pulse { transform-box: fill-box; transform-origin: center; animation: chartPulse 1.8s ease-in-out infinite; }
-    @keyframes chartPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(2.1); opacity: 0.3; } }
-    .spark-svg { display: block; flex-shrink: 0; overflow: visible; }
-    .spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sparkDraw 0.8s ease-out forwards; }
-    .spark-end { animation: sparkFade 0.3s ease 0.5s both; }
-    @keyframes sparkDraw { to { stroke-dashoffset: 0; } }
-    @keyframes sparkFade { from { opacity: 0; } to { opacity: 1; } }
-    .trend-cell { display: flex; align-items: center; gap: 8px; }
-    .trend-delta { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .kpi-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-    @media (prefers-reduced-motion: reduce) {
-      .chart-svg .line-anim, .spark-line { animation: none; stroke-dashoffset: 0; }
-      .chart-svg .live-pulse, .spark-end { animation: none; opacity: 1; }
-    }
-
-    /* Единая обводка активного элемента: одна синяя линия 2px без второй рамки и ореола */
-    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-    /* Всплывающие сообщения: правый нижний угол, стопка, цвет по типу */
-    .toast-stack {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      max-width: min(420px, calc(100vw - 40px));
-      pointer-events: none;
-    }
-    .toast {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      max-width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 500;
-      line-height: 1.4;
-      border: 1px solid transparent;
-      border-color: color-mix(in srgb, currentColor 26%, transparent);
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      box-shadow: var(--shadow-md);
-      animation: toastIn 0.2s ease;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      word-break: break-word;
-      pointer-events: none;
-    }
-    .toast svg { flex-shrink: 0; margin-top: 1px; }
-    .toast.out { opacity: 0; transform: translateY(6px); }
-    .toast.toast-success { background: var(--ok-bg); color: var(--ok-text); }
-    .toast.toast-error { background: var(--crit-bg); color: var(--crit-text); }
-    .toast.toast-warning { background: var(--warn-bg); color: var(--warn-text); }
-    .toast.toast-info { background: var(--bg-subtle); color: var(--text-main); }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
 
     @media (max-width: 768px) {
       .main-nav, .meta-inline, .bottom-status { display: none; }
