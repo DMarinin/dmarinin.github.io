@@ -560,7 +560,7 @@
     .wall-chip:hover { background: var(--bg-hover); }
     .wall-chip.active { border-color: var(--primary); color: var(--text-main); background: var(--primary-soft); }
     .wall-chip-n { font-size: 17px; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
-    .wall-chip.wall-tone-norm .wall-chip-n, .wall-chip.wall-tone-warn .wall-chip-n, .wall-chip.wall-tone-crit .wall-chip-n { color: var(--t); }
+    .wall-chip.wall-tone-warn .wall-chip-n, .wall-chip.wall-tone-crit .wall-chip-n { color: var(--t); }
     .wall-chip-link { border-style: dashed; }
     .wall-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .wall-search { width: 240px; }
@@ -571,7 +571,7 @@
     .wall-seg button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
     .wall-settings { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
     .wall-set-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12.5px; }
-    .wall-tone-norm { --t: #22C55E; --bg: rgba(34, 197, 94, 0.14); }
+    .wall-tone-norm { --t: var(--border-strong); --bg: var(--bg-surface); }
     .wall-tone-warn { --t: #EAB308; --bg: rgba(234, 179, 8, 0.18); }
     .wall-tone-crit { --t: #EF4444; --bg: rgba(239, 68, 68, 0.20); }
     .wall-tone-all { --t: var(--primary); --bg: var(--primary-soft); }
@@ -596,7 +596,16 @@
     .wall-brick .wall-code { font-size: 15px; }
     .wall-brick .wall-name { display: block; max-width: 100%; }
     .wall-brick .wall-alert { top: 8px; right: 8px; }
+    .wall-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-sec); }
+    .wall-log:empty { display: none; }
+    .wall-log-t { font-weight: 600; color: var(--text-main); }
+    .wall-log-i { display: inline-flex; gap: 6px; align-items: center; }
+    .wall-log-i b { color: var(--text-main); }
+    .wall-log-time { font-variant-numeric: tabular-nums; }
+    .wall-log-to { font-weight: 600; color: var(--t); }
     .wall-tone-crit.is-pulse { animation: wallPulse 2.4s ease-in-out infinite; }
+    .wall-hex-btn.is-flash, .wall-brick.is-flash, .wall-tone-crit.is-pulse.is-flash { animation: wallFlash 0.9s ease-out 3; }
+    @keyframes wallFlash { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
     @keyframes wallPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) saturate(1.2); } }
     .wall-tip { position: fixed; z-index: 95; width: 300px; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease; pointer-events: none; }
     .wall-tip.open { opacity: 1; transform: none; }
@@ -614,6 +623,7 @@
     @media (prefers-reduced-motion: reduce) {
       .wall-tone-crit.is-pulse { animation: none; }
       .wall-hex-btn, .wall-tip { transition: none; }
+      .wall-hex-btn.is-flash, .wall-brick.is-flash, .wall-tone-crit.is-pulse.is-flash { animation: none; }
     }
 
     /* Сетки и утилиты */
@@ -5392,8 +5402,11 @@
     state.wall = {
       q: '', zone: 'all', health: 'all', onlyProblems: false,
       group: 'none', sort: 'health', layout: 'hex', size: 'M', labels: 'full',
-      showMetric: false, showAlerts: true, pulse: true, settingsOpen: false
+      showMetric: false, showAlerts: true, pulse: true, live: true, settingsOpen: false
     };
+    state.wallOverride = {};
+    state.wallLog = [];
+    state.wallFlash = null;
 
     const WALL_FLEET = (function buildWallFleet() {
       const real = IS_CARDS.map(c => {
@@ -5436,7 +5449,7 @@
         const evs = active.filter(e => e.isName && e.isName.indexOf(s.code + ' ') === 0);
         const crit = evs.filter(e => e.severity === 'critical').length;
         const warn = evs.filter(e => e.severity === 'warning').length;
-        let health = s.health;
+        let health = state.wallOverride[s.code] || s.health;
         if (WALL_INCIDENT_SYSTEMS[s.code] && incidentClosed) health = 'norm';
         if (crit) health = 'crit';
         else if (warn && health === 'norm') health = 'warn';
@@ -5576,6 +5589,7 @@
         </select>
         ${wallSeg('layout', 'Вид', [['hex', 'Соты'], ['brick', 'Кирпичики']])}
         ${wallSeg('size', 'Размер плиток', [['S', 'S'], ['M', 'M'], ['L', 'L']])}
+        <label class="wall-check"><input type="checkbox" ${w.live ? 'checked' : ''} onchange="wallSet('live', this.checked)"> Реальное время</label>
         <button class="btn btn-outline btn-sm" type="button" aria-expanded="${w.settingsOpen}" aria-controls="wall-settings" onclick="wallSet('settingsOpen', ${!w.settingsOpen})">Настройки отображения</button>
         <button class="btn btn-ghost btn-sm" type="button" onclick="wallReset()">Сбросить фильтры</button>`;
     }
@@ -5619,7 +5633,7 @@
     function wallHexTile(s, W, H) {
       const fs = WALL_SIZE[state.wall.size].fs;
       const t = wallTileLabels(s, W);
-      const pulse = s.health === 'crit' && state.wall.pulse ? ' is-pulse' : '';
+      const pulse = wallCls(s);
       return `<button type="button" class="wall-hex-btn wall-tone-${s.health}${pulse}" style="width:${W}px;height:${H}px;" aria-label="${h(s.code + ' ' + s.name + ': ' + wallToneLabel(s.health) + (s.alerts ? ', активных событий ' + s.alerts : ''))}" onclick="wallOpen('${s.code}')" onmouseenter="wallTip(this,'${s.code}',true)" onmouseleave="wallTip(this,'${s.code}',false)" onfocus="wallTip(this,'${s.code}',true)" onblur="wallTip(this,'${s.code}',false)"><span class="wall-hex-in"><span class="wall-code" style="font-size:${fs}px;">${s.code}</span>${t.name}${t.metric}${t.alerts}</span></button>`;
     }
 
@@ -5641,7 +5655,7 @@
       const H = Math.round(W * 0.62);
       return `<div class="wall-brick-grid" style="grid-template-columns:repeat(auto-fill,minmax(${W}px,1fr));">${items.map(s => {
         const t = wallTileLabels(s, W);
-        const pulse = s.health === 'crit' && state.wall.pulse ? ' is-pulse' : '';
+        const pulse = wallCls(s);
         return `<button type="button" class="wall-brick wall-tone-${s.health}${pulse}" style="height:${H}px;" aria-label="${h(s.code + ' ' + s.name + ': ' + wallToneLabel(s.health) + (s.alerts ? ', активных событий ' + s.alerts : ''))}" onclick="wallOpen('${s.code}')" onmouseenter="wallTip(this,'${s.code}',true)" onmouseleave="wallTip(this,'${s.code}',false)" onfocus="wallTip(this,'${s.code}',true)" onblur="wallTip(this,'${s.code}',false)"><span class="wall-code">${s.code}</span>${t.name}${t.metric}${t.alerts}</button>`;
       }).join('')}</div>`;
     }
@@ -5670,12 +5684,14 @@
 
     function wallRefresh(all) {
       const body = document.getElementById('wall-body');
+      wallLiveSync();
       if (!body) return;
       if (all) {
         document.getElementById('wall-toolbar').innerHTML = wallToolbarHtml();
         document.getElementById('wall-settings-slot').innerHTML = wallSettingsHtml();
       }
       document.getElementById('wall-summary').innerHTML = wallSummaryHtml();
+      document.getElementById('wall-log').innerHTML = wallLogHtml();
       body.innerHTML = wallBodyHtml();
       const tip = document.getElementById('wall-tip');
       if (tip) tip.classList.remove('open');
@@ -5695,6 +5711,7 @@
           </div>
         </div>
         <div id="wall-summary" class="wall-summary" role="group" aria-label="Сводка по статусам"></div>
+        <div id="wall-log" class="wall-log" aria-live="polite"></div>
         <div class="card card-pad mb-3">
           <div id="wall-toolbar" class="wall-toolbar"></div>
           <div id="wall-settings-slot"></div>
@@ -5708,6 +5725,59 @@
             <span>Цифра на плитке: активных событий по системе</span>
           </div>
         </div>`;
+    }
+
+    function wallCls(s) {
+      const pulse = s.health === 'crit' && state.wall.pulse ? ' is-pulse' : '';
+      return pulse + (state.wallFlash === s.code ? ' is-flash' : '');
+    }
+
+    function hideWallTip() {
+      const tip = document.getElementById('wall-tip');
+      if (tip) tip.classList.remove('open');
+    }
+    window.addEventListener('scroll', hideWallTip, true);
+
+    let wallLiveTimer = null;
+    let wallFlashTimer = null;
+
+    function wallLiveSync() {
+      const want = state.route === 'wall' && state.wall.live;
+      if (want && !wallLiveTimer) wallLiveTimer = setInterval(wallTick, 5000);
+      if (!want && wallLiveTimer) { clearInterval(wallLiveTimer); wallLiveTimer = null; }
+    }
+
+    function wallTick() {
+      if (state.route !== 'wall' || !state.wall.live) { wallLiveSync(); return; }
+      const norm = wallSystems().filter(s => s.health === 'norm');
+      if (!norm.length) return;
+      wallChange(norm[Math.floor(Math.random() * norm.length)].code, 'crit');
+    }
+
+    function wallChange(code, to) {
+      const s = wallSystems().find(x => x.code === code);
+      if (!s || s.health === to) return;
+      const from = s.health;
+      state.wallOverride[code] = to;
+      state.wallLog = [{ time: new Date().toTimeString().slice(0, 8), code: code, name: s.name, from: from, to: to }].concat(state.wallLog).slice(0, 6);
+      state.wallFlash = code;
+      clearTimeout(wallFlashTimer);
+      wallFlashTimer = setTimeout(() => { state.wallFlash = null; wallRefresh(false); }, 3000);
+      wallRefresh(false);
+      toast(code + ' ' + s.name + ': ' + wallToneLabel(from) + ' → ' + wallToneLabel(to), to === 'crit' ? 'error' : 'warning');
+    }
+
+    function wallLogHtml() {
+      const log = state.wallLog.map(e => `<span class="wall-log-i"><span class="wall-log-time">${e.time}</span><b>${e.code}</b> ${h(e.name)}: ${wallToneLabel(e.from)} → <span class="wall-log-to wall-tone-${e.to}">${wallToneLabel(e.to)}</span></span>`).join('');
+      if (!log) return state.wall.live ? '<span class="text-sec">Режим реального времени включён: изменения состояния появятся здесь</span>' : '';
+      return `<span class="wall-log-t">Изменения</span>${log}<button class="btn btn-ghost btn-sm" type="button" onclick="wallResetChanges()">Сбросить изменения</button>`;
+    }
+
+    function wallResetChanges() {
+      state.wallOverride = {};
+      state.wallLog = [];
+      state.wallFlash = null;
+      wallRefresh(false);
     }
 
     let wallResizeTimer = null;
