@@ -596,8 +596,7 @@
     .wall-brick .wall-code { font-size: 15px; }
     .wall-brick .wall-name { display: block; max-width: 100%; }
     .wall-brick .wall-alert { top: 8px; right: 8px; }
-    .wall-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-sec); }
-    .wall-log:empty { display: none; }
+    .wall-log { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 14px; height: 34px; margin-bottom: 10px; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--text-sec); }
     .wall-log-t { font-weight: 600; color: var(--text-main); }
     .wall-log-i { display: inline-flex; gap: 6px; align-items: center; }
     .wall-log-i b { color: var(--text-main); }
@@ -5401,7 +5400,7 @@
 
     state.wall = {
       q: '', zone: 'all', health: 'all', onlyProblems: false,
-      group: 'none', sort: 'health', layout: 'hex', size: 'M', labels: 'full',
+      group: 'none', sort: 'code', layout: 'hex', size: 'M', labels: 'full',
       showMetric: false, showAlerts: true, pulse: true, live: true, settingsOpen: false
     };
     state.wallOverride = {};
@@ -5437,7 +5436,7 @@
       if (state.wallLoaded) return;
       state.wallLoaded = true;
       try {
-        const saved = JSON.parse(localStorage.getItem('zsm.wall') || '{}');
+        const saved = JSON.parse(localStorage.getItem('zsm.wall2') || '{}');
         Object.keys(state.wall).forEach(k => { if (saved[k] !== undefined && k !== 'settingsOpen') state.wall[k] = saved[k]; });
       } catch (e) {}
     }
@@ -5551,7 +5550,7 @@
 
     function wallSet(key, val) {
       state.wall[key] = val;
-      try { localStorage.setItem('zsm.wall', JSON.stringify(state.wall)); } catch (e) {}
+      try { localStorage.setItem('zsm.wall2', JSON.stringify(state.wall)); } catch (e) {}
       wallRefresh(key !== 'q');
     }
 
@@ -5769,8 +5768,8 @@
 
     function wallLogHtml() {
       const log = state.wallLog.map(e => `<span class="wall-log-i"><span class="wall-log-time">${e.time}</span><b>${e.code}</b> ${h(e.name)}: ${wallToneLabel(e.from)} → <span class="wall-log-to wall-tone-${e.to}">${wallToneLabel(e.to)}</span></span>`).join('');
-      if (!log) return state.wall.live ? '<span class="text-sec">Режим реального времени включён: изменения состояния появятся здесь</span>' : '';
-      return `<span class="wall-log-t">Изменения</span>${log}<button class="btn btn-ghost btn-sm" type="button" onclick="wallResetChanges()">Сбросить изменения</button>`;
+      if (!log) return '<span class="text-sec">Изменений состояния пока нет</span>';
+      return `<span class="wall-log-t">Изменения</span><button class="btn btn-ghost btn-sm" type="button" onclick="wallResetChanges()">Сбросить</button>${log}`;
     }
 
     function wallResetChanges() {
