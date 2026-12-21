@@ -5487,6 +5487,12 @@
         if (w.sort === 'code') return a.code.localeCompare(b.code, 'ru', { numeric: true });
         return (rank[a.health] - rank[b.health]) || a.code.localeCompare(b.code, 'ru', { numeric: true });
       });
+      if (w.sort === 'health') {
+        if (!state.wallOrder) state.wallOrder = list.map(s => s.code);
+        const pos = {};
+        state.wallOrder.forEach((c, i) => { pos[c] = i; });
+        list.sort((a, b) => (pos[a.code] === undefined ? 1e9 : pos[a.code]) - (pos[b.code] === undefined ? 1e9 : pos[b.code]));
+      }
       return list;
     }
 
@@ -5558,12 +5564,14 @@
     }
 
     function wallSet(key, val) {
+      if (key !== 'live' && key !== 'settingsOpen') state.wallOrder = null;
       state.wall[key] = val;
       try { localStorage.setItem('zsm.wall2', JSON.stringify(state.wall)); } catch (e) {}
       wallRefresh(key !== 'q');
     }
 
     function wallReset() {
+      state.wallOrder = null;
       Object.assign(state.wall, { q: '', zone: 'all', health: 'all', onlyProblems: false });
       wallRefresh(true);
     }
