@@ -19,6 +19,11 @@
   var fresh = btn.cloneNode(true);
   btn.parentNode.replaceChild(fresh, btn);
   btn = fresh;
+  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+    '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/>' +
+    '<rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/>' +
+    '<rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg>';
+  btn.style.cssText = 'width:32px;height:32px;min-width:32px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;color:inherit;';
   btn.classList.add('t1-app-switch');
   btn.setAttribute('aria-haspopup', 'menu');
   btn.setAttribute('aria-expanded', 'false');
