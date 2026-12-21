@@ -554,6 +554,68 @@
     .badge-warn { background: var(--warn-bg); color: var(--warn-accent); border: 1px solid var(--warn-border); }
     .badge-norm { background: var(--norm-bg); color: var(--norm-accent); border: 1px solid var(--norm-border); }
 
+    /* Экран «Здоровье систем»: соты и кирпичики для монитора дежурной смены */
+    .wall-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .wall-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 12.5px; color: var(--text-sec); cursor: pointer; }
+    .wall-chip:hover { background: var(--bg-hover); }
+    .wall-chip.active { border-color: var(--primary); color: var(--text-main); background: var(--primary-soft); }
+    .wall-chip-n { font-size: 17px; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .wall-chip.wall-tone-norm .wall-chip-n, .wall-chip.wall-tone-warn .wall-chip-n, .wall-chip.wall-tone-crit .wall-chip-n { color: var(--t); }
+    .wall-chip-link { border-style: dashed; }
+    .wall-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .wall-search { width: 240px; }
+    .wall-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-sec); cursor: pointer; }
+    .wall-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .wall-seg button { padding: 5px 10px; font-size: 12px; color: var(--text-sec); background: var(--bg-surface); cursor: pointer; }
+    .wall-seg button + button { border-left: 1px solid var(--border); }
+    .wall-seg button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .wall-settings { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .wall-set-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12.5px; }
+    .wall-tone-norm { --t: #22C55E; --bg: rgba(34, 197, 94, 0.14); }
+    .wall-tone-warn { --t: #EAB308; --bg: rgba(234, 179, 8, 0.18); }
+    .wall-tone-crit { --t: #EF4444; --bg: rgba(239, 68, 68, 0.20); }
+    .wall-tone-all { --t: var(--primary); --bg: var(--primary-soft); }
+    .wall-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--t); flex-shrink: 0; }
+    .wall-body { min-height: 300px; }
+    .wall-group + .wall-group { margin-top: 18px; }
+    .wall-group-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .wall-hex-grid { display: flex; flex-direction: column; padding: 6px 0 12px; }
+    .wall-hex-row { display: flex; justify-content: center; }
+    .wall-hex-btn { position: relative; flex: 0 0 auto; border: 0; padding: 0; background: var(--t); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease; }
+    .wall-hex-btn:hover { transform: translateY(-2px); }
+    .wall-hex-btn:focus-visible { outline: none; background: var(--primary); }
+    .wall-hex-in { position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background-color: var(--bg-surface); background-image: linear-gradient(var(--bg), var(--bg)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 17%; text-align: center; overflow: hidden; }
+    .wall-code { font-weight: 700; line-height: 1; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .wall-name { margin-top: 3px; font-size: 10px; line-height: 1.2; color: var(--text-sec); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .wall-metric { margin-top: 4px; font-size: 10px; line-height: 1.25; color: var(--text-sec); }
+    .wall-alert { position: absolute; top: 14%; right: 12%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--t); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center; }
+    .wall-tone-warn .wall-alert { color: #1F2329; }
+    .wall-brick-grid { display: grid; gap: 8px; }
+    .wall-brick { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding: 8px 10px 8px 14px; min-width: 0; border: 1px solid var(--border); border-radius: 10px; background-color: var(--bg-surface); background-image: linear-gradient(var(--bg), var(--bg)); box-shadow: inset 4px 0 0 var(--t); cursor: pointer; }
+    .wall-brick:hover { border-color: var(--border-strong); }
+    .wall-brick .wall-code { font-size: 15px; }
+    .wall-brick .wall-name { display: block; max-width: 100%; }
+    .wall-brick .wall-alert { top: 8px; right: 8px; }
+    .wall-tone-crit.is-pulse { animation: wallPulse 2.4s ease-in-out infinite; }
+    @keyframes wallPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) saturate(1.2); } }
+    .wall-tip { position: fixed; z-index: 95; width: 300px; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease; pointer-events: none; }
+    .wall-tip.open { opacity: 1; transform: none; }
+    .wall-tip-head { display: flex; gap: 10px; align-items: center; }
+    .wall-tip-code { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wall-tip-name { font-weight: 650; font-size: 13.5px; line-height: 1.3; }
+    .wall-tip-status { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--text-main); }
+    .wall-tip-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 12px; }
+    .wall-tip-dl dt { color: var(--text-sec); }
+    .wall-tip-dl dd { margin: 0; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .wall-tip-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--primary); font-weight: 600; }
+    .wall-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-sec); }
+    .wall-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .wall-empty { padding: 40px 0; text-align: center; color: var(--text-sec); }
+    @media (prefers-reduced-motion: reduce) {
+      .wall-tone-crit.is-pulse { animation: none; }
+      .wall-hex-btn, .wall-tip { transition: none; }
+    }
+
     /* Сетки и утилиты */
     .flex-center { display: flex; align-items: center; gap: 8px; }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -1078,6 +1140,7 @@
           <div class="nav-item">
             <button class="nav-btn" data-sec="monitoring" onclick="toggleDD(event,'dd-mon')">Мониторинг ▾</button>
             <div id="dd-mon" class="dropdown-menu">
+              <button class="dd-item" onclick="navigate('wall')"><span>Здоровье систем (экран смены)</span></button>
               <button class="dd-item" onclick="navigate('is-list')"><span>Карточки мониторинга ИС</span><span class="badge badge-primary">5</span></button>
               <button class="dd-item" onclick="navigate('ke-detail')"><span>Объект и коллекции (<span id="badge-cols">16</span>)</span><span class="badge badge-neutral" id="badge-cols-2">16</span></button>
               <button class="dd-item" onclick="navigate('bs-list')"><span>Карточки мониторинга БС</span></button>
@@ -1159,6 +1222,9 @@
         </button>
         <button class="rail-btn" data-rail="events" onclick="navigate('events')" title="Панель событий">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="wall" onclick="navigate('wall')" title="Здоровье систем">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 2.5 12.2 5.5v6L7 14.5 1.8 11.5v-6z" transform="translate(0 1)"/><path d="M17 9.5l5.2 3v6L17 21.5l-5.2-3v-6z" transform="translate(0 -1)"/></svg>
         </button>
         <button class="rail-btn" data-rail="dashboards" onclick="navigate('dashboards')" title="Дашборды">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -1451,6 +1517,7 @@
       templates: { title: 'Каталог шаблонов коллекций', section: 'components', desc: 'Шаблоны SQL, PromQL, URL, JMX, Kafka', kw: 'шаблоны коллекции sql promql jmx' },
       scripts: { title: 'Хранилище скриптов (Политика ИБ)', section: 'components', desc: 'Скрипты проверок, доступ к коду скрыт', kw: 'скрипты иб python bash' },
       variables: { title: 'Реестр переменных', section: 'components', desc: 'Глобальные переменные и переменные контура', kw: 'переменные реестр' },
+      wall: { title: 'Здоровье систем', section: 'monitoring', desc: 'Экран дежурной смены: соты и кирпичики по всем системам, фильтры и сводка', kw: 'здоровье систем соты кирпичики монитор дежурная смена стена' },
       'is-list': { title: 'Карточки мониторинга ИС', section: 'monitoring', desc: 'Реестр информационных систем и статус здоровья', kw: 'карточки ис информационные системы мониторинг' },
       'ke-detail': { title: 'Объект и коллекции', section: 'monitoring', desc: '16 коллекций, метрики, ассистент порогов', kw: 'коллекции объект метрики пороги ассистент' },
       'bs-list': { title: 'Карточки мониторинга БС', section: 'monitoring', desc: 'Бизнес-сервисы, SLA и технологи', kw: 'бизнес сервисы бс sla' },
@@ -1964,6 +2031,10 @@
       switch (state.route) {
         case 'home':
           main.innerHTML = viewHome();
+          break;
+        case 'wall':
+          main.innerHTML = viewWall();
+          wallRefresh(true);
           break;
         case 'events':
           main.innerHTML = viewEvents();
@@ -5299,6 +5370,353 @@
         </div>
       `;
     }
+
+
+    // ========================================================================
+    // 19. ЭКРАН «ЗДОРОВЬЕ СИСТЕМ»: общая стена для монитора дежурной смены
+    //     соты / кирпичики, фильтры, настройки отображения, сводка по наведению,
+    //     клик — основной сценарий работы с системой
+    // ========================================================================
+    const WALL_ZONES = ['PROD-DMZ', 'PROD-CORE', 'PROD-DB', 'PROD-APP', 'IFT'];
+    const WALL_OWNERS = ['Крылов И. И.', 'Волкова Е. Н.', 'Мельников С. А.', 'Орлов М. И.', 'Смирнова О. В.', 'Петров С. А.', 'Иванова Т. Р.'];
+    const WALL_NAMES = [
+      'Сервис лояльности', 'Антифрод', 'Мобильный банк', 'Реестр договоров', 'Отчётность ЦБ', 'Кассовый модуль',
+      'Скоринг МСБ', 'Карточные операции', 'Интернет-эквайринг', 'Сверка платежей', 'Учёт залогов', 'Документооборот',
+      'Клиентский портал', 'Депозиты онлайн', 'Ипотечный конвейер', 'Валютный контроль', 'Почтовый шлюз', 'SMS-шлюз',
+      'Логирование ИБ', 'Справочник клиентов', 'Тарифы и комиссии', 'Лимиты и сигналы', 'Хранилище документов', 'Расчёт комиссий'
+    ];
+    const WALL_SIZE = { S: { w: 64, fs: 13 }, M: { w: 88, fs: 16 }, L: { w: 120, fs: 20 } };
+    const WALL_GAP = 4;
+    const WALL_INCIDENT_SYSTEMS = { '312': 'INC-023841', '490': 'INC-023841' };
+
+    state.wall = {
+      q: '', zone: 'all', health: 'all', onlyProblems: false,
+      group: 'none', sort: 'health', layout: 'hex', size: 'M', labels: 'full',
+      showMetric: false, showAlerts: true, pulse: true, settingsOpen: false
+    };
+
+    const WALL_FLEET = (function buildWallFleet() {
+      const real = IS_CARDS.map(c => {
+        const code = c.name.split(' ')[0];
+        return {
+          code: code, name: c.name.replace(/^\d+\s+—\s+/, ''), zone: c.zone, owner: c.owner,
+          kes: c.kes, cols: c.cols, health: c.health, updated: c.updated,
+          sla: c.health === 'crit' ? '99.91' : c.health === 'warn' ? '99.96' : '99.98',
+          metric: c.health === 'crit' ? 'P99 418 мс · 5xx 1,8%' : c.health === 'warn' ? 'Ресурсы под нагрузкой' : 'Все показатели в норме'
+        };
+      });
+      const gen = [];
+      for (let i = 0; i < 59; i++) {
+        const seed = (i * 37 + 11) % 100;
+        const health = seed < 72 ? 'norm' : seed < 92 ? 'warn' : 'crit';
+        gen.push({
+          code: String(120 + i), name: WALL_NAMES[i % WALL_NAMES.length], zone: WALL_ZONES[i % WALL_ZONES.length],
+          owner: WALL_OWNERS[i % WALL_OWNERS.length], kes: 3 + (i * 7) % 12, cols: 4 + (i * 5) % 14, health: health,
+          updated: '0' + (1 + (i % 9)) + '.12.2026',
+          sla: (health === 'norm' ? 99.90 + ((i * 3) % 9) / 100 : health === 'warn' ? 99.60 + ((i * 3) % 20) / 100 : 99.20 + ((i * 3) % 30) / 100).toFixed(2),
+          metric: 'P99 ' + (150 + (i * 13) % 170) + ' мс'
+        });
+      }
+      return real.concat(gen);
+    })();
+
+    function loadWallPrefs() {
+      if (state.wallLoaded) return;
+      state.wallLoaded = true;
+      try {
+        const saved = JSON.parse(localStorage.getItem('zsm.wall') || '{}');
+        Object.keys(state.wall).forEach(k => { if (saved[k] !== undefined && k !== 'settingsOpen') state.wall[k] = saved[k]; });
+      } catch (e) {}
+    }
+
+    function wallSystems() {
+      const active = state.events.filter(e => isActiveEvent(e) && !isEventSilenced(e));
+      const incidentClosed = state.incidentState.closed;
+      return WALL_FLEET.map(s => {
+        const evs = active.filter(e => e.isName && e.isName.indexOf(s.code + ' ') === 0);
+        const crit = evs.filter(e => e.severity === 'critical').length;
+        const warn = evs.filter(e => e.severity === 'warning').length;
+        let health = s.health;
+        if (WALL_INCIDENT_SYSTEMS[s.code] && incidentClosed) health = 'norm';
+        if (crit) health = 'crit';
+        else if (warn && health === 'norm') health = 'warn';
+        return Object.assign({}, s, {
+          health: health, alerts: evs.length, critAlerts: crit, warnAlerts: warn,
+          incident: (WALL_INCIDENT_SYSTEMS[s.code] && !incidentClosed) ? WALL_INCIDENT_SYSTEMS[s.code] : null
+        });
+      });
+    }
+
+    function wallToneLabel(tone) {
+      return tone === 'crit' ? 'Деградация' : tone === 'warn' ? 'Внимание' : 'Норма';
+    }
+
+    function wallFiltered() {
+      const w = state.wall;
+      const q = w.q.trim().toLowerCase();
+      const rank = { crit: 0, warn: 1, norm: 2 };
+      const list = wallSystems().filter(s => {
+        if (w.health !== 'all' && s.health !== w.health) return false;
+        if (w.onlyProblems && s.health === 'norm') return false;
+        if (w.zone !== 'all' && s.zone !== w.zone) return false;
+        if (q && (s.code + ' ' + s.name + ' ' + s.owner + ' ' + s.zone).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        if (w.sort === 'code') return a.code.localeCompare(b.code, 'ru', { numeric: true });
+        return (rank[a.health] - rank[b.health]) || a.code.localeCompare(b.code, 'ru', { numeric: true });
+      });
+      return list;
+    }
+
+    function wallScenario(s) {
+      if (s.incident) {
+        return { label: 'разбор инцидента ' + s.incident, run: () => openIncident(s.incident) };
+      }
+      if (s.alerts) {
+        return {
+          label: 'панель событий: ' + s.alerts + ' по системе',
+          run: () => { setupEventsDefault(); state.evSearch = s.code; state.evTab = 'active'; navigate('events'); }
+        };
+      }
+      const dashId = s.zone === 'PROD-DB' ? 'db-cluster' : s.health === 'norm' ? 'sre-sla' : 'pay-master';
+      return {
+        label: 'дашборд: ' + DASH_CONFIGS[dashId].short,
+        run: () => { state.dashId = dashId; state.dashPaused = false; state.dashEnv = 'PROD'; state.dashDc = 'ДЦ-1 (Основной)'; navigate('dashboards'); }
+      };
+    }
+
+    function wallOpen(code) {
+      const s = wallSystems().find(x => x.code === code);
+      if (!s) return;
+      const sc = wallScenario(s);
+      const tip = document.getElementById('wall-tip');
+      if (tip) tip.classList.remove('open');
+      sc.run();
+      toast('Открыт основной сценарий: ' + sc.label);
+    }
+
+    function wallTip(el, code, show) {
+      let tip = document.getElementById('wall-tip');
+      if (!tip) {
+        tip = document.createElement('div');
+        tip.id = 'wall-tip';
+        tip.className = 'wall-tip';
+        tip.setAttribute('role', 'tooltip');
+        document.body.appendChild(tip);
+      }
+      if (!show) { tip.classList.remove('open'); return; }
+      const s = wallSystems().find(x => x.code === code);
+      if (!s) return;
+      const sc = wallScenario(s);
+      tip.innerHTML = `
+        <div class="wall-tip-head">
+          <span class="wall-tip-code">${s.code}</span>
+          <div style="min-width:0;">
+            <div class="wall-tip-name">${h(s.name)}</div>
+            <div class="text-sec" style="font-size:11.5px;">${s.zone} · ${h(s.owner)}</div>
+          </div>
+        </div>
+        <div class="wall-tip-status"><span class="wall-dot wall-tone-${s.health}"></span>${wallToneLabel(s.health)}${s.alerts ? ' · событий: ' + s.alerts + ' (крит. ' + s.critAlerts + ', пред. ' + s.warnAlerts + ')' : (s.health === 'norm' ? ' · активных событий нет' : ' · по метрикам, событий нет')}</div>
+        <dl class="wall-tip-dl">
+          <dt>SLA за 30 дней</dt><dd>${s.sla}%</dd>
+          <dt>Метрика</dt><dd>${h(s.metric)}</dd>
+          <dt>КЕ / коллекции</dt><dd>${s.kes} / ${s.cols}</dd>
+          <dt>Обновлено</dt><dd>${s.updated}</dd>
+        </dl>
+        <div class="wall-tip-foot">Клик → ${h(sc.label)}</div>`;
+      const r = el.getBoundingClientRect();
+      const tw = tip.offsetWidth || 300, th = tip.offsetHeight || 200;
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+      let top = r.bottom + 10;
+      if (top + th > window.innerHeight - 12) top = Math.max(12, r.top - th - 10);
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+      tip.classList.add('open');
+    }
+
+    function wallSet(key, val) {
+      state.wall[key] = val;
+      try { localStorage.setItem('zsm.wall', JSON.stringify(state.wall)); } catch (e) {}
+      wallRefresh(key !== 'q');
+    }
+
+    function wallReset() {
+      Object.assign(state.wall, { q: '', zone: 'all', health: 'all', onlyProblems: false });
+      wallRefresh(true);
+    }
+
+    function wallFullscreen() {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (!document.documentElement.requestFullscreen) { toast('Полноэкранный режим недоступен в этом окне'); return; }
+      document.documentElement.requestFullscreen().catch(() => toast('Полноэкранный режим недоступен в этом окне'));
+    }
+
+    function wallSeg(key, label, items) {
+      return `<div class="wall-seg" role="group" aria-label="${label}">${items.map(([v, l]) => `<button type="button" class="${state.wall[key] === v ? 'active' : ''}" aria-pressed="${state.wall[key] === v}" onclick="wallSet('${key}', '${v}')">${l}</button>`).join('')}</div>`;
+    }
+
+    function wallToolbarHtml() {
+      const w = state.wall;
+      const zones = WALL_ZONES.map(z => `<option value="${z}" ${w.zone === z ? 'selected' : ''}>${z}</option>`).join('');
+      return `
+        <input class="input input-sm wall-search" type="search" id="wall-q" value="${h(w.q)}" placeholder="Код, название, владелец" aria-label="Поиск по системам" oninput="wallSet('q', this.value)">
+        <select class="select select-sm" aria-label="Зона" onchange="wallSet('zone', this.value)">
+          <option value="all">Все зоны</option>${zones}
+        </select>
+        <label class="wall-check"><input type="checkbox" ${w.onlyProblems ? 'checked' : ''} onchange="wallSet('onlyProblems', this.checked)"> Только проблемы</label>
+        <select class="select select-sm" aria-label="Группировка" onchange="wallSet('group', this.value)">
+          <option value="none" ${w.group === 'none' ? 'selected' : ''}>Без группировки</option>
+          <option value="zone" ${w.group === 'zone' ? 'selected' : ''}>По зонам</option>
+        </select>
+        <select class="select select-sm" aria-label="Сортировка" onchange="wallSet('sort', this.value)">
+          <option value="health" ${w.sort === 'health' ? 'selected' : ''}>По статусу</option>
+          <option value="code" ${w.sort === 'code' ? 'selected' : ''}>По коду</option>
+        </select>
+        ${wallSeg('layout', 'Вид', [['hex', 'Соты'], ['brick', 'Кирпичики']])}
+        ${wallSeg('size', 'Размер плиток', [['S', 'S'], ['M', 'M'], ['L', 'L']])}
+        <button class="btn btn-outline btn-sm" type="button" aria-expanded="${w.settingsOpen}" aria-controls="wall-settings" onclick="wallSet('settingsOpen', ${!w.settingsOpen})">Настройки отображения</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="wallReset()">Сбросить фильтры</button>`;
+    }
+
+    function wallSettingsHtml() {
+      const w = state.wall;
+      if (!w.settingsOpen) return '';
+      const chk = (key, label) => `<label class="wall-check"><input type="checkbox" ${w[key] ? 'checked' : ''} onchange="wallSet('${key}', this.checked)"> ${label}</label>`;
+      return `
+        <div id="wall-settings" class="wall-settings" role="region" aria-label="Настройки отображения">
+          <div class="wall-set-row"><span class="text-sec">Подписи на плитках</span>${wallSeg('labels', 'Подписи', [['code', 'Только код'], ['full', 'Код и название']])}</div>
+          <div class="wall-set-row">${chk('showMetric', 'Метрика в плитке (размер L)')}${chk('showAlerts', 'Счётчик активных событий')}${chk('pulse', 'Пульсация критичных')}</div>
+        </div>`;
+    }
+
+    function wallSummaryHtml() {
+      const all = wallSystems();
+      const w = state.wall;
+      const cnt = { norm: 0, warn: 0, crit: 0 };
+      let alerts = 0;
+      all.forEach(s => { cnt[s.health]++; alerts += s.alerts; });
+      const chip = (val, label, n, tone) => {
+        const on = w.health === val;
+        return `<button type="button" class="wall-chip wall-tone-${tone} ${on ? 'active' : ''}" aria-pressed="${on}" onclick="wallSet('health', '${on && val !== 'all' ? 'all' : val}')"><span class="wall-chip-n">${n}</span><span>${label}</span></button>`;
+      };
+      return chip('all', 'Всего систем', all.length, 'all')
+        + chip('norm', 'Норма', cnt.norm, 'norm')
+        + chip('warn', 'Внимание', cnt.warn, 'warn')
+        + chip('crit', 'Деградация', cnt.crit, 'crit')
+        + `<button type="button" class="wall-chip wall-chip-link" onclick="navigate('events')"><span class="wall-chip-n">${alerts}</span><span>активных событий →</span></button>`;
+    }
+
+    function wallTileLabels(s, W) {
+      const w = state.wall;
+      const name = w.labels === 'full' && W >= 88 ? `<span class="wall-name">${h(s.name)}</span>` : '';
+      const metric = w.showMetric && W >= 120 ? `<span class="wall-metric">${h(s.metric)}</span>` : '';
+      const alerts = w.showAlerts && s.alerts ? `<span class="wall-alert" aria-hidden="true">${s.alerts}</span>` : '';
+      return { name, metric, alerts };
+    }
+
+    function wallHexTile(s, W, H) {
+      const fs = WALL_SIZE[state.wall.size].fs;
+      const t = wallTileLabels(s, W);
+      const pulse = s.health === 'crit' && state.wall.pulse ? ' is-pulse' : '';
+      return `<button type="button" class="wall-hex-btn wall-tone-${s.health}${pulse}" style="width:${W}px;height:${H}px;" aria-label="${h(s.code + ' ' + s.name + ': ' + wallToneLabel(s.health) + (s.alerts ? ', активных событий ' + s.alerts : ''))}" onclick="wallOpen('${s.code}')" onmouseenter="wallTip(this,'${s.code}',true)" onmouseleave="wallTip(this,'${s.code}',false)" onfocus="wallTip(this,'${s.code}',true)" onblur="wallTip(this,'${s.code}',false)"><span class="wall-hex-in"><span class="wall-code" style="font-size:${fs}px;">${s.code}</span>${t.name}${t.metric}${t.alerts}</span></button>`;
+    }
+
+    function wallHexHtml(items, W, H, avail) {
+      const cap = Math.max(1, Math.floor((avail + WALL_GAP) / (W + WALL_GAP)));
+      const rows = [];
+      let i = 0, r = 0;
+      while (i < items.length) {
+        const n = r % 2 === 0 ? cap : Math.max(1, cap - 1);
+        rows.push(items.slice(i, i + n));
+        i += n;
+        r++;
+      }
+      const step = -Math.round(H * 0.25) + WALL_GAP;
+      return `<div class="wall-hex-grid">${rows.map((row, idx) => `<div class="wall-hex-row" style="${idx ? 'margin-top:' + step + 'px;' : ''}gap:${WALL_GAP}px;">${row.map(s => wallHexTile(s, W, H)).join('')}</div>`).join('')}</div>`;
+    }
+
+    function wallBrickHtml(items, W) {
+      const H = Math.round(W * 0.62);
+      return `<div class="wall-brick-grid" style="grid-template-columns:repeat(auto-fill,minmax(${W}px,1fr));">${items.map(s => {
+        const t = wallTileLabels(s, W);
+        const pulse = s.health === 'crit' && state.wall.pulse ? ' is-pulse' : '';
+        return `<button type="button" class="wall-brick wall-tone-${s.health}${pulse}" style="height:${H}px;" aria-label="${h(s.code + ' ' + s.name + ': ' + wallToneLabel(s.health) + (s.alerts ? ', активных событий ' + s.alerts : ''))}" onclick="wallOpen('${s.code}')" onmouseenter="wallTip(this,'${s.code}',true)" onmouseleave="wallTip(this,'${s.code}',false)" onfocus="wallTip(this,'${s.code}',true)" onblur="wallTip(this,'${s.code}',false)"><span class="wall-code">${s.code}</span>${t.name}${t.metric}${t.alerts}</button>`;
+      }).join('')}</div>`;
+    }
+
+    function wallBodyHtml() {
+      const w = state.wall;
+      const list = wallFiltered();
+      if (!list.length) {
+        return `<div class="wall-empty"><div style="font-weight:600;color:var(--text-main);margin-bottom:6px;">По фильтру нет систем</div><button class="btn btn-outline btn-sm" type="button" onclick="wallReset()">Сбросить фильтры</button></div>`;
+      }
+      const body = document.getElementById('wall-body');
+      const avail = Math.max(320, body ? body.clientWidth : 1000);
+      const W = WALL_SIZE[w.size].w;
+      const H = Math.round(W * 1.1547);
+      const groups = w.group === 'zone'
+        ? WALL_ZONES.filter(z => list.some(s => s.zone === z)).map(z => ({ title: z, items: list.filter(s => s.zone === z) }))
+        : [{ title: null, items: list }];
+      return groups.map(g => {
+        const crit = g.items.filter(s => s.health === 'crit').length;
+        const warn = g.items.filter(s => s.health === 'warn').length;
+        const head = g.title ? `<div class="wall-group-h"><span>${g.title}</span><span class="badge badge-neutral">${g.items.length}</span>${crit ? `<span class="badge badge-crit">${crit} деград.</span>` : ''}${warn ? `<span class="badge badge-warn">${warn} внимание</span>` : ''}</div>` : '';
+        const cells = w.layout === 'brick' ? wallBrickHtml(g.items, W) : wallHexHtml(g.items, W, H, avail);
+        return `<section class="wall-group" aria-label="${g.title || 'Все системы'}">${head}${cells}</section>`;
+      }).join('');
+    }
+
+    function wallRefresh(all) {
+      const body = document.getElementById('wall-body');
+      if (!body) return;
+      if (all) {
+        document.getElementById('wall-toolbar').innerHTML = wallToolbarHtml();
+        document.getElementById('wall-settings-slot').innerHTML = wallSettingsHtml();
+      }
+      document.getElementById('wall-summary').innerHTML = wallSummaryHtml();
+      body.innerHTML = wallBodyHtml();
+      const tip = document.getElementById('wall-tip');
+      if (tip) tip.classList.remove('open');
+    }
+
+    function viewWall() {
+      loadWallPrefs();
+      return `
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs"><button onclick="navigate('home')">Главная</button> › <span>Мониторинг</span> › <span>Здоровье систем</span></div>
+            <h1 class="page-title">Здоровье систем организации</h1>
+            <div class="text-sec" style="font-size:12.5px;">Экран дежурной смены · ${WALL_FLEET.length} систем · статус по метрикам и активным событиям · наведите — сводка, клик — основной сценарий</div>
+          </div>
+          <div class="flex-center flex-wrap">
+            <button class="btn btn-outline btn-sm" type="button" onclick="wallFullscreen()">На весь экран</button>
+          </div>
+        </div>
+        <div id="wall-summary" class="wall-summary" role="group" aria-label="Сводка по статусам"></div>
+        <div class="card card-pad mb-3">
+          <div id="wall-toolbar" class="wall-toolbar"></div>
+          <div id="wall-settings-slot"></div>
+        </div>
+        <div class="card card-pad">
+          <div id="wall-body" class="wall-body"></div>
+          <div class="wall-legend">
+            <span><span class="wall-dot wall-tone-norm"></span>Норма</span>
+            <span><span class="wall-dot wall-tone-warn"></span>Внимание: предупреждение или высокая нагрузка</span>
+            <span><span class="wall-dot wall-tone-crit"></span>Деградация: активное критическое событие</span>
+            <span>Цифра на плитке: активных событий по системе</span>
+          </div>
+        </div>`;
+    }
+
+    let wallResizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (state.route !== 'wall') return;
+      clearTimeout(wallResizeTimer);
+      wallResizeTimer = setTimeout(() => wallRefresh(false), 160);
+    });
+
 
 
     // ========================================================================
