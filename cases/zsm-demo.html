@@ -3142,29 +3142,6 @@
           </div>
         `}
 
-        <!-- 6 боевых сценариев S1–S6 из кейса -->
-        <div class="card card-pad mb-3">
-          <div class="flex-between flex-wrap mb-3">
-            <div>
-              <strong style="font-size:14.5px;">6 боевых сценариев из кейса: от алерта к причине за 3 шага</strong>
-              <div class="text-sec" style="font-size:12px;margin-top:2px;">Проверка на прототипе: время «было → стало», успешность и эффект. Нажмите на карточку — демо проведёт по шагам.</div>
-            </div>
-            <span class="badge badge-primary">S1–S6 · таблица валидации</span>
-          </div>
-          <div class="grid grid-3">
-            ${SCENARIO_META.map(s => {
-              const active = state.scenario && state.scenario.id === s.id && !state.scenario.finished;
-              const passed = state.scenario && state.scenario.id === s.id && state.scenario.finished;
-              return `<button class="scenario-card ${active ? 'active' : ''}" onclick="startScenario('${s.id}')" aria-label="Запустить сценарий ${s.id}: ${h(s.title)}">
-                <div class="scenario-meta"><span class="badge badge-primary">${s.id}</span><span>${h(s.role)}</span></div>
-                <div class="scenario-title">${h(s.title)}</div>
-                <div class="scenario-nums"><span><b>${s.before}</b> → <b>${s.after}</b></span><span class="delta">${s.effect}</span></div>
-                <div class="scenario-meta"><span>Успешность <b style="color:var(--text-main);">${s.success}</b></span><span>${active ? '▶ Выполняется' : passed ? '✓ Пройден' : 'Запустить →'}</span></div>
-              </button>`;
-            }).join('')}
-          </div>
-        </div>
-
         <!-- Пульс ключевых контуров и хранилищ данных -->
         <div class="card card-pad mb-3">
           <div class="flex-between flex-wrap mb-3">
