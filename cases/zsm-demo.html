@@ -554,23 +554,6 @@
     .badge-warn { background: var(--warn-bg); color: var(--warn-accent); border: 1px solid var(--warn-border); }
     .badge-norm { background: var(--norm-bg); color: var(--norm-accent); border: 1px solid var(--norm-border); }
 
-    /* KPI-лента дашборда: кольцо/иконка слева, крупное значение, подпись и бейдж под ним */
-    .kpi-strip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 18px; align-items: start; }
-    .kpi-item { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-    .kpi-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-    .kpi-value { font-size: 23px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-    .kpi-label { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--text-sec); }
-    .kpi-text .badge { margin-top: 7px; }
-    .kpi-gauge { width: 40px; height: 40px; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .kpi-gauge svg { display: block; width: 40px; height: 40px; }
-    .kpi-gauge-track { stroke: var(--t1-bg-track); }
-    .kpi-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .kpi-icon-accent { background: var(--primary-soft); color: var(--primary); }
-    .kpi-icon-warn { background: var(--warn-bg); color: var(--warn-accent); }
-    .kpi-icon-bad { background: var(--crit-bg); color: var(--crit-accent); }
-    @media (max-width: 1024px) { .kpi-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 760px) { .kpi-strip-grid { grid-template-columns: 1fr; } }
-
     /* Сетки и утилиты */
     .flex-center { display: flex; align-items: center; gap: 8px; }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -2427,7 +2410,7 @@
             <div style="font-weight:600;">${h(ev.title)}
               ${kindBadge}${groupedBadge}${expandBtn}
               ${ev._isNew ? '<span class="badge badge-primary" style="margin-left:6px;">Новое поступление</span>' : ''}
-              ${sil ? `<span class="badge badge-warn" style="margin-left:6px;">${ICONS.mute} Приглушено до ${sil.untilLabel}</span>` : ''}
+              ${sil ? `<span class="badge badge-warn" style="margin-left:6px;">Приглушено до ${sil.untilLabel}</span>` : ''}
               ${ev.isNoisy && !sil ? '<span class="badge badge-warn" style="margin-left:6px;">Частые срабатывания</span>' : ''}
             </div>
             <div class="text-sec" style="font-size:11.5px;">${h(ev.isName)} · ${ev.zone}${isRealRoot && meta ? ' · ' + h(shortText(meta.cause, 92)) : ''}${sil ? ' · ' + h(sil.scopeLabel) + ' · ' + h(sil.author) : ''}</div>
@@ -2527,7 +2510,7 @@
           <!-- Активные подавления (S5) -->
           ${state.silences.length ? `
             <div class="silence-bar" role="status">
-              <strong style="display:inline-flex;align-items:center;gap:6px;">${ICONS.mute} Активные подавления: ${state.silences.length}</strong>
+              <strong>Активные подавления: ${state.silences.length}</strong>
               ${state.silences.map(s => `
                 <span class="silence-chip" title="${h(s.author)} · ${h(s.reason)}${s.comment ? ' · ' + h(s.comment) : ''}">
                   <span><strong>${h(s.scopeLabel)}</strong> · до ${s.untilLabel} · ${h(shortText(s.reason, 34))} (${s.eventIds.length} соб.)</span>
@@ -2738,7 +2721,7 @@
           <button class="drawer-close" onclick="closeDrawer()" aria-label="Закрыть">${ICONS.close}</button>
         </div>
         <div class="drawer-body">
-          ${sil ? `<div class="ob-result ok" style="margin-bottom:10px;">${ICONS.mute} Событие приглушено: ${h(sil.scopeLabel)} · до ${sil.untilLabel} · ${h(sil.reason)} · автор ${h(sil.author)}</div>` : ''}
+          ${sil ? `<div class="ob-result ok" style="margin-bottom:10px;">Событие приглушено: ${h(sil.scopeLabel)} · до ${sil.untilLabel} · ${h(sil.reason)} · автор ${h(sil.author)}</div>` : ''}
 
           <div class="card card-pad">
             <div class="flex-between mb-2">
@@ -2903,7 +2886,7 @@
           <div>
             <h2 style="font-size:18px;font-weight:700;">Приглушить шум</h2>
             <div class="flex-center flex-wrap" style="margin-top:6px;">
-              <span class="badge badge-warn">${ICONS.mute} Подавление правила</span>
+              <span class="badge badge-warn">Подавление правила</span>
               <span class="text-sec" style="font-size:12px;">S5 · на время работ шум не поднимает дежурного</span>
             </div>
           </div>
@@ -4316,31 +4299,6 @@
       `;
     }
 
-    // KPI-лента: малое кольцо для процентов (цвет дуги по порогу) и иконки для остальных метрик
-    const KPI_GAUGE = {
-      good: { ring: '#22C55E', text: 'var(--norm-accent)' },
-      warn: { ring: '#EAB308', text: 'var(--warn-accent)' },
-      bad: { ring: '#EF4444', text: 'var(--crit-accent)' }
-    };
-    const KPI_ICONS = {
-      pulse: '<polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/>',
-      clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7.5 12 12 15.5 14"/>',
-      sync: '<path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/>',
-      lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-      flame: '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2.2-4.3.3 1.4 1 2 2 2.3C11.5 8.8 11 6 12 3Z"/>',
-      alert: '<path d="M12 3 2.8 19h18.4L12 3Z"/><line x1="12" y1="9" x2="12" y2="13.5"/><line x1="12" y1="16.4" x2="12" y2="16.5"/>'
-    };
-    const slaGaugeTone = v => v >= 99.9 ? 'good' : v >= 99.5 ? 'warn' : 'bad';
-
-    function buildKpiGauge(pctRaw, tone) {
-      const pct = Math.max(0, Math.min(100, Number(pctRaw) || 0));
-      if (pct <= 0) return '';
-      const r = 16, c = 2 * Math.PI * r;
-      const dash = (c * pct / 100).toFixed(2), gap = (c - c * pct / 100).toFixed(2);
-      const col = (KPI_GAUGE[tone] || KPI_GAUGE.good).ring;
-      return `<circle class="kpi-gauge-arc" cx="20" cy="20" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash} ${gap}" transform="rotate(-90 20 20)"/>`;
-    }
-
     function buildDashKpis(ctx, pts, last) {
       const cfg = ctx.cfg;
       const envNote = state.dashEnv === 'IFT' ? 'тестовый контур' : state.dashDc.indexOf('ДЦ-2') === 0 ? 'резервный ЦОД' : 'основной ЦОД';
@@ -4348,36 +4306,31 @@
         const maxP99 = Math.max(...pts.map(p => p.p99));
         const errPct = (last.r5xx / Math.max(1, last.r2xx)) * 100;
         const exceeded = maxP99 > 350;
-        const slaPct = 99.94;
-        const errTone = errPct > 1.5 ? 'bad' : errPct > 1.0 ? 'warn' : 'good';
         return [
-          { label: 'Доступность SLA', value: '99.94%', pct: slaPct, tone: slaGaugeTone(slaPct), badge: 'Запас SLA: 78%', badgeClass: 'badge-norm' },
-          { label: 'Запросов в секунду (RPS)', value: fmtNum(last.r2xx), icon: 'pulse', iconTone: 'accent', badge: ctx.incidentLoad ? '+12.4%' : envNote, badgeClass: ctx.incidentLoad ? 'badge-primary' : 'badge-neutral' },
-          { label: 'Максимум P99 (порог 350 мс)', value: Math.round(maxP99) + ' мс', icon: 'clock', iconTone: exceeded ? 'bad' : 'accent', valueColor: exceeded ? 'var(--crit-accent)' : 'var(--text-main)', badge: exceeded ? 'Превышен' : 'Норма', badgeClass: exceeded ? 'badge-crit' : 'badge-norm' },
-          { label: 'Доля ошибок HTTP 5xx', value: errPct.toFixed(2) + '%', pct: errPct, tone: errTone, valueColor: errPct > 1.5 ? 'var(--crit-accent)' : 'var(--text-main)', badge: errPct > 1.5 ? 'Выше нормы 1,5%' : 'В норме', badgeClass: errPct > 1.5 ? 'badge-crit' : 'badge-norm' }
+          { label: 'Доступность SLA', value: '99.94%', badge: 'Запас SLA: 78%', badgeClass: 'badge-norm' },
+          { label: 'Запросов в секунду (RPS)', value: fmtNum(last.r2xx), badge: ctx.incidentLoad ? '+12.4%' : envNote, badgeClass: ctx.incidentLoad ? 'badge-primary' : 'badge-neutral' },
+          { label: 'Максимум P99 (порог 350 мс)', value: Math.round(maxP99) + ' мс', valueColor: exceeded ? 'var(--crit-accent)' : 'var(--text-main)', badge: exceeded ? 'Превышен' : 'Норма', badgeClass: exceeded ? 'badge-crit' : 'badge-norm' },
+          { label: 'Доля ошибок HTTP 5xx', value: errPct.toFixed(2) + '%', valueColor: errPct > 1.5 ? 'var(--crit-accent)' : 'var(--text-main)', badge: errPct > 1.5 ? 'Выше нормы 1,5%' : 'В норме', badgeClass: errPct > 1.5 ? 'badge-crit' : 'badge-norm' }
         ];
       }
       if (cfg.id === 'db-cluster') {
         const pool = last.pool, active = last.connActive; const loaded = ctx.incidentLoad;
-        const poolTone = pool > 90 ? 'bad' : pool > 80 ? 'warn' : 'good';
         const poolBadgeCls = pool > 90 ? 'badge-crit' : pool > 80 ? 'badge-warn' : 'badge-norm';
-        const cpuPct = Math.round(last.cpu);
-        const cpuTone = cpuPct > 90 ? 'bad' : cpuPct > 80 ? 'warn' : 'good';
         return [
-          { label: 'Пул соединений PgBouncer', value: pool + '%', pct: pool, tone: poolTone, valueColor: pool > 90 ? 'var(--crit-accent)' : pool > 80 ? 'var(--warn-accent)' : 'var(--text-main)', badge: active + ' / 500 сессий', badgeClass: poolBadgeCls },
-          { label: 'CPU основного узла БД', value: cpuPct + '%', pct: cpuPct, tone: cpuTone, badge: 'stpmol-pgc001', badgeClass: 'badge-neutral' },
-          { label: 'Отставание репликации', value: (loaded ? '19.4' : '1.1') + ' с', icon: 'sync', iconTone: loaded ? 'bad' : 'accent', valueColor: loaded ? 'var(--crit-accent)' : 'var(--text-main)', badge: loaded ? 'Порог 15 с превышен' : 'Норма ≤ 15 с', badgeClass: loaded ? 'badge-crit' : 'badge-norm' },
-          { label: 'Длительные блокировки', value: loaded ? '3' : '0', icon: 'lock', iconTone: loaded ? 'bad' : 'accent', badge: loaded ? 'До 1 480 мс' : 'Нет блокировок', badgeClass: loaded ? 'badge-crit' : 'badge-norm' }
+          { label: 'Пул соединений PgBouncer', value: pool + '%', valueColor: pool > 90 ? 'var(--crit-accent)' : pool > 80 ? 'var(--warn-accent)' : 'var(--text-main)', badge: active + ' / 500 сессий', badgeClass: poolBadgeCls },
+          { label: 'CPU основного узла БД', value: Math.round(last.cpu) + '%', badge: 'stpmol-pgc001', badgeClass: 'badge-neutral' },
+          { label: 'Отставание репликации', value: (loaded ? '19.4' : '1.1') + ' с', valueColor: loaded ? 'var(--crit-accent)' : 'var(--text-main)', badge: loaded ? 'Порог 15 с превышен' : 'Норма ≤ 15 с', badgeClass: loaded ? 'badge-crit' : 'badge-norm' },
+          { label: 'Длительные блокировки', value: loaded ? '3' : '0', badge: loaded ? 'До 1 480 мс' : 'Нет блокировок', badgeClass: loaded ? 'badge-crit' : 'badge-norm' }
         ];
       }
       const minBudget = Math.min(Math.round(last.sbp), Math.round(last.salary), Math.round(last.credit));
       const minSrc = Math.round(last.salary) <= Math.round(last.sbp) ? 'БС-442 · ' + Math.round(last.salary) + '%' : 'БС-118 · ' + Math.round(last.sbp) + '%';
       const loaded = ctx.incidentLoad;
       return [
-        { label: 'Доступность SLA (30 дн.)', value: '99.94%', pct: 99.94, tone: slaGaugeTone(99.94), badge: 'Запас SLA: 78%', badgeClass: 'badge-norm' },
-        { label: 'Минимальный запас SLA', value: minBudget + '%', pct: minBudget, tone: minBudget <= 20 ? 'bad' : minBudget <= 40 ? 'warn' : 'good', valueColor: minBudget <= 20 ? 'var(--crit-accent)' : minBudget <= 40 ? 'var(--warn-accent)' : 'var(--text-main)', badge: minBudget <= 40 ? minSrc : 'Все БС в норме', badgeClass: minBudget <= 20 ? 'badge-crit' : minBudget <= 40 ? 'badge-warn' : 'badge-norm' },
-        { label: 'Расход запаса (burn rate)', value: loaded ? '6,4×' : '0,8×', icon: 'flame', iconTone: loaded ? 'bad' : 'accent', valueColor: loaded ? 'var(--crit-accent)' : 'var(--text-main)', badge: loaded ? 'Выше нормы 1×' : 'В пределах нормы', badgeClass: loaded ? 'badge-crit' : 'badge-norm' },
-        { label: 'Сервисов с риском нарушения SLA', value: loaded ? '2 БС' : '0 БС', icon: 'alert', iconTone: loaded ? 'bad' : 'accent', badge: loaded ? 'БС-442, БС-118' : 'Нет нарушений', badgeClass: loaded ? 'badge-crit' : 'badge-norm' }
+        { label: 'Доступность SLA (30 дн.)', value: '99.94%', badge: 'Запас SLA: 78%', badgeClass: 'badge-norm' },
+        { label: 'Минимальный запас SLA', value: minBudget + '%', valueColor: minBudget <= 20 ? 'var(--crit-accent)' : minBudget <= 40 ? 'var(--warn-accent)' : 'var(--text-main)', badge: minBudget <= 40 ? minSrc : 'Все БС в норме', badgeClass: minBudget <= 20 ? 'badge-crit' : minBudget <= 40 ? 'badge-warn' : 'badge-norm' },
+        { label: 'Расход запаса (burn rate)', value: loaded ? '6,4×' : '0,8×', valueColor: loaded ? 'var(--crit-accent)' : 'var(--text-main)', badge: loaded ? 'Выше нормы 1×' : 'В пределах нормы', badgeClass: loaded ? 'badge-crit' : 'badge-norm' },
+        { label: 'Сервисов с риском нарушения SLA', value: loaded ? '2 БС' : '0 БС', badge: loaded ? 'БС-442, БС-118' : 'Нет нарушений', badgeClass: loaded ? 'badge-crit' : 'badge-norm' }
       ];
     }
 
@@ -4479,26 +4432,13 @@
         </div>
 
         <!-- 1. KPI-лента -->
-        <div class="card card-pad mb-3 kpi-strip">
-          <div class="kpi-strip-grid">
-            ${kpis.map(k => {
-              const hasGauge = typeof k.pct === 'number' && isFinite(k.pct) && /%\s*$/.test(String(k.value));
-              const tone = k.tone || 'good';
-              const valColor = hasGauge ? (KPI_GAUGE[tone] || KPI_GAUGE.good).text : (k.valueColor || 'var(--text-main)');
-              return `
-              <div class="kpi-item">
-                ${hasGauge
-                  ? `<span class="kpi-gauge" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><circle class="kpi-gauge-track" cx="20" cy="20" r="16" fill="none" stroke-width="4"/>${buildKpiGauge(k.pct, tone)}</svg></span>`
-                  : `<span class="kpi-icon kpi-icon-${k.iconTone || 'accent'}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KPI_ICONS[k.icon] || KPI_ICONS.pulse}</svg></span>`}
-                <div class="kpi-text">
-                  <strong class="tnum kpi-value" style="color:${valColor};">${k.value}</strong>
-                  <div class="kpi-label">${k.label}</div>
-                  <span class="badge ${k.badgeClass || 'badge-primary'}">${k.badge}</span>
-                </div>
-              </div>
-            `;
-            }).join('')}
-          </div>
+        <div class="grid grid-4 mb-3">
+          ${kpis.map(k => `
+            <div class="card card-pad">
+              <div class="text-sec" style="font-size:12px;">${k.label}</div>
+              <div class="flex-between mt-2"><strong class="tnum" style="font-size:22px;${k.valueColor ? 'color:' + k.valueColor + ';' : ''}">${k.value}</strong><span class="badge ${k.badgeClass || 'badge-primary'}">${k.badge}</span></div>
+            </div>
+          `).join('')}
         </div>
 
         <!-- 2. Главный временной график -->
