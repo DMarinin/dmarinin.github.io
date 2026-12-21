@@ -563,14 +563,18 @@
     .wall-chip.wall-tone-warn .wall-chip-n, .wall-chip.wall-tone-crit .wall-chip-n { color: var(--t); }
     .wall-chip-link { border-style: dashed; }
     .wall-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .wall-search { width: 240px; }
+    .wall-search { width: 200px; }
+    .wall-icon-btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
     .wall-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-sec); cursor: pointer; }
     .wall-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .wall-seg button { padding: 5px 10px; font-size: 12px; color: var(--text-sec); background: var(--bg-surface); cursor: pointer; }
     .wall-seg button + button { border-left: 1px solid var(--border); }
     .wall-seg button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-    .wall-settings { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-    .wall-set-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12.5px; }
+    .wall-set-wrap { position: relative; }
+    .wall-settings { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 340px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); }
+    .wall-set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+    .wall-set-l { color: var(--text-sec); white-space: nowrap; }
+    .wall-set-col { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
     .wall-tone-norm { --t: var(--border-strong); --bg: var(--bg-surface); }
     .wall-tone-warn { --t: #EAB308; --bg: rgba(234, 179, 8, 0.18); }
     .wall-tone-crit { --t: #EF4444; --bg: rgba(239, 68, 68, 0.20); }
@@ -5589,11 +5593,12 @@
           <option value="health" ${w.sort === 'health' ? 'selected' : ''}>По статусу</option>
           <option value="code" ${w.sort === 'code' ? 'selected' : ''}>По коду</option>
         </select>
-        ${wallSeg('layout', 'Вид', [['hex', 'Соты'], ['brick', 'Кирпичики']])}
-        ${wallSeg('size', 'Размер плиток', [['S', 'S'], ['M', 'M'], ['L', 'L']])}
         <label class="wall-check"><input type="checkbox" ${w.live ? 'checked' : ''} onchange="wallSet('live', this.checked)"> Реальное время</label>
-        <button class="btn btn-outline btn-sm" type="button" aria-expanded="${w.settingsOpen}" aria-controls="wall-settings" onclick="wallSet('settingsOpen', ${!w.settingsOpen})">Настройки отображения</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="wallReset()">Сбросить фильтры</button>`;
+        <div class="wall-set-wrap">
+          <button class="btn btn-outline btn-sm wall-icon-btn" type="button" aria-haspopup="dialog" aria-expanded="${w.settingsOpen}" aria-controls="wall-settings" aria-label="Настройки отображения" title="Настройки отображения" onclick="wallSet('settingsOpen', ${!w.settingsOpen})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          ${wallSettingsHtml()}
+        </div>
+        <button class="btn btn-ghost btn-sm wall-icon-btn" type="button" aria-label="Сбросить фильтры" title="Сбросить фильтры" onclick="wallReset()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/><path d="M15 8l5 5M20 8l-5 5"/></svg></button>`;
     }
 
     function wallSettingsHtml() {
@@ -5601,9 +5606,11 @@
       if (!w.settingsOpen) return '';
       const chk = (key, label) => `<label class="wall-check"><input type="checkbox" ${w[key] ? 'checked' : ''} onchange="wallSet('${key}', this.checked)"> ${label}</label>`;
       return `
-        <div id="wall-settings" class="wall-settings" role="region" aria-label="Настройки отображения">
-          <div class="wall-set-row"><span class="text-sec">Подписи на плитках</span>${wallSeg('labels', 'Подписи', [['code', 'Только код'], ['full', 'Код и название']])}</div>
-          <div class="wall-set-row">${chk('showMetric', 'Метрика в плитке (размер L)')}${chk('showAlerts', 'Счётчик активных событий')}${chk('pulse', 'Пульсация критичных')}</div>
+        <div id="wall-settings" class="wall-settings" role="dialog" aria-label="Настройки отображения">
+          <div class="wall-set-row"><span class="wall-set-l">Вид</span>${wallSeg('layout', 'Вид', [['hex', 'Соты'], ['brick', 'Кирпичики']])}</div>
+          <div class="wall-set-row"><span class="wall-set-l">Размер плиток</span>${wallSeg('size', 'Размер плиток', [['S', 'S'], ['M', 'M'], ['L', 'L']])}</div>
+          <div class="wall-set-row"><span class="wall-set-l">Подписи</span>${wallSeg('labels', 'Подписи', [['code', 'Только код'], ['full', 'Код и название']])}</div>
+          <div class="wall-set-col">${chk('showMetric', 'Метрика в плитке (размер L)')}${chk('showAlerts', 'Счётчик активных событий')}${chk('pulse', 'Пульсация критичных')}</div>
         </div>`;
     }
 
@@ -5690,7 +5697,6 @@
       if (!body) return;
       if (all) {
         document.getElementById('wall-toolbar').innerHTML = wallToolbarHtml();
-        document.getElementById('wall-settings-slot').innerHTML = wallSettingsHtml();
       }
       document.getElementById('wall-summary').innerHTML = wallSummaryHtml();
       document.getElementById('wall-journal').innerHTML = wallLogHtml();
@@ -5715,8 +5721,7 @@
         <div id="wall-summary" class="wall-summary" role="group" aria-label="Сводка по статусам"></div>
         <div class="card card-pad mb-3">
           <div id="wall-toolbar" class="wall-toolbar"></div>
-          <div id="wall-settings-slot"></div>
-        </div>
+          </div>
         <div class="card card-pad">
           <div id="wall-body" class="wall-body"></div>
           <div id="wall-journal" class="wall-journal"></div>
@@ -5739,6 +5744,12 @@
       if (tip) tip.classList.remove('open');
     }
     window.addEventListener('scroll', hideWallTip, true);
+    document.addEventListener('click', e => {
+      if (state.wall.settingsOpen && !e.target.closest('.wall-set-wrap')) wallSet('settingsOpen', false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.wall.settingsOpen) wallSet('settingsOpen', false);
+    });
 
     let wallLiveTimer = null;
     let wallFlashTimer = null;
