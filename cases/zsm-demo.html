@@ -596,10 +596,12 @@
     .wall-brick .wall-code { font-size: 15px; }
     .wall-brick .wall-name { display: block; max-width: 100%; }
     .wall-brick .wall-alert { top: 8px; right: 8px; }
-    .wall-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-sec); }
-    .wall-log:empty { display: none; }
+    .wall-journal { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-sec); }
+    .wall-journal-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .wall-journal-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
+    .wall-journal-empty { padding: 4px 0; }
     .wall-log-t { font-weight: 600; color: var(--text-main); }
-    .wall-log-i { display: inline-flex; gap: 6px; align-items: center; }
+    .wall-log-i { display: flex; gap: 8px; align-items: baseline; }
     .wall-log-i b { color: var(--text-main); }
     .wall-log-time { font-variant-numeric: tabular-nums; }
     .wall-log-to { font-weight: 600; color: var(--t); }
@@ -5407,7 +5409,6 @@
     state.wallOverride = {};
     state.wallLog = [];
     state.wallFlash = null;
-    state.wallLogOpen = false;
 
     const WALL_FLEET = (function buildWallFleet() {
       const real = IS_CARDS.map(c => {
@@ -5617,7 +5618,6 @@
         return `<button type="button" class="wall-chip wall-tone-${tone} ${on ? 'active' : ''}" aria-pressed="${on}" onclick="wallSet('health', '${on && val !== 'all' ? 'all' : val}')"><span class="wall-chip-n">${n}</span><span>${label}</span></button>`;
       };
       return chip('all', 'Всего систем', all.length, 'all')
-        + `<button type="button" class="wall-chip wall-chip-link" aria-expanded="${state.wallLogOpen}" onclick="wallToggleLog()"><span class="wall-chip-n">${state.wallLog.length}</span><span>изменений за сессию ${state.wallLogOpen ? '▴' : '▾'}</span></button>`
         + chip('norm', 'Норма', cnt.norm, 'norm')
         + chip('warn', 'Внимание', cnt.warn, 'warn')
         + chip('crit', 'Деградация', cnt.crit, 'crit')
@@ -5693,7 +5693,7 @@
         document.getElementById('wall-settings-slot').innerHTML = wallSettingsHtml();
       }
       document.getElementById('wall-summary').innerHTML = wallSummaryHtml();
-      document.getElementById('wall-log').innerHTML = wallLogHtml();
+      document.getElementById('wall-journal').innerHTML = wallLogHtml();
       body.innerHTML = wallBodyHtml();
       const tip = document.getElementById('wall-tip');
       if (tip) tip.classList.remove('open');
@@ -5713,13 +5713,13 @@
           </div>
         </div>
         <div id="wall-summary" class="wall-summary" role="group" aria-label="Сводка по статусам"></div>
-        <div id="wall-log" class="wall-log" aria-live="polite"></div>
         <div class="card card-pad mb-3">
           <div id="wall-toolbar" class="wall-toolbar"></div>
           <div id="wall-settings-slot"></div>
         </div>
         <div class="card card-pad">
           <div id="wall-body" class="wall-body"></div>
+          <div id="wall-journal" class="wall-journal"></div>
           <div class="wall-legend">
             <span><span class="wall-dot wall-tone-norm"></span>Норма</span>
             <span><span class="wall-dot wall-tone-warn"></span>Внимание: предупреждение или высокая нагрузка</span>
@@ -5770,15 +5770,10 @@
     }
 
     function wallLogHtml() {
-      if (!state.wallLogOpen) return '';
       const log = state.wallLog.map(e => `<span class="wall-log-i"><span class="wall-log-time">${e.time}</span><b>${e.code}</b> ${h(e.name)}: ${wallToneLabel(e.from)} → <span class="wall-log-to wall-tone-${e.to}">${wallToneLabel(e.to)}</span></span>`).join('');
-      if (!log) return '<span class="text-sec">Изменений состояния пока нет</span>';
-      return `<span class="wall-log-t">Изменения за сессию</span><button class="btn btn-ghost btn-sm" type="button" onclick="wallResetChanges()">Сбросить</button>${log}`;
-    }
-
-    function wallToggleLog() {
-      state.wallLogOpen = !state.wallLogOpen;
-      wallRefresh(false);
+      const head = `<div class="wall-journal-h"><span class="wall-log-t">Журнал изменений</span><span class="badge badge-neutral">${state.wallLog.length}</span><button class="btn btn-ghost btn-sm" type="button" onclick="wallResetChanges()" ${state.wallLog.length ? '' : 'disabled'}>Сбросить</button></div>`;
+      if (!log) return head + '<div class="text-sec wall-journal-empty">Изменений состояния пока нет. Новые переходы появятся здесь.</div>';
+      return head + `<div class="wall-journal-list" role="log" aria-live="polite">${log}</div>`;
     }
 
     function wallResetChanges() {
