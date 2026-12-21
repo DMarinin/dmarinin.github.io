@@ -565,6 +565,7 @@
     .wall-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .wall-search { width: 200px; }
     .wall-icon-btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .btn.wall-icon-btn { color: var(--text-main); }
     .wall-tools-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
     .wall-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-sec); cursor: pointer; }
     .wall-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
@@ -5594,7 +5595,7 @@
           <option value="health" ${w.sort === 'health' ? 'selected' : ''}>По статусу</option>
           <option value="code" ${w.sort === 'code' ? 'selected' : ''}>По коду</option>
         </select>
-        <button class="btn btn-outline btn-sm wall-icon-btn" type="button" aria-label="Сбросить фильтры" title="Сбросить фильтры" onclick="wallReset()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/><path d="M15 8l5 5M20 8l-5 5"/></svg></button>
+        <button class="btn btn-outline btn-sm wall-icon-btn" type="button" aria-label="Сбросить фильтры" title="Сбросить фильтры" onclick="wallReset()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
         <div class="wall-tools-r">
           <label class="wall-check"><input type="checkbox" ${w.live ? 'checked' : ''} onchange="wallSet('live', this.checked)"> Реальное время</label>
         <div class="wall-set-wrap">
