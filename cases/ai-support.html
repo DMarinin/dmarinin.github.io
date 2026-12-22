@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин</title>
+  <meta name="description" content="Кейс Lead UX/UI Designer в Т1: проектирование консоли «ИИ для поддержки» с нуля — 6 ML/RAG-модулей, контроль дрейфа, безопасный выпуск и SUS 81/100." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/ai-support.html" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -467,7 +468,7 @@
           <h2 class="font-display font-medium text-2xl sm:text-4xl text-snow tracking-[-0.02em] balance-title">Шесть требований, которые определили архитектуру консоли</h2>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0" role="tablist" aria-label="Фильтр находок">
+        <div class="flex flex-wrap items-center gap-2 shrink-0" role="group" data-toggle-group aria-label="Фильтр находок">
           <button type="button" class="filter-pill active h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium leading-none" data-filter="all" onclick="filterFindings('all')">Все (6)</button>
           <button type="button" class="filter-pill h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-filter="crit" onclick="filterFindings('crit')">Критические (4)</button>
           <button type="button" class="filter-pill h-8 px-3.5 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-filter="major" onclick="filterFindings('major')">Значимые (2)</button>
@@ -616,7 +617,7 @@
       </div>
 
       <!-- 4 вкладки модулей -->
-      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Модули платформы">
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="group" data-toggle-group aria-label="Модули платформы">
         <button type="button" class="tab-pill active h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="0" onclick="selectModuleTab(0)">01 · Модуль и дрейф</button>
         <button type="button" class="tab-pill h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="1" onclick="selectModuleTab(1)">02 · Ассистент порога</button>
         <button type="button" class="tab-pill h-9 px-4 rounded-full border border-snow/15 text-xs font-medium text-muted hover:text-snow leading-none" data-mod="2" onclick="selectModuleTab(2)">03 · Безопасный выпуск</button>
@@ -968,15 +969,15 @@
                 <div class="font-mono text-[12px] text-muted">Инфраструктурные метрики</div>
                 <div class="flex items-center justify-between">
                   <span class="text-snow/75 text-[12px]">Вызовов за сутки</span>
-                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum">100 000</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum" style="background-color:#047857">100 000</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-snow/75 text-[12px]">Точность подбора СР</span>
-                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum">0,97</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[12px] tnum" style="background-color:#047857">0,97</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-snow/75 text-[12px]">Охват инцидентов</span>
-                  <span class="px-2 py-0.5 rounded bg-[#F94D1C] text-white font-mono text-[12px] tnum">52 000</span>
+                  <span class="px-2 py-0.5 rounded bg-[#F94D1C] text-white font-mono text-[12px] tnum" style="background-color:#C2410C">52 000</span>
                 </div>
               </div>
 
@@ -1235,5 +1236,6 @@
   </script>
 
   <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="ИИ для поддержки" data-demo-summary="6 модулей ИИ · Ассистент порога · Песочница · Поэтапный запуск"></script>
+  <script src="../assets/js/accessibility-controls.js"></script>
 </body>
 </html>

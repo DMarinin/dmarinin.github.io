@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций</title>
+  <meta name="description" content="Кейс UX/UI Designer в ИнфоТеКС: редизайн ViPNet Endpoint Protection — сводка, режимы Firewall, журнал событий и правила файлов и USB; меньше шума и понятнее статусы." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -397,7 +398,7 @@
       </div>
 
       <!-- TABS -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" role="tablist" aria-label="Направления редизайна" id="baTabs">
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" role="tablist" data-a11y-tabs data-a11y-panel="baStage" aria-label="Направления редизайна" id="baTabs">
         <button type="button" role="tab" class="tab-btn" data-ba="status" aria-selected="true">Сводка и статус</button>
         <button type="button" role="tab" class="tab-btn" data-ba="firewall" aria-selected="false">Режимы Firewall</button>
         <button type="button" role="tab" class="tab-btn" data-ba="journal" aria-selected="false">Журнал событий</button>
@@ -786,7 +787,7 @@
                 <div class="text-[#EF4444] mt-0.5">Отключен</div>
               </div>
             </div>
-            <div class="text-[12px] font-mono text-[#EF4444]/90 flex items-center justify-between pt-1">
+            <div class="text-[12px] font-mono text-[#EF4444] flex items-center justify-between pt-1">
               <span>Футер: Открытая сеть</span>
               <span>БРП: расхождение дат</span>
             </div>
@@ -802,7 +803,7 @@
                   <div class="text-[12px] text-muted mt-0.5">Отключён HIPS — активность процессов не контролируется</div>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-[#3B82F6] text-white text-[12px] font-medium shrink-0">Исправить</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#3B82F6] text-white text-[12px] font-medium shrink-0" style="background-color:#1D4ED8">Исправить</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-[12px]">
               <div class="rounded-lg bg-white/[0.04] p-2.5">
@@ -989,7 +990,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 mt-6 pt-6 border-t border-white/10 fade-in">
           ${data.takeaways.map(([t, d], i) => `
             <div class="${i === 0 ? 'pb-4 md:pb-0 md:pr-6' : i === 1 ? 'py-4 md:py-0 md:px-6' : 'pt-4 md:pt-0 md:pl-6'}">
-              <h4 class="text-sm font-semibold text-snow mb-1">${t}</h4>
+              <h3 class="text-sm font-semibold text-snow mb-1">${t}</h3>
               <p class="text-xs text-muted leading-relaxed">${d}</p>
             </div>
           `).join('')}
@@ -1010,5 +1011,6 @@
     renderFindings('all');
     renderBA('status');
   </script>
+  <script src="../assets/js/accessibility-controls.js"></script>
 </body>
 </html>

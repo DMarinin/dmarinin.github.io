@@ -90,7 +90,7 @@
           </svg>
           <span>Все проекты</span>
         </a>
-        <span class="hidden sm:inline-block text-muted/60 font-mono text-xs truncate">/ Т1 · Экосистема Спутник</span>
+        <span class="hidden sm:inline-block text-muted font-mono text-xs truncate">/ Т1 · Экосистема Спутник</span>
       </div>
 
       <!-- Центральная колонка: Якоря разделов -->
@@ -268,7 +268,7 @@
       </div>
 
       <!-- Деликатная строка NDA без рамки -->
-      <p class="mt-4 font-mono text-[11px] text-muted/80 leading-relaxed">
+      <p class="mt-4 font-mono text-[11px] text-muted leading-relaxed">
         Названия кластеров, таблиц ClickHouse и бизнес-сервисов обезличены в рамках NDA. Прототип и экраны приведены к одному акценту экосистемы: <code class="font-mono text-[0.92em] text-snow/90">#526BF5</code>.
       </p>
     </section>
@@ -350,7 +350,7 @@
               Переключение продукта через меню из девяти точек или кнопку «Спутник» меняет ветку диалога, приветствие и четыре быстрых сценария для продукта.
             </p>
           </div>
-          <div class="mt-5 font-mono text-[11px] text-muted/80">
+          <div class="mt-5 font-mono text-[11px] text-muted">
             Матрица: 12 сценариев на три продукта
           </div>
         </div>
@@ -363,7 +363,7 @@
               Кнопки, бейджи и графики ЗСМ и Мощностей перевёл на акцент Вочмана (<code class="font-mono text-[0.92em] text-snow/90">#526BF5</code>). Графики рисуются на Canvas в полную ширину с учётом HiDPI, линии <code class="font-mono text-[0.92em] text-snow/90">1–1.4 px</code>. Фоновые анимации убрал.
             </p>
           </div>
-          <div class="mt-5 font-mono text-[11px] text-muted/80">
+          <div class="mt-5 font-mono text-[11px] text-muted">
             Артефакт: набор токенов и стилей графиков
           </div>
         </div>
@@ -376,7 +376,7 @@
               Собрал автономный прототип: телеметрия, граф КЕ, симулятор «Что если» и полноэкранный режим графиков. Сценарии проверили с аналитиками, дежурными СЦ и инженерами мощностей.
             </p>
           </div>
-          <div class="mt-5 font-mono text-[11px] text-muted/80">
+          <div class="mt-5 font-mono text-[11px] text-muted">
             Артефакт: интерактивный прототип, sputnik-demo.html
           </div>
         </div>
@@ -514,7 +514,7 @@
       </div>
 
       <!-- Вкладки 4 экранов экосистемы -->
-      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Экраны экосистемы">
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="group" data-toggle-group aria-label="Экраны экосистемы">
         <button type="button" class="screen-tab-btn active px-4 py-2 rounded-full text-xs font-medium bg-snow text-obsidian transition" data-screen="0" onclick="selectScreenTab(0)">
           01. Вочман · Граф и реестр ITSM
         </button>
@@ -541,7 +541,7 @@
               Вочман · Граф процесса + Динамика SLA + Правая панель «Спутник»
             </span>
           </div>
-          <span class="font-mono text-[11px] text-muted/80">Акцент #526BF5</span>
+          <span class="font-mono text-[11px] text-muted">Акцент #526BF5</span>
         </div>
 
         <!-- Контейнер векторной реконструкции экрана -->
@@ -580,31 +580,31 @@
           </div>
           <ol class="divide-y divide-white/[0.085] text-xs sm:text-[13px]">
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">01</span>
+              <span class="font-mono text-[11px] text-muted tnum">01</span>
               <span>Выгрузка и ручная очистка CSV либо разбор потока несвязанных алертов</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">02</span>
+              <span class="font-mono text-[11px] text-muted tnum">02</span>
               <span>Поиск нужного объекта КЕ, заявки или кластера в нескольких вкладках</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">03</span>
+              <span class="font-mono text-[11px] text-muted tnum">03</span>
               <span>Ручное сопоставление всплесков P99, нарушений SLA и трендов CPU</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">04</span>
+              <span class="font-mono text-[11px] text-muted tnum">04</span>
               <span>Проверка зависимостей в топологии и поиск корневой причины (RCA)</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">05</span>
+              <span class="font-mono text-[11px] text-muted tnum">05</span>
               <span>Ручной подбор порогов срабатывания или расчёт резерва vCPU в Excel</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">06</span>
+              <span class="font-mono text-[11px] text-muted tnum">06</span>
               <span>Поиск регламента дежурного СЦ или сборка дашборда вручную</span>
             </li>
             <li class="py-3 flex items-baseline gap-3.5 text-muted">
-              <span class="font-mono text-[11px] text-muted/70 tnum">07</span>
+              <span class="font-mono text-[11px] text-muted tnum">07</span>
               <span>Подготовка сводного отчёта для владельца сервиса или релиз-менеджера</span>
             </li>
           </ol>
@@ -1256,5 +1256,6 @@
 
     renderScreenGallery();
   </script>
+  <script src="../assets/js/accessibility-controls.js"></script>
 </body>
 </html>

@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ViPNet Endpoint Protection — Интерактивный прототип</title>
+  <meta name="description" content="Интерактивный прототип ViPNet Endpoint Protection: сводка, Application Control, защита от эксплойтов, веб-контроль и журнал событий." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/epp-demo-2.html" />
 <style>
   :root{
     --bg:#f4f6f9; --panel:#ffffff; --ink:#1b2430; --muted:#5b6776;
     --line:rgba(15,23,42,.07); --brand:#0b6bcb; --brand-ink:#ffffff;
     --brand-ring:rgba(11,107,203,.18);
-    --ok:#1f9d55; --ok-bg:#e7f6ee; --ok-line:rgba(31,157,85,.22);
+    --ok:#157A43; --ok-bg:#e7f6ee; --ok-line:rgba(21,122,67,.22);
     --warn:#b7791f; --warn-bg:#fdf3e1; --warn-line:rgba(183,121,31,.24);
     --bad:#c53030; --bad-bg:#fdecec; --bad-line:rgba(197,48,48,.22);
     --info-bg:#edf4fc; --info-line:rgba(11,107,203,.18);
@@ -50,7 +51,7 @@
   .nav{display:flex;flex-direction:column;gap:2px}
   .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--sidebar-ink);padding:9px 10px;border-radius:9px;transition:background-color .15s,color .15s;white-space:nowrap;overflow:hidden}
   .nav button:hover{background:var(--sidebar-hover);color:#fff}
-  .nav button[aria-current="page"]{background:#2f80ed;color:#fff}
+  .nav button[aria-current="page"]{background:#1D5FBF;color:#fff}
   .nav button .nav-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
   .nav button .nav-dot,.nav button .ic{pointer-events:none}
   .nav-dot.ok{background:var(--ok)}.nav-dot.warn{background:var(--warn)}.nav-dot.bad{background:var(--bad)}
@@ -66,6 +67,7 @@
   .topbar-sep{width:1px;height:18px;background:var(--line);margin:0 2px}
   .content{padding:22px 24px;overflow:auto;flex:1}
   .statusbar{display:flex;gap:16px;align-items:center;padding:8px 24px;background:var(--sidebar);color:var(--sidebar-ink);font-size:12px;flex-wrap:wrap}
+  .statusbar .muted{color:var(--sidebar-ink)}
   .sb-left{display:flex;align-items:center;gap:6px}
 
   /* Cards & Sections */
@@ -891,9 +893,6 @@ function renderModuleCards(selector){
   items.forEach(it => {
     const statusIcon = it.state === 'ok' ? 'check' : it.state === 'warn' ? 'alert' : 'x';
     const c = el('div', 'mod');
-    c.tabIndex = 0;
-    c.setAttribute('role', 'button');
-    c.setAttribute('aria-label', `Перейти в ${it.title}`);
     c.innerHTML = `
       <div class="top">
         <span class="mi">${ico(it.icon)}</span>
@@ -902,12 +901,9 @@ function renderModuleCards(selector){
       </div>
       <p>${esc(it.desc)}</p>
       <div class="act">
-        <button type="button" class="btn sm" data-goto="${it.page}">Настроить</button>
+        <button type="button" class="btn sm" data-goto="${it.page}" aria-label="Настроить: ${esc(it.title)}">Настроить</button>
       </div>`;
     c.addEventListener('click', () => navigate(it.page));
-    c.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(it.page); }
-    });
     grid.appendChild(c);
   });
 }

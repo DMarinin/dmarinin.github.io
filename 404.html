@@ -44,7 +44,9 @@
       link.href = '/';
       if (parts.length > 1) {
         var candidate = '/' + parts[0] + '/';
-        fetch(candidate, { method: 'HEAD' }).then(function (r) {
+        // Проверяем не просто существование папки с тем же именем, а признак
+        // корня сборки: иначе на user pages /cases/nope увёл бы в /cases/.
+        fetch(candidate + 'sitemap.xml', { method: 'HEAD' }).then(function (r) {
           if (r.ok) link.href = candidate;
         }).catch(function () {});
       }

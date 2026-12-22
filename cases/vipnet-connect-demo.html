@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ViPNet Connect · Интерактивный iOS-прототип · Дмитрий Маринин</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet-connect-demo.html" />
   <meta name="description" content="Интерактивный iOS-прототип защищённого корпоративного мессенджера ViPNet Connect: 16 экранов, сценарии Т1–Т9, индикаторы шифрования ViPNet Client, различимые статусы вызовов и безопасное удаление." />
@@ -62,14 +62,14 @@
     .ios-device {
       --ink: #0F1B2D;
       --ink-2: #33425A;
-      --muted: #6B7A90;
+      --muted: #526176;
       --line: #E5EBF3;
       --bg: #F3F6FB;
       --surface: #FFFFFF;
       --surface-soft: #EEF2F8;
 
-      --primary: #2D9CDB;
-      --primary-ink: #1778B0;
+      --primary: #1472A3;
+      --primary-ink: #0E5F8C;
       --primary-soft: #E6F5FC;
 
       --secure: #0C9F6E;
@@ -514,67 +514,67 @@
 
         <div class="grid grid-cols-2 gap-1.5" id="desktopScreenNav">
           <button onclick="goToScreen('chats')" data-screen="chats" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">01</div>
+            <div class="font-mono text-[10px]">01</div>
             <div class="text-xs font-medium mt-0.5 truncate">Список чатов</div>
           </button>
           <button onclick="goToScreen('search')" data-screen="search" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">02 · Т1</div>
+            <div class="font-mono text-[10px]">02 · Т1</div>
             <div class="text-xs font-medium mt-0.5 truncate">Поиск контактов</div>
           </button>
           <button onclick="goToScreen('search-empty')" data-screen="search-empty" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">03 · P5</div>
+            <div class="font-mono text-[10px]">03 · P5</div>
             <div class="text-xs font-medium mt-0.5 truncate">Поиск: пусто</div>
           </button>
           <button onclick="goToScreen('chat')" data-screen="chat" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">04 · Т2</div>
+            <div class="font-mono text-[10px]">04 · Т2</div>
             <div class="text-xs font-medium mt-0.5 truncate">Чат 1:1 и статусы</div>
           </button>
           <button onclick="goToScreen('camera')" data-screen="camera" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">05 · Т3</div>
+            <div class="font-mono text-[10px]">05 · Т3</div>
             <div class="text-xs font-medium mt-0.5 truncate">Камера (Фото/Видео)</div>
           </button>
           <button onclick="openPreviewMode('doc')" data-screen="preview" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">06 · P10</div>
+            <div class="font-mono text-[10px]">06 · P10</div>
             <div class="text-xs font-medium mt-0.5 truncate">Отправка файла</div>
           </button>
           <button onclick="goToScreen('delete')" data-screen="delete" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">07 · Т4</div>
+            <div class="font-mono text-[10px]">07 · Т4</div>
             <div class="text-xs font-medium mt-0.5 truncate">Удаление файла</div>
           </button>
           <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">08 · Т5, Т9</div>
+            <div class="font-mono text-[10px]">08 · Т5, Т9</div>
             <div class="text-xs font-medium mt-0.5 truncate">Мой профиль</div>
           </button>
           <button onclick="goToScreen('contact')" data-screen="contact" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">09 · P18</div>
+            <div class="font-mono text-[10px]">09 · P18</div>
             <div class="text-xs font-medium mt-0.5 truncate">Профиль контакта</div>
           </button>
           <button onclick="goToScreen('group')" data-screen="group" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">10 · Т7</div>
+            <div class="font-mono text-[10px]">10 · Т7</div>
             <div class="text-xs font-medium mt-0.5 truncate">Группа (92 уч.)</div>
           </button>
           <button onclick="openGroupWizard(1)" data-screen="group-new" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">11 · Т6</div>
+            <div class="font-mono text-[10px]">11 · Т6</div>
             <div class="text-xs font-medium mt-0.5 truncate">Новая группа (3 шага)</div>
           </button>
           <button onclick="goToScreen('call-in')" data-screen="call-in" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">12</div>
+            <div class="font-mono text-[10px]">12</div>
             <div class="text-xs font-medium mt-0.5 truncate">Входящий вызов</div>
           </button>
           <button onclick="startCall('Коврова Оксана')" data-screen="call-active" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">13 · Т8</div>
+            <div class="font-mono text-[10px]">13 · Т8</div>
             <div class="text-xs font-medium mt-0.5 truncate">Активный вызов</div>
           </button>
           <button onclick="goToScreen('chat-call')" data-screen="chat-call" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">14 · P15</div>
+            <div class="font-mono text-[10px]">14 · P15</div>
             <div class="text-xs font-medium mt-0.5 truncate">Чат во время звонка</div>
           </button>
           <button onclick="goToScreen('share')" data-screen="share" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">15 · P17</div>
+            <div class="font-mono text-[10px]">15 · P17</div>
             <div class="text-xs font-medium mt-0.5 truncate">Шаринг из iOS</div>
           </button>
           <button onclick="goToScreen('lock')" data-screen="lock" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65">16 · P20</div>
+            <div class="font-mono text-[10px]">16 · P20</div>
             <div class="text-xs font-medium mt-0.5 truncate">Экран блокировки</div>
           </button>
         </div>
@@ -1287,7 +1287,7 @@
           <div class="mb-2.5 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
             <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--secure);"></span>
             <span>Соединение защищено</span>
-            <span class="ml-auto font-normal text-[10.5px] opacity-85">ViPNet Client · ГОСТ</span>
+            <span class="ml-auto font-normal text-[10.5px]">ViPNet Client · ГОСТ</span>
           </div>
 
           <!-- Поле перехода в поиск (Т1) -->

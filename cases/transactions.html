@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Транзакционный мониторинг бизнес-сервисов — MVP с нуля · Дмитрий Маринин</title>
+  <meta name="description" content="Кейс Lead UX/UI Designer в Т1: MVP транзакционного мониторинга бизнес-сервисов с нуля — водопад критического времени, склейка КИ, JSON-конструктор и ассистент порогов ЗСМ." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/transactions.html" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -323,7 +324,7 @@
         </div>
       </div>
 
-      <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
+      <p class="mt-5 text-xs font-mono text-muted leading-relaxed">
         <span class="text-ice">Как проверяли:</span> предпроектные интервью; модерируемый тест на 12 участниках (3 роли), 5 сценариев S1–S5. Артефакты: MVP-прототип, JSON-конструктор, сводка сценариев.
       </p>
         </section>
@@ -464,7 +465,7 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0" role="tablist" aria-label="Фильтр инсайтов">
+        <div class="flex flex-wrap items-center gap-2 shrink-0" role="group" data-toggle-group aria-label="Фильтр инсайтов">
           <button type="button" class="filter-pill active h-9 px-3.5 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center tnum" data-filter="all">
             Все (5)
           </button>
@@ -599,7 +600,7 @@
       </div>
 
       <!-- 4 интерактивные вкладки модулей -->
-      <div class="mt-7 flex flex-wrap gap-2" id="moduleTabs" role="tablist">
+      <div class="mt-7 flex flex-wrap gap-2" id="moduleTabs" role="group" data-toggle-group>
         <button type="button" class="tab-pill active h-9 px-4 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center" data-tab="0">
           Обзор и водопад КТ
         </button>
@@ -752,7 +753,7 @@
             </div>
           </div>
 
-          <div class="mt-4 pt-3 hairline-t flex justify-between font-mono text-[12px] text-muted/70 tnum">
+          <div class="mt-4 pt-3 hairline-t flex justify-between font-mono text-[12px] text-muted tnum">
             <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
           </div>
         </div>
@@ -1280,5 +1281,6 @@
       });
     })();
   </script>
+  <script src="../assets/js/accessibility-controls.js"></script>
 </body>
 </html>

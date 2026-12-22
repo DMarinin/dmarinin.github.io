@@ -459,13 +459,65 @@
     #cvActions {
       flex-shrink: 0;
       padding-top: 1rem;
-      padding-bottom: 1rem;
+      padding-bottom: 0.5rem;
     }
     #cvPaperBody {
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-top: 1.25rem;
+      padding-top: 0.5rem;
+    }
+
+
+    .hero-status-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; row-gap: 0.375rem; }
+    .hero-metric-note { display: block; margin-top: 0.25rem; text-transform: none; letter-spacing: 0; }
+    #archiveMobileControls { margin-bottom: 2rem; }
+    .archive-toggle-btn { min-height: 44px; }
+    .archive-mode-hint { margin-top: 0.625rem; }
+    .hero-video-enable { margin-top: 0.75rem; }
+    .hero-video-enable[hidden] { display: none !important; }
+    /* ===== Мобильный компактный архив и быстрые действия ===== */
+    .archive-mobile-only,
+    .mobile-action-bar { display: none; }
+    .archive-mobile-only[hidden] { display: none !important; }
+    #archiveToggleBtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+    @media (max-width: 767px) {
+      .archive-mobile-only { display: block; }
+      .archive-mobile-only[hidden] { display: none !important; }
+      html.mobile-actions-ready body {
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      }
+      .mobile-action-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, rgba(7, 8, 11, 0.82), rgba(7, 8, 11, 0.97));
+        border-top: 1px solid rgba(242, 245, 249, 0.1);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(110%);
+        transition: transform 0.22s ease, opacity 0.22s ease, visibility 0.22s linear;
+      }
+      .mobile-action-bar.is-visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      .mobile-action-bar > a { flex: 1 1 0; }
+      .mobile-action-bar > a + a { flex: 0 0 auto; min-width: 106px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-action-bar { transition: none; }
     }
   </style>
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -539,7 +591,7 @@
 
       <!-- Видео-слой (скролл-управляемый видеопортрет MP4 / WebM) -->
       <div id="portraitVideoLayer" class="portrait-video-layer">
-        <video id="portraitVideo" muted playsinline preload="auto" src="./assets/video/portrait.mp4"></video>
+        <video id="portraitVideo" muted playsinline preload="none" src="./assets/video/portrait.mp4"></video>
       </div>
     </div>
 
@@ -734,6 +786,15 @@
             Дмитрий Маринин. 9,5 лет проектирую B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продукты, 4 года руковожу дизайн-командой (вырастил направление с 3 до 7 дизайнеров). В портфолио — 13 кейсов, у каждого — живой интерактивный прототип в коде.
           </p>
 
+          <div class="hero-status-row text-xs text-muted">
+            <span class="inline-flex items-center gap-1.5 text-ice">
+              <span class="w-1.5 h-1.5 rounded-full bg-ice" aria-hidden="true"></span>
+              Открыт к предложениям
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Москва · гибрид / удалённо</span>
+          </div>
+
           <div class="flex flex-wrap items-center gap-3 pt-4">
             <a
               href="#cases"
@@ -744,10 +805,17 @@
             <a
               href="#contacts"
               class="optical-glass inline-flex items-center justify-center h-11 px-6 rounded-full text-xs sm:text-sm leading-none font-sans font-medium text-snow hover:border-ice/60 hover:text-ice transition-all"
+            <a
+              href="#contacts"
+              class="optical-glass inline-flex items-center justify-center h-11 px-6 rounded-full text-xs sm:text-sm leading-none font-sans font-medium text-snow hover:border-ice/60 hover:text-ice transition-all"
             >
               Связаться
             </a>
           </div>
+          <button id="enableVideoBtn" type="button" hidden class="hero-video-enable optical-pill tap-target inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-xs font-sans font-medium text-muted hover:text-ice hover:border-ice/50 transition-colors cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5 12 8l-7 4.5z"/></svg>
+            Включить видеофон
+          </button>
         </div>
       </div>
 
@@ -763,12 +831,14 @@
             <div class="font-display font-light text-3xl sm:text-4xl text-ice tracking-tight tnum">×1,5</div>
             <div class="mt-1.5 font-mono text-[12px] sm:text-[12px] uppercase tracking-[0.08em] text-muted">
               скорость согласований
+              <span class="hero-metric-note">по внутренней оценке</span>
             </div>
           </div>
           <div class="lg:px-8">
             <div class="font-display font-light text-3xl sm:text-4xl text-snow tracking-tight tnum">−30%</div>
             <div class="mt-1.5 font-mono text-[12px] sm:text-[12px] uppercase tracking-[0.08em] text-muted">
               доработок после разработки
+              <span class="hero-metric-note">по внутренней оценке</span>
             </div>
           </div>
           <div class="lg:pl-8 flex items-end justify-between">
@@ -810,6 +880,14 @@
           <button type="button" aria-pressed="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
           <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
           <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
+        </div>
+
+        <div id="archiveMobileControls" class="archive-mobile-only mb-8">
+          <button id="archiveToggleBtn" type="button" aria-expanded="false" aria-controls="companiesContainer" class="archive-toggle-btn optical-glass inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full text-xs font-sans font-medium text-snow hover:border-ice/50 hover:text-ice transition-colors cursor-pointer">
+            <span id="archiveToggleLabel">Показать все 13 кейсов</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-ice transition-transform duration-200" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+          </button>
+          <p id="archiveModeHint" class="archive-mode-hint text-xs leading-relaxed text-muted">Компактно: 4 из 13 — по одному кейсу от каждой компании.</p>
         </div>
 
         <p id="casesStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -1177,6 +1255,23 @@
     </div>
   </footer>
 
+  <!-- ===== MOBILE QUICK ACTIONS ===== -->
+  <nav id="mobileActionBar" class="mobile-action-bar" aria-label="Быстрые действия">
+    <a
+      href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
+      download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
+      class="inline-flex items-center justify-center h-11 px-5 rounded-full bg-snow text-obsidian hover:bg-ice font-sans text-xs font-medium tracking-tight transition-colors"
+    >
+      Резюме PDF
+    </a>
+    <a
+      href="#contacts"
+      class="optical-glass inline-flex items-center justify-center h-11 px-5 rounded-full text-xs font-sans font-medium text-snow hover:border-ice/60 hover:text-ice transition-colors"
+    >
+      Связаться
+    </a>
+  </nav>
+
   <!-- ================= 7. PRINTABLE CV SUMMARY MODAL ================= -->
   <div id="cvModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
     <div id="cvBackdrop" class="no-print absolute inset-0 bg-obsidian/85 backdrop-blur-lg" aria-hidden="true"></div>
@@ -1195,7 +1290,7 @@
           </button>
         </div>
 
-        <div id="cvActions" class="no-print pt-4 pb-4 hairline-b flex flex-wrap items-center justify-start gap-3">
+        <div id="cvActions" class="no-print pt-4 pb-2 flex flex-wrap items-center justify-start gap-3">
           <a
             href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
             download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
@@ -1484,6 +1579,14 @@
     ];
 
     const companiesContainer = document.getElementById('companiesContainer');
+    const FEATURED_ARCHIVE_SLUGS = ['umbrella', 'efr', 'perekrestok', 'vipnet-connect'];
+    const archiveMobileControls = document.getElementById('archiveMobileControls');
+    const archiveToggleBtn = document.getElementById('archiveToggleBtn');
+    const archiveToggleLabel = document.getElementById('archiveToggleLabel');
+    const archiveModeHint = document.getElementById('archiveModeHint');
+    const archiveMobileMq = window.matchMedia('(max-width: 767px)');
+    let archiveExpanded = false;
+    let activeCompanyFilter = 'all';
 
     // =========================================================================
     // 2. СТАТИЧНЫЕ ВЕКТОРНЫЕ ОБЛОЖКИ (ФОЛБЭК, ЕСЛИ PNG-КАРТИНКИ ЕЩЁ НЕТ)
@@ -2237,12 +2340,19 @@
 
     function renderCompanySections(companyFilter = 'all') {
       if (!companiesContainer) return;
+      activeCompanyFilter = companyFilter;
+      const compactView = archiveMobileMq.matches && companyFilter === 'all' && !archiveExpanded;
+      const visibleCases = compactView
+        ? ARCHIVE_CASES.filter(c => FEATURED_ARCHIVE_SLUGS.includes(c.slug))
+        : companyFilter === 'all'
+          ? ARCHIVE_CASES
+          : ARCHIVE_CASES.filter(c => c.company === companyFilter);
       const visibleCompanies = companyFilter === 'all'
         ? COMPANIES_META
         : COMPANIES_META.filter(c => c.name === companyFilter);
 
       companiesContainer.innerHTML = visibleCompanies.map((comp, blockIdx) => {
-        const cases = ARCHIVE_CASES.filter(c => c.company === comp.name);
+        const cases = visibleCases.filter(c => c.company === comp.name);
 
         return `
           <div class="${blockIdx > 0 ? 'pt-20 hairline-t' : ''} space-y-10 editorial-fade is-visible">
@@ -2343,14 +2453,31 @@
         `;
       }).join('');
 
-      const visibleCaseCount = visibleCompanies.reduce((sum, comp) => {
-        return sum + ARCHIVE_CASES.filter(c => c.company === comp.name).length;
-      }, 0);
+      const visibleCaseCount = visibleCases.length;
       const casesStatus = document.getElementById('casesStatus');
       if (casesStatus) {
-        let statusText = `Показаны все кейсы: ${visibleCaseCount}`;
-        if (companyFilter !== 'all') statusText = `Показано кейсов (${companyFilter}): ${visibleCaseCount}`;
+        let statusText = `Показаны все кейсы: ${visibleCases.length}`;
+        if (compactView) {
+          statusText = `Компактный просмотр: ${visibleCaseCount} из ${ARCHIVE_CASES.length} кейсов — по одному от каждой компании.`;
+        } else if (companyFilter !== 'all') {
+          statusText = `Показано кейсов (${companyFilter}): ${visibleCaseCount}`;
+        }
         casesStatus.textContent = statusText;
+      }
+
+      if (archiveMobileControls && archiveToggleBtn && archiveToggleLabel) {
+        archiveMobileControls.hidden = companyFilter !== 'all';
+        archiveToggleBtn.setAttribute('aria-expanded', String(archiveExpanded));
+        archiveToggleLabel.textContent = archiveExpanded
+          ? 'Свернуть подборку'
+          : `Показать все ${ARCHIVE_CASES.length} кейсов`;
+        if (archiveModeHint) {
+          archiveModeHint.textContent = compactView
+            ? `Компактно: ${visibleCaseCount} из ${ARCHIVE_CASES.length} — по одному кейсу от каждой компании.`
+            : archiveExpanded
+              ? `Показаны все ${ARCHIVE_CASES.length} кейсов.`
+              : '';
+        }
       }
 
       if (typeof scheduleGlobalMorph === 'function') {
@@ -2371,6 +2498,17 @@
         renderCompanySections(btn.dataset.company);
       });
     });
+
+    if (archiveToggleBtn) {
+      archiveToggleBtn.addEventListener('click', () => {
+        archiveExpanded = !archiveExpanded;
+        renderCompanySections('all');
+        archiveToggleBtn.focus({ preventScroll: true });
+      });
+    }
+    const onArchiveBreakpointChange = () => renderCompanySections(activeCompanyFilter);
+    if (archiveMobileMq.addEventListener) archiveMobileMq.addEventListener('change', onArchiveBreakpointChange);
+    else if (archiveMobileMq.addListener) archiveMobileMq.addListener(onArchiveBreakpointChange);
 
     // =========================================================================
     // 3. БЛОКИРОВКА ФОНОВОГО СКРОЛЛА И УПРАВЛЕНИЕ ФОКУСОМ В ДИАЛОГАХ
@@ -2552,12 +2690,31 @@
       }
     }
 
-    function initDefaultVideoPortrait() {
+    let portraitVideoInitialized = false;
+    const enableVideoBtn = document.getElementById('enableVideoBtn');
+
+    function initDefaultVideoPortrait(force = false) {
       if (!portraitVideo || !portraitVideoLayer) return;
 
-      // Видеоскраббинг — ключевой визуал портфолио; экономим трафик только при Data Saver
+      // Видеоскраббинг — ключевой визуал портфолио. При reduced motion и Data Saver
+      // оставляем статичный портрет, но даём пользователю явно включить видеофон.
       const saveData = navigator.connection && navigator.connection.saveData;
-      if (saveData) return;
+      if ((saveData || prefersReducedMotion) && !force) {
+        if (enableVideoBtn) enableVideoBtn.hidden = false;
+        return;
+      }
+      if (enableVideoBtn) enableVideoBtn.hidden = true;
+      if (portraitVideoInitialized) return;
+      portraitVideoInitialized = true;
+
+      let blobFallbackTried = false;
+      const restoreStaticPortrait = () => {
+        isVideoMode = false;
+        portraitVideoLayer.classList.remove('is-active');
+        portraitLayers.forEach(layer => {
+          layer.style.display = '';
+        });
+      };
 
       const activateVideo = () => {
         if (!portraitVideo.duration || isNaN(portraitVideo.duration)) return;
@@ -2574,21 +2731,54 @@
         scheduleGlobalMorph();
       };
 
-      if (portraitVideo.readyState >= 1) {
-        activateVideo();
-      } else {
-        portraitVideo.addEventListener('loadedmetadata', activateVideo, { once: true });
-      }
+      // Некоторые простые локальные серверы (например, python -m http.server)
+      // не поддерживают HTTP Range. Тогда видео нельзя перематывать, пока оно
+      // отдаётся потоком; загружаем ролик целиком в Blob и перематываем уже его.
+      const useBlobFallback = () => {
+        blobFallbackTried = true;
+        fetch(portraitVideo.currentSrc || portraitVideo.src, { cache: 'force-cache' })
+          .then(response => {
+            if (!response.ok) throw new Error('Video fetch failed');
+            return response.blob();
+          })
+          .then(blob => {
+            if (!blob.size) throw new Error('Video is empty');
+            portraitVideo.src = URL.createObjectURL(blob);
+            portraitVideo.load();
+          })
+          .catch(restoreStaticPortrait);
+      };
 
+      const onVideoMetadata = () => {
+        if (!portraitVideo.duration || isNaN(portraitVideo.duration)) return;
+        let seekableEnd = 0;
+        try {
+          if (portraitVideo.seekable.length) {
+            seekableEnd = portraitVideo.seekable.end(portraitVideo.seekable.length - 1);
+          }
+        } catch (err) {}
+        if (seekableEnd < Math.min(1, portraitVideo.duration * 0.5) && !blobFallbackTried) {
+          useBlobFallback();
+          return;
+        }
+        activateVideo();
+      };
+
+      portraitVideo.addEventListener('loadedmetadata', onVideoMetadata);
       portraitVideo.addEventListener('error', () => {
-        isVideoMode = false;
-        portraitVideoLayer.classList.remove('is-active');
-        portraitLayers.forEach(layer => {
-          layer.style.display = '';
-        });
+        if (!blobFallbackTried && !portraitVideo.src.startsWith('blob:')) {
+          useBlobFallback();
+          return;
+        }
+        restoreStaticPortrait();
       });
 
-      portraitVideo.load();
+      if (portraitVideo.readyState >= 1) onVideoMetadata();
+      else portraitVideo.load();
+    }
+
+    if (enableVideoBtn) {
+      enableVideoBtn.addEventListener('click', () => initDefaultVideoPortrait(true));
     }
 
     // =========================================================================
@@ -2669,7 +2859,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastEl.classList.add('opacity-0', 'translate-y-3');
-      }, 3600);
+      }, isError ? 6000 : 3600);
     }
 
     function copyTextFallback(text) {
@@ -2685,7 +2875,7 @@
         if (!copied) throw new Error('execCommand copy failed');
         showToast(`Скопировано: ${text}`);
       } catch (err) {
-        showToast('Не удалось скопировать', true);
+        showToast('Не удалось скопировать. Скопируйте контакт вручную.', true);
       }
       document.body.removeChild(textarea);
     }
@@ -2886,6 +3076,57 @@
         pointerOffsetY = (e.clientY / window.innerHeight - 0.5) * -10;
         scheduleGlobalMorph();
       }, { passive: true });
+    }
+
+    // Компактная нижняя панель быстрых действий на мобильных: показываем,
+    // когда пользователь остановился после прокрутки, и прячем при движении.
+    const mobileActionBar = document.getElementById('mobileActionBar');
+    if (mobileActionBar) {
+      document.documentElement.classList.add('mobile-actions-ready');
+      const mobileActionMq = window.matchMedia('(max-width: 767px)');
+      let lastMobileActionY = window.scrollY || 0;
+      let mobileActionTimer = null;
+      const hideMobileActions = () => {
+        if (mobileActionBar.matches(':focus-within')) return;
+        mobileActionBar.classList.remove('is-visible');
+      };
+      const showMobileActions = () => {
+        const y = window.scrollY || 0;
+        const contacts = document.getElementById('contacts');
+        const nearContacts = contacts && contacts.getBoundingClientRect().top < window.innerHeight * 0.72;
+        const dialogOpen = (fullscreenMenu && !fullscreenMenu.classList.contains('hidden')) ||
+          (cvModal && !cvModal.classList.contains('hidden'));
+        if (!mobileActionMq.matches || y < 600 || nearContacts || dialogOpen) {
+          hideMobileActions();
+          return;
+        }
+        mobileActionBar.classList.add('is-visible');
+      };
+      const updateMobileActions = () => {
+        if (mobileActionTimer) clearTimeout(mobileActionTimer);
+        if (!mobileActionMq.matches || (window.scrollY || 0) < 600) {
+          hideMobileActions();
+          lastMobileActionY = window.scrollY || 0;
+          return;
+        }
+        const y = window.scrollY || 0;
+        if (Math.abs(y - lastMobileActionY) > 2) {
+          hideMobileActions();
+          lastMobileActionY = y;
+          mobileActionTimer = setTimeout(() => {
+            mobileActionTimer = null;
+            lastMobileActionY = window.scrollY || 0;
+            showMobileActions();
+          }, 260);
+          return;
+        }
+        if (mobileActionTimer) return;
+        lastMobileActionY = y;
+        showMobileActions();
+      };
+      window.addEventListener('scroll', updateMobileActions, { passive: true });
+      window.addEventListener('resize', updateMobileActions, { passive: true });
+      updateMobileActions();
     }
 
     const revealEls = document.querySelectorAll('.editorial-fade');

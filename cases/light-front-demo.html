@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Легкий Фронт · Интерактивный Android-прототип планшета (M3) · Дмитрий Маринин</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/light-front-demo.html" />
   <meta name="description" content="Интерактивный Android-прототип планшетного АРМ мобильного менеджера «Легкий Фронт» (АКБ): 6 сквозных экранов, оформление карт и счетов, фотофиксация, подпись на экране и оффлайн-очередь." />
@@ -78,8 +78,8 @@
        2. ТОКЕНЫ MATERIAL DESIGN 3 + ПАЛИТРА «ЛЕГКИЙ ФРОНТ» (DAY / NIGHT)
        ========================================================================= */
     .m3-tablet {
-      --md-primary: #14804A;
-      --md-primary-hover: #0F6A3C;
+      --md-primary: #0F6B3E;
+      --md-primary-hover: #0B5631;
       --md-on-primary: #FFFFFF;
       --md-primary-container: #E7F6EE;
       --md-on-primary-container: #0B4D2B;
@@ -98,7 +98,7 @@
 
       --md-valid-bg: #E5F6EC;
       --md-valid-text: #0E6237;
-      --md-valid-accent: #14804A;
+      --md-valid-accent: #0F6B3E;
 
       --md-warn-bg: #FEF3C7;
       --md-warn-text: #78350F;
@@ -389,27 +389,27 @@
 
         <div class="grid grid-cols-2 gap-2" id="desktopScreenNav">
           <button onclick="goToScreen('auth')" data-screen="auth" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">01</div>
+            <div class="font-mono text-[10px] tnum">01</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Авторизация</div>
           </button>
           <button onclick="goToScreen('clients')" data-screen="clients" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">02</div>
+            <div class="font-mono text-[10px] tnum">02</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Поиск и задачи</div>
           </button>
           <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">03</div>
+            <div class="font-mono text-[10px] tnum">03</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Контакты и анкета</div>
           </button>
           <button onclick="goToScreen('card')" data-screen="card" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">04</div>
+            <div class="font-mono text-[10px] tnum">04</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Оформление карты</div>
           </button>
           <button onclick="goToScreen('docs')" data-screen="docs" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">05</div>
+            <div class="font-mono text-[10px] tnum">05</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Документы и подпись</div>
           </button>
           <button onclick="goToScreen('accounts')" data-screen="accounts" class="demo-screen-btn rounded-lg px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px] opacity-65 tnum">06</div>
+            <div class="font-mono text-[10px] tnum">06</div>
             <div class="text-[11px] font-medium mt-0.5 leading-tight">Счета и кредиты</div>
           </button>
         </div>
@@ -435,7 +435,7 @@
           <div class="h-6 px-3.5 flex items-center justify-between text-[11px] font-medium shrink-0 select-none z-20" style="background-color: #127C43; color: #FFFFFF;">
             <div class="flex items-center gap-2">
               <span id="statusTime" class="font-mono font-semibold tnum">08:33</span>
-              <span class="opacity-75 text-[10px] hidden sm:inline">Легкий Фронт · АКБ</span>
+              <span class="text-[10px] hidden sm:inline">Легкий Фронт · АКБ</span>
             </div>
             <div class="flex items-center gap-2">
               <span id="statusNetLabel" class="font-mono text-[10px] opacity-90">LTE</span>
@@ -1551,8 +1551,9 @@
                 <!-- Валюта карты и Срок действия -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Валюта карты</label>
+                    <label for="cardCurrencySelect" class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Валюта карты</label>
                     <select
+                      id="cardCurrencySelect"
                       onchange="state.cardForm.currency=this.value;"
                       class="w-full h-10 px-3 rounded-lg text-xs font-medium outline-none cursor-pointer"
                       style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);"
@@ -1563,9 +1564,10 @@
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Срок действия</label>
+                    <label for="cardExpiryInput" class="block text-[11px] font-semibold mb-1.5" style="color: var(--md-on-surface);">Срок действия</label>
                     <div class="relative">
                       <input
+                        id="cardExpiryInput"
                         type="text"
                         value="${state.cardForm.expiry}"
                         onchange="state.cardForm.expiry=this.value; renderApp();"

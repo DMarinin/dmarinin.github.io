@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Перекрёсток — Быстрая доставка (iOS & Android) · Интерактивный прототип</title>
+  <meta name="description" content="Интерактивный прототип приложения «Перекрёсток»: геозоны, каталог, замены, онбординг, оплата и программа лояльности." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/perekrestok-demo.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,12 +100,12 @@
 
       <!-- Центр: платформа и сетка 8 pt -->
       <div class="flex items-center gap-2">
-        <div class="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08]" role="tablist" aria-label="Платформа">
-          <button type="button" id="btnIos" onclick="setPlatform('ios')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
+        <div class="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08]" role="group" aria-label="Платформа">
+          <button type="button" id="btnIos" aria-pressed="true" onclick="setPlatform('ios')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
             <span>iOS</span>
           </button>
-          <button type="button" id="btnAndroid" onclick="setPlatform('android')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
+          <button type="button" id="btnAndroid" aria-pressed="false" onclick="setPlatform('android')" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.07 10.75 2.5 13.1 2.25 15.85h19.5c-.25-2.75-1.82-5.1-4.15-6.37zM8.5 13.5a1 1 0 110-2 1 1 0 010 2zm7 0a1 1 0 110-2 1 1 0 010 2z"/></svg>
             <span>Android</span>
           </button>
@@ -659,8 +660,8 @@
 
     function btnPrimaryCls() {
       return state.platform === 'android'
-        ? 'w-full h-12 rounded-full bg-pk-green hover:bg-[#3A9C23] text-white text-[14px] font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed'
-        : 'w-full h-12 rounded-2xl bg-pk-green hover:bg-[#3A9C23] text-white text-[14px] font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed';
+        ? 'w-full h-12 rounded-full bg-pk-green hover:bg-[#256628] text-white text-[14px] font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed'
+        : 'w-full h-12 rounded-2xl bg-pk-green hover:bg-[#256628] text-white text-[14px] font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#D5D9E0] disabled:text-[#8E95A3] disabled:cursor-not-allowed';
     }
 
     function cardRadiusCls() {
@@ -904,20 +905,20 @@
             ` : ci ? `
               <div class="mb-1.5">${formatPriceHtml(p.price, p.oldPrice)}</div>
               <div class="w-full h-10 ${state.platform === 'android' ? 'rounded-full' : 'rounded-xl'} bg-[#EEF0F3] flex items-center justify-between p-1 text-[12.5px] font-bold text-pk-text">
-                <button type="button" onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center cursor-pointer" aria-label="${ci.qty === 1 ? 'Удалить из корзины' : 'Уменьшить количество'}">
+                <button type="button" onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#256628] text-white flex items-center justify-center cursor-pointer" aria-label="${ci.qty === 1 ? 'Удалить из корзины' : 'Уменьшить количество'}">
                   ${ci.qty === 1
                     ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
                     : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'}
                 </button>
                 <span class="tnum">${qtyTxt}</span>
-                <button type="button" onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center cursor-pointer" aria-label="Увеличить количество">
+                <button type="button" onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-pk-green hover:bg-[#256628] text-white flex items-center justify-center cursor-pointer" aria-label="Увеличить количество">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
             ` : `
               <div class="flex items-end justify-between gap-2">
                 ${formatPriceHtml(p.price, p.oldPrice)}
-                <button type="button" onclick="addToCart('${p.id}')" class="w-10 h-10 rounded-xl bg-pk-green hover:bg-[#3A9C23] text-white flex items-center justify-center shrink-0 cursor-pointer" aria-label="В корзину">
+                <button type="button" onclick="addToCart('${p.id}')" class="w-10 h-10 rounded-xl bg-pk-green hover:bg-[#256628] text-white flex items-center justify-center shrink-0 cursor-pointer" aria-label="В корзину">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 </button>
               </div>
@@ -2352,6 +2353,8 @@
       const btnAnd = document.getElementById('btnAndroid');
       btnIos.className = `inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer ${state.platform === 'ios' ? 'bg-ice/15 text-snow ring-1 ring-ice/40' : 'text-muted hover:text-snow'}`;
       btnAnd.className = `inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium transition cursor-pointer ${state.platform === 'android' ? 'bg-ice/15 text-snow ring-1 ring-ice/40' : 'text-muted hover:text-snow'}`;
+      btnIos.setAttribute('aria-pressed', String(state.platform === 'ios'));
+      btnAnd.setAttribute('aria-pressed', String(state.platform === 'android'));
 
       const btnGrid = document.getElementById('btnGrid');
       btnGrid.className = `hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-xs font-medium transition cursor-pointer ${state.showGrid ? 'bg-ice/[0.12] border-ice/40 text-snow' : 'bg-white/[0.03] border-white/[0.1] text-muted hover:text-snow'}`;
@@ -2373,7 +2376,7 @@
 
       document.getElementById('scenarioList').innerHTML = SCENARIOS.map(s => `
         <button type="button" onclick="jumpScenario('${s.id}')" class="w-full text-left flex items-start gap-2.5 px-2.5 py-2 rounded-xl border transition cursor-pointer ${activeKey === s.id ? 'bg-ice/[0.09] border-ice/30' : 'border-transparent hover:bg-white/[0.03]'}">
-          <span class="font-mono text-[11px] pt-0.5 ${activeKey === s.id ? 'text-ice' : 'text-muted/70'}">${s.num}</span>
+          <span class="font-mono text-[11px] pt-0.5 ${activeKey === s.id ? 'text-ice' : 'text-muted'}">${s.num}</span>
           <div class="min-w-0">
             <div class="text-xs font-medium leading-snug ${activeKey === s.id ? 'text-snow' : 'text-snow/80'}">${s.title}</div>
             <div class="text-[12px] text-muted/80 mt-0.5 leading-snug">${s.sub}</div>

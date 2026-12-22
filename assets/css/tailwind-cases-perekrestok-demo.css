@@ -1114,10 +1114,10 @@ video {
 }
 .border-pk-green {
   --tw-border-opacity: 1;
-  border-color: rgb(67 176 42 / var(--tw-border-opacity, 1));
+  border-color: rgb(46 125 50 / var(--tw-border-opacity, 1));
 }
 .border-pk-green\/30 {
-  border-color: rgb(67 176 42 / 0.3);
+  border-color: rgb(46 125 50 / 0.3);
 }
 .border-transparent {
   border-color: transparent;
@@ -1242,7 +1242,7 @@ video {
 }
 .bg-pk-green {
   --tw-bg-opacity: 1;
-  background-color: rgb(67 176 42 / var(--tw-bg-opacity, 1));
+  background-color: rgb(46 125 50 / var(--tw-bg-opacity, 1));
 }
 .bg-pk-greenSoft {
   --tw-bg-opacity: 1;
@@ -1255,7 +1255,7 @@ video {
   background-color: rgb(234 247 231 / 0.6);
 }
 .bg-pk-muted\/60 {
-  background-color: rgb(126 133 148 / 0.6);
+  background-color: rgb(89 98 115 / 0.6);
 }
 .bg-pk-purple {
   --tw-bg-opacity: 1;
@@ -1716,7 +1716,7 @@ video {
 }
 .text-pk-green {
   --tw-text-opacity: 1;
-  color: rgb(67 176 42 / var(--tw-text-opacity, 1));
+  color: rgb(46 125 50 / var(--tw-text-opacity, 1));
 }
 .text-pk-greenDark {
   --tw-text-opacity: 1;
@@ -1727,7 +1727,7 @@ video {
 }
 .text-pk-muted {
   --tw-text-opacity: 1;
-  color: rgb(126 133 148 / var(--tw-text-opacity, 1));
+  color: rgb(89 98 115 / var(--tw-text-opacity, 1));
 }
 .text-pk-purple {
   --tw-text-opacity: 1;
@@ -1887,14 +1887,14 @@ video {
 }
 .placeholder\:text-pk-muted::placeholder {
   --tw-text-opacity: 1;
-  color: rgb(126 133 148 / var(--tw-text-opacity, 1));
+  color: rgb(89 98 115 / var(--tw-text-opacity, 1));
 }
 .hover\:border-white\/\[0\.14\]:hover {
   border-color: rgb(255 255 255 / 0.14);
 }
 .hover\:bg-\[\#3A9C23\]:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(58 156 35 / var(--tw-bg-opacity, 1));
+  background-color: rgb(37 102 40 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-pk-canvas\/50:hover {
   background-color: rgb(245 246 248 / 0.5);
@@ -1921,7 +1921,7 @@ video {
 }
 .focus\:border-pk-green:focus {
   --tw-border-opacity: 1;
-  border-color: rgb(67 176 42 / var(--tw-border-opacity, 1));
+  border-color: rgb(46 125 50 / var(--tw-border-opacity, 1));
 }
 .focus\:ring-2:focus {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
@@ -1929,7 +1929,7 @@ video {
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 .focus\:ring-pk-green\/40:focus {
-  --tw-ring-color: rgb(67 176 42 / 0.4);
+  --tw-ring-color: rgb(46 125 50 / 0.4);
 }
 .disabled\:cursor-not-allowed:disabled {
   cursor: not-allowed;

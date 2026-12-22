@@ -134,6 +134,11 @@
   <meta name="twitter:description" content="Кейс Product Designer (X5 Retail Group, 2020–2021): проектирование мобильного приложения быстрой доставки «Перекрёсток» для iOS и Android — ключевые сценарии, краевые состояния и UI Kit." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-perekrestok.css" />
+  <style>
+    /* WCAG AA: зелёные акценты внутри макетов экранов — с запасом по контрасту */
+    .mini-phone .bg-\[\#46A835\] { background-color: #2E7D32 !important; }
+    .mini-phone .text-\[\#46A835\] { color: #2E7D32 !important; }
+  </style>
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -327,7 +332,7 @@
       </div>
 
       <!-- 4 переключаемые вкладки -->
-      <div id="scenarioTabs" class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Ключевые сценарии приложения">
+      <div id="scenarioTabs" class="flex flex-wrap gap-2 mb-8" role="group" data-toggle-group aria-label="Ключевые сценарии приложения">
         <button type="button" data-sc="geo" class="sc-tab-btn card-surface inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-snow border-ice/50 cursor-pointer transition-all">Выбор адреса и геозоны</button>
         <button type="button" data-sc="catalog" class="sc-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Каталог, «Вы уже покупали» и замены</button>
         <button type="button" data-sc="onboarding" class="sc-tab-btn optical-pill inline-flex items-center justify-center h-10 px-4 rounded-xl font-mono text-xs leading-none text-muted hover:text-snow cursor-pointer transition-all">Онбординг и карта клуба</button>
@@ -660,5 +665,6 @@
       fadeEls.forEach(el => el.classList.add('is-visible'));
     }
   </script>
+  <script src="../assets/js/accessibility-controls.js"></script>
 </body>
 </html>
