@@ -1153,6 +1153,12 @@
     .dash-view-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
     .dash-empty { padding: 28px 18px; text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-sec); background: var(--bg-surface); }
     .dash-empty strong { display: block; margin-bottom: 4px; color: var(--text-main); font-size: 14px; }
+    .dash-settings-icon-btn { width: 32px; height: 32px; padding: 0; flex: 0 0 32px; justify-content: center; }
+    .dash-widget.is-compact .dash-widget-body > .card,
+    .dash-widget.is-compact .dash-widget-body .card.card-pad { padding: 10px 12px; }
+    .dash-widget.is-compact .dash-widget-body > .card > .flex-between:first-child { margin-bottom: 6px; }
+    .dash-widget.is-compact .dash-widget-body .legend-row { margin-top: 8px; padding-top: 6px; }
+    .dash-widget.is-compact .dash-widget-body .node-tile { padding: 6px 7px; }
     .dash-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     @media (max-width: 900px) {
       .dash-grid { grid-template-columns: 1fr; }
@@ -4791,7 +4797,8 @@
         env: 'PROD',
         title: '',
         warn: preferred ? preferred.warn : 0,
-        crit: preferred ? preferred.crit : 0
+        crit: preferred ? preferred.crit : 0,
+        compact: false
       };
     }
     function makeWidgetSeries(name, unit, crit, env) {
@@ -4911,6 +4918,8 @@
         wb.viz = val;
       } else if (field === 'title') {
         wb.title = val;
+      } else if (field === 'compact') {
+        wb.compact = !!val;
       }
       renderWidgetBuilder();
     }
@@ -4938,7 +4947,7 @@
       openDrawer(`
         <div class="drawer-head">
           <div>
-            <h2 style="font-size:18px;font-weight:700;">${wb.editingId ? 'Редактирование виджета' : 'Конструктор виджета по меткам'}</h2>
+            <h2 style="font-size:18px;font-weight:700;">Настройка виджета</h2>
             <div class="flex-center flex-wrap" style="margin-top:6px;">
               <span class="badge badge-primary">S6 · сводный дашборд</span>
               <span class="text-sec" style="font-size:12px;">Метрика выбирается из коллекций по меткам ИС, зоны и среды</span>
@@ -4982,6 +4991,7 @@
                 <input class="input" data-fkey="wb-title" aria-label="Название виджета" style="width:100%;" value="${h(wb.title)}" onchange="wbSet('title', this.value)" />
               </div>
             </div>
+            <label class="dash-check"><input type="checkbox" ${wb.compact ? 'checked' : ''} onchange="wbSet('compact',this.checked)"> Компактный вид виджета</label>
             <div class="flex-center flex-wrap" style="font-size:12px;">
               <span class="badge badge-neutral">Порог предупреждения: ${wb.warn || '—'} ${metric ? metric.unit : ''}</span>
               <span class="badge badge-neutral">Критический порог: ${wb.crit || '—'} ${metric ? metric.unit : ''}</span>
@@ -4998,8 +5008,7 @@
           </div>
         </div>
         <div class="drawer-foot" style="flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="wbAddToDashboard()">${wb.editingId ? 'Сохранить изменения' : 'Добавить на дашборд'}</button>
-          ${wb.editingId ? `<button class="btn btn-outline" onclick="duplicateWidgetFromBuilder('${wb.editingId}')">Дублировать</button>` : ''}
+          <button class="btn btn-primary" onclick="wbAddToDashboard()">Сохранить</button>
           <button class="btn btn-outline" onclick="closeDrawer()">Отменить</button>
         </div>
       `, true);
@@ -5035,6 +5044,10 @@
       };
       if (existing) state.customWidgets[state.customWidgets.indexOf(existing)] = widget;
       else state.customWidgets.push(widget);
+      const styleAll = state.dashWidgetSettings = state.dashWidgetSettings || {};
+      const styleMap = styleAll[state.dashId] || (styleAll[state.dashId] = {});
+      const styleId = 'custom-' + widget.id;
+      styleMap[styleId] = Object.assign({}, typeof getWidgetDisplay === 'function' ? getWidgetDisplay(styleId) : {}, { compact: !!wb.compact });
       if (!existing) state.flags.s6_added = true;
       state.flags.s6_summary = { title: widget.title, metric: metric.name, viz: widget.viz, expr: widgetExpr(widget), count: state.customWidgets.length };
       state.wb = null;

@@ -8,6 +8,8 @@
   if (!state.dashViewSeq) state.dashViewSeq = 1;
   state.dashEditMode = !!state.dashEditMode;
   state.dashUndo = state.dashUndo || null;
+  state.dashEditSnapshot = state.dashEditSnapshot || null;
+  state.widgetAppearanceDraft = state.widgetAppearanceDraft || null;
 
   let lastDefs = {};
   let dashDraggingId = null;
@@ -45,20 +47,38 @@
     }
   };
 
-  function getDashDisplay() {
-    const saved = (state.dashWidgetSettings || {})[state.dashId] || {};
-    return Object.assign({ tooltip: 'auto', axes: 'full', showGrid: true, thresholds: true, legend: true }, saved);
+  const WIDGET_APPEARANCE_DEFAULTS = {
+    title: '',
+    compact: false,
+    tooltip: 'auto',
+    axes: 'full',
+    showGrid: true,
+    thresholds: true,
+    legend: true
+  };
+
+  function getWidgetDisplay(widgetId) {
+    const saved = ((state.dashWidgetSettings || {})[state.dashId] || {})[widgetId] || {};
+    return Object.assign({}, WIDGET_APPEARANCE_DEFAULTS, saved);
   }
 
-  function setDashDisplay(field, value) {
+  function getDashDisplay(widgetId = 'main-chart') {
+    return getWidgetDisplay(widgetId);
+  }
+
+  function setWidgetDisplay(widgetId, field, value) {
     const all = state.dashWidgetSettings = state.dashWidgetSettings || {};
     const current = all[state.dashId] || (all[state.dashId] = {});
-    current[field] = value;
+    current[widgetId] = Object.assign({}, current[widgetId] || {}, { [field]: value });
     render();
   }
 
+  function setDashDisplay(field, value) {
+    setWidgetDisplay('main-chart', field, value);
+  }
+
   function resetDashDisplay() {
-    if (state.dashWidgetSettings) delete state.dashWidgetSettings[state.dashId];
+    if (state.dashWidgetSettings) state.dashWidgetSettings[state.dashId] = {};
     render();
     openDashSettings();
     announceDash('Настройки отображения сброшены');
@@ -123,14 +143,27 @@
     if (barsEl) barsEl.classList.remove('col-7', 'mb-3');
     if (nodesEl) nodesEl.classList.remove('col-5', 'mb-3');
     if (tableEl) tableEl.classList.remove('mb-3');
-    if (mainCard && !getDashDisplay().legend) {
+    if (mainCard && !getWidgetDisplay('main-chart').legend) {
       const legend = mainCard.querySelector('.legend-row');
       if (legend) legend.remove();
     }
+    if (barsEl && !getWidgetDisplay('bars').legend) {
+      const legend = barsEl.querySelector('.legend-row');
+      if (legend) legend.remove();
+    }
+    const applyTitleOverride = (id, titleNode) => {
+      const customTitle = (getWidgetDisplay(id).title || '').trim();
+      if (titleNode && customTitle) titleNode.textContent = customTitle;
+      return customTitle || null;
+    };
+    const mainTitle = mainCard ? applyTitleOverride('main-chart', mainCard.querySelector('.flex-between > div > div')) : null;
+    const barsTitle = barsEl ? applyTitleOverride('bars', barsEl.firstElementChild) : null;
+    const nodesTitle = nodesEl ? applyTitleOverride('nodes', nodesEl.querySelector('.flex-between strong')) : null;
+    const tableTitle = tableEl ? applyTitleOverride('table', tableEl.querySelector('.flex-between strong')) : null;
 
     const defs = [];
     if (kpi) defs.push({ id: 'kpi', title: 'Сводные KPI', span: 12, sizes: [12], html: kpi.outerHTML });
-    if (mainCard) defs.push({ id: 'main-chart', title: cfg.title, span: 12, sizes: [6, 8, 12], html: mainCard.outerHTML });
+    if (mainCard) defs.push({ id: 'main-chart', title: mainTitle || cfg.title, span: 12, sizes: [6, 8, 12], html: mainCard.outerHTML });
     state.customWidgets.forEach((widget, index) => {
       const el = customEls[index];
       if (!el) return;
@@ -142,9 +175,9 @@
         html: el.outerHTML
       });
     });
-    if (barsEl) defs.push({ id: 'bars', title: cfg.bars ? cfg.bars.title : 'Распределение ответов', span: 7, sizes: [4, 6, 7, 12], html: barsEl.outerHTML });
-    if (nodesEl) defs.push({ id: 'nodes', title: cfg.nodesTitle || 'Состояние узлов', span: 5, sizes: [4, 5, 6, 12], html: nodesEl.outerHTML });
-    if (tableEl) defs.push({ id: 'table', title: 'Сводная таблица', span: 12, sizes: [6, 12], html: tableEl.outerHTML });
+    if (barsEl) defs.push({ id: 'bars', title: barsTitle || (cfg.bars ? cfg.bars.title : 'Распределение ответов'), span: 7, sizes: [4, 6, 7, 12], html: barsEl.outerHTML });
+    if (nodesEl) defs.push({ id: 'nodes', title: nodesTitle || cfg.nodesTitle || 'Состояние узлов', span: 5, sizes: [4, 5, 6, 12], html: nodesEl.outerHTML });
+    if (tableEl) defs.push({ id: 'table', title: tableTitle || 'Сводная таблица', span: 12, sizes: [6, 12], html: tableEl.outerHTML });
 
     content.querySelectorAll(':scope > :not(.page-header):not(.card)').forEach(node => node.remove());
     return defs;
@@ -153,18 +186,25 @@
   function widgetChromeHtml(def) {
     const title = h(def.title);
     const id = def.id;
-    const editLabel = def.id.startsWith('custom-') ? 'Редактировать виджет' : 'Настроить отображение дашборда';
-    const resize = def.sizes.length > 1
+    const editing = state.dashEditMode;
+    const editLabel = def.id.startsWith('custom-') ? 'Редактировать виджет' : 'Настроить внешний вид виджета';
+    const resize = editing && def.sizes.length > 1
       ? `<button type="button" class="dash-resize-handle" onpointerdown="startDashResize(event,'${id}')" onkeydown="dashResizeKey(event,'${id}')" aria-label="Изменять ширину виджета ${title}: потяните за правый край или используйте стрелки влево и вправо" title="Потяните за правый край, чтобы изменить ширину"></button>`
       : '';
     const expand = id === 'main-chart'
       ? `<button type="button" class="dash-widget-action dash-expand-btn" onclick="openZoomChartModal()" aria-label="Развернуть график: ${title}" title="Развернуть график">${DASH_ICONS.expand}</button>`
       : '';
-    return `<button type="button" class="dash-widget-action dash-drag-handle" draggable="true" onkeydown="dashHandleKey(event,'${id}')" ondragstart="dashDragStart(event,'${id}')" ondragend="dashDragEnd(event)" aria-label="Переместить виджет ${title}: перетащите или нажмите Alt со стрелкой" title="Перетащить · Alt + ↑/↓">${DASH_ICONS.grip}</button>
+    const drag = editing
+      ? `<button type="button" class="dash-widget-action dash-drag-handle" draggable="true" onkeydown="dashHandleKey(event,'${id}')" ondragstart="dashDragStart(event,'${id}')" ondragend="dashDragEnd(event)" aria-label="Переместить виджет ${title}: перетащите или нажмите Alt со стрелкой" title="Перетащить · Alt + ↑/↓">${DASH_ICONS.grip}</button>`
+      : '';
+    const remove = editing
+      ? `<button type="button" class="dash-widget-action danger" onclick="removeDashboardWidget('${id}')" aria-label="Удалить виджет ${title} с дашборда" title="Удалить с дашборда">${DASH_ICONS.trash}</button>`
+      : '';
+    return `${drag}
       <div class="dash-widget-actions">
         ${expand}
         <button type="button" class="dash-widget-action" onclick="openDashWidgetEditor('${id}')" aria-label="${editLabel}: ${title}" title="${editLabel}">${DASH_ICONS.edit}</button>
-        <button type="button" class="dash-widget-action danger" onclick="removeDashboardWidget('${id}')" aria-label="Удалить виджет ${title} с дашборда" title="Удалить с дашборда">${DASH_ICONS.trash}</button>
+        ${remove}
       </div>
       ${resize}`;
   }
@@ -183,17 +223,21 @@
 
     const actions = Array.from(header.children).pop();
     if (actions) {
+      const gear = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>';
       actions.insertAdjacentHTML('beforeend',
-        `<button type="button" class="btn btn-outline btn-sm" onclick="openDashSettings()">Настроить вид</button>
-         <button type="button" class="btn btn-sm ${state.dashEditMode ? 'btn-primary' : 'btn-outline'}" data-dash-edit-toggle onclick="toggleDashEditMode()">${state.dashEditMode ? 'Готово' : 'Редактировать'}</button>`);
+        `<button type="button" class="btn btn-outline btn-sm dash-settings-icon-btn" onclick="openDashSettings()" aria-label="Общие настройки дашборда" title="Общие настройки дашборда">${gear}</button>
+         ${state.dashEditMode
+           ? `<button type="button" class="btn btn-sm btn-primary" data-dash-edit-done onclick="finishDashEditMode()">Готово</button>
+              <button type="button" class="btn btn-sm btn-outline" data-dash-edit-cancel onclick="cancelDashEditMode()">Отменить</button>`
+           : `<button type="button" class="btn btn-sm btn-outline" data-dash-edit-toggle onclick="startDashEditMode()">Редактировать</button>`}`);
     }
     const dashSelect = header.querySelector('select[aria-label="Выбор дашборда"]');
-    if (dashSelect) dashSelect.setAttribute('onchange', "state.dashId=this.value; state.dashPaused=false; state.dashUndo=null; state.dashEditMode=false; render();");
+    if (dashSelect) dashSelect.setAttribute('onchange', "state.dashId=this.value; state.dashPaused=false; state.dashUndo=null; state.dashEditMode=false; state.dashEditSnapshot=null; state.widgetAppearanceDraft=null; render();");
 
     const gridHtml = layout.map(entry => {
       const def = defsById[entry.id];
       if (!def) return '';
-      return `<div class="dash-widget" data-widget-id="${def.id}" style="grid-column:span ${entry.span};" ondragover="dashDragOver(event,'${def.id}')" ondragleave="dashDragLeave(event)" ondrop="dashDrop(event,'${def.id}')">
+      return `<div class="dash-widget${getWidgetDisplay(def.id).compact ? ' is-compact' : ''}" data-widget-id="${def.id}" style="grid-column:span ${entry.span};" ondragover="dashDragOver(event,'${def.id}')" ondragleave="dashDragLeave(event)" ondrop="dashDrop(event,'${def.id}')">
         ${widgetChromeHtml(def)}
         <div class="dash-widget-body">${def.html}</div>
       </div>`;
@@ -220,16 +264,60 @@
     return buildDashboardEditor(originalViewDashboards());
   }
 
-  function toggleDashEditMode() {
-    state.dashEditMode = !state.dashEditMode;
+  function cloneDashValue(value) {
+    return JSON.parse(JSON.stringify(value == null ? null : value));
+  }
+
+  function startDashEditMode() {
+    if (state.dashEditMode) return;
+    state.dashEditSnapshot = {
+      layouts: cloneDashValue(state.dashLayouts || {}),
+      widgetSettings: cloneDashValue(state.dashWidgetSettings || {}),
+      customWidgets: cloneDashValue(state.customWidgets || [])
+    };
+    state.dashEditMode = true;
+    state.dashUndo = null;
     closeDashSizeMenu();
     render();
-    announceDash(state.dashEditMode ? 'Режим редактирования включён. Перетаскивайте виджеты за ручку, меняйте размер и настраивайте отображение.' : 'Режим редактирования выключен');
+    announceDash('Режим редактирования включён. Теперь виджеты можно перетаскивать, менять по ширине и удалять.');
+  }
+
+  function finishDashEditMode() {
+    if (!state.dashEditMode) return;
+    state.dashEditMode = false;
+    state.dashEditSnapshot = null;
+    closeDashSizeMenu();
+    render();
+    announceDash('Изменения дашборда сохранены');
+    toast('Изменения дашборда сохранены');
+  }
+
+  function cancelDashEditMode() {
+    if (!state.dashEditMode) return;
+    const snapshot = state.dashEditSnapshot;
+    if (snapshot) {
+      state.dashLayouts = cloneDashValue(snapshot.layouts);
+      state.dashWidgetSettings = cloneDashValue(snapshot.widgetSettings);
+      state.customWidgets = cloneDashValue(snapshot.customWidgets);
+    }
+    state.dashEditMode = false;
+    state.dashEditSnapshot = null;
+    state.dashUndo = null;
+    state.widgetAppearanceDraft = null;
+    closeDashSizeMenu();
+    render();
+    announceDash('Изменения дашборда отменены');
+    toast('Изменения дашборда отменены');
+  }
+
+  function toggleDashEditMode() {
+    if (state.dashEditMode) finishDashEditMode();
+    else startDashEditMode();
   }
 
   function openDashWidgetEditor(id) {
     if (!id.startsWith('custom-')) {
-      openDashSettings();
+      openWidgetAppearance(id);
       return;
     }
     const widget = state.customWidgets.find(item => 'custom-' + item.id === id);
@@ -245,12 +333,16 @@
       metricKey: metric.key,
       viz: widget.viz,
       env: widget.env,
-      title: widget.title,
-      warn: widget.warn,
-      crit: widget.crit,
+      title: '',
+      warn: 0,
+      crit: 0,
+      compact: getWidgetDisplay(id).compact,
       editingId: widget.id
     };
     wbSyncMetric();
+    state.wb.title = widget.title;
+    state.wb.warn = widget.warn;
+    state.wb.crit = widget.crit;
     state.lastDrawer = { type: 'wbuilder' };
     renderWidgetBuilder();
   }
@@ -533,7 +625,9 @@
     const layout = buildDashTemplateLayout(key);
     if (!tpl || !layout) return;
     state.dashLayouts[state.dashId] = layout;
-    state.dashWidgetSettings[state.dashId] = { ...tpl.settings };
+    const all = state.dashWidgetSettings = state.dashWidgetSettings || {};
+    const styles = all[state.dashId] || (all[state.dashId] = {});
+    styles['main-chart'] = { ...getWidgetDisplay('main-chart'), ...tpl.settings };
     state.dashUndo = null;
     render();
     openDashSettings();
@@ -550,11 +644,107 @@
     toast('Раскладка дашборда сброшена');
   }
 
+  function openWidgetAppearance(id) {
+    const def = lastDefs[id];
+    if (!def || id.startsWith('custom-')) return;
+    const style = getWidgetDisplay(id);
+    state.lastDrawer = { type: 'dashwidgetsettings', widgetId: id };
+    state.widgetAppearanceDraft = {
+      dashId: state.dashId,
+      widgetId: id,
+      snapshot: cloneDashValue(style)
+    };
+    const option = (value, current, label) => `<option value="${value}" ${current === value ? 'selected' : ''}>${label}</option>`;
+    const titleField = id === 'kpi' ? '' : `
+      <div class="dash-setting-row">
+        <label class="dash-setting-label" for="widget-title-override">Заголовок<small>Отдельное название для этого виджета</small></label>
+        <input class="input" id="widget-title-override" aria-label="Заголовок виджета" value="${h(style.title || '')}" placeholder="Оставить исходный" onchange="setWidgetDisplay('${id}','title',this.value)" />
+      </div>`;
+    const mainFields = id === 'main-chart' ? `
+      <div class="dash-setting-row">
+        <label class="dash-setting-label" for="widget-tooltip-pos">Расположение подсказки<small>Где показывать значения при наведении</small></label>
+        <select class="select select-sm" id="widget-tooltip-pos" onchange="setWidgetDisplay('${id}','tooltip',this.value)">
+          ${option('auto', style.tooltip, 'Авто — рядом с курсором')}
+          ${option('right', style.tooltip, 'Справа вверху')}
+          ${option('bottom', style.tooltip, 'Снизу слева')}
+          ${option('hidden', style.tooltip, 'Скрыть подсказку')}
+        </select>
+      </div>
+      <div class="dash-setting-row">
+        <label class="dash-setting-label" for="widget-axis-mode">Подписи осей<small>Полные, прореженные или без подписей</small></label>
+        <select class="select select-sm" id="widget-axis-mode" onchange="setWidgetDisplay('${id}','axes',this.value)">
+          ${option('full', style.axes, 'Полные')}
+          ${option('compact', style.axes, 'Краткие')}
+          ${option('hidden', style.axes, 'Скрыть подписи')}
+        </select>
+      </div>
+      <div class="dash-setting-row">
+        <span class="dash-setting-label">Дополнительно<small>Легенда, сетка и пороги</small></span>
+        <div class="flex-center flex-wrap" style="justify-content:flex-end;gap:8px 14px;">
+          <label class="dash-check"><input type="checkbox" ${style.legend ? 'checked' : ''} onchange="setWidgetDisplay('${id}','legend',this.checked)"> Легенда</label>
+          <label class="dash-check"><input type="checkbox" ${style.showGrid ? 'checked' : ''} onchange="setWidgetDisplay('${id}','showGrid',this.checked)"> Сетка</label>
+          <label class="dash-check"><input type="checkbox" ${style.thresholds ? 'checked' : ''} onchange="setWidgetDisplay('${id}','thresholds',this.checked)"> Пороги</label>
+        </div>
+      </div>` : '';
+    const barLegend = id === 'bars' ? `
+      <div class="dash-setting-row">
+        <span class="dash-setting-label">Подписи категорий<small>Показывать легенду под диаграммой</small></span>
+        <label class="dash-check"><input type="checkbox" ${style.legend ? 'checked' : ''} onchange="setWidgetDisplay('${id}','legend',this.checked)"> Легенда</label>
+      </div>` : '';
+    openDrawer(`
+      <div class="drawer-head">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;">Настройка виджета</h2>
+          <div class="text-sec" style="font-size:12px;margin-top:3px;">${h(def.title)} · внешний вид применяется только к этому виджету</div>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()" aria-label="Закрыть">${ICONS.close}</button>
+      </div>
+      <div class="drawer-body">
+        <div class="card card-pad">
+          <strong style="font-size:13.5px;">Внешний вид</strong>
+          <div class="text-sec" style="font-size:11.5px;margin:3px 0 4px;">Настройки этого виджета не меняют остальные блоки дашборда.</div>
+          ${titleField}
+          <div class="dash-setting-row">
+            <span class="dash-setting-label">Плотность<small>Компактные отступы внутри виджета</small></span>
+            <label class="dash-check"><input type="checkbox" ${style.compact ? 'checked' : ''} onchange="setWidgetDisplay('${id}','compact',this.checked)"> Компактный вид</label>
+          </div>
+          ${mainFields}${barLegend}
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn btn-primary" onclick="commitWidgetAppearance()">Сохранить</button>
+        <button type="button" class="btn btn-outline" onclick="cancelWidgetAppearance()">Отменить</button>
+      </div>
+    `, true);
+    updateGuide();
+  }
+
+  function commitWidgetAppearance() {
+    state.widgetAppearanceDraft = null;
+    closeDrawer();
+    announceDash('Настройки внешнего вида виджета сохранены');
+    toast('Настройки внешнего вида виджета сохранены');
+  }
+
+  function cancelWidgetAppearance() {
+    const draft = state.widgetAppearanceDraft;
+    if (!draft) {
+      closeDrawer();
+      return;
+    }
+    const all = state.dashWidgetSettings = state.dashWidgetSettings || {};
+    const map = all[draft.dashId] || (all[draft.dashId] = {});
+    map[draft.widgetId] = cloneDashValue(draft.snapshot);
+    state.widgetAppearanceDraft = null;
+    closeDrawer();
+    render();
+    announceDash('Изменения внешнего вида виджета отменены');
+  }
+
   function openDashSettings() {
-    const d = getDashDisplay();
+    state.widgetAppearanceDraft = null;
     const views = (state.dashViews || []).filter(view => view.dashId === state.dashId);
     state.lastDrawer = { type: 'dashsettings' };
-    const option = (value, current, label) => `<option value="${value}" ${current === value ? 'selected' : ''}>${label}</option>`;
     const templateButtons = Object.entries(DASH_TEMPLATES).map(([key, tpl]) => `<button type="button" class="dash-template-btn" onclick="applyDashTemplate('${key}')"><strong>${tpl.label}</strong><span>${tpl.desc}</span></button>`).join('');
     const viewsHtml = views.length
       ? views.map(view => `<div class="dash-view-row"><span>${h(view.name)}</span><span class="flex-center" style="gap:4px;"><button type="button" class="btn btn-sm btn-outline" onclick="applyDashView('${view.id}')">Применить</button><button type="button" class="btn btn-sm btn-ghost" onclick="deleteDashView('${view.id}')" aria-label="Удалить представление ${h(view.name)}">×</button></span></div>`).join('')
@@ -562,41 +752,16 @@
     openDrawer(`
       <div class="drawer-head">
         <div>
-          <h2 style="font-size:18px;font-weight:700;">Настройки дашборда</h2>
-          <div class="text-sec" style="font-size:12px;margin-top:3px;">Отображение основного графика, раскладка и сохранённые представления</div>
+          <h2 style="font-size:18px;font-weight:700;">Общие настройки дашборда</h2>
+          <div class="text-sec" style="font-size:12px;margin-top:3px;">Раскладка, шаблоны и сохранённые представления</div>
         </div>
         <button class="drawer-close" onclick="closeDrawer()" aria-label="Закрыть">${ICONS.close}</button>
       </div>
       <div class="drawer-body">
         <div class="card card-pad">
-          <strong style="font-size:13.5px;">Отображение</strong>
-          <div class="text-sec" style="font-size:11.5px;margin:3px 0 8px;">Настройки применяются к основному временному графику дашборда.</div>
-          <div class="dash-setting-row">
-            <label class="dash-setting-label" for="dash-tooltip-pos">Расположение подсказки<small>Где показывать значения при наведении</small></label>
-            <select class="select select-sm" id="dash-tooltip-pos" onchange="setDashDisplay('tooltip',this.value)">
-              ${option('auto', d.tooltip, 'Авто — рядом с курсором')}
-              ${option('right', d.tooltip, 'Справа вверху')}
-              ${option('bottom', d.tooltip, 'Снизу слева')}
-              ${option('hidden', d.tooltip, 'Скрыть подсказку')}
-            </select>
-          </div>
-          <div class="dash-setting-row">
-            <label class="dash-setting-label" for="dash-axis-mode">Подписи осей<small>Полные, прореженные или без подписей</small></label>
-            <select class="select select-sm" id="dash-axis-mode" onchange="setDashDisplay('axes',this.value)">
-              ${option('full', d.axes, 'Полные')}
-              ${option('compact', d.axes, 'Краткие')}
-              ${option('hidden', d.axes, 'Скрыть подписи')}
-            </select>
-          </div>
-          <div class="dash-setting-row">
-            <span class="dash-setting-label">Дополнительно<small>Легенда, сетка и пороги</small></span>
-            <div class="flex-center flex-wrap" style="justify-content:flex-end;gap:8px 14px;">
-              <label class="dash-check"><input type="checkbox" ${d.legend ? 'checked' : ''} onchange="setDashDisplay('legend',this.checked)"> Легенда</label>
-              <label class="dash-check"><input type="checkbox" ${d.showGrid ? 'checked' : ''} onchange="setDashDisplay('showGrid',this.checked)"> Сетка</label>
-              <label class="dash-check"><input type="checkbox" ${d.thresholds ? 'checked' : ''} onchange="setDashDisplay('thresholds',this.checked)"> Пороги</label>
-            </div>
-          </div>
-          <div class="mt-2"><button type="button" class="btn btn-sm btn-ghost" onclick="resetDashDisplay()">Сбросить отображение</button></div>
+          <strong style="font-size:13.5px;">Внешний вид виджетов</strong>
+          <div class="text-sec" style="font-size:11.5px;margin-top:3px;">Подсказки, оси, легенда, плотность и заголовок настраиваются отдельно у каждого виджета — по иконке редактирования на нём. Здесь можно вернуть оформление всех виджетов к исходному.</div>
+          <div class="mt-2"><button type="button" class="btn btn-sm btn-ghost" onclick="resetDashDisplay()">Сбросить внешний вид всех виджетов</button></div>
         </div>
 
         <div class="card card-pad mt-3">
@@ -606,7 +771,7 @@
 
         <div class="card card-pad mt-3">
           <strong style="font-size:13.5px;">Сохранённые представления</strong>
-          <div class="text-sec" style="font-size:11.5px;margin-top:3px;">В представление входят фильтры, видимые серии, раскладка и настройки отображения. Живут до перезагрузки демо.</div>
+          <div class="text-sec" style="font-size:11.5px;margin-top:3px;">В представление входят фильтры, видимые серии, раскладка и внешний вид виджетов. Живут до перезагрузки демо.</div>
           <div class="flex-center flex-wrap" style="gap:8px;margin-top:10px;">
             <input class="input" id="dash-view-name" aria-label="Название представления" placeholder="Например, «Утренний обход»" style="flex:1;min-width:190px;" onkeydown="if(event.key==='Enter'){saveDashView();}" />
             <button type="button" class="btn btn-primary btn-sm" onclick="saveDashView()">Сохранить текущее</button>
@@ -637,7 +802,7 @@
         range: state.dashRange,
         seriesVisible: { ...state.dashSeriesVisible },
         layout: (state.dashLayouts[state.dashId] || []).map(item => ({ ...item })),
-        display: { ...getDashDisplay() }
+        appearance: cloneDashValue((state.dashWidgetSettings || {})[state.dashId] || {})
       }
     });
     render();
@@ -654,9 +819,13 @@
     state.dashRange = snapshot.range;
     state.dashSeriesVisible = { ...snapshot.seriesVisible };
     state.dashLayouts[state.dashId] = snapshot.layout.map(item => ({ ...item }));
-    state.dashWidgetSettings[state.dashId] = { ...snapshot.display };
+    state.dashWidgetSettings[state.dashId] = snapshot.appearance
+      ? cloneDashValue(snapshot.appearance)
+      : (snapshot.display ? { 'main-chart': { ...snapshot.display } } : {});
     state.dashUndo = null;
     state.dashEditMode = false;
+    state.dashEditSnapshot = null;
+    state.widgetAppearanceDraft = null;
     closeDrawer();
     render();
     toast('Применено представление: ' + view.name);
@@ -696,8 +865,16 @@
   window.getDashDisplay = getDashDisplay;
   window.viewDashboards = viewDashboards;
   window.removeWidget = function (id) { removeDashboardWidget('custom-' + id); };
+  window.startDashEditMode = startDashEditMode;
+  window.finishDashEditMode = finishDashEditMode;
+  window.cancelDashEditMode = cancelDashEditMode;
   window.toggleDashEditMode = toggleDashEditMode;
   window.openDashWidgetEditor = openDashWidgetEditor;
+  window.openWidgetAppearance = openWidgetAppearance;
+  window.commitWidgetAppearance = commitWidgetAppearance;
+  window.cancelWidgetAppearance = cancelWidgetAppearance;
+  window.setWidgetDisplay = setWidgetDisplay;
+  window.getWidgetDisplay = getWidgetDisplay;
   window.openDashSizeMenu = openDashSizeMenu;
   window.closeDashSizeMenu = closeDashSizeMenu;
   window.resizeDashboardWidget = resizeDashboardWidget;
