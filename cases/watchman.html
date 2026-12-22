@@ -112,11 +112,11 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
   <meta property="og:title" content="Вочман — тепловая карта в табличных виджетах · Дмитрий Маринин" />
-  <meta property="og:description" content="Кейс Design Lead: редизайн тепловой карты в табличных виджетах и внедрение компактного режима в продукте процессной аналитики Вочман в дизайн-системе ЗСМ." />
+  <meta property="og:description" content="Кейс Design Lead: тепловая карта и компактный режим Вочмана в дизайн-системе ЗСМ. В расширенном прототипе — Process Discovery, разбор заявки, проверка правил и сценарий «Что если»." />
   <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Вочман — тепловая карта в табличных виджетах · Дмитрий Маринин" />
-  <meta name="twitter:description" content="Кейс Design Lead: редизайн тепловой карты в табличных виджетах и внедрение компактного режима в продукте процессной аналитики Вочман в дизайн-системе ЗСМ." />
+  <meta name="twitter:description" content="Кейс Design Lead: тепловая карта и компактный режим Вочмана в дизайн-системе ЗСМ. В расширенном прототипе — Process Discovery, разбор заявки, проверка правил и сценарий «Что если»." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-watchman.css" />
   <style>
@@ -185,8 +185,8 @@
           </h1>
 
           <p class="text-base sm:text-[17px] leading-relaxed text-muted max-w-2xl mb-8">
-            В роли Design Lead пересобрал ключевой аналитический узел платформы «Вочман» — тепловую карту в табличных виджетах «Журнала событий» и «Вариантивности». Выровнял интерфейс с дизайн-системой ЗСМ, ввёл в стандарт компактный режим (клавиша C) и согласовал с разработкой архитектуру порогов SLA и ортогонального графа.
-            <span class="block mt-3 text-sm text-ice/90">В интерактивном прототипе — шесть сценариев: Process Mining, Process Discovery, Вариантивность, Разбор заявки, Проверка правил и Что если.</span>
+            В роли Design Lead пересобрал ключевой аналитический узел «Вочмана» — тепловую карту в «Журнале событий» и «Вариантивности». Выровнял интерфейс с дизайн-системой ЗСМ, ввёл компактный режим (клавиша C) и согласовал с разработкой пороги SLA и архитектуру ортогонального графа.
+            <span class="block mt-3 text-sm text-ice/90">Затем расширил прототип до шести сценариев: добавил Process Discovery, разбор заявки, проверку правил и сценарий «Что если».</span>
           </p>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -357,7 +357,7 @@
       </div>
 
       <p class="mt-5 text-xs font-mono text-muted/80 leading-relaxed">
-        <span class="text-ice">Как проверяли:</span> 12 модерируемых сессий, 5 сценариев S1–S5; валидация на 1 480 экземплярах и 10 вариантах процесса. Артефакты: прототип, контракт токенов плотности, реестр W1–W6.
+        <span class="text-ice">Как проверяли:</span> 12 модерируемых сессий, 5 сценариев S1–S5; валидация на 1 480 экземплярах и 10 вариантах процесса. Артефакты: прототип, контракт токенов плотности, реестр W1–W6. Замеры относятся к редизайну тепловой карты и компактному режиму; расширенные сценарии — исследовательский концепт и не входили в эти сессии.
       </p>
         </section>
 
@@ -690,6 +690,80 @@
 
       <!-- 3 открытые выноски под сравнением через divide-x -->
       <div id="compareCallouts" class="mt-8 pt-6 hairline-t grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-hairline"></div>
+    </section>
+
+    <!-- ==================== 6.1 РАСШИРЕННЫЙ ПРОТОТИП: ШЕСТЬ СЦЕНАРИЕВ ==================== -->
+    <section id="prototype" class="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-10">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs tracking-[0.09em] text-ice mb-3">Расширенный прототип · шесть сценариев</div>
+          <h2 class="font-display font-medium text-2xl sm:text-4xl leading-tight tracking-[-0.02em] text-snow">От «где красная ячейка» к «что делать дальше»</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-sm sm:text-[15px] leading-relaxed text-muted">
+            Тепловая карта помогает заметить отклонение, но не объясняет его причину и не подсказывает следующий шаг. В расширенном прототипе я собрал шесть связанных сценариев — от диагностики до проверки гипотезы. Это концептуальная часть: она не входила в исходные 12 сессий и не подтверждена замерами SUS.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs text-ice">01 · Process Discovery</span>
+            <span class="font-mono text-[12px] text-muted">2 карты</span>
+          </div>
+          <h3 class="font-display font-medium text-lg text-snow mb-2">Сравнить регламент с фактом</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Эталонная карта описывает пять узлов, фактическая — семь. На второй видны теневая ветка «Доп. верификация → Ручной андеррайтинг» на 41 заявке и петля возврата на 382 прохода. Переключатель метрик показывает частоту, время или отклонения.
+          </p>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs text-ice">02 · Разбор заявки</span>
+            <span class="font-mono text-[12px] text-muted">CR-40814</span>
+          </div>
+          <h3 class="font-display font-medium text-lg text-snow mb-2">Найти источник просрочки</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            146 часов при SLA 72, три возврата. Ручной андеррайтинг занял 119 часов — 82% маршрута. Вместо поиска по журналу аналитик видит весь путь заявки, вклад этапов и может открыть исходные события в один клик.
+          </p>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs text-ice">03 · Проверка правил</span>
+            <span class="font-mono text-[12px] text-muted">5 правил · 14 заявок</span>
+          </div>
+          <h3 class="font-display font-medium text-lg text-snow mb-2">От нарушения — к конкретному случаю</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            В выборке нарушены три правила из пяти, затронуто пять заявок. Видно не только факт нарушения, но и его причину: все пять просрочек содержат возвраты. Из списка нарушителей можно сразу перейти в разбор заявки.
+          </p>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs text-ice">04 · Что если</span>
+            <span class="font-mono text-[12px] text-muted">модельный расчёт</span>
+          </div>
+          <h3 class="font-display font-medium text-lg text-snow mb-2">Проверить гипотезу до внедрения</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Сценарий «+1 аналитик, автоматизация 30%, возвраты −20%» снижает среднюю длительность с 51,4 до 44,8 часа и поднимает долю заявок в SLA с 77,1% до 85,4%. Это направление для проверки, а не обещание результата.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 hairline-t">
+        <p class="text-xs text-muted leading-relaxed max-w-2xl">
+          Цифры в новых сценариях — демонстрационные данные прототипа. Проверка правил и расчёт «Что если» показывают, как может работать продукт, а не измеренный эффект внедрения.
+        </p>
+        <a href="./watchman-demo.html"
+           class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full text-sm font-medium text-obsidian bg-snow hover:bg-snow/90 leading-none transition-colors shrink-0 self-start sm:self-auto">
+          <span>Открыть расширенный прототип</span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
+        </a>
+      </div>
     </section>
 
     <!-- ==================== 7. ОПТИМИЗАЦИЯ USER FLOW (#flow) ==================== -->
