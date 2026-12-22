@@ -858,24 +858,24 @@
     }
 
     .hm-btn {
+      width: 26px;
       height: 26px;
-      padding: 0 9px;
+      padding: 0;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--bg-surface);
       color: var(--text-main);
-      font-size: 11.5px;
-      font-weight: 500;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      flex-shrink: 0;
       white-space: nowrap;
       transition: all 0.15s;
     }
     body.compact-mode .hm-btn {
+      width: 22px;
       height: 22px;
-      padding: 0 7px;
-      font-size: 11px;
+      padding: 0;
       border-radius: 5px;
     }
     .hm-btn:hover {
@@ -2315,7 +2315,6 @@
           <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Аудит</button>
           <button class="nav-item" onclick="switchScreen('events')">События</button>
           <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Администрирование</button>
-          <button class="nav-item" onclick="openDrawer(state.activeScreen === 'events' ? 'instances' : 'variants')">Настройка виджетов</button>
         </nav>
       </div>
 
@@ -2410,12 +2409,11 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   <input type="text" class="search-input" id="instSearch" placeholder="Поиск по ID..." oninput="renderInstances()" />
                 </div>
-                <button class="hm-btn" onclick="openDrawer('instances')" title="Настроить тепловую карту">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+                <button class="hm-btn" onclick="openDrawer('instances')" title="Настроить виджет «Выбранные экземпляры процесса»" aria-label="Настроить виджет «Выбранные экземпляры процесса»">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                   </svg>
-                  Тепловая карта
                 </button>
               </div>
             </div>
@@ -2527,12 +2525,11 @@
                 <div class="inline-mini-legend" id="miniLegendVariants"></div>
               </div>
               <div class="widget-actions">
-                <button class="hm-btn" onclick="openDrawer('variants')" title="Настроить тепловую карту">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+                <button class="hm-btn" onclick="openDrawer('variants')" title="Настроить виджет «Выбранные варианты процесса»" aria-label="Настроить виджет «Выбранные варианты процесса»">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                   </svg>
-                  Тепловая карта
                 </button>
               </div>
             </div>
