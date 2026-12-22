@@ -1616,6 +1616,534 @@
     }
 
 
+    /* ==========================================================================
+       11. СЦЕНАРИИ: РАЗБОР ЗАЯВКИ, КОНФОРМАНС, ЧТО ЕСЛИ
+       ========================================================================== */
+    .scenario-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .scenario-kicker {
+      margin-bottom: 6px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .scenario-title {
+      color: var(--text-main);
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    body.compact-mode .scenario-title { font-size: 18px; }
+    .scenario-lead {
+      margin-top: 6px;
+      max-width: 680px;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .scenario-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scenario-label {
+      color: var(--text-sec);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .scenario-select {
+      height: 30px;
+      min-width: 186px;
+      padding: 0 26px 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .scenario-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .scenario-pill,
+    .scenario-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-sec);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.1;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .scenario-pill:hover,
+    .scenario-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .scenario-pill[aria-pressed="true"],
+    .scenario-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .scenario-btn {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .scenario-btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .scenario-btn.primary:hover {
+      background: var(--primary-hover);
+      color: #FFFFFF;
+    }
+    .scenario-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gap-grid);
+    }
+    .scenario-kpi {
+      padding: 12px var(--pad-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+    .scenario-kpi-label {
+      color: var(--text-sec);
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .scenario-kpi-value {
+      margin-top: 4px;
+      color: var(--text-main);
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .scenario-kpi-sub {
+      margin-top: 4px;
+      color: var(--text-sec);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .scenario-kpi-value.is-bad { color: var(--crit-text); }
+    .scenario-kpi-value.is-good { color: var(--ok-text); }
+    .investigation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+      gap: var(--gap-grid);
+      align-items: start;
+    }
+    .conformance-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: var(--gap-grid);
+      align-items: start;
+    }
+    .whatif-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.68fr) minmax(0, 1.32fr);
+      gap: var(--gap-grid);
+      align-items: start;
+    }
+    .trace-list,
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 11px var(--pad-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .trace-row:last-child { border-bottom: 0; }
+    .trace-row.is-return { background: var(--crit-bg); box-shadow: inset 3px 0 0 var(--crit-bar); }
+    .trace-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--control-bg);
+      color: var(--text-sec);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .trace-stage {
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .trace-meta {
+      margin-top: 3px;
+      color: var(--text-sec);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .trace-duration {
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .trace-status,
+    .rule-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--control-bg);
+      color: var(--text-sec);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
+    .trace-status.is-return,
+    .rule-status.bad {
+      background: var(--crit-bg);
+      color: var(--crit-text);
+    }
+    .trace-status.is-reject,
+    .rule-status.risk {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .rule-status.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+    .cause-list,
+    .rule-detail,
+    .whatif-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      padding: var(--pad-card);
+    }
+    .cause-title {
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cause-note {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .cause-note strong { color: var(--text-main); font-weight: 600; }
+    .cause-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cause-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-main);
+      font-size: 12px;
+    }
+    .cause-row span:last-child {
+      color: var(--text-sec);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cause-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--control-bg);
+      overflow: hidden;
+    }
+    .cause-bar > span {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--primary);
+    }
+    .cause-bar.is-return > span { background: var(--crit-bar); }
+    .cause-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rule-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      width: 100%;
+      padding: 11px var(--pad-card);
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .rule-row:last-child { border-bottom: 0; }
+    .rule-row:hover { background: var(--bg-hover); }
+    .rule-row.active {
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .rule-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: var(--control-bg);
+      color: var(--text-sec);
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rule-title {
+      display: block;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .rule-desc {
+      display: block;
+      margin-top: 3px;
+      color: var(--text-sec);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .rule-row .rule-status { margin-left: 0; }
+    .rule-detail-title {
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .rule-detail .scenario-lead { margin-top: 0; max-width: none; }
+    .violator-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .violator-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .violator-row:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .violator-metric {
+      color: var(--crit-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .empty-state {
+      padding: 16px 4px;
+      color: var(--text-sec);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .control-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .control-value {
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .scenario-range {
+      width: 100%;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .control-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: -4px;
+      color: var(--text-sec);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .whatif-controls .scenario-pills { flex-wrap: nowrap; }
+    .whatif-controls .scenario-pill { flex: 1; }
+    .whatif-results {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-grid);
+      min-width: 0;
+    }
+    .whatif-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gap-grid);
+    }
+    .whatif-card {
+      min-width: 0;
+      padding: 12px var(--pad-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+    }
+    .whatif-card-label {
+      color: var(--text-sec);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .whatif-card-value {
+      margin-top: 4px;
+      color: var(--text-main);
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .whatif-delta {
+      margin-top: 4px;
+      color: var(--text-sec);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .whatif-delta.good { color: var(--ok-text); }
+    .whatif-delta.bad { color: var(--crit-text); }
+    .compare-block + .compare-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .compare-block-title {
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 70px minmax(0, 1fr) 62px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      color: var(--text-sec);
+      font-size: 11.5px;
+    }
+    .compare-row strong {
+      color: var(--text-main);
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .compare-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--control-bg);
+      overflow: hidden;
+    }
+    .compare-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+    }
+    .compare-fill.base { background: var(--text-muted); }
+
+    @media (max-width: 1120px) {
+      .investigation-grid,
+      .conformance-layout,
+      .whatif-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .whatif-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .scenario-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scenario-title { font-size: 19px; }
+      .scenario-toolbar { width: 100%; }
+      .scenario-select { flex: 1; min-width: 0; }
+      .btab { padding: 0 7px; font-size: 11px; gap: 0; }
+      .btab svg { display: none; }
+    }
+    @media (max-width: 480px) {
+      .scenario-kpis,
+      .whatif-cards { grid-template-columns: 1fr 1fr; }
+      .scenario-kpi-value { font-size: 22px; }
+      .whatif-card-value { font-size: 20px; }
+      .trace-row { grid-template-columns: 26px minmax(0, 1fr); }
+      .trace-duration { grid-column: 2; text-align: left; }
+      .rule-row { grid-template-columns: 40px minmax(0, 1fr); }
+      .rule-row .rule-status { grid-column: 2; justify-self: start; }
+    }
+
     @media (max-width: 768px) {
       .main-nav, .meta-inline, .bottom-status { display: none; }
     }
@@ -1674,12 +2202,12 @@
         </div>
 
         <nav class="main-nav" aria-label="Разделы Вочман">
-          <button class="nav-item active" onclick="switchScreen('events')">Process Mining</button>
-          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Process Discovery</button>
-          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Аудит</button>
-          <button class="nav-item" onclick="switchScreen('events')">События</button>
-          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Администрирование</button>
-          <button class="nav-item" onclick="openDrawer(state.activeScreen === 'events' ? 'instances' : 'variants')">Настройка виджетов</button>
+          <button class="nav-item active" data-screen="events" onclick="switchScreen('events')">Process Mining</button>
+          <button class="nav-item" data-screen="variants" onclick="switchScreen('variants')">Вариантивность</button>
+          <button class="nav-item" data-screen="investigation" onclick="switchScreen('investigation')">Разбор заявки</button>
+          <button class="nav-item" data-screen="conformance" onclick="switchScreen('conformance')">Конформанс</button>
+          <button class="nav-item" data-screen="whatif" onclick="switchScreen('whatif')">Что если</button>
+          <button class="nav-item" onclick="openSettingsForCurrentScreen()">Настройка виджетов</button>
         </nav>
       </div>
 
@@ -1711,7 +2239,7 @@
     </header>
 
     <!-- ==================== 2. ПАНЕЛЬ ИНСТРУМЕНТОВ ПРОЦЕССА ==================== -->
-    <section class="context-toolbar">
+    <section class="context-toolbar" aria-label="Параметры анализа процесса">
       <div class="toolbar-left">
         <span class="process-name">Рассмотрение корпоративной кредитной заявки</span>
         <span class="toolbar-sep"></span>
@@ -1965,18 +2493,185 @@
           <div class="matrix-scroll" id="matrixContainer"></div>
         </div>
       </section>
+
+      <!-- ==================== ЭКРАН 3: РАЗБОР ЗАЯВКИ ==================== -->
+      <section id="screenInvestigation" class="screen-pane hidden" aria-labelledby="investigationTitle">
+        <div class="scenario-intro">
+          <div>
+            <div class="scenario-kicker">Разбор заявки · SLA 72 ч</div>
+            <h1 id="investigationTitle" class="scenario-title">Где заявка потеряла время</h1>
+            <p id="investigationLead" class="scenario-lead">Пошаговый маршрут, возвраты и вклад этапов в просрочку.</p>
+          </div>
+          <div class="scenario-toolbar">
+            <label class="scenario-label" for="investigationSelect">Заявка</label>
+            <select id="investigationSelect" class="scenario-select" onchange="selectInvestigation(this.value)"></select>
+          </div>
+        </div>
+
+        <div id="investigationKpis" class="scenario-kpis"></div>
+
+        <div class="investigation-grid">
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Маршрут заявки</h2>
+                <span class="count-badge" id="investigationCount"></span>
+              </div>
+              <div class="widget-actions">
+                <div class="scenario-pills" role="group" aria-label="Фильтр шагов маршрута">
+                  <button type="button" class="scenario-pill" data-inv-filter="all" aria-pressed="true" onclick="setInvestigationFilter('all')">Все шаги</button>
+                  <button type="button" class="scenario-pill" data-inv-filter="returns" aria-pressed="false" onclick="setInvestigationFilter('returns')">Только возвраты</button>
+                </div>
+              </div>
+            </div>
+            <div id="investigationTrace" class="trace-list"></div>
+          </div>
+
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Где потеряно время</h2>
+              </div>
+            </div>
+            <div id="investigationCauses" class="cause-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ЭКРАН 4: КОНФОРМАНС ==================== -->
+      <section id="screenConformance" class="screen-pane hidden" aria-labelledby="conformanceTitle">
+        <div class="scenario-intro">
+          <div>
+            <div class="scenario-kicker">Конформанс · выборка 14 заявок</div>
+            <h1 id="conformanceTitle" class="scenario-title">Где процесс нарушает правила</h1>
+            <p class="scenario-lead">Пять правил регламента. Выберите правило, чтобы увидеть нарушения и перейти к разбору конкретной заявки.</p>
+          </div>
+          <div class="scenario-pills" role="group" aria-label="Фильтр правил по статусу">
+            <button type="button" class="scenario-pill" data-conf-filter="all" aria-pressed="true" onclick="setConformanceFilter('all')">Все правила</button>
+            <button type="button" class="scenario-pill" data-conf-filter="violations" aria-pressed="false" onclick="setConformanceFilter('violations')">С нарушениями</button>
+            <button type="button" class="scenario-pill" data-conf-filter="ok" aria-pressed="false" onclick="setConformanceFilter('ok')">Без нарушений</button>
+          </div>
+        </div>
+
+        <div id="conformanceKpis" class="scenario-kpis"></div>
+
+        <div class="conformance-layout">
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Правила регламента</h2>
+                <span id="conformanceCount" class="count-badge"></span>
+              </div>
+            </div>
+            <div id="conformanceRules" class="rule-list"></div>
+          </div>
+
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Детали правила</h2>
+                <span id="conformanceDetailBadge" class="count-badge"></span>
+              </div>
+            </div>
+            <div id="conformanceDetail" class="rule-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ЭКРАН 5: ЧТО ЕСЛИ ==================== -->
+      <section id="screenWhatIf" class="screen-pane hidden" aria-labelledby="whatIfTitle">
+        <div class="scenario-intro">
+          <div>
+            <div class="scenario-kicker">Что если · модельный расчёт</div>
+            <h1 id="whatIfTitle" class="scenario-title">Разгрузить ручной андеррайтинг</h1>
+            <p class="scenario-lead">Меняйте ресурсы и автоматизацию — сравнение с базовым сценарием пересчитывается сразу.</p>
+          </div>
+          <div class="scenario-pills" role="group" aria-label="Пресеты сценария">
+            <button type="button" class="scenario-pill" data-whatif-preset="baseline" aria-pressed="true" onclick="applyWhatIfPreset('baseline')">Без изменений</button>
+            <button type="button" class="scenario-pill" data-whatif-preset="team" aria-pressed="false" onclick="applyWhatIfPreset('team')">+1 аналитик</button>
+            <button type="button" class="scenario-pill" data-whatif-preset="automation" aria-pressed="false" onclick="applyWhatIfPreset('automation')">Автоматизация 40%</button>
+            <button type="button" class="scenario-pill" data-whatif-preset="balanced" aria-pressed="false" onclick="applyWhatIfPreset('balanced')">Комплексный</button>
+          </div>
+        </div>
+
+        <div class="whatif-layout">
+          <div class="widget-card">
+            <div class="widget-header">
+              <div class="widget-title-wrap">
+                <h2 class="widget-title">Рычаги сценария</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="resetWhatIf()">Сбросить</button>
+            </div>
+            <div class="whatif-controls">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span id="whatifAnalystsLabel">Дополнительные аналитики</span>
+                  <output id="whatifAnalystsValue" class="control-value">0</output>
+                </div>
+                <div class="scenario-pills" role="group" aria-labelledby="whatifAnalystsLabel">
+                  <button type="button" class="scenario-pill" data-whatif-analysts="0" aria-pressed="true" onclick="setWhatIf('analysts', 0)">0</button>
+                  <button type="button" class="scenario-pill" data-whatif-analysts="1" aria-pressed="false" onclick="setWhatIf('analysts', 1)">+1</button>
+                  <button type="button" class="scenario-pill" data-whatif-analysts="2" aria-pressed="false" onclick="setWhatIf('analysts', 2)">+2</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="whatifAutomation">Автоматизация ручного этапа</label>
+                  <output id="whatifAutomationValue" class="control-value" for="whatifAutomation">0%</output>
+                </div>
+                <input id="whatifAutomation" class="scenario-range" type="range" min="0" max="70" step="10" value="0" oninput="setWhatIf('automation', Number(this.value))">
+                <div class="control-scale"><span>0%</span><span>70%</span></div>
+              </div>
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="whatifRework">Сокращение возвратов</label>
+                  <output id="whatifReworkValue" class="control-value" for="whatifRework">0%</output>
+                </div>
+                <input id="whatifRework" class="scenario-range" type="range" min="0" max="50" step="10" value="0" oninput="setWhatIf('reworkCut', Number(this.value))">
+                <div class="control-scale"><span>0%</span><span>50%</span></div>
+              </div>
+              <div class="cause-note"><strong>Как читать расчёт.</strong> Это демонстрационная модель для сравнения гипотез: она не предсказывает точные сроки и не заменяет пилот.</div>
+            </div>
+          </div>
+
+          <div class="whatif-results">
+            <div id="whatifCards" class="whatif-cards"></div>
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title-wrap">
+                  <h2 class="widget-title">Сравнение с базовым сценарием</h2>
+                  <span id="whatifSummaryBadge" class="count-badge"></span>
+                </div>
+              </div>
+              <div id="whatifCompare" class="cause-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- ==================== 4. НИЖНЯЯ ПАНЕЛЬ ВКЛАДОК ==================== -->
     <footer class="bottombar">
       <div class="bottom-tabs" role="tablist">
-        <button class="btab active" id="btabEvents" role="tab" onclick="switchScreen('events')">
+        <button class="btab active" id="btabEvents" role="tab" data-screen="events" aria-selected="true" aria-controls="screenEvents" onclick="switchScreen('events')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-          Журнал событий
+          События
         </button>
-        <button class="btab" id="btabVariants" role="tab" onclick="switchScreen('variants')">
+        <button class="btab" id="btabVariants" role="tab" data-screen="variants" aria-selected="false" aria-controls="screenVariants" tabindex="-1" onclick="switchScreen('variants')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 14v1"/></svg>
-          Вариантивность
+          Варианты
+        </button>
+        <button class="btab" id="btabInvestigation" role="tab" data-screen="investigation" aria-selected="false" aria-controls="screenInvestigation" tabindex="-1" onclick="switchScreen('investigation')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg>
+          Разбор
+        </button>
+        <button class="btab" id="btabConformance" role="tab" data-screen="conformance" aria-selected="false" aria-controls="screenConformance" tabindex="-1" onclick="switchScreen('conformance')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg>
+          Конформанс
+        </button>
+        <button class="btab" id="btabWhatIf" role="tab" data-screen="whatif" aria-selected="false" aria-controls="screenWhatIf" tabindex="-1" onclick="switchScreen('whatif')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+          Что если
         </button>
       </div>
       <div class="bottom-status tnum" id="densityStatus">Плотность: Стандартный (клавиша C)</div>
@@ -2160,6 +2855,11 @@
       highlightedStage: '',
       sort: { col: null, dir: 'asc' },
       selectedVariants: new Set(['В1', 'В2', 'В3', 'В4', 'В5']),
+      investigationId: 'CR-40814',
+      investigationFilter: 'all',
+      conformanceRuleId: 'R-01',
+      conformanceFilter: 'all',
+      whatIf: { analysts: 0, automation: 0, reworkCut: 0, preset: 'baseline' },
       heatmap: createDefaultHeatmap(),
       drawer: { open: false, widgetKey: 'instances', backup: null }
     };
@@ -2847,12 +3547,37 @@
     });
 
     function switchScreen(screen) {
+      const screenMap = {
+        events: 'screenEvents',
+        variants: 'screenVariants',
+        investigation: 'screenInvestigation',
+        conformance: 'screenConformance',
+        whatif: 'screenWhatIf'
+      };
+      if (!screenMap[screen]) return;
+      const changed = state.activeScreen !== screen;
       state.activeScreen = screen;
-      document.getElementById('screenEvents').classList.toggle('hidden', screen !== 'events');
-      document.getElementById('screenVariants').classList.toggle('hidden', screen !== 'variants');
-      document.getElementById('btabEvents').classList.toggle('active', screen === 'events');
-      document.getElementById('btabVariants').classList.toggle('active', screen === 'variants');
+      Object.keys(screenMap).forEach(key => {
+        const el = document.getElementById(screenMap[key]);
+        if (el) el.classList.toggle('hidden', key !== screen);
+      });
+      document.querySelectorAll('.main-nav [data-screen]').forEach(btn => {
+        const active = btn.dataset.screen === screen;
+        btn.classList.toggle('active', active);
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      const tabs = Array.from(document.querySelectorAll('.bottom-tabs [role="tab"]'));
+      tabs.forEach(tab => {
+        const active = tab.dataset.screen === screen;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
       renderAll();
+      if (changed && (window.scrollY || 0) > 80) {
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
     }
 
     function toggleEditMode(forceState) {
@@ -2962,6 +3687,444 @@
       }, ttl);
     }
 
+    /* ==========================================================================
+       12. СЦЕНАРИИ: РАЗБОР ЗАЯВКИ, КОНФОРМАНС, ЧТО ЕСЛИ
+       ========================================================================== */
+    function fmt1(value) {
+      return Number(value).toFixed(1).replace('.', ',');
+    }
+
+    function fmtHours(value) {
+      const n = Number(value);
+      return `${Math.abs(n) >= 10 ? Math.round(n) : fmt1(n)} ч`;
+    }
+
+    function getInvestigationRows(inst) {
+      const raw = EVENT_LOG.filter(r => r.id === inst.id);
+      const rawTotal = raw.reduce((sum, row) => sum + row.durH, 0) || 1;
+      const scale = inst.durH / rawTotal;
+      const rows = raw.map(row => ({ ...row, durH: Math.round(row.durH * scale * 10) / 10 }));
+      const sum = rows.reduce((total, row) => total + row.durH, 0);
+      const correction = Math.round((inst.durH - sum) * 10) / 10;
+      if (rows.length) rows[rows.length - 1].durH = Math.round((rows[rows.length - 1].durH + correction) * 10) / 10;
+      return rows;
+    }
+
+    function renderInvestigation() {
+      const select = document.getElementById('investigationSelect');
+      if (!select) return;
+      const inst = INSTANCES.find(i => i.id === state.investigationId) || INSTANCES[0];
+      if (select.options.length !== INSTANCES.length) {
+        select.innerHTML = INSTANCES.map(i => `<option value="${i.id}">${i.id} · ${fmtHours(i.durH)} · ${i.sla}</option>`).join('');
+      }
+      select.value = inst.id;
+      const rows = getInvestigationRows(inst);
+      const overdue = Math.max(0, inst.durH - 72);
+      const title = document.getElementById('investigationTitle');
+      const lead = document.getElementById('investigationLead');
+      if (overdue > 0) {
+        title.textContent = `Где заявка потеряла ${fmtHours(overdue)}`;
+        lead.textContent = `Заявка ${inst.id} длится ${fmtHours(inst.durH)} при SLA 72 ч. Ниже — маршрут и этапы, которые съели больше всего времени.`;
+      } else if (inst.sla === 'Отказ') {
+        title.textContent = `Почему заявка ${inst.id} завершилась отказом`;
+        lead.textContent = `Маршрут занял ${fmtHours(inst.durH)} и уложился в лимит 72 ч. Проверьте возвраты и точки принятия решения.`;
+      } else if (inst.rework > 0) {
+        title.textContent = `Где заявка ${inst.id} вернулась на доработку`;
+        lead.textContent = `Заявка уложилась в SLA, но прошла возвраты. Ниже — маршрут и вклад этапов.`;
+      } else {
+        title.textContent = `Как заявка ${inst.id} прошла без возвратов`;
+        lead.textContent = `Маршрут занял ${fmtHours(inst.durH)} при SLA 72 ч — без повторных заходов.`;
+      }
+      document.getElementById('investigationKpis').innerHTML = `
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Длительность</div>
+          <div class="scenario-kpi-value ${overdue > 0 ? 'is-bad' : 'is-good'}">${fmtHours(inst.durH)}</div>
+          <div class="scenario-kpi-sub">${overdue > 0 ? `Просрочка +${fmtHours(overdue)} к SLA 72 ч` : 'SLA 72 ч соблюдён'}</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Возвраты</div>
+          <div class="scenario-kpi-value ${inst.rework > 0 ? 'is-bad' : 'is-good'}">${inst.rework}</div>
+          <div class="scenario-kpi-sub">${inst.rework > 0 ? 'повторных заходов в маршруте' : 'маршрут без возвратов'}</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Событий в треке</div>
+          <div class="scenario-kpi-value">${rows.length}</div>
+          <div class="scenario-kpi-sub">от регистрации до финала</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Итог</div>
+          <div class="scenario-kpi-value ${inst.sla === 'В норме' ? 'is-good' : 'is-bad'}" style="font-size:20px;">${inst.sla}</div>
+          <div class="scenario-kpi-sub">${inst.nodes.includes('N5R') ? 'отказ по заявке' : 'выдача и подписание'}</div>
+        </div>`;
+
+      document.querySelectorAll('[data-inv-filter]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.invFilter === state.investigationFilter));
+      });
+      const filteredRows = state.investigationFilter === 'returns' ? rows.filter(r => r.status === 'Возврат') : rows;
+      document.getElementById('investigationCount').textContent = state.investigationFilter === 'returns'
+        ? `${filteredRows.length} из ${rows.length} · только возвраты`
+        : `${rows.length} шагов`;
+      const traceEl = document.getElementById('investigationTrace');
+      if (!filteredRows.length) {
+        traceEl.innerHTML = `<div class="empty-state">В этой заявке нет возвратов — маршрут прошёл без повторных заходов.</div>`;
+      } else {
+        traceEl.innerHTML = filteredRows.map(row => {
+          const originalIndex = rows.indexOf(row) + 1;
+          const statusClass = row.status === 'Возврат' ? 'is-return' : row.status === 'Отказ' ? 'is-reject' : '';
+          return `<div class="trace-row ${row.status === 'Возврат' ? 'is-return' : ''}">
+            <div class="trace-num">${String(originalIndex).padStart(2, '0')}</div>
+            <div>
+              <div class="trace-stage">${row.stage}<span class="trace-status ${statusClass}">${row.status}</span></div>
+              <div class="trace-meta">${row.start} · ${row.actor}</div>
+            </div>
+            <div class="trace-duration">${fmtHours(row.durH)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      const stageTotals = new Map();
+      rows.forEach(row => {
+        const current = stageTotals.get(row.stage) || { total: 0, returns: 0 };
+        current.total += row.durH;
+        if (row.status === 'Возврат') current.returns += 1;
+        stageTotals.set(row.stage, current);
+      });
+      const stages = Array.from(stageTotals.entries())
+        .map(([stage, data]) => ({ stage, ...data }))
+        .sort((a, b) => b.total - a.total);
+      const maxStage = Math.max(...stages.map(s => s.total), 1);
+      const top = stages[0];
+      const topPct = Math.round(top.total / inst.durH * 100);
+      const repeatedStage = stages.find(s => s.returns > 0);
+      document.getElementById('investigationCauses').innerHTML = `
+        <div class="cause-note"><strong>Главная точка задержки:</strong> ${top.stage} — ${fmtHours(top.total)} (${topPct}% всего маршрута).</div>
+        ${stages.map((s, idx) => `<div class="cause-item">
+          <div class="cause-row"><span>${idx + 1}. ${s.stage}</span><span>${fmtHours(s.total)}</span></div>
+          <div class="cause-bar ${s.returns ? 'is-return' : ''}"><span style="width:${Math.max(3, Math.round(s.total / maxStage * 100))}%"></span></div>
+        </div>`).join('')}
+        <div class="cause-note">${repeatedStage ? `<strong>Возвраты:</strong> ${inst.rework} повторных захода; ручной андеррайтинг запускался несколько раз.` : `<strong>Возвратов нет:</strong> маршрут прошёл без повторных заходов.`}</div>
+        <div class="cause-actions">
+          <button type="button" class="scenario-btn primary" onclick="goToWhatIf()">Проверить в «Что если»</button>
+          <button type="button" class="scenario-btn" onclick="openInvestigationInJournal()">Открыть в журнале</button>
+        </div>`;
+    }
+
+    function selectInvestigation(id) {
+      state.investigationId = id;
+      state.investigationFilter = 'all';
+      renderInvestigation();
+    }
+
+    function setInvestigationFilter(filter) {
+      state.investigationFilter = filter;
+      renderInvestigation();
+    }
+
+    function goToWhatIf() {
+      switchScreen('whatif');
+    }
+
+    function openInvestigationInJournal() {
+      state.selectedInstanceId = state.investigationId;
+      state.stageFilter = '';
+      state.highlightedStage = '';
+      const stageSelect = document.getElementById('logStageFilter');
+      if (stageSelect) stageSelect.value = '';
+      switchScreen('events');
+      showToast(`Заявка ${state.investigationId} открыта в журнале`, 'info');
+    }
+
+    const CONFORMANCE_RULES = [
+      {
+        id: 'R-01',
+        title: 'SLA заявки ≤ 72 ч',
+        description: 'Заявка должна быть завершена за 72 часа с момента регистрации.',
+        recommendation: 'Все пять просроченных заявок содержат хотя бы один возврат. Начните с ограничения повторных заходов в ручной андеррайтинг.',
+        check: inst => inst.durH > 72,
+        metric: inst => fmtHours(inst.durH)
+      },
+      {
+        id: 'R-02',
+        title: 'Не более 2 возвратов на заявку',
+        description: 'Третий возврат требует ручного согласования руководителя.',
+        recommendation: 'CR-40814 — единственная заявка с тремя возвратами; она же самая длинная в выборке.',
+        check: inst => inst.rework > 2,
+        metric: inst => `${inst.rework} возврата`
+      },
+      {
+        id: 'R-03',
+        title: 'Один заход в ручной андеррайтинг ≤ 24 ч',
+        description: 'Если андеррайтер держит заявку дольше суток, она переходит в эскалацию.',
+        recommendation: 'Проверьте загрузку Волкова Д.И. и очередь ручного андеррайтинга: превышение возникает в повторных заходах.',
+        check: inst => EVENT_LOG.some(r => r.id === inst.id && r.stage === 'Ручной андеррайтинг' && r.durH > 24),
+        metric: inst => {
+          const max = Math.max(0, ...EVENT_LOG.filter(r => r.id === inst.id && r.stage === 'Ручной андеррайтинг').map(r => r.durH));
+          return `${fmt1(max)} ч`
+        }
+      },
+      {
+        id: 'R-04',
+        title: 'Возврат возможен только при ручном андеррайтинге',
+        description: 'Заявка без ручного андеррайтинга не должна попадать в петлю возврата.',
+        recommendation: 'В выборке нарушений нет: все заявки с возвратами проходили ручной андеррайтинг.',
+        check: inst => inst.rework > 0 && !inst.nodes.includes('N3R'),
+        metric: inst => `${inst.rework} возвр.`
+      },
+      {
+        id: 'R-05',
+        title: 'Заявка с возвратом имеет финальный статус',
+        description: 'Возврат не должен оставлять заявку без выдачи или отказа.',
+        recommendation: 'В выборке нарушений нет: у всех заявок с возвратами есть финальное событие.',
+        check: inst => {
+          if (inst.rework === 0) return false;
+          return !EVENT_LOG.some(r => r.id === inst.id && (r.stage === 'Выдача и подписание' || r.stage === 'Отказ по заявке'));
+        },
+        metric: inst => inst.sla
+      }
+    ];
+
+    function getConformanceRules() {
+      return CONFORMANCE_RULES.map(rule => {
+        const violating = INSTANCES.filter(rule.check);
+        const count = violating.length;
+        const severity = count > 2 ? 'bad' : count > 0 ? 'risk' : 'ok';
+        return { ...rule, violating, count, severity };
+      });
+    }
+
+    function renderConformance() {
+      const listEl = document.getElementById('conformanceRules');
+      if (!listEl) return;
+      const rules = getConformanceRules();
+      const visibleRules = rules.filter(rule => {
+        if (state.conformanceFilter === 'violations') return rule.count > 0;
+        if (state.conformanceFilter === 'ok') return rule.count === 0;
+        return true;
+      });
+      if (!visibleRules.some(rule => rule.id === state.conformanceRuleId)) {
+        state.conformanceRuleId = visibleRules[0] ? visibleRules[0].id : null;
+      }
+      const violatingRules = rules.filter(rule => rule.count > 0);
+      const affected = new Set(violatingRules.flatMap(rule => rule.violating.map(inst => inst.id)));
+      document.getElementById('conformanceKpis').innerHTML = `
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Правил в регламенте</div>
+          <div class="scenario-kpi-value">${rules.length}</div>
+          <div class="scenario-kpi-sub">проверены на выборке из ${INSTANCES.length} заявок</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Нарушено правил</div>
+          <div class="scenario-kpi-value ${violatingRules.length ? 'is-bad' : 'is-good'}">${violatingRules.length} из ${rules.length}</div>
+          <div class="scenario-kpi-sub">${violatingRules.map(rule => rule.id).join(', ') || 'нарушений нет'}</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Заявок с нарушениями</div>
+          <div class="scenario-kpi-value ${affected.size ? 'is-bad' : 'is-good'}">${affected.size} из ${INSTANCES.length}</div>
+          <div class="scenario-kpi-sub">${Math.round(affected.size / INSTANCES.length * 100)}% выборки</div>
+        </div>
+        <div class="scenario-kpi">
+          <div class="scenario-kpi-label">Просрочек SLA</div>
+          <div class="scenario-kpi-value ${rules[0].count ? 'is-bad' : 'is-good'}">${rules[0].count}</div>
+          <div class="scenario-kpi-sub">заявок длиннее 72 ч</div>
+        </div>`;
+      document.querySelectorAll('[data-conf-filter]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.confFilter === state.conformanceFilter));
+      });
+      document.getElementById('conformanceCount').textContent = `Показано ${visibleRules.length} из ${rules.length}`;
+      listEl.innerHTML = visibleRules.length ? visibleRules.map(rule => {
+        const active = rule.id === state.conformanceRuleId;
+        return `<button type="button" class="rule-row ${active ? 'active' : ''}" data-rule-id="${rule.id}" aria-pressed="${active}" onclick="selectConformanceRule('${rule.id}')">
+          <span class="rule-code">${rule.id}</span>
+          <span>
+            <span class="rule-title">${rule.title}</span>
+            <span class="rule-desc">${rule.description}</span>
+          </span>
+          <span class="rule-status ${rule.severity}">${rule.count ? `Нарушено · ${rule.count}` : 'Выполняется'}</span>
+        </button>`;
+      }).join('') : `<div class="empty-state">В этом фильтре нет правил.</div>`;
+
+      const rule = rules.find(item => item.id === state.conformanceRuleId) || visibleRules[0];
+      const detailEl = document.getElementById('conformanceDetail');
+      const badge = document.getElementById('conformanceDetailBadge');
+      if (!rule) {
+        badge.textContent = '';
+        detailEl.innerHTML = `<div class="empty-state">Выберите правило слева.</div>`;
+        return;
+      }
+      badge.textContent = rule.count ? `Нарушено: ${rule.count} из ${INSTANCES.length}` : 'Выполняется для всех';
+      detailEl.innerHTML = `
+        <div>
+          <span class="rule-status ${rule.severity}" style="margin-left:0;">${rule.id} · ${rule.count ? 'Нарушено' : 'Выполняется'}</span>
+          <h3 class="rule-detail-title" style="margin-top:8px;">${rule.title}</h3>
+          <p class="scenario-lead" style="margin-top:6px;">${rule.description}</p>
+        </div>
+        <div class="cause-note"><strong>Что делать:</strong> ${rule.recommendation}</div>
+        ${rule.count ? `<div class="violator-list">
+          ${rule.violating.map(inst => `<button type="button" class="violator-row" onclick="openCaseFromConformance('${inst.id}')">
+            <span>${inst.id} <span style="color:var(--text-sec);font-weight:400;">· ${inst.sla}</span></span>
+            <span class="violator-metric">${rule.metric(inst)} →</span>
+          </button>`).join('')}
+        </div>` : `<div class="empty-state">В выборке из ${INSTANCES.length} заявок нарушений нет. Правило выполняется для всех.</div>`}`;
+    }
+
+    function selectConformanceRule(ruleId) {
+      state.conformanceRuleId = ruleId;
+      renderConformance();
+      requestAnimationFrame(() => {
+        const btn = document.querySelector(`.rule-row[data-rule-id="${ruleId}"]`);
+        if (btn) btn.focus({ preventScroll: true });
+      });
+    }
+
+    function setConformanceFilter(filter) {
+      state.conformanceFilter = filter;
+      renderConformance();
+    }
+
+    function openCaseFromConformance(id) {
+      state.investigationId = id;
+      state.investigationFilter = 'all';
+      switchScreen('investigation');
+    }
+
+    const WHATIF_BASELINE = (() => {
+      const total = VARIANTS.reduce((sum, v) => sum + v.count, 0);
+      const avg = VARIANTS.reduce((sum, v) => sum + v.count * v.avgDurH, 0) / total;
+      const sla = VARIANTS.filter(v => v.avgDurH <= 72).reduce((sum, v) => sum + v.count, 0) / total * 100;
+      const rework = VARIANTS.filter(v => v.rework > 0).reduce((sum, v) => sum + v.count, 0) / total * 100;
+      return { avg, sla, utilization: 92, rework };
+    })();
+
+    const WHATIF_PRESETS = {
+      baseline: { analysts: 0, automation: 0, reworkCut: 0, label: 'Без изменений' },
+      team: { analysts: 1, automation: 0, reworkCut: 0, label: '+1 аналитик' },
+      automation: { analysts: 0, automation: 40, reworkCut: 0, label: 'Автоматизация 40%' },
+      balanced: { analysts: 1, automation: 30, reworkCut: 20, label: 'Комплексный' }
+    };
+
+    function computeWhatIf() {
+      const analysts = Math.max(0, Math.min(2, Number(state.whatIf.analysts) || 0));
+      const automation = Math.max(0, Math.min(70, Number(state.whatIf.automation) || 0));
+      const reworkCut = Math.max(0, Math.min(50, Number(state.whatIf.reworkCut) || 0));
+      const analystFactor = [1, 0.84, 0.72][analysts] || 1;
+      const automationFactor = 1 - automation / 100 * 0.65;
+      const reworkFactor = 1 - reworkCut / 100 * 0.65;
+      const remaining = 1 - 0.32 - 0.18 + 0.32 * analystFactor * automationFactor + 0.18 * reworkFactor;
+      return {
+        avg: WHATIF_BASELINE.avg * remaining,
+        sla: Math.min(94.5, WHATIF_BASELINE.sla + (1 - remaining) * 65),
+        utilization: Math.max(38, Math.round(WHATIF_BASELINE.utilization * analystFactor * automationFactor * (1 - reworkCut / 100 * 0.35))),
+        rework: WHATIF_BASELINE.rework * reworkFactor
+      };
+    }
+
+    function detectWhatIfPreset() {
+      const key = Object.keys(WHATIF_PRESETS).find(name => {
+        const preset = WHATIF_PRESETS[name];
+        return preset.analysts === state.whatIf.analysts &&
+          preset.automation === state.whatIf.automation &&
+          preset.reworkCut === state.whatIf.reworkCut;
+      });
+      return key || 'custom';
+    }
+
+    function renderWhatIf() {
+      const cardsEl = document.getElementById('whatifCards');
+      if (!cardsEl) return;
+      const w = state.whatIf;
+      const result = computeWhatIf();
+      const base = WHATIF_BASELINE;
+      document.querySelectorAll('[data-whatif-analysts]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.whatifAnalysts) === w.analysts));
+      });
+      const automationInput = document.getElementById('whatifAutomation');
+      const reworkInput = document.getElementById('whatifRework');
+      if (automationInput) automationInput.value = String(w.automation);
+      if (reworkInput) reworkInput.value = String(w.reworkCut);
+      document.getElementById('whatifAnalystsValue').textContent = w.analysts > 0 ? `+${w.analysts}` : '0';
+      document.getElementById('whatifAutomationValue').textContent = `${w.automation}%`;
+      document.getElementById('whatifReworkValue').textContent = `${w.reworkCut}%`;
+      document.querySelectorAll('[data-whatif-preset]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.whatifPreset === w.preset));
+      });
+      const cards = [
+        { label: 'Средняя длительность', value: `${fmt1(result.avg)} ч`, diff: result.avg - base.avg, unit: ' ч', better: 'lower' },
+        { label: 'Заявок в SLA', value: `${fmt1(result.sla)}%`, diff: result.sla - base.sla, unit: ' п.п.', better: 'higher' },
+        { label: 'Загрузка андеррайтинга', value: `${result.utilization}%`, diff: result.utilization - base.utilization, unit: ' п.п.', better: 'lower' },
+        { label: 'Доля возвратов', value: `${fmt1(result.rework)}%`, diff: result.rework - base.rework, unit: ' п.п.', better: 'lower' }
+      ];
+      cardsEl.innerHTML = cards.map(card => {
+        const unchanged = Math.abs(card.diff) < 0.05;
+        const good = unchanged ? 'neutral' : ((card.better === 'lower') === (card.diff < 0) ? 'good' : 'bad');
+        const deltaText = unchanged ? 'как в базовом сценарии' : `${card.diff > 0 ? '+' : '−'}${fmt1(Math.abs(card.diff))}${card.unit} к базе`;
+        return `<div class="whatif-card">
+          <div class="whatif-card-label">${card.label}</div>
+          <div class="whatif-card-value">${card.value}</div>
+          <div class="whatif-delta ${good}">${deltaText}</div>
+        </div>`;
+      }).join('');
+      const presetLabel = WHATIF_PRESETS[w.preset] ? WHATIF_PRESETS[w.preset].label : 'Свой сценарий';
+      document.getElementById('whatifSummaryBadge').textContent = `Сценарий: ${presetLabel}`;
+      const maxAvg = Math.max(base.avg, result.avg, 1);
+      document.getElementById('whatifCompare').innerHTML = `
+        <div class="compare-block">
+          <div class="compare-block-title">Средняя длительность заявки</div>
+          <div class="compare-row"><span>Базовый</span><div class="compare-track"><span class="compare-fill base" style="width:${Math.round(base.avg / maxAvg * 100)}%"></span></div><strong>${fmt1(base.avg)} ч</strong></div>
+          <div class="compare-row"><span>Сценарий</span><div class="compare-track"><span class="compare-fill" style="width:${Math.round(result.avg / maxAvg * 100)}%"></span></div><strong>${fmt1(result.avg)} ч</strong></div>
+        </div>
+        <div class="compare-block">
+          <div class="compare-block-title">Доля заявок, уложившихся в SLA 72 ч</div>
+          <div class="compare-row"><span>Базовый</span><div class="compare-track"><span class="compare-fill base" style="width:${fmt1(base.sla)}%"></span></div><strong>${fmt1(base.sla)}%</strong></div>
+          <div class="compare-row"><span>Сценарий</span><div class="compare-track"><span class="compare-fill" style="width:${fmt1(result.sla)}%"></span></div><strong>${fmt1(result.sla)}%</strong></div>
+        </div>
+        <div class="compare-block">
+          <div class="compare-block-title">Загрузка ручного андеррайтинга</div>
+          <div class="compare-row"><span>Базовый</span><div class="compare-track"><span class="compare-fill base" style="width:${Math.min(100, base.utilization)}%"></span></div><strong>${base.utilization}%</strong></div>
+          <div class="compare-row"><span>Сценарий</span><div class="compare-track"><span class="compare-fill" style="width:${Math.min(100, result.utilization)}%"></span></div><strong>${result.utilization}%</strong></div>
+        </div>`;
+    }
+
+    function setWhatIf(key, value) {
+      state.whatIf[key] = value;
+      state.whatIf.preset = detectWhatIfPreset();
+      renderWhatIf();
+    }
+
+    function applyWhatIfPreset(key) {
+      const preset = WHATIF_PRESETS[key];
+      if (!preset) return;
+      state.whatIf = { analysts: preset.analysts, automation: preset.automation, reworkCut: preset.reworkCut, preset: key };
+      renderWhatIf();
+    }
+
+    function resetWhatIf() {
+      applyWhatIfPreset('baseline');
+    }
+
+    function openSettingsForCurrentScreen() {
+      if (state.activeScreen === 'events') openDrawer('instances');
+      else if (state.activeScreen === 'variants') openDrawer('variants');
+      else showToast('Настройка тепловой карты доступна в разделах Process Mining и Варианты', 'info');
+    }
+
+    const bottomTabs = document.querySelector('.bottom-tabs');
+    if (bottomTabs) {
+      bottomTabs.addEventListener('keydown', e => {
+        const tabs = Array.from(bottomTabs.querySelectorAll('[role="tab"]'));
+        const current = e.target.closest('[role="tab"]');
+        if (!current) return;
+        let next = tabs.indexOf(current);
+        if (e.key === 'ArrowRight') next = (next + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (next - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    }
+
     function renderAll() {
       renderInstances();
       renderEventLog();
@@ -2970,6 +4133,9 @@
       renderMatrix();
       renderGraph('graphStageEvents');
       renderGraph('graphStageVariants');
+      renderInvestigation();
+      renderConformance();
+      renderWhatIf();
     }
 
     // Горячая клавиша C для переключения плотности и Escape для закрытия панели
@@ -2985,7 +4151,7 @@
 
     renderAll();
   </script>
-<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Вочман" data-demo-summary="Тепловая карта процессов · Компактный режим · Граф с петлями возврата" data-case-url="./watchman.html"></script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Вочман" data-demo-summary="Тепловая карта процессов · Разбор заявки · Конформанс · Что если" data-case-url="./watchman.html"></script>
   <script src="../assets/js/t1-app-switcher.js" defer></script>
 </body>
 </html>
