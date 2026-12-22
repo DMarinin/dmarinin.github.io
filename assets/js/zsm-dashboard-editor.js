@@ -106,7 +106,9 @@
       layout = current.filter(entry => defs.some(def => def.id === entry.id)).map(entry => {
         const def = defs.find(item => item.id === entry.id);
         const span = def.sizes.includes(entry.span) ? entry.span : def.span;
-        return { id: entry.id, span };
+        const item = { id: entry.id, span };
+        if (Number.isFinite(Number(entry.height)) && Number(entry.height) > 0) item.height = Math.round(Number(entry.height));
+        return item;
       });
       defs.filter(def => def.id.startsWith('custom-') && !layout.some(entry => entry.id === def.id))
         .forEach(def => layout.push({ id: def.id, span: def.span }));
@@ -131,6 +133,17 @@
     if (mainCard) {
       const legacyExpand = mainCard.querySelector('[onclick*="openZoomChartModal"]');
       if (legacyExpand) legacyExpand.remove();
+    }
+    const mainEntry = Array.isArray(state.dashLayouts[state.dashId])
+      ? state.dashLayouts[state.dashId].find(entry => entry.id === 'main-chart')
+      : null;
+    if (mainCard && mainEntry && Number(mainEntry.height) > 0 && Array.isArray(currentDashSeries) && currentDashSeries.length) {
+      const oldSvg = mainCard.querySelector('#main-ts-svg');
+      if (oldSvg) {
+        const chartHeight = Math.max(220, Math.min(760, Math.round(Number(mainEntry.height) - 132)));
+        oldSvg.insertAdjacentHTML('afterend', buildTimeSeriesSVG(currentDashSeries, cfg, 1200, chartHeight, 'main'));
+        oldSvg.remove();
+      }
     }
     customEls.forEach(el => {
       const legacyDelete = el.querySelector('[onclick^="removeWidget("]');
@@ -191,6 +204,9 @@
     const resize = editing && def.sizes.length > 1
       ? `<button type="button" class="dash-resize-handle" onpointerdown="startDashResize(event,'${id}')" onkeydown="dashResizeKey(event,'${id}')" aria-label="Изменять ширину виджета ${title}: потяните за правый край или используйте стрелки влево и вправо" title="Потяните за правый край, чтобы изменить ширину"></button>`
       : '';
+    const resizeY = editing
+      ? `<button type="button" class="dash-resize-handle dash-resize-y" onpointerdown="startDashResizeY(event,'${id}')" onkeydown="dashResizeKeyY(event,'${id}')" aria-label="Изменять высоту виджета ${title}: потяните за нижний край или используйте стрелки вверх и вниз" title="Потяните за нижний край, чтобы изменить высоту"></button>`
+      : '';
     const expand = id === 'main-chart'
       ? `<button type="button" class="dash-widget-action dash-expand-btn" onclick="openZoomChartModal()" aria-label="Развернуть график: ${title}" title="Развернуть график">${DASH_ICONS.expand}</button>`
       : '';
@@ -206,7 +222,7 @@
         <button type="button" class="dash-widget-action" onclick="openDashWidgetEditor('${id}')" aria-label="${editLabel}: ${title}" title="${editLabel}">${DASH_ICONS.edit}</button>
         ${remove}
       </div>
-      ${resize}`;
+      ${resize}${resizeY}`;
   }
 
   function buildDashboardEditor(originalHtml) {
@@ -237,7 +253,8 @@
     const gridHtml = layout.map(entry => {
       const def = defsById[entry.id];
       if (!def) return '';
-      return `<div class="dash-widget${getWidgetDisplay(def.id).compact ? ' is-compact' : ''}" data-widget-id="${def.id}" style="grid-column:span ${entry.span};" ondragover="dashDragOver(event,'${def.id}')" ondragleave="dashDragLeave(event)" ondrop="dashDrop(event,'${def.id}')">
+      const widgetHeight = Number(entry.height) > 0 ? Math.round(Number(entry.height)) : 0;
+      return `<div class="dash-widget${getWidgetDisplay(def.id).compact ? ' is-compact' : ''}${widgetHeight ? ' has-custom-height' : ''}" data-widget-id="${def.id}" style="grid-column:span ${entry.span};${widgetHeight ? `min-height:${widgetHeight}px;` : ''}" ondragover="dashDragOver(event,'${def.id}')" ondragleave="dashDragLeave(event)" ondrop="dashDrop(event,'${def.id}')">
         ${widgetChromeHtml(def)}
         <div class="dash-widget-body">${def.html}</div>
       </div>`;
@@ -466,6 +483,77 @@
     announceDash(`Ширина виджета «${def.title}» изменена`);
     requestAnimationFrame(() => {
       const handle = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-handle`);
+      if (handle) handle.focus({ preventScroll: true });
+    });
+  }
+
+  function startDashResizeY(event, id) {
+    if (event.button !== 0) return;
+    const def = lastDefs[id];
+    const layout = state.dashLayouts[state.dashId];
+    const widget = event.currentTarget.closest('.dash-widget');
+    if (!def || !Array.isArray(layout) || !widget) return;
+    const entry = layout.find(item => item.id === id);
+    if (!entry) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startY = event.clientY;
+    const startHeight = Math.max(120, Math.round(widget.getBoundingClientRect().height));
+    let previewHeight = startHeight;
+    widget.classList.add('is-resizing', 'has-custom-height');
+    widget.style.minHeight = `${startHeight}px`;
+    document.body.classList.add('dash-resizing-y');
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) {}
+
+    const onMove = moveEvent => {
+      const next = Math.max(120, Math.min(1200, Math.round((startHeight + moveEvent.clientY - startY) / 4) * 4));
+      if (next !== previewHeight) {
+        previewHeight = next;
+        widget.style.minHeight = `${next}px`;
+        widget.dataset.previewHeight = String(next);
+      }
+    };
+    const finish = () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel', finish);
+      widget.classList.remove('is-resizing');
+      document.body.classList.remove('dash-resizing-y');
+      delete widget.dataset.previewHeight;
+      if (previewHeight !== startHeight) {
+        entry.height = previewHeight;
+        render();
+        announceDash(`Высота виджета «${def.title}» изменена`);
+        requestAnimationFrame(() => {
+          const handle = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-y`);
+          if (handle) handle.focus({ preventScroll: true });
+        });
+      } else {
+        widget.style.minHeight = entry.height ? `${entry.height}px` : '';
+        if (!entry.height) widget.classList.remove('has-custom-height');
+      }
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+  }
+
+  function dashResizeKeyY(event, id) {
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const def = lastDefs[id];
+    const layout = state.dashLayouts[state.dashId];
+    const widget = event.currentTarget.closest('.dash-widget');
+    if (!def || !Array.isArray(layout) || !widget) return;
+    const entry = layout.find(item => item.id === id);
+    if (!entry) return;
+    event.preventDefault();
+    const current = Math.round(widget.getBoundingClientRect().height);
+    const next = Math.max(120, Math.min(1200, (entry.height || current) + (event.key === 'ArrowDown' ? 24 : -24)));
+    entry.height = next;
+    render();
+    announceDash(`Высота виджета «${def.title}» изменена`);
+    requestAnimationFrame(() => {
+      const handle = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-y`);
       if (handle) handle.focus({ preventScroll: true });
     });
   }
@@ -889,6 +977,8 @@
   window.dashHandleKey = dashHandleKey;
   window.startDashResize = startDashResize;
   window.dashResizeKey = dashResizeKey;
+  window.startDashResizeY = startDashResizeY;
+  window.dashResizeKeyY = dashResizeKeyY;
   window.duplicateDashboardWidget = duplicateDashboardWidget;
   window.duplicateWidgetFromBuilder = duplicateWidgetFromBuilder;
   window.applyDashTemplate = applyDashTemplate;
