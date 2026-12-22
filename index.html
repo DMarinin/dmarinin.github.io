@@ -440,11 +440,30 @@
         max-height: none !important;
         overflow: visible !important;
         padding: 0 !important;
+        display: block !important;
+      }
+      #cvPaperBody {
+        overflow: visible !important;
       }
       #cvPaper * {
         color: #111111 !important;
         border-color: #d4d4d8 !important;
       }
+    }
+
+    #cvPaper {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #cvActions {
+      flex-shrink: 0;
+    }
+    #cvPaperBody {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: 1.25rem;
     }
   </style>
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -552,15 +571,24 @@
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
-        <button
+        <a
           id="headerOpenCvBtn"
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="cvModal"
+          href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
+          download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
+          aria-label="Скачать резюме PDF"
           class="hidden md:inline-flex items-center justify-center gap-2 optical-pill tap-target h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-snow hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
         >
           <span>Резюме</span>
           <span class="font-mono text-[12px] leading-none text-ice">PDF</span>
+        </a>
+        <button
+          id="headerOpenSummaryBtn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="cvModal"
+          class="hidden md:inline-flex items-center justify-center optical-pill tap-target h-9 px-4 rounded-full text-xs leading-none font-sans font-medium tracking-wide text-muted hover:border-ice/50 hover:text-ice transition-all cursor-pointer"
+        >
+          Сводка
         </button>
 
         <button
@@ -1151,7 +1179,7 @@
   <div id="cvModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
     <div id="cvBackdrop" class="no-print absolute inset-0 bg-obsidian/85 backdrop-blur-lg" aria-hidden="true"></div>
     <div class="relative z-10 h-full w-full flex items-center justify-center p-4 sm:p-6">
-      <div id="cvPaper" class="w-full max-w-2xl max-h-[88vh] overflow-y-auto overscroll-contain rounded-2xl bg-graphite hairline-all p-6 sm:p-10 space-y-6 shadow-2xl">
+      <div id="cvPaper" class="w-full max-w-2xl max-h-[88vh] rounded-2xl bg-graphite hairline-all p-6 sm:p-10 shadow-2xl">
         <div class="flex items-start justify-between gap-4 hairline-b pb-5">
           <div>
             <div class="font-mono text-[12px] tracking-widest text-ice">Резюме · Краткая сводка</div>
@@ -1165,7 +1193,24 @@
           </button>
         </div>
 
-        <div class="space-y-4 text-sm text-snow/90 leading-relaxed">
+        <div id="cvActions" class="no-print pt-4 pb-4 hairline-b flex flex-wrap items-center justify-end gap-3">
+          <a
+            href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
+            download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
+            class="optical-pill tap-target inline-flex items-center justify-center h-10 px-5 rounded-full font-mono text-xs leading-none tracking-wider text-snow hover:border-ice/50 hover:text-ice transition-colors"
+          >
+            Скачать оригинал PDF
+          </a>
+          <button
+            id="printCvBtn"
+            type="button"
+            class="tap-target inline-flex items-center justify-center h-10 px-5 rounded-full bg-snow text-obsidian hover:bg-ice font-mono text-xs leading-none tracking-wider font-medium transition-colors cursor-pointer"
+          >
+            Печать / Сохранить PDF
+          </button>
+        </div>
+
+        <div id="cvPaperBody" class="space-y-4 text-sm text-snow/90 leading-relaxed">
           <p>
             <strong class="text-ice font-medium">Профиль:</strong> Lead UX/UI Designer / Design Lead с опытом 9,5 лет в проектировании B2B-, Enterprise-, FinTech-, E-Grocery- и AI/ML-продуктов и 4-летним опытом руководства командой (рост с 3 до 7 дизайнеров). В портфолио — 13 кейсов — у каждого живой интерактивный прототип.
           </p>
@@ -1182,23 +1227,6 @@
             <div class="font-mono text-xs tracking-wider text-ice">Образование и стек</div>
             <p class="text-muted">ПГУ (2001, АСОИУ) · Курсы для руководителей (Т1, 2025) · Нетология (2023, UI мобильных приложений) · БВШД (продуктовый дизайн) · Skillbox (UX-дизайн) · Figma (Dev Mode), Pixso, Tokens Studio, Storybook, Miro, FigJam, Maze, Dovetail, HTML/CSS/JS, Cursor, Claude/Gemini, Jira, Confluence · English B1.</p>
           </div>
-        </div>
-
-        <div class="no-print pt-4 hairline-t flex flex-wrap items-center justify-end gap-3">
-          <a
-            href="./assets/docs/CV_Dmitry_Marinin_RU.pdf"
-            download="Marinin_Dmitry_Lead_UX_UI_Designer_CV.pdf"
-            class="optical-pill tap-target inline-flex items-center justify-center h-10 px-5 rounded-full font-mono text-xs leading-none tracking-wider text-snow hover:border-ice/50 hover:text-ice transition-colors"
-          >
-            Скачать оригинал PDF
-          </a>
-          <button
-            id="printCvBtn"
-            type="button"
-            class="tap-target inline-flex items-center justify-center h-10 px-5 rounded-full bg-snow text-obsidian hover:bg-ice font-mono text-xs leading-none tracking-wider font-medium transition-colors cursor-pointer"
-          >
-            Печать / Сохранить PDF
-          </button>
         </div>
       </div>
     </div>
@@ -2566,6 +2594,7 @@
     // =========================================================================
     const cvModal = document.getElementById('cvModal');
     const headerOpenCvBtn = document.getElementById('headerOpenCvBtn');
+    const headerOpenSummaryBtn = document.getElementById('headerOpenSummaryBtn');
     const closeCvBtn = document.getElementById('closeCvBtn');
     const menuOpenCvBtn = document.getElementById('menuOpenCvBtn');
     const printCvBtn = document.getElementById('printCvBtn');
@@ -2602,8 +2631,8 @@
         setTimeout(() => openCvModal(returnTarget), 270);
       });
     }
-    if (headerOpenCvBtn) {
-      headerOpenCvBtn.addEventListener('click', () => openCvModal(headerOpenCvBtn));
+    if (headerOpenSummaryBtn) {
+      headerOpenSummaryBtn.addEventListener('click', () => openCvModal(headerOpenSummaryBtn));
     }
     if (closeCvBtn) closeCvBtn.addEventListener('click', closeCvModal);
     if (cvBackdrop) cvBackdrop.addEventListener('click', closeCvModal);
@@ -2748,6 +2777,21 @@
       };
     }
 
+    function getActiveSectionIndex() {
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (scrollY >= maxScroll - 2) return SECTION_IDS.length - 1;
+
+      const headerH = siteHeader ? siteHeader.getBoundingClientRect().height : 72;
+      const marker = scrollY + headerH + 24;
+      let activeIdx = 0;
+      SECTION_IDS.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= marker) activeIdx = idx;
+      });
+      return activeIdx;
+    }
+
     function updateGlobalMorph() {
       rafPending = false;
       const { scaled, normalized, videoProgress } = getSectionProgress();
@@ -2784,7 +2828,7 @@
         }
       }
 
-      const activeIdx = Math.min(4, Math.round(scaled));
+      const activeIdx = getActiveSectionIndex();
       if (siteHeader) {
         siteHeader.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 24);
       }
