@@ -2168,6 +2168,61 @@
     .discovery-map .disc-node:focus-visible .disc-node-box {
       filter: drop-shadow(0 0 4px var(--primary-soft));
     }
+    .discovery-map .disc-node.is-counterpart .disc-node-box {
+      stroke: var(--primary);
+      stroke-width: 2;
+      stroke-dasharray: 4 3;
+    }
+    .discovery-popover {
+      position: fixed;
+      z-index: 55;
+      width: min(286px, calc(100vw - 16px));
+      padding: 12px 14px;
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      background: var(--bg-surface);
+      box-shadow: 0 16px 42px -12px rgba(0, 0, 0, 0.48);
+      color: var(--text-main);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .discovery-popover[hidden] { display: none !important; }
+    .discovery-popover-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      color: var(--text-sec);
+      font-size: 18px;
+      line-height: 1;
+    }
+    .discovery-popover-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+    .discovery-popover-title {
+      padding-right: 24px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .discovery-popover-meta {
+      margin-top: 2px;
+      color: var(--text-sec);
+      font-size: 11.5px;
+    }
+    .discovery-popover-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .discovery-popover-row strong { color: var(--text-main); font-weight: 600; }
 
     @media (max-width: 1120px) {
       .investigation-grid,
@@ -2708,25 +2763,13 @@
           <div>
             <div class="scenario-kicker">Process Discovery · 1 480 экземпляров</div>
             <h1 id="discoveryTitle" class="scenario-title">Регламент и реальность: где расходятся карты</h1>
-            <p class="scenario-lead">Слева — процесс как он описан в регламенте. Справа — карта, восстановленная по журналу событий. Переключайте метрику, чтобы увидеть частоту, время и отклонения.</p>
+            <p class="scenario-lead">Слева — процесс как он описан в регламенте. Справа — карта, восстановленная по журналу событий. Переключайте метрику, а по клику на блок открывайте его связи; одинаковые блоки подсвечиваются на обеих картах.</p>
           </div>
           <div class="scenario-toolbar">
             <div class="scenario-pills" role="group" aria-label="Метрика на карте процесса">
               <button type="button" class="scenario-pill" data-disc-metric="freq" aria-pressed="true" onclick="setDiscoveryMetric('freq')">Частота</button>
               <button type="button" class="scenario-pill" data-disc-metric="time" aria-pressed="false" onclick="setDiscoveryMetric('time')">Время</button>
               <button type="button" class="scenario-pill" data-disc-metric="deviation" aria-pressed="false" onclick="setDiscoveryMetric('deviation')">Отклонения</button>
-            </div>
-            <div class="scenario-pills" role="group" aria-label="Масштаб карт процесса">
-              <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery(-0.15)" aria-label="Уменьшить масштаб карт" title="Уменьшить масштаб">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6"/></svg>
-              </button>
-              <output id="discoveryZoomValue" class="discovery-zoom-value" aria-live="polite" aria-label="Текущий масштаб">100%</output>
-              <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery(0.15)" aria-label="Увеличить масштаб карт" title="Увеличить масштаб">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6M10.5 7.5v6"/></svg>
-              </button>
-              <button type="button" class="scenario-icon-btn" onclick="fitDiscovery()" aria-label="Вписать карты в экран" title="Вписать в экран">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-              </button>
             </div>
           </div>
         </div>
@@ -2740,6 +2783,18 @@
                 <h2 class="widget-title">Эталонная карта</h2>
                 <span class="count-badge">регламент</span>
               </div>
+              <div class="widget-actions scenario-pills" role="group" aria-label="Масштаб эталонной карты">
+                <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery('reference', -0.15)" aria-label="Уменьшить масштаб эталонной карты" title="Уменьшить масштаб">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6"/></svg>
+                </button>
+                <output id="discoveryZoomReference" class="discovery-zoom-value" aria-live="polite" aria-label="Масштаб эталонной карты">100%</output>
+                <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery('reference', 0.15)" aria-label="Увеличить масштаб эталонной карты" title="Увеличить масштаб">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6M10.5 7.5v6"/></svg>
+                </button>
+                <button type="button" class="scenario-icon-btn" onclick="fitDiscovery('reference')" aria-label="Вписать эталонную карту в экран" title="Вписать в экран">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                </button>
+              </div>
             </div>
             <div id="discoveryReference" class="discovery-map" role="group" tabindex="0" aria-label="Эталонная карта процесса"></div>
           </div>
@@ -2748,6 +2803,18 @@
               <div class="widget-title-wrap">
                 <h2 class="widget-title">Фактическая карта</h2>
                 <span class="count-badge">по журналу событий</span>
+              </div>
+              <div class="widget-actions scenario-pills" role="group" aria-label="Масштаб фактической карты">
+                <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery('actual', -0.15)" aria-label="Уменьшить масштаб фактической карты" title="Уменьшить масштаб">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6"/></svg>
+                </button>
+                <output id="discoveryZoomActual" class="discovery-zoom-value" aria-live="polite" aria-label="Масштаб фактической карты">100%</output>
+                <button type="button" class="scenario-icon-btn" onclick="zoomDiscovery('actual', 0.15)" aria-label="Увеличить масштаб фактической карты" title="Увеличить масштаб">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M7.5 10.5h6M10.5 7.5v6"/></svg>
+                </button>
+                <button type="button" class="scenario-icon-btn" onclick="fitDiscovery('actual')" aria-label="Вписать фактическую карту в экран" title="Вписать в экран">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                </button>
               </div>
             </div>
             <div id="discoveryActual" class="discovery-map" role="group" tabindex="0" aria-label="Фактическая карта процесса"></div>
@@ -2820,6 +2887,7 @@
 
   <!-- Всплывающие сообщения -->
   <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+  <div id="discoveryPopover" class="discovery-popover" role="dialog" aria-modal="false" aria-labelledby="discoveryPopoverTitle" hidden></div>
 
   <script>
     /* ==========================================================================
@@ -2977,7 +3045,7 @@
       conformanceFilter: 'all',
       discoveryMetric: 'freq',
       discoverySelection: { kind: null, id: null },
-      discoveryZoom: 1,
+      discoveryZoom: { reference: 1, actual: 1 },
       whatIf: { analysts: 0, automation: 0, reworkCut: 0, preset: 'baseline' },
       heatmap: createDefaultHeatmap(),
       drawer: { open: false, widgetKey: 'instances', backup: null }
@@ -4259,6 +4327,10 @@
       { id: 'e_4_5l', from: 'N4', to: 'N5L', d: 'M 285 322 C 220 336, 125 336, 125 360', label: { x: 180.6, y: 337.3 }, freq: '1 127', time: '1ч 50м', devNum: 0 },
       { id: 'e_4_5r', from: 'N4', to: 'N5R', d: 'M 365 322 C 430 336, 525 336, 525 360', label: { x: 469.4, y: 337.3 }, freq: '353', time: '45м', devNum: 0 }
     ];
+    const DISCOVERY_EQUIVALENTS = {
+      reference: { N1: ['N1'], N2: ['N2'], N3L: ['N3L'], N4: ['N4'], N5: ['N5L', 'N5R'] },
+      actual: { N1: ['N1'], N2: ['N2'], N3L: ['N3L'], N3R: [], N4: ['N4'], N5L: ['N5'], N5R: ['N5'] }
+    };
 
     function discoveryNodeSub(node, metric) {
       if (metric === 'time') return node.time;
@@ -4284,6 +4356,10 @@
       const selected = state.discoverySelection && state.discoverySelection.kind === kind
         ? state.discoverySelection.id
         : null;
+      const counterpartIds = state.discoverySelection && state.discoverySelection.kind && state.discoverySelection.kind !== kind
+        ? new Set(DISCOVERY_EQUIVALENTS[state.discoverySelection.kind][state.discoverySelection.id] || [])
+        : new Set();
+      const hasCounterpart = counterpartIds.size > 0;
       const connectedEdges = selected
         ? new Set(edges.filter(edge => edge.from === selected || edge.to === selected).map(edge => edge.id))
         : null;
@@ -4296,7 +4372,8 @@
         const dim = selected ? !connected : (metric === 'deviation' && !dev);
         const stroke = connected ? 'var(--primary)' : dev ? 'var(--warn-bar)' : 'var(--text-muted)';
         const marker = connected ? `url(#${primaryMarkerId})` : dev ? `url(#${warnMarkerId})` : `url(#${markerId})`;
-        return `<path class="disc-edge" data-edge-id="${edge.id}" d="${edge.d}" fill="none" stroke="${stroke}" stroke-width="${connected ? 2.4 : dev ? 2 : 1.5}" opacity="${dim ? (selected ? 0.12 : 0.22) : 0.9}" ${dev ? 'stroke-dasharray="6 4"' : ''} marker-end="${marker}"/>`;
+        const opacity = selected ? (connected ? 0.9 : 0.12) : hasCounterpart ? 0.5 : (dim ? 0.22 : 0.9);
+        return `<path class="disc-edge" data-edge-id="${edge.id}" d="${edge.d}" fill="none" stroke="${stroke}" stroke-width="${connected ? 2.4 : dev ? 2 : 1.5}" opacity="${opacity}" ${dev ? 'stroke-dasharray="6 4"' : ''} marker-end="${marker}"/>`;
       }).join('');
       const labelSvg = edges.map(edge => {
         const text = discoveryEdgeValue(edge, metric);
@@ -4313,17 +4390,22 @@
       }).join('');
       const nodeSvg = nodes.map(node => {
         const isDeviationNode = metric === 'deviation' && isActual && node.devNum > 0;
-        const dim = selected ? !connectedNodes.has(node.id) : (metric === 'deviation' && isActual && !isDeviationNode);
+        const dim = selected
+          ? !connectedNodes.has(node.id)
+          : hasCounterpart
+            ? !counterpartIds.has(node.id)
+            : (metric === 'deviation' && isActual && !isDeviationNode);
         const accentClass = node.accent ? `is-${node.accent}` : '';
         const cx = node.x + node.w / 2;
         const selectedClass = selected === node.id ? 'is-selected' : '';
-        return `<g class="disc-node ${selectedClass}" data-node-id="${node.id}" data-map-kind="${kind}" opacity="${dim ? 0.26 : 1}" tabindex="0" role="button" aria-label="${node.label}: ${discoveryNodeSub(node, metric)}" onclick="selectDiscoveryNode('${kind}','${node.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDiscoveryNode('${kind}','${node.id}');}">
+        const counterpartClass = counterpartIds.has(node.id) ? 'is-counterpart' : '';
+        return `<g class="disc-node ${selectedClass} ${counterpartClass}" data-node-id="${node.id}" data-map-kind="${kind}" opacity="${dim ? (hasCounterpart ? 0.34 : 0.26) : 1}" tabindex="0" role="button" aria-pressed="${selected === node.id}" aria-label="${node.label}: ${discoveryNodeSub(node, metric)}" onclick="selectDiscoveryNode('${kind}','${node.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDiscoveryNode('${kind}','${node.id}');}">
           <rect class="disc-node-box ${accentClass}" x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="9" stroke-width="${isDeviationNode ? 2.2 : 1.4}"/>
           <text class="disc-node-label" x="${cx}" y="${node.y + 17}" text-anchor="middle" font-size="11.5" aria-hidden="true">${node.label}</text>
           <text class="disc-node-sub" x="${cx}" y="${node.y + 32}" text-anchor="middle" font-size="10.5" style="font-variant-numeric:tabular-nums;" aria-hidden="true">${discoveryNodeSub(node, metric)}</text>
         </g>`;
       }).join('');
-      return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" style="width:${Math.round(width * state.discoveryZoom)}px;" role="group" aria-label="${isActual ? 'Фактическая' : 'Эталонная'} карта процесса">
+      return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" style="width:${Math.round(width * state.discoveryZoom[kind])}px;" role="group" aria-label="${isActual ? 'Фактическая' : 'Эталонная'} карта процесса">
         <defs>
           <marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--text-muted)"/></marker>
           <marker id="${warnMarkerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--warn-bar)"/></marker>
@@ -4348,8 +4430,10 @@
       actualEl.innerHTML = renderDiscoverySvg('actual', metric);
       referenceEl.setAttribute('aria-label', `Эталонная карта процесса: 5 узлов, 5 связей. Метрика: ${metricLabel}.`);
       actualEl.setAttribute('aria-label', `Фактическая карта процесса: 7 узлов, 10 связей, включая возврат и теневой переход. Метрика: ${metricLabel}.`);
-      const zoomValue = document.getElementById('discoveryZoomValue');
-      if (zoomValue) zoomValue.textContent = `${Math.round(state.discoveryZoom * 100)}%`;
+      const zoomRef = document.getElementById('discoveryZoomReference');
+      const zoomAct = document.getElementById('discoveryZoomActual');
+      if (zoomRef) zoomRef.textContent = `${Math.round(state.discoveryZoom.reference * 100)}%`;
+      if (zoomAct) zoomAct.textContent = `${Math.round(state.discoveryZoom.actual * 100)}%`;
       document.getElementById('discoveryKpis').innerHTML = `
         <div class="scenario-kpi">
           <div class="scenario-kpi-label">Узлов в эталоне</div>
@@ -4372,7 +4456,6 @@
           <div class="scenario-kpi-sub">петля ручного андеррайтинга</div>
         </div>`;
       document.getElementById('discoveryInsights').innerHTML = `
-        ${renderDiscoverySelectionHtml(metric)}
         <div class="cause-note"><strong>Теневой переход · 41 заявка.</strong> После доп. верификации часть заявок всё равно уходит в ручной андеррайтинг: «Доп. верификация → Ручной андеррайтинг». В эталонной карте такой ветки нет — проверьте, не дублируются ли шаги.</div>
         <div class="cause-note"><strong>Петля возврата · 382 прохода.</strong> «Ручной андеррайтинг → Автоматическая проверка». Это основной кандидат для разбора причин возврата и автоматизации.</div>
         <div class="cause-note"><strong>Карта факта шире регламента.</strong> 7 узлов и 10 связей против 5 и 5 в эталоне. Отклонения подтверждаются сценарием «Правила»: 3 правила нарушены, затронуто 5 заявок.</div>
@@ -4380,13 +4463,24 @@
           <button type="button" class="scenario-btn primary" onclick="switchScreen('conformance')">Открыть проверку правил</button>
           <button type="button" class="scenario-btn" onclick="openDiscoveryCase()">Разобрать CR-40814</button>
         </div>`;
+      const popover = document.getElementById('discoveryPopover');
+      if (popover) {
+        const sel = state.discoverySelection;
+        if (state.activeScreen === 'discovery' && sel && sel.kind && sel.id) {
+          popover.innerHTML = renderDiscoveryPopoverHtml(metric);
+          popover.hidden = false;
+          popover.style.visibility = 'hidden';
+          requestAnimationFrame(positionDiscoveryPopover);
+        } else {
+          popover.hidden = true;
+          popover.innerHTML = '';
+        }
+      }
     }
 
-    function renderDiscoverySelectionHtml(metric) {
+    function renderDiscoveryPopoverHtml(metric) {
       const sel = state.discoverySelection;
-      if (!sel || !sel.kind || !sel.id) {
-        return `<div class="cause-note"><strong>Работа с блоками.</strong> Кликните по блоку на карте: подсветятся входящие и исходящие связи, а здесь появится сводка. Повторный клик или «Снять выделение» вернёт общий вид.</div>`;
-      }
+      if (!sel || !sel.kind || !sel.id) return '';
       const isActual = sel.kind === 'actual';
       const nodes = isActual ? DISCOVERY_ACTUAL_NODES : DISCOVERY_REFERENCE_NODES;
       const edges = isActual ? DISCOVERY_ACTUAL_EDGES : DISCOVERY_REFERENCE_EDGES;
@@ -4402,7 +4496,78 @@
           return `${labelOf(other)}${value ? ` · ${value}` : ''}`;
         })
         .join('; ') || 'нет';
-      return `<div class="cause-note"><strong>Выбран блок: ${node.label}</strong> · ${isActual ? 'фактическая карта' : 'эталонная карта'}<br>Значение: ${discoveryNodeSub(node, metric)}<br>Входящие: ${list('in')}<br>Исходящие: ${list('out')}<br><button type="button" class="scenario-btn" style="margin-top:8px;min-height:26px;" onclick="selectDiscoveryNode('${sel.kind}','${sel.id}')">Снять выделение</button></div>`;
+      const otherNodes = isActual ? DISCOVERY_REFERENCE_NODES : DISCOVERY_ACTUAL_NODES;
+      const counterpartIds = DISCOVERY_EQUIVALENTS[sel.kind][sel.id] || [];
+      const counterpartText = counterpartIds.length
+        ? counterpartIds.map(id => (otherNodes.find(item => item.id === id) || { label: id }).label).join(', ')
+        : 'в эталонной карте нет прямого соответствия';
+      return `<button type="button" class="discovery-popover-close" aria-label="Закрыть информацию о блоке" title="Снять выделение" onclick="clearDiscoverySelection()">×</button>
+        <div id="discoveryPopoverTitle" class="discovery-popover-title">${node.label}</div>
+        <div class="discovery-popover-meta">${isActual ? 'Фактическая карта' : 'Эталонная карта'} · ${discoveryNodeSub(node, metric)}</div>
+        <div class="discovery-popover-row"><strong>Входящие:</strong> ${list('in')}</div>
+        <div class="discovery-popover-row"><strong>Исходящие:</strong> ${list('out')}</div>
+        <div class="discovery-popover-row"><strong>В другой карте:</strong> ${counterpartText}</div>`;
+    }
+
+    let discoveryPopoverRaf = null;
+
+    function positionDiscoveryPopover() {
+      const pop = document.getElementById('discoveryPopover');
+      if (!pop || pop.hidden) return;
+      const sel = state.discoverySelection;
+      if (!sel || !sel.kind || !sel.id) return;
+      const node = document.querySelector(`.disc-node[data-map-kind="${sel.kind}"][data-node-id="${sel.id}"]`);
+      if (!node) {
+        pop.hidden = true;
+        return;
+      }
+      const r = node.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) {
+        pop.style.visibility = 'hidden';
+        return;
+      }
+      const gap = 10;
+      const margin = 8;
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+      let left;
+      let top;
+      if (r.right + gap + w <= vw - margin) {
+        left = r.right + gap;
+        top = r.top + r.height / 2 - h / 2;
+      } else if (r.left - gap - w >= margin) {
+        left = r.left - gap - w;
+        top = r.top + r.height / 2 - h / 2;
+      } else {
+        left = r.left + r.width / 2 - w / 2;
+        top = r.bottom + gap + h <= vh - margin ? r.bottom + gap : r.top - gap - h;
+      }
+      left = Math.max(margin, Math.min(vw - w - margin, left));
+      top = Math.max(margin, Math.min(vh - h - margin, top));
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.style.visibility = 'visible';
+    }
+
+    function scheduleDiscoveryPopoverPosition() {
+      if (discoveryPopoverRaf) return;
+      discoveryPopoverRaf = requestAnimationFrame(() => {
+        discoveryPopoverRaf = null;
+        positionDiscoveryPopover();
+      });
+    }
+
+    function clearDiscoverySelection() {
+      const sel = state.discoverySelection;
+      if (!sel || !sel.kind) return;
+      state.discoverySelection = { kind: null, id: null };
+      renderDiscovery();
+      requestAnimationFrame(() => {
+        const node = document.querySelector(`.disc-node[data-map-kind="${sel.kind}"][data-node-id="${sel.id}"]`);
+        if (node) node.focus({ preventScroll: true });
+      });
     }
 
     function selectDiscoveryNode(kind, id) {
@@ -4421,18 +4586,27 @@
       renderDiscovery();
     }
 
-    function zoomDiscovery(delta) {
-      state.discoveryZoom = Math.round(Math.max(0.5, Math.min(1.7, state.discoveryZoom + delta)) * 100) / 100;
+    function zoomDiscovery(kind, delta) {
+      if (typeof state.discoveryZoom[kind] !== 'number') return;
+      state.discoveryZoom[kind] = Math.round(Math.max(0.5, Math.min(1.7, state.discoveryZoom[kind] + delta)) * 100) / 100;
       renderDiscovery();
     }
 
-    function fitDiscovery() {
-      const map = document.getElementById('discoveryActual');
+    function fitDiscovery(kind) {
+      const map = document.getElementById(kind === 'actual' ? 'discoveryActual' : 'discoveryReference');
       if (!map) return;
+      const baseWidth = kind === 'actual' ? 650 : 620;
       const available = Math.max(240, map.clientWidth - 20);
-      state.discoveryZoom = Math.round(Math.max(0.5, Math.min(1.5, available / 650)) * 100) / 100;
+      state.discoveryZoom[kind] = Math.round(Math.max(0.5, Math.min(1.5, available / baseWidth)) * 100) / 100;
       renderDiscovery();
     }
+
+    window.addEventListener('scroll', scheduleDiscoveryPopoverPosition, { passive: true });
+    window.addEventListener('resize', scheduleDiscoveryPopoverPosition, { passive: true });
+    ['discoveryReference', 'discoveryActual'].forEach(id => {
+      const map = document.getElementById(id);
+      if (map) map.addEventListener('scroll', scheduleDiscoveryPopoverPosition, { passive: true });
+    });
 
     function openDiscoveryCase() {
       state.investigationId = 'CR-40814';
