@@ -1104,6 +1104,61 @@
     .link-btn:hover { text-decoration: underline; }
     @media (max-width: 1080px) { .widget-grid { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .guide-panel { left: 8px; right: 8px; bottom: 8px; width: auto; } }
+
+    /* Редактор дашбордов: сетка, hover-инструменты, размер и настройки */
+    .dash-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; margin-bottom: 12px; }
+    .dash-widget { position: relative; min-width: 0; border-radius: var(--radius-lg); }
+    .dash-widget.is-dragging { opacity: 0.42; }
+    .dash-widget.is-drop-target { outline: 2px dashed var(--primary); outline-offset: 3px; }
+    .dash-widget-toolbar { position: absolute; z-index: 6; top: -7px; right: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-surface); box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transform: translateY(2px); transition: opacity 0.14s ease, transform 0.14s ease; }
+    .dash-widget:hover > .dash-widget-toolbar, .dash-widget:focus-within > .dash-widget-toolbar, .dash-studio.is-editing .dash-widget > .dash-widget-toolbar { opacity: 1; pointer-events: auto; transform: none; }
+    .dash-studio.is-editing .dash-widget { padding-top: 34px; }
+    .dash-studio.is-editing .dash-widget > .dash-widget-toolbar { top: 0; }
+    .dash-widget-body > .card { margin-bottom: 0 !important; }
+    .dash-tool-btn { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; border-radius: 7px; color: var(--text-sec); background: transparent; flex: 0 0 27px; }
+    .dash-tool-btn:hover, .dash-tool-btn:focus-visible { background: var(--bg-hover); color: var(--text-main); }
+    .dash-tool-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .dash-tool-drag { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+    .dash-tool-drag:active { cursor: grabbing; }
+    .dash-tool-delete:hover, .dash-tool-delete:focus-visible { color: var(--crit-accent); }
+    .dash-edit-banner, .dash-undo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; padding: 9px 12px; border-radius: var(--radius-md); font-size: 12.5px; }
+    .dash-edit-banner { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--text-main); }
+    .dash-undo { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .dash-undo-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .dash-size-menu { position: fixed; z-index: 80; min-width: 210px; padding: 6px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); box-shadow: var(--shadow-md); }
+    .dash-size-menu[hidden] { display: none; }
+    .dash-size-title { padding: 5px 8px 7px; color: var(--text-sec); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .dash-size-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 7px 8px; border-radius: 7px; font-size: 12px; text-align: left; color: var(--text-main); }
+    .dash-size-option:hover, .dash-size-option:focus-visible { background: var(--bg-hover); }
+    .dash-size-option.is-current { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .dash-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .dash-setting-row:first-of-type { border-top: 0; }
+    .dash-setting-label { font-size: 12.5px; color: var(--text-main); }
+    .dash-setting-label small { display: block; margin-top: 2px; color: var(--text-sec); font-size: 11px; }
+    .dash-setting-row .select, .dash-setting-row .input { min-width: 150px; }
+    .dash-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; cursor: pointer; }
+    .dash-check input { accent-color: var(--primary); width: 15px; height: 15px; }
+    .dash-template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .dash-template-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; text-align: left; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-subtle); }
+    .dash-template-btn:hover, .dash-template-btn:focus-visible { border-color: var(--primary-border); background: var(--primary-soft); }
+    .dash-template-btn strong { font-size: 12px; color: var(--text-main); }
+    .dash-template-btn span { font-size: 11px; color: var(--text-sec); line-height: 1.35; }
+    .dash-views-list { display: grid; gap: 6px; margin-top: 10px; }
+    .dash-view-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .dash-empty { padding: 28px 18px; text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-sec); background: var(--bg-surface); }
+    .dash-empty strong { display: block; margin-bottom: 4px; color: var(--text-main); font-size: 14px; }
+    .dash-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 900px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .dash-widget { grid-column: 1 / -1 !important; }
+      .dash-template-grid { grid-template-columns: 1fr; }
+      .dash-studio.is-editing .dash-widget { padding-top: 32px; }
+    }
+    @media (max-width: 560px) {
+      .dash-setting-row { flex-wrap: wrap; }
+      .dash-setting-row > .dash-setting-label { flex-basis: 100%; }
+      .dash-setting-row .select, .dash-setting-row .input { width: 100%; min-width: 0; max-width: none; }
+    }
   </style>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
@@ -1262,7 +1317,8 @@
         </button>
       </aside>
 
-      <main id="main" class="main-area"></main>
+  <span id="dashboards" class="dash-sr" aria-hidden="true"></span>
+  <main id="main" class="main-area"></main>
     </div>
   </div>
 
@@ -4295,17 +4351,20 @@
       const markerIdx = Math.round(clampNum(((cfg.markerMin - pts[0].tMin) / Math.max(1e-6, pts[n - 1].tMin - pts[0].tMin)) * (n - 1), 0, n - 1));
       const svgStyle = fillHeight ? 'width:100%;height:100%;display:block;' : 'width:100%;height:auto;max-height:280px;display:block;';
       const dotSeries = cfg.dots ? cfg.dots : null;
+      const dashDisp = typeof getDashDisplay === 'function' ? getDashDisplay() : { axes: 'full', showGrid: true, thresholds: true };
+      const axesMode = dashDisp.axes || 'full';
+      const thresholds = dashDisp.thresholds === false ? [] : (cfg.thresholds || []);
 
       return `
         <svg id="${prefix}-ts-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="${svgStyle}" role="img" aria-label="${escHtml(cfg.title)}">
-          ${cfg.yTicks.map(v => `
-            <line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="var(--border)" stroke-width="1"/>
-            <text x="${padL - 6}" y="${y(v) + 3.5}" text-anchor="end" fill="var(--text-muted)" font-size="10">${v}</text>
+          ${cfg.yTicks.map((v, i) => `
+            ${dashDisp.showGrid === false ? '' : `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="var(--border)" stroke-width="1"/>`}
+            ${axesMode === 'hidden' || (axesMode === 'compact' && i % 2 === 1) ? '' : `<text x="${padL - 6}" y="${y(v) + 3.5}" text-anchor="end" fill="var(--text-muted)" font-size="10">${v}</text>`}
           `).join('')}
 
           ${cfg.corridor && isSeriesVisible('baseline') ? `<path d="${areaPath}" fill="rgba(82, 107, 245, 0.11)"/>` : ''}
 
-          ${(cfg.thresholds || []).map(th => `
+          ${thresholds.map(th => `
             <line x1="${padL}" y1="${y(th.val)}" x2="${W - padR}" y2="${y(th.val)}" stroke="${th.color}" stroke-width="1.25" stroke-dasharray="4 3"/>
             <text x="${W - padR}" y="${y(th.val) - 4}" text-anchor="end" fill="${th.color}" font-size="10" font-weight="600">${th.label}</text>
           `).join('')}
@@ -4327,7 +4386,8 @@
 
           ${pts.map((p, i) => {
             const step = Math.max(1, Math.round((n - 1) / 6));
-            const show = i === n - 1 || (i % step === 0 && (n - 1 - i) >= step * 0.6);
+            const showByMode = axesMode === 'hidden' ? false : axesMode === 'compact' ? i === n - 1 || (i % (step * 2) === 0 && (n - 1 - i) >= step * 0.6) : true;
+            const show = (i === n - 1 || (i % step === 0 && (n - 1 - i) >= step * 0.6)) && showByMode;
             return show ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10">${p.t}</text>` : '';
           }).join('')}
 
@@ -4594,9 +4654,26 @@
         const rect = svg.getBoundingClientRect();
         const tipEl = document.getElementById(tipId);
         if (!tipEl) return;
+        const dashDisp = typeof getDashDisplay === 'function' ? getDashDisplay() : { tooltip: 'auto' };
+        if (dashDisp.tooltip === 'hidden') {
+          tipEl.style.display = 'none';
+          return;
+        }
         tipEl.style.display = 'block';
-        tipEl.style.left = Math.min(Math.max(120, rect.width - 190), Math.max(10, e.clientX - rect.left + 14)) + 'px';
-        tipEl.style.top = '12px';
+        tipEl.style.right = 'auto';
+        tipEl.style.bottom = 'auto';
+        if (dashDisp.tooltip === 'right') {
+          tipEl.style.left = 'auto';
+          tipEl.style.right = '12px';
+          tipEl.style.top = '12px';
+        } else if (dashDisp.tooltip === 'bottom') {
+          tipEl.style.left = '12px';
+          tipEl.style.top = 'auto';
+          tipEl.style.bottom = '12px';
+        } else {
+          tipEl.style.left = Math.min(Math.max(120, rect.width - 190), Math.max(10, e.clientX - rect.left + 14)) + 'px';
+          tipEl.style.top = '12px';
+        }
         tipEl.innerHTML = buildChartTip(p, cfg, isSeriesVisible);
       };
       svg.addEventListener('mousemove', (e) => {
@@ -4856,7 +4933,7 @@
       openDrawer(`
         <div class="drawer-head">
           <div>
-            <h2 style="font-size:18px;font-weight:700;">Конструктор виджета по меткам</h2>
+            <h2 style="font-size:18px;font-weight:700;">${wb.editingId ? 'Редактирование виджета' : 'Конструктор виджета по меткам'}</h2>
             <div class="flex-center flex-wrap" style="margin-top:6px;">
               <span class="badge badge-primary">S6 · сводный дашборд</span>
               <span class="text-sec" style="font-size:12px;">Метрика выбирается из коллекций по меткам ИС, зоны и среды</span>
@@ -4916,7 +4993,7 @@
           </div>
         </div>
         <div class="drawer-foot" style="flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="wbAddToDashboard()">Добавить на дашборд</button>
+          <button class="btn btn-primary" onclick="wbAddToDashboard()">${wb.editingId ? 'Сохранить изменения' : 'Добавить на дашборд'}</button>
           <button class="btn btn-outline" onclick="closeDrawer()">Отменить</button>
         </div>
       `, true);
@@ -4932,9 +5009,11 @@
       const wb = state.wb;
       const metric = wbCurrentMetric();
       if (!wb || !metric) { toast('Выберите метрику для виджета'); return; }
+      const existing = wb.editingId ? state.customWidgets.find(w => w.id === wb.editingId) : null;
+      if (wb.editingId && !existing) { toast('Виджет не найден'); return; }
       const widget = {
-        id: 'W-' + (state.dashSeq++),
-        title: (wb.title || '').trim() || ((metric.isName.split(' — ')[0] || 'ИС') + ' · ' + metric.name),
+        id: existing ? existing.id : 'W-' + (state.dashSeq++),
+        title: (wb.title || '').trim() || (existing ? existing.title : ((metric.isName.split(' — ')[0] || 'ИС') + ' · ' + metric.name)),
         viz: wb.viz,
         metricName: metric.name,
         unit: metric.unit,
@@ -4945,15 +5024,17 @@
         warn: Number(wb.warn) || 0,
         crit: Number(wb.crit) || 0,
         series: makeWidgetSeries(metric.name, metric.unit, Number(wb.crit) || 0, wb.env),
-        createdAt: minToHHMM(DEMO_NOW_MIN)
+        createdAt: existing ? existing.createdAt : minToHHMM(DEMO_NOW_MIN),
+        dashSpan: existing ? (existing.dashSpan || 6) : 6
       };
-      state.customWidgets.push(widget);
-      state.flags.s6_added = true;
+      if (existing) state.customWidgets[state.customWidgets.indexOf(existing)] = widget;
+      else state.customWidgets.push(widget);
+      if (!existing) state.flags.s6_added = true;
       state.flags.s6_summary = { title: widget.title, metric: metric.name, viz: widget.viz, expr: widgetExpr(widget), count: state.customWidgets.length };
       state.wb = null;
       closeDrawer();
       render();
-      toast('Виджет добавлен на дашборд: ' + widget.title);
+      toast((existing ? 'Виджет обновлён: ' : 'Виджет добавлен на дашборд: ') + widget.title);
       updateGuide();
     }
 
@@ -6755,6 +6836,7 @@
       }
     })();
   </script>
+  <script src="../assets/js/zsm-dashboard-editor.js"></script>
 <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Зонтичная система мониторинга (ЗСМ)" data-demo-summary="6 сценариев S1–S6 · Панель событий · Дашборды · Мастер постановки ИС · Ассистент порогов" data-case-url="./umbrella.html"></script>
   <script src="../assets/js/t1-app-switcher.js" defer></script>
 </body>

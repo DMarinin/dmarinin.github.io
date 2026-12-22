@@ -774,6 +774,52 @@
         </div>
       </div>
     </section>
+
+    <section id="dashboard-editor" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-10">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Расширенный прототип · конструктор дашбордов</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Дашборд можно не только собрать, но и <span class="text-ice font-normal">перестроить под задачу</span></h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          Сценарий S6 отвечал на вопрос «как быстро собрать виджет по меткам». Следующий шаг — сделать дашборд рабочей областью: менять состав блоков, их ширину и оформление без конструктора заново.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="card-surface rounded-2xl p-6 sm:p-7">
+          <div class="font-mono text-xs tracking-wider text-ice mb-3">01 · Режим редактирования</div>
+          <h3 class="font-display font-medium text-xl text-snow mb-2">Собрать раскладку под свою задачу</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            У каждого виджета — ручка перетаскивания, изменение ширины, настройка, дублирование и удаление. Ошибочное удаление отменяется кнопкой «Вернуть».
+          </p>
+        </div>
+        <div class="card-surface rounded-2xl p-6 sm:p-7">
+          <div class="font-mono text-xs tracking-wider text-ice mb-3">02 · Настройка отображения</div>
+          <h3 class="font-display font-medium text-xl text-snow mb-2">Убрать лишнее с графика</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Подсказка — рядом с курсором, справа или снизу. Подписи осей — полные, краткие или скрытые. Легенда, сетка и пороговые линии включаются отдельно.
+          </p>
+        </div>
+        <div class="card-surface rounded-2xl p-6 sm:p-7">
+          <div class="font-mono text-xs tracking-wider text-ice mb-3">03 · Шаблоны и представления</div>
+          <h3 class="font-display font-medium text-xl text-snow mb-2">Переключаться между ролями</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Шаблоны «Дежурный SRE», «Руководитель» и «Разбор инцидента» меняют порядок, ширину и видимость блоков. Удачный вид вместе с фильтрами сохраняется как представление.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 hairline-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <p class="text-xs text-muted leading-relaxed max-w-3xl">
+          Это демонстрационное расширение прототипа. Оно не изменяет замеры S6: время 15,5 → 6,2 мин, успешность 60% → 94% и Retention 52% → 74% относятся к проверенному сценарию создания виджета.
+        </p>
+        <a href="./zsm-demo.html#dashboards" class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full text-sm font-medium text-obsidian bg-snow hover:bg-snow/90 leading-none transition-colors shrink-0 self-start sm:self-auto">
+          <span>Открыть дашборд</span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+        </a>
+      </div>
+    </section>
   </main>
 
   <nav aria-label="Навигация между проектами" class="border-t border-white/[0.085] bg-[#07080B]">
