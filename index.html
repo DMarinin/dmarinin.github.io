@@ -2696,10 +2696,11 @@
     function initDefaultVideoPortrait(force = false) {
       if (!portraitVideo || !portraitVideoLayer) return;
 
-      // Видеоскраббинг — ключевой визуал портфолио. При reduced motion и Data Saver
-      // оставляем статичный портрет, но даём пользователю явно включить видеофон.
+      // Видеоскраббинг — ключевой визуал портфолио. Он работает и при reduced motion:
+      // движение здесь управляется только прокруткой пользователя. При Data Saver
+      // оставляем статичный портрет, но даём явно включить видеофон.
       const saveData = navigator.connection && navigator.connection.saveData;
-      if ((saveData || prefersReducedMotion) && !force) {
+      if (saveData && !force) {
         if (enableVideoBtn) enableVideoBtn.hidden = false;
         return;
       }
