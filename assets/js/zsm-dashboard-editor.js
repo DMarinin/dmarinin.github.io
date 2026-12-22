@@ -18,7 +18,8 @@
     edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     resize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>',
     trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>',
-    duplicate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+    duplicate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    expand: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
   };
 
   const DASH_SPAN_LABELS = { 3: '1/4 · узкий', 4: '1/3', 5: '5/12', 6: '1/2', 7: '7/12', 8: '2/3', 12: 'Во всю ширину' };
@@ -107,6 +108,15 @@
     const nodesEl = barsGrid && barsGrid.children[1];
     const tableEl = barsGrid && barsGrid.nextElementSibling;
 
+    if (mainCard) {
+      const legacyExpand = mainCard.querySelector('[onclick*="openZoomChartModal"]');
+      if (legacyExpand) legacyExpand.remove();
+    }
+    customEls.forEach(el => {
+      const legacyDelete = el.querySelector('[onclick^="removeWidget("]');
+      if (legacyDelete) legacyDelete.remove();
+    });
+
     [kpi, mainCard, widgetGrid, barsGrid, tableEl].filter(Boolean).forEach(el => el.remove());
     if (kpi) kpi.classList.remove('mb-3');
     if (mainCard) mainCard.classList.remove('mb-3');
@@ -140,23 +150,23 @@
     return defs;
   }
 
-  function widgetToolbarHtml(def) {
+  function widgetChromeHtml(def) {
     const title = h(def.title);
     const id = def.id;
     const editLabel = def.id.startsWith('custom-') ? 'Редактировать виджет' : 'Настроить отображение дашборда';
     const resize = def.sizes.length > 1
-      ? `<button type="button" class="dash-tool-btn dash-tool-resize" onclick="openDashSizeMenu(event,'${id}')" aria-label="Изменить размер виджета ${title}" aria-haspopup="true" aria-expanded="false" title="Размер виджета">${DASH_ICONS.resize}</button>`
+      ? `<button type="button" class="dash-resize-handle" onpointerdown="startDashResize(event,'${id}')" onkeydown="dashResizeKey(event,'${id}')" aria-label="Изменять ширину виджета ${title}: потяните за правый край или используйте стрелки влево и вправо" title="Потяните за правый край, чтобы изменить ширину"></button>`
       : '';
-    const duplicate = def.id.startsWith('custom-')
-      ? `<button type="button" class="dash-tool-btn" onclick="duplicateDashboardWidget('${id}')" aria-label="Дублировать виджет ${title}" title="Дублировать">${DASH_ICONS.duplicate}</button>`
+    const expand = id === 'main-chart'
+      ? `<button type="button" class="dash-widget-action dash-expand-btn" onclick="openZoomChartModal()" aria-label="Развернуть график: ${title}" title="Развернуть график">${DASH_ICONS.expand}</button>`
       : '';
-    return `<div class="dash-widget-toolbar" role="toolbar" aria-label="Действия с виджетом ${title}">
-      <button type="button" class="dash-tool-btn dash-tool-drag" draggable="true" onkeydown="dashHandleKey(event,'${id}')" ondragstart="dashDragStart(event,'${id}')" ondragend="dashDragEnd(event)" aria-label="Переместить виджет ${title}: перетащите или нажмите Alt со стрелкой" title="Перетащить · Alt + ↑/↓">${DASH_ICONS.grip}</button>
-      <button type="button" class="dash-tool-btn" onclick="openDashWidgetEditor('${id}')" aria-label="${editLabel}: ${title}" title="${editLabel}">${DASH_ICONS.edit}</button>
-      ${resize}
-      ${duplicate}
-      <button type="button" class="dash-tool-btn dash-tool-delete" onclick="removeDashboardWidget('${id}')" aria-label="Удалить виджет ${title} с дашборда" title="Удалить с дашборда">${DASH_ICONS.trash}</button>
-    </div>`;
+    return `<button type="button" class="dash-widget-action dash-drag-handle" draggable="true" onkeydown="dashHandleKey(event,'${id}')" ondragstart="dashDragStart(event,'${id}')" ondragend="dashDragEnd(event)" aria-label="Переместить виджет ${title}: перетащите или нажмите Alt со стрелкой" title="Перетащить · Alt + ↑/↓">${DASH_ICONS.grip}</button>
+      <div class="dash-widget-actions">
+        ${expand}
+        <button type="button" class="dash-widget-action" onclick="openDashWidgetEditor('${id}')" aria-label="${editLabel}: ${title}" title="${editLabel}">${DASH_ICONS.edit}</button>
+        <button type="button" class="dash-widget-action danger" onclick="removeDashboardWidget('${id}')" aria-label="Удалить виджет ${title} с дашборда" title="Удалить с дашборда">${DASH_ICONS.trash}</button>
+      </div>
+      ${resize}`;
   }
 
   function buildDashboardEditor(originalHtml) {
@@ -184,16 +194,13 @@
       const def = defsById[entry.id];
       if (!def) return '';
       return `<div class="dash-widget" data-widget-id="${def.id}" style="grid-column:span ${entry.span};" ondragover="dashDragOver(event,'${def.id}')" ondragleave="dashDragLeave(event)" ondrop="dashDrop(event,'${def.id}')">
-        ${widgetToolbarHtml(def)}
+        ${widgetChromeHtml(def)}
         <div class="dash-widget-body">${def.html}</div>
       </div>`;
     }).join('');
 
     const undoHtml = state.dashUndo && state.dashUndo.dashId === state.dashId
       ? `<div class="dash-undo" role="status"><span>${h(state.dashUndo.label)}</span><span class="dash-undo-actions"><button type="button" class="btn btn-sm btn-outline" onclick="undoDashRemove()">Вернуть</button><button type="button" class="btn btn-sm btn-ghost" onclick="dismissDashUndo()" aria-label="Скрыть сообщение">×</button></span></div>`
-      : '';
-    const editHtml = state.dashEditMode
-      ? `<div class="dash-edit-banner" role="status"><span>Режим редактирования: перетаскивайте виджеты за ручку, меняйте размер и настраивайте отображение. <kbd class="kbd">Alt</kbd> + <kbd class="kbd">↑/↓</kbd> — перемещение с клавиатуры.</span><button type="button" class="btn btn-sm btn-primary" onclick="toggleDashEditMode()">Готово</button></div>`
       : '';
     const emptyHtml = !layout.length
       ? `<div class="dash-empty"><strong>На дашборде нет виджетов</strong><span>Верните исходную раскладку или создайте новый виджет.</span><div class="flex-center flex-wrap" style="justify-content:center;margin-top:12px;"><button type="button" class="btn btn-sm btn-outline" onclick="resetDashLayout()">Сбросить раскладку</button><button type="button" class="btn btn-sm btn-primary" onclick="openWidgetBuilder()">+ Создать виджет</button></div></div>`
@@ -203,7 +210,7 @@
     rest.appendChild(content);
     return `${rest.innerHTML}
       <div class="dash-studio ${state.dashEditMode ? 'is-editing' : ''}">
-        ${editHtml}${undoHtml}
+        ${undoHtml}
         ${layout.length ? `<div class="dash-grid">${gridHtml}</div>` : emptyHtml}
         <div id="dashLive" class="dash-sr" role="status" aria-live="polite"></div>
       </div>`;
@@ -289,8 +296,85 @@
     render();
     announceDash(`Размер виджета «${def.title}» изменён`);
     requestAnimationFrame(() => {
-      const button = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-tool-resize`);
+      const button = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-handle`);
       if (button) button.focus({ preventScroll: true });
+    });
+  }
+
+  function startDashResize(event, id) {
+    if (event.button !== 0) return;
+    const def = lastDefs[id];
+    const layout = state.dashLayouts[state.dashId];
+    const widget = event.currentTarget.closest('.dash-widget');
+    if (!def || !Array.isArray(layout) || !widget || def.sizes.length < 2) return;
+    const entry = layout.find(item => item.id === id);
+    const grid = widget.parentElement;
+    if (!entry || !grid) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startX = event.clientX;
+    const startSpan = entry.span;
+    const columns = def.sizes.slice().sort((a, b) => a - b);
+    const step = grid.getBoundingClientRect().width / 12;
+    let previewSpan = startSpan;
+    widget.classList.add('is-resizing');
+    document.body.classList.add('dash-resizing');
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) {}
+
+    const nearestAllowed = desired => columns.reduce((best, value) =>
+      Math.abs(value - desired) < Math.abs(best - desired) ? value : best, columns[0]);
+    const onMove = moveEvent => {
+      const desired = startSpan + Math.round((moveEvent.clientX - startX) / step);
+      const next = nearestAllowed(Math.max(1, Math.min(12, desired)));
+      if (next !== previewSpan) {
+        previewSpan = next;
+        widget.style.gridColumn = `span ${next}`;
+        widget.dataset.previewSpan = String(next);
+      }
+    };
+    const finish = () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel', finish);
+      widget.classList.remove('is-resizing');
+      document.body.classList.remove('dash-resizing');
+      delete widget.dataset.previewSpan;
+      if (previewSpan !== startSpan) {
+        entry.span = previewSpan;
+        render();
+        announceDash(`Ширина виджета «${def.title}» изменена`);
+        requestAnimationFrame(() => {
+          const handle = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-handle`);
+          if (handle) handle.focus({ preventScroll: true });
+        });
+      } else {
+        widget.style.gridColumn = `span ${startSpan}`;
+      }
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+  }
+
+  function dashResizeKey(event, id) {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const def = lastDefs[id];
+    const layout = state.dashLayouts[state.dashId];
+    if (!def || !Array.isArray(layout)) return;
+    const entry = layout.find(item => item.id === id);
+    if (!entry) return;
+    const columns = def.sizes.slice().sort((a, b) => a - b);
+    const current = columns.indexOf(entry.span);
+    if (current < 0) return;
+    const next = current + (event.key === 'ArrowRight' ? 1 : -1);
+    if (next < 0 || next >= columns.length) return;
+    event.preventDefault();
+    entry.span = columns[next];
+    render();
+    announceDash(`Ширина виджета «${def.title}» изменена`);
+    requestAnimationFrame(() => {
+      const handle = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-resize-handle`);
+      if (handle) handle.focus({ preventScroll: true });
     });
   }
 
@@ -404,7 +488,7 @@
     render();
     announceDash(`Виджет «${dashWidgetTitle(id)}» перемещён на позицию ${to + 1} из ${layout.length}`);
     requestAnimationFrame(() => {
-      const button = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-tool-drag`);
+      const button = document.querySelector(`.dash-widget[data-widget-id="${id}"] .dash-drag-handle`);
       if (button) button.focus({ preventScroll: true });
     });
   }
@@ -585,6 +669,12 @@
     toast('Представление удалено');
   }
 
+  function duplicateWidgetFromBuilder(id) {
+    state.wb = null;
+    closeDrawer();
+    duplicateDashboardWidget('custom-' + id);
+  }
+
   const dashSizeMenu = document.createElement('div');
   dashSizeMenu.id = 'dash-size-menu';
   dashSizeMenu.className = 'dash-size-menu';
@@ -620,7 +710,10 @@
   window.dashDrop = dashDrop;
   window.dashDragEnd = dashDragEnd;
   window.dashHandleKey = dashHandleKey;
+  window.startDashResize = startDashResize;
+  window.dashResizeKey = dashResizeKey;
   window.duplicateDashboardWidget = duplicateDashboardWidget;
+  window.duplicateWidgetFromBuilder = duplicateWidgetFromBuilder;
   window.applyDashTemplate = applyDashTemplate;
   window.resetDashLayout = resetDashLayout;
   window.setDashDisplay = setDashDisplay;
