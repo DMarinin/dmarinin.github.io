@@ -1147,6 +1147,12 @@
     .dash-size-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 7px 8px; border-radius: 7px; font-size: 12px; text-align: left; color: var(--text-main); }
     .dash-size-option:hover, .dash-size-option:focus-visible { background: var(--bg-hover); }
     .dash-size-option.is-current { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .dash-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-items: start; margin-top: 12px; }
+    .dash-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .dash-field-label { color: var(--text-sec); font-size: 11.5px; font-weight: 500; line-height: 1.3; }
+    .dash-field .input, .dash-field .select { width: 100%; min-width: 0; }
+    .dash-field-full { grid-column: 1 / -1; }
+    .dash-checks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; min-height: 34px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); }
     .dash-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--border); }
     .dash-setting-row:first-of-type { border-top: 0; }
     .dash-setting-label { font-size: 12.5px; color: var(--text-main); }
@@ -1179,6 +1185,7 @@
       .dash-setting-row { flex-wrap: wrap; }
       .dash-setting-row > .dash-setting-label { flex-basis: 100%; }
       .dash-setting-row .select, .dash-setting-row .input { width: 100%; min-width: 0; max-width: none; }
+      .dash-form-grid { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />

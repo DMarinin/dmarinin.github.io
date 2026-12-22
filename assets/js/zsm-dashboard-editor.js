@@ -744,40 +744,50 @@
     };
     const option = (value, current, label) => `<option value="${value}" ${current === value ? 'selected' : ''}>${label}</option>`;
     const titleField = id === 'kpi' ? '' : `
-      <div class="dash-setting-row">
-        <label class="dash-setting-label" for="widget-title-override">Заголовок<small>Отдельное название для этого виджета</small></label>
+      <div class="dash-field">
+        <label class="dash-field-label" for="widget-title-override">Заголовок</label>
         <input class="input" id="widget-title-override" aria-label="Заголовок виджета" value="${h(style.title || '')}" placeholder="Оставить исходный" onchange="setWidgetDisplay('${id}','title',this.value)" />
       </div>`;
+    const densityField = `
+      <div class="dash-field${id === 'kpi' ? ' dash-field-full' : ''}">
+        <label class="dash-field-label" for="widget-density">Плотность</label>
+        <select class="select" id="widget-density" onchange="setWidgetDisplay('${id}','compact',this.value === 'compact')">
+          ${option('standard', style.compact ? 'compact' : 'standard', 'Стандартная')}
+          ${option('compact', style.compact ? 'compact' : 'standard', 'Компактная')}
+        </select>
+      </div>`;
     const mainFields = id === 'main-chart' ? `
-      <div class="dash-setting-row">
-        <label class="dash-setting-label" for="widget-tooltip-pos">Расположение подсказки<small>Где показывать значения при наведении</small></label>
-        <select class="select select-sm" id="widget-tooltip-pos" onchange="setWidgetDisplay('${id}','tooltip',this.value)">
+      <div class="dash-field">
+        <label class="dash-field-label" for="widget-tooltip-pos">Расположение подсказки</label>
+        <select class="select" id="widget-tooltip-pos" onchange="setWidgetDisplay('${id}','tooltip',this.value)">
           ${option('auto', style.tooltip, 'Авто — рядом с курсором')}
           ${option('right', style.tooltip, 'Справа вверху')}
           ${option('bottom', style.tooltip, 'Снизу слева')}
           ${option('hidden', style.tooltip, 'Скрыть подсказку')}
         </select>
       </div>
-      <div class="dash-setting-row">
-        <label class="dash-setting-label" for="widget-axis-mode">Подписи осей<small>Полные, прореженные или без подписей</small></label>
-        <select class="select select-sm" id="widget-axis-mode" onchange="setWidgetDisplay('${id}','axes',this.value)">
+      <div class="dash-field">
+        <label class="dash-field-label" for="widget-axis-mode">Подписи осей</label>
+        <select class="select" id="widget-axis-mode" onchange="setWidgetDisplay('${id}','axes',this.value)">
           ${option('full', style.axes, 'Полные')}
           ${option('compact', style.axes, 'Краткие')}
           ${option('hidden', style.axes, 'Скрыть подписи')}
         </select>
       </div>
-      <div class="dash-setting-row">
-        <span class="dash-setting-label">Дополнительно<small>Легенда, сетка и пороги</small></span>
-        <div class="flex-center flex-wrap" style="justify-content:flex-end;gap:8px 14px;">
+      <div class="dash-field dash-field-full">
+        <span class="dash-field-label">Дополнительно</span>
+        <div class="dash-checks">
           <label class="dash-check"><input type="checkbox" ${style.legend ? 'checked' : ''} onchange="setWidgetDisplay('${id}','legend',this.checked)"> Легенда</label>
           <label class="dash-check"><input type="checkbox" ${style.showGrid ? 'checked' : ''} onchange="setWidgetDisplay('${id}','showGrid',this.checked)"> Сетка</label>
           <label class="dash-check"><input type="checkbox" ${style.thresholds ? 'checked' : ''} onchange="setWidgetDisplay('${id}','thresholds',this.checked)"> Пороги</label>
         </div>
       </div>` : '';
     const barLegend = id === 'bars' ? `
-      <div class="dash-setting-row">
-        <span class="dash-setting-label">Подписи категорий<small>Показывать легенду под диаграммой</small></span>
-        <label class="dash-check"><input type="checkbox" ${style.legend ? 'checked' : ''} onchange="setWidgetDisplay('${id}','legend',this.checked)"> Легенда</label>
+      <div class="dash-field dash-field-full">
+        <span class="dash-field-label">Подписи категорий</span>
+        <div class="dash-checks">
+          <label class="dash-check"><input type="checkbox" ${style.legend ? 'checked' : ''} onchange="setWidgetDisplay('${id}','legend',this.checked)"> Легенда</label>
+        </div>
       </div>` : '';
     openDrawer(`
       <div class="drawer-head">
@@ -791,12 +801,11 @@
         <div class="card card-pad">
           <strong style="font-size:13.5px;">Внешний вид</strong>
           <div class="text-sec" style="font-size:11.5px;margin:3px 0 4px;">Настройки этого виджета не меняют остальные блоки дашборда.</div>
-          ${titleField}
-          <div class="dash-setting-row">
-            <span class="dash-setting-label">Плотность<small>Компактные отступы внутри виджета</small></span>
-            <label class="dash-check"><input type="checkbox" ${style.compact ? 'checked' : ''} onchange="setWidgetDisplay('${id}','compact',this.checked)"> Компактный вид</label>
+          <div class="dash-form-grid">
+            ${titleField}
+            ${densityField}
+            ${mainFields}${barLegend}
           </div>
-          ${mainFields}${barLegend}
         </div>
       </div>
       <div class="drawer-foot">
