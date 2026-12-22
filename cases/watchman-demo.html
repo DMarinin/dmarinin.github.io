@@ -2202,12 +2202,12 @@
         </div>
 
         <nav class="main-nav" aria-label="Разделы Вочман">
-          <button class="nav-item active" data-screen="events" onclick="switchScreen('events')">Process Mining</button>
-          <button class="nav-item" data-screen="variants" onclick="switchScreen('variants')">Вариантивность</button>
-          <button class="nav-item" data-screen="investigation" onclick="switchScreen('investigation')">Разбор заявки</button>
-          <button class="nav-item" data-screen="conformance" onclick="switchScreen('conformance')">Конформанс</button>
-          <button class="nav-item" data-screen="whatif" onclick="switchScreen('whatif')">Что если</button>
-          <button class="nav-item" onclick="openSettingsForCurrentScreen()">Настройка виджетов</button>
+          <button class="nav-item active" onclick="switchScreen('events')">Process Mining</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Process Discovery</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Аудит</button>
+          <button class="nav-item" onclick="switchScreen('events')">События</button>
+          <button class="nav-item" onclick="showToast('В интерактивном демо активен раздел Process Mining')">Администрирование</button>
+          <button class="nav-item" onclick="openDrawer(state.activeScreen === 'events' ? 'instances' : 'variants')">Настройка виджетов</button>
         </nav>
       </div>
 
@@ -3561,12 +3561,6 @@
         const el = document.getElementById(screenMap[key]);
         if (el) el.classList.toggle('hidden', key !== screen);
       });
-      document.querySelectorAll('.main-nav [data-screen]').forEach(btn => {
-        const active = btn.dataset.screen === screen;
-        btn.classList.toggle('active', active);
-        if (active) btn.setAttribute('aria-current', 'page');
-        else btn.removeAttribute('aria-current');
-      });
       const tabs = Array.from(document.querySelectorAll('.bottom-tabs [role="tab"]'));
       tabs.forEach(tab => {
         const active = tab.dataset.screen === screen;
@@ -4099,12 +4093,6 @@
 
     function resetWhatIf() {
       applyWhatIfPreset('baseline');
-    }
-
-    function openSettingsForCurrentScreen() {
-      if (state.activeScreen === 'events') openDrawer('instances');
-      else if (state.activeScreen === 'variants') openDrawer('variants');
-      else showToast('Настройка тепловой карты доступна в разделах Process Mining и Варианты', 'info');
     }
 
     const bottomTabs = document.querySelector('.bottom-tabs');
