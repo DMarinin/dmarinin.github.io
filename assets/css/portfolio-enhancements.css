@@ -642,6 +642,99 @@
   margin-top: 0.15rem;
 }
 
+/* ---------- Case heroes: keep anchor metrics on one line ---------- */
+
+nav[aria-label="Навигация между проектами"] > div > div {
+  flex-wrap: wrap;
+}
+
+.pe-hero-metrics > div > :first-child {
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .pe-hero-metrics--vipnet > div {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .pe-hero-metrics--vipnet > div:first-child {
+    padding-left: 0;
+  }
+
+  .pe-hero-metrics--vipnet > div:last-child {
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .pe-hero-metrics--capacity > div > :first-child {
+    font-size: 1.875rem;
+    line-height: 1.15;
+  }
+
+  .pe-hero-metrics--perekrestok > div > :first-child {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .pe-hero-metrics--sputnik > div > :first-child {
+    font-size: 1.6875rem;
+    line-height: 1.2;
+  }
+
+  .pe-hero-metrics--vipnet > div > :first-child {
+    font-size: 1.5rem;
+    line-height: 1.16;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pe-hero-metrics--vipnet > div > :first-child {
+    font-size: clamp(1.5rem, 3.8vw, 1.75rem);
+    line-height: 1.16;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pe-hero-metrics--vipnet > div > :first-child {
+    font-size: 1.75rem;
+    line-height: 1.16;
+  }
+}
+
+@media (max-width: 639px) {
+  .pe-hero-metrics--perekrestok > div > :first-child {
+    font-size: clamp(1.35rem, 7vw, 1.75rem);
+    line-height: 1.17;
+  }
+
+  .pe-hero-metrics--capacity > div > :first-child {
+    font-size: clamp(1.35rem, 7vw, 1.875rem);
+    line-height: 1.17;
+  }
+
+  .pe-hero-metrics--umbrella > div > :first-child {
+    font-size: 1.7rem;
+    line-height: 1.17;
+  }
+
+  .pe-hero-metrics--ai-support > div > :first-child {
+    font-size: clamp(1.6rem, 7vw, 1.875rem);
+    line-height: 1.17;
+  }
+
+  .pe-hero-metrics--vipnet-connect > div > :first-child {
+    font-size: clamp(1.7rem, 8vw, 1.875rem);
+    line-height: 1.17;
+  }
+
+  .pe-hero-metrics--sputnik > div > :first-child {
+    font-size: clamp(1.35rem, 5.9vw, 1.75rem);
+    line-height: 1.17;
+  }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1023px) {
