@@ -623,13 +623,6 @@
     outline: 2px solid rgba(235, 203, 150, 0.88);
     outline-offset: 3px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .blf,
-    .fkey {
-      transition: none !important;
-    }
-  }
-
   /* Рамка, стекло и OLED-экран 720×720 */
   .screen-frame {
     position: relative;
@@ -2354,10 +2347,6 @@
     0% { opacity: 0.72; transform: scale(0.84); }
     100% { opacity: 0; transform: scale(1.28); }
   }
-  @keyframes hsNodeSoftPulse {
-    0%, 100% { opacity: 0.35; transform: scale(0.94); }
-    50% { opacity: 0.95; transform: scale(1.06); }
-  }
   @keyframes callRing {
     0% { opacity: 1; transform: scale(0.82); }
     70% { opacity: 0.35; }
@@ -2370,10 +2359,6 @@
   @keyframes callWave {
     from { transform: scaleY(0.22); opacity: 0.45; }
     to { transform: scaleY(1); opacity: 1; }
-  }
-  @keyframes callWaveSoft {
-    0%, 100% { transform: scaleY(0.38); opacity: 0.38; }
-    50% { transform: scaleY(0.94); opacity: 1; }
   }
   @keyframes photonOrbit {
     from { offset-distance: 0%; }
@@ -2404,18 +2389,6 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.16; }
   }
-  @keyframes ringSoftPulse {
-    0%, 100% { opacity: 0.14; }
-    50% { opacity: 0.96; }
-  }
-  @keyframes orbitSoftPulse {
-    0%, 100% { opacity: 0.22; }
-    50% { opacity: 1; }
-  }
-  @keyframes keySoftPulse {
-    0%, 100% { opacity: 0.62; }
-    50% { opacity: 1; }
-  }
   @keyframes pulseDot {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
@@ -2444,61 +2417,6 @@
     .qcall-card:hover:not(:active) {
       transform: translateY(-1px);
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .content.is-entering .hs-badge,
-    .content.is-entering .hs-nodes,
-    .content.is-entering .hs-title,
-    .content.is-entering .hs-sub,
-    .content.is-entering .hs-progress,
-    .content.is-entering .hs-skip,
-    .content.is-entering .incoming > *,
-    .content.is-entering .callwrap > *,
-    .content.is-entering .qsec-wrap > * {
-      animation: uiFade 0.18s ease-out both !important;
-    }
-    /* Убираем перемещение и масштабирование, но оставляем мягкую пульсацию */
-    .incoming .call-halo::after,
-    .qlink i,
-    .qcall-prog > i::after {
-      animation: none !important;
-    }
-    .incoming .call-halo { animation: none !important; }
-    .incoming .call-halo::before {
-      opacity: 0.6;
-      transform: scale(1.06);
-      animation: ringSoftPulse 1.45s ease-in-out infinite !important;
-    }
-    .incoming .call-halo::after { display: none; }
-    .callwrap .orbit { animation: orbitSoftPulse 2.2s ease-in-out infinite; }
-    .callwrap .orbit--a .orbit-photon { animation-duration: 9s; }
-    .callwrap .orbit--b .orbit-photon { animation-duration: 14s; }
-    .callwrap .orbit-photon::before { opacity: 0.7; }
-    .callwrap.is-held .orbit,
-    .callwrap.is-held .orbit-photon {
-      animation-play-state: paused !important;
-      opacity: 0.38;
-    }
-    .hs-node::before {
-      opacity: 0.65;
-      animation: hsNodeSoftPulse 1.15s ease-in-out infinite !important;
-    }
-    .hs-photon { animation-duration: 1.15s !important; opacity: 0.86; }
-    .hs-progress > i { opacity: 0.9; }
-    .call-wave i { animation-name: callWaveSoft !important; }
-    .callwrap.is-held .call-wave i,
-    .callwrap.is-muted .call-wave i {
-      animation: none !important;
-      transform: scaleY(0.22);
-      opacity: 0.36;
-    }
-    .qcall-prog > i { animation: keySoftPulse 1.7s ease-in-out infinite; transition: none; }
-    .qcall-prog > i::after { display: none; }
-    .state-pill { animation: uiFade 0.15s ease-out both; }
-    #screen button:hover:not(:active),
-    #screen .tile:hover:not(:active),
-    #screen .qcall-card:hover:not(:active) { transform: none !important; }
   }
 
   @media (max-width: 1272px) {
