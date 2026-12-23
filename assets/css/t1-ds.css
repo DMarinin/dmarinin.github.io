@@ -30,6 +30,7 @@
 
   /* --- Единый акцент (яркий индиго #445ADB, контраст AA на светлых поверхностях) --- */
   --t1-accent: #445ADB;
+  --t1-accent-rgb: 68 90 219;
   --t1-accent-hover: #3A4FC7;
   --t1-accent-soft: rgba(68, 90, 219, 0.10);
   --t1-accent-border: rgba(68, 90, 219, 0.32);
@@ -111,6 +112,7 @@ html.dark {
   --t1-border-strong: #374058;
 
   --t1-accent: #7A92FA;
+  --t1-accent-rgb: 122 146 250;
   --t1-accent-hover: #93A6FB;
   --t1-accent-soft: rgba(122, 146, 250, 0.16);
   --t1-accent-border: rgba(122, 146, 250, 0.38);

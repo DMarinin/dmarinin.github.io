@@ -6,27 +6,28 @@
 <title>ViPNet Endpoint Protection — Интерактивный прототип</title>
   <meta name="description" content="Интерактивный прототип ViPNet Endpoint Protection: сводка, Application Control, защита от эксплойтов, веб-контроль и журнал событий." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/epp-demo-2.html" />
+  <link rel="stylesheet" href="../assets/css/infotecs-ds.css" />
 <style>
   :root{
     --bg:#f4f6f9; --panel:#ffffff; --ink:#1b2430; --muted:#5b6776;
-    --line:rgba(15,23,42,.07); --brand:#0b6bcb; --brand-ink:#ffffff;
+    --line:rgba(15,23,42,.07); --brand:var(--infotecs-blue-600); --brand-ink:#ffffff;
     --brand-ring:rgba(11,107,203,.18);
-    --ok:#157A43; --ok-bg:#e7f6ee; --ok-line:rgba(21,122,67,.22);
-    --warn:#b7791f; --warn-bg:#fdf3e1; --warn-line:rgba(183,121,31,.24);
-    --bad:#c53030; --bad-bg:#fdecec; --bad-line:rgba(197,48,48,.22);
+    --ok:var(--infotecs-green-700); --ok-bg:#e7f6ee; --ok-line:rgba(21,122,67,.22);
+    --warn:var(--infotecs-amber-700); --warn-bg:#fdf3e1; --warn-line:rgba(183,121,31,.24);
+    --bad:var(--infotecs-red-700); --bad-bg:#fdecec; --bad-line:rgba(197,48,48,.22);
     --info-bg:#edf4fc; --info-line:rgba(11,107,203,.18);
     --sidebar:#1f2a37; --sidebar-ink:#c9d3df; --sidebar-hover:#2a3646;
     --shadow:0 1px 3px rgba(15,23,42,.05);
     --ill-bg:#f6f8fb; --ill-line:rgba(15,23,42,.12); --ill-fill:#eef2f7; --ill-fill-hover:#e4eaf2; --ill-ink:#3b4a5e; --ill-muted:#9aa7b8;
-    --focus:#0b6bcb; --radius:14px;
+    --focus:var(--infotecs-focus); --radius:14px;
   }
   html[data-theme="dark"]{
     --bg:#0f151c; --panel:#161f29; --ink:#e6edf5; --muted:#93a1b3;
-    --line:rgba(255,255,255,.07); --brand:#3b9dff; --brand-ink:#0b1622;
+    --line:rgba(255,255,255,.07); --brand:var(--infotecs-blue-200); --brand-ink:#0b1622;
     --brand-ring:rgba(59,157,255,.25);
-    --ok:#3ddc84; --ok-bg:rgba(61,220,132,.12); --ok-line:rgba(61,220,132,.25);
-    --warn:#f0b429; --warn-bg:rgba(240,180,41,.12); --warn-line:rgba(240,180,41,.28);
-    --bad:#ff6b6b; --bad-bg:rgba(255,107,107,.12); --bad-line:rgba(255,107,107,.28);
+    --ok:var(--infotecs-green-300); --ok-bg:rgba(61,220,132,.12); --ok-line:rgba(61,220,132,.25);
+    --warn:var(--infotecs-amber-400); --warn-bg:rgba(240,180,41,.12); --warn-line:rgba(240,180,41,.28);
+    --bad:var(--infotecs-red-400); --bad-bg:rgba(255,107,107,.12); --bad-line:rgba(255,107,107,.28);
     --info-bg:rgba(59,157,255,.12); --info-line:rgba(59,157,255,.25);
     --sidebar:#0c1218; --sidebar-ink:#9fb0c3; --sidebar-hover:#1a2430;
     --shadow:0 1px 3px rgba(0,0,0,.35);

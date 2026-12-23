@@ -1691,3 +1691,10 @@ video {
     display: flex;
   }
 }
+
+/* Compatibility utilities · missing from the original Tailwind build */
+.mt-3 { margin-top: 0.75rem; }
+.text-ice\/90 { color: rgb(138 180 248 / 0.9); }
+@media (min-width: 640px) {
+  .sm\:self-auto { align-self: auto; }
+}

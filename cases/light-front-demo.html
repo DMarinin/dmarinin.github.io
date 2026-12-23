@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="../assets/css/rshb-ds.css" />
   <style>
     /* =========================================================================
        1. БАЗОВЫЕ СТИЛИ СЦЕНЫ ПОРТФОЛИО (#07080B)
@@ -78,8 +79,8 @@
        2. ТОКЕНЫ MATERIAL DESIGN 3 + ПАЛИТРА «ЛЕГКИЙ ФРОНТ» (DAY / NIGHT)
        ========================================================================= */
     .m3-tablet {
-      --md-primary: #0F6B3E;
-      --md-primary-hover: #0B5631;
+      --md-primary: var(--rshb-tablet-primary-day);
+      --md-primary-hover: var(--rshb-tablet-primary-day-hover);
       --md-on-primary: #FFFFFF;
       --md-primary-container: #E7F6EE;
       --md-on-primary-container: #0B4D2B;
@@ -98,7 +99,7 @@
 
       --md-valid-bg: #E5F6EC;
       --md-valid-text: #0E6237;
-      --md-valid-accent: #0F6B3E;
+      --md-valid-accent: var(--md-primary);
 
       --md-warn-bg: #FEF3C7;
       --md-warn-text: #78350F;
@@ -115,8 +116,8 @@
     }
 
     .m3-tablet.dark-m3 {
-      --md-primary: #22C574;
-      --md-primary-hover: #16A35D;
+      --md-primary: var(--rshb-tablet-primary-night);
+      --md-primary-hover: var(--rshb-tablet-primary-night-hover);
       --md-on-primary: #042414;
       --md-primary-container: #0F3523;
       --md-on-primary-container: #A7F3D0;
@@ -135,7 +136,7 @@
 
       --md-valid-bg: #0E3322;
       --md-valid-text: #86EFAC;
-      --md-valid-accent: #22C574;
+      --md-valid-accent: var(--md-primary);
 
       --md-warn-bg: #3D2B07;
       --md-warn-text: #FDE68A;

@@ -1546,3 +1546,6 @@ video {
     padding-right: 2rem;
   }
 }
+
+/* Compatibility utilities · missing from the original Tailwind build */
+.bg-amber-500\/12 { background-color: rgb(245 158 11 / 0.12); }

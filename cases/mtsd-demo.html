@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="../assets/css/infotecs-ds.css" />
   <style>
     /* =========================================================================
        1. БАЗОВЫЕ СТИЛИ СЦЕНЫ (СИНХРОНИЗИРОВАНЫ С ОСНОВНЫМ ПОРТФОЛИО #07080B)
@@ -60,7 +61,7 @@
        2. ТОКЕНЫ GOOGLE MATERIAL DESIGN 3 (DAY / NIGHT WAGON MODE)
        ========================================================================= */
     .m3-device {
-      --md-primary: #1B5EBF;
+      --md-primary: var(--infotecs-blue-700);
       --md-on-primary: #FFFFFF;
       --md-primary-container: #D8E6FF;
       --md-on-primary-container: #072047;
@@ -79,15 +80,15 @@
 
       --md-valid-bg: #DCF6E8;
       --md-valid-text: #0A4D2A;
-      --md-valid-accent: #14804A;
+      --md-valid-accent: var(--infotecs-green-500);
 
       --md-warn-bg: #FFF0CC;
       --md-warn-text: #593B00;
-      --md-warn-accent: #C77D00;
+      --md-warn-accent: var(--infotecs-amber-600);
 
       --md-err-bg: #FFE2E5;
       --md-err-text: #690C19;
-      --md-err-accent: #C92A3E;
+      --md-err-accent: var(--infotecs-red-600);
 
       font-family: 'Roboto', 'Inter', system-ui, sans-serif;
       background-color: var(--md-surface);
@@ -96,7 +97,7 @@
     }
 
     .m3-device.dark-m3 {
-      --md-primary: #A6C8FF;
+      --md-primary: var(--infotecs-blue-300);
       --md-on-primary: #002F6C;
       --md-primary-container: #193A72;
       --md-on-primary-container: #DCE8FF;
@@ -115,15 +116,15 @@
 
       --md-valid-bg: #113626;
       --md-valid-text: #9CF0C2;
-      --md-valid-accent: #34D399;
+      --md-valid-accent: var(--infotecs-green-400);
 
       --md-warn-bg: #3B2B08;
       --md-warn-text: #FDE08D;
-      --md-warn-accent: #FBBF24;
+      --md-warn-accent: var(--infotecs-amber-500);
 
       --md-err-bg: #45151E;
       --md-err-text: #FFB8C1;
-      --md-err-accent: #FB7185;
+      --md-err-accent: var(--infotecs-red-500);
     }
 
     /* =========================================================================

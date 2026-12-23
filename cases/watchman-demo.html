@@ -264,7 +264,7 @@
       border-radius: 7px;
       background: var(--primary);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.25);
+      box-shadow: 0 2px 6px rgb(var(--t1-accent-rgb) / 0.25);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -508,7 +508,7 @@
       font-size: 10px;
       font-weight: 600;
       color: var(--text-sec);
-      background: rgba(82, 107, 245, 0.08);
+      background: rgb(var(--t1-accent-rgb) / 0.08);
       border: none;
       border-radius: 4px;
       padding: 0 5px;
@@ -516,7 +516,7 @@
     }
     .seg-btn.active .kbd-hint {
       color: var(--primary);
-      background: rgba(82, 107, 245, 0.11);
+      background: rgb(var(--t1-accent-rgb) / 0.11);
     }
 
     /* Тумблер «Режим редактирования» прямо на фоне тулбара без внешней рамки */
@@ -562,7 +562,7 @@
     }
     .edit-switch-btn.active .switch-track,
     .switch-track.on {
-      background: #526BF5;
+      background: var(--t1-accent);
     }
     .switch-thumb {
       position: absolute;
@@ -582,7 +582,7 @@
 
     .edit-mode-active .context-toolbar {
       background: #FAF9FF;
-      border-bottom-color: rgba(82, 107, 245, 0.22);
+      border-bottom-color: rgb(var(--t1-accent-rgb) / 0.22);
     }
     html.dark .edit-mode-active .context-toolbar {
       background: rgba(122, 146, 250, 0.07);
@@ -613,7 +613,7 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
       transition: transform 0.2s ease;
     }
-    .switch.on { background: #526BF5; }
+    .switch.on { background: var(--t1-accent); }
     .switch.on::after { transform: translateX(16px); }
 
     /* ==========================================================================
@@ -661,7 +661,7 @@
 
     .edit-mode-active .widget-card.editable-widget {
       border: 1.5px dashed var(--primary);
-      box-shadow: 0 0 0 3px rgba(82, 107, 245, 0.10);
+      box-shadow: 0 0 0 3px rgb(var(--t1-accent-rgb) / 0.10);
     }
 
     .widget-header {
@@ -890,7 +890,7 @@
       background: var(--primary);
       border-color: var(--primary);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.25);
+      box-shadow: 0 2px 6px rgb(var(--t1-accent-rgb) / 0.25);
     }
     .edit-mode-active .hm-btn:hover { background: var(--primary-hover); }
 
@@ -960,7 +960,7 @@
       box-shadow: inset 3px 0 0 var(--primary);
     }
     table.zsm-table tbody tr.node-highlight {
-      background: rgba(82, 107, 245, 0.06);
+      background: rgb(var(--t1-accent-rgb) / 0.06);
     }
     table.zsm-table tbody td {
       padding: var(--cell-pad);
@@ -3088,9 +3088,9 @@
       if (col.palette === 'indigo') {
         const a = 0.08 + t * 0.28;
         const isDark = document.documentElement.classList.contains('dark');
-        bg = isDark ? `rgba(122, 146, 250, ${(0.14 + t * 0.26).toFixed(2)})` : `rgba(82, 107, 245, ${a.toFixed(2)})`;
+        bg = isDark ? `rgba(122, 146, 250, ${(0.14 + t * 0.26).toFixed(2)})` : `rgb(var(--t1-accent-rgb) / ${a.toFixed(2)})`;
         color = isDark ? 'var(--heat-indigo-text)' : (t > 0.65 ? '#312E81' : '#1A1D26');
-        bar = '#526BF5';
+        bar = 'var(--t1-accent)';
       } else {
         const score = col.palette === 'reverse' ? (1 - t) : t;
         if (score < 0.34) {
@@ -3450,7 +3450,7 @@
       const edgesSvg = GRAPH_EDGES.map(e => {
         const isOn = !activeEdges || activeEdges.has(e.id);
         const op = isOn ? 1 : 0.16;
-        const stroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? '#526BF5' : '#94A3B8');
+        const stroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? 'var(--t1-accent)' : '#94A3B8');
         const sw = activeEdges && isOn ? 2.1 : 1.5;
         const marker = e.isLoop ? 'url(#arr-warn)' : (activeEdges && isOn ? 'url(#arr-primary)' : 'url(#arr-gray)');
         return `<path d="${e.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${op}"
@@ -3464,8 +3464,8 @@
         if (n.type === 'start') {
           return `
             <g class="graph-node" opacity="${op}">
-              <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="#EEF2FE" stroke="#526BF5" stroke-width="1.8" />
-              <polygon points="${n.cx - 3},${n.cy - 5} ${n.cx - 3},${n.cy + 5} ${n.cx + 5},${n.cy}" fill="#526BF5" />
+              <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="#EEF2FE" stroke="var(--t1-accent)" stroke-width="1.8" />
+              <polygon points="${n.cx - 3},${n.cy - 5} ${n.cx - 3},${n.cy + 5} ${n.cx + 5},${n.cy}" fill="var(--t1-accent)" />
             </g>`;
         }
         if (n.type === 'end') {
@@ -3477,11 +3477,11 @@
         }
 
         const isHi = state.highlightedStage === n.label || state.stageFilter === n.label;
-        let stroke = isHi ? '#526BF5' : (activeNodes && isOn ? '#526BF5' : '#CBD5E1');
+        let stroke = isHi ? 'var(--t1-accent)' : (activeNodes && isOn ? 'var(--t1-accent)' : '#CBD5E1');
         let fill = '#FFFFFF';
-        if (n.accent === 'warn') { stroke = isHi ? '#526BF5' : '#F59E0B'; fill = '#FFFBEB'; }
-        if (n.accent === 'ok')   { stroke = isHi ? '#526BF5' : '#10B981'; fill = '#ECFDF5'; }
-        if (n.accent === 'crit') { stroke = isHi ? '#526BF5' : '#EF4444'; fill = '#FEF2F2'; }
+        if (n.accent === 'warn') { stroke = isHi ? 'var(--t1-accent)' : '#F59E0B'; fill = '#FFFBEB'; }
+        if (n.accent === 'ok')   { stroke = isHi ? 'var(--t1-accent)' : '#10B981'; fill = '#ECFDF5'; }
+        if (n.accent === 'crit') { stroke = isHi ? 'var(--t1-accent)' : '#EF4444'; fill = '#FEF2F2'; }
 
         const cx = n.x + n.w / 2;
         const sub = n[state.graphMetric];
@@ -3504,7 +3504,7 @@
         const bh = 18;
         const bx = e.badge.x - bw / 2;
         const by = e.badge.y - bh / 2;
-        const bStroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? '#526BF5' : '#D8DCE6');
+        const bStroke = e.isLoop ? '#F59E0B' : (activeEdges && isOn ? 'var(--t1-accent)' : '#D8DCE6');
         const bText = e.isLoop ? '#92400E' : (activeEdges && isOn ? '#4338CA' : '#374151');
 
         return `
@@ -3522,7 +3522,7 @@
                 <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94A3B8" />
               </marker>
               <marker id="arr-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#526BF5" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--t1-accent)" />
               </marker>
               <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B" />
@@ -3594,7 +3594,7 @@
 
       const colPills = Object.entries(cfg.columns).map(([k, c]) => `
         <button class="col-pill ${cfg.activeCol === k ? 'active' : ''}" onclick="selectDrawerCol('${k}')">
-          <span class="hm-dot" style="background:${c.enabled ? '#526BF5' : '#CBD5E1'}"></span>
+          <span class="hm-dot" style="background:${c.enabled ? 'var(--t1-accent)' : '#CBD5E1'}"></span>
           ${c.label}
         </button>
       `).join('');
@@ -3638,7 +3638,7 @@
             </button>
             <button class="palette-item ${col.palette === 'indigo' ? 'active' : ''}" onclick="updateColCfg('palette', 'indigo')">
               <div class="palette-head"><span>Индиго (ЗСМ)</span><span style="font-size:10.5px; color:var(--text-muted);">Последовательная шкала</span></div>
-              <div class="palette-bar" style="background:linear-gradient(90deg, #EEF2FE 0%, #C5B9FF 55%, #526BF5 100%)"></div>
+              <div class="palette-bar" style="background:linear-gradient(90deg, #EEF2FE 0%, #C5B9FF 55%, var(--t1-accent) 100%)"></div>
             </button>
             <button class="palette-item ${col.palette === 'reverse' ? 'active' : ''}" onclick="updateColCfg('palette', 'reverse')">
               <div class="palette-head"><span>Обратная</span><span style="font-size:10.5px; color:var(--text-muted);">Коралловый → Зелёный</span></div>

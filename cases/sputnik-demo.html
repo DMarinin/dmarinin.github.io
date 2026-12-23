@@ -836,21 +836,21 @@
     <div id="appPopover" class="app-popover">
       <div class="app-popover-title">Экосистема Т1 Сфера</div>
       <button class="app-popover-item" data-product="watchman">
-        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-watchman"/></svg></span>
+        <span class="brand-badge" style="background:var(--t1-accent)"><svg width="16" height="16"><use href="#icon-logo-watchman"/></svg></span>
         <span>
           <span class="app-popover-name">Вочман</span>
           <span class="app-popover-desc">Process Mining и тепловые карты</span>
         </span>
       </button>
       <button class="app-popover-item" data-product="zsm">
-        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-zsm"/></svg></span>
+        <span class="brand-badge" style="background:var(--t1-accent)"><svg width="16" height="16"><use href="#icon-logo-zsm"/></svg></span>
         <span>
           <span class="app-popover-name">Зонтичный мониторинг</span>
           <span class="app-popover-desc">Телеметрия, Граф КЕ и пороги</span>
         </span>
       </button>
       <button class="app-popover-item" data-product="capacity">
-        <span class="brand-badge" style="background:#526BF5"><svg width="16" height="16"><use href="#icon-logo-capacity"/></svg></span>
+        <span class="brand-badge" style="background:var(--t1-accent)"><svg width="16" height="16"><use href="#icon-logo-capacity"/></svg></span>
         <span>
           <span class="app-popover-name">Сфера.Мощности</span>
           <span class="app-popover-desc">Прогноз исчерпания и «Что если»</span>
@@ -1123,6 +1123,16 @@
         setTimeout(() => redrawAllCharts(), 240);
       }
 
+      function t1ThemeColor(name, fallback) {
+        const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return value || fallback;
+      }
+
+      function t1AccentRgba(alpha) {
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--t1-accent-rgb').trim() || '68 90 219';
+        return `rgba(${rgb.split(/\s+/).join(', ')}, ${alpha})`;
+      }
+
       function getThemeColors() {
         const dark = state.theme === 'dark';
         return {
@@ -1132,7 +1142,7 @@
           border: dark ? '#2A334A' : '#D9DFEC',
           text: dark ? '#EEF2FA' : '#121726',
           muted: dark ? '#7F8CA8' : '#68738C',
-          accent: dark ? '#637BF7' : '#526BF5',
+          accent: t1ThemeColor('--t1-accent', dark ? '#7A92FA' : '#445ADB'),
           green: dark ? '#22C55E' : '#16A34A',
           blue: dark ? '#38BDF8' : '#0EA5E9',
           amber: '#F59E0B',
@@ -1409,7 +1419,7 @@
           data.forEach((p, i) => {
             const x = xAt(i) - bw / 2;
             const y = yVol(p.vol);
-            ctx.fillStyle = p.med > slaVal ? 'rgba(239, 68, 68, 0.16)' : 'rgba(82, 107, 245, 0.14)';
+            ctx.fillStyle = p.med > slaVal ? 'rgba(239, 68, 68, 0.16)' : t1AccentRgba(0.14);
             ctx.beginPath();
             ctx.roundRect(x, y, bw, pad.top + ph - y, [3, 3, 0, 0]);
             ctx.fill();
@@ -1419,8 +1429,8 @@
         // Median Cycle Curve (1.4px) + subtle gradient
         if (state.wm.legend.median) {
           const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
-          grad.addColorStop(0, 'rgba(82, 107, 245, 0.16)');
-          grad.addColorStop(1, 'rgba(82, 107, 245, 0.00)');
+          grad.addColorStop(0, t1AccentRgba(0.16));
+          grad.addColorStop(1, t1AccentRgba(0));
 
           ctx.beginPath();
           data.forEach((p, i) => {
@@ -1483,7 +1493,7 @@
           positionTooltip(tooltipEl, cx, my, w, h, `
             <div class="tt-title"><span>${p.d}</span><span style="color:${p.med > slaVal ? '#F87171' : '#4ADE80'}">${p.med > slaVal ? 'Выше SLA' : 'В норме'}</span></div>
             <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.accent}"></span>Медиана цикла</span><span class="tt-val tnum">${p.med} ч</span></div>
-            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:rgba(82,107,245,0.5)"></span>Объём заявок</span><span class="tt-val tnum">${p.vol} шт</span></div>
+            <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:rgb(var(--t1-accent-rgb) / 0.5)"></span>Объём заявок</span><span class="tt-val tnum">${p.vol} шт</span></div>
             <div class="tt-row"><span class="tt-key"><span class="legend-dot" style="background:${C.red}"></span>Порог SLA</span><span class="tt-val tnum">${slaVal} ч</span></div>
           `);
         }
@@ -1548,8 +1558,8 @@
         // P99 Indigo Curve (1.35px) + subtle gradient
         if (state.zsm.legend.p99) {
           const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
-          grad.addColorStop(0, 'rgba(82, 107, 245, 0.16)');
-          grad.addColorStop(1, 'rgba(82, 107, 245, 0.00)');
+          grad.addColorStop(0, t1AccentRgba(0.16));
+          grad.addColorStop(1, t1AccentRgba(0));
 
           ctx.beginPath();
           data.forEach((p, i) => {
@@ -1734,7 +1744,7 @@
         // Bars
         const bw = Math.min(20, Math.max(6, stepX * 0.48));
         vals.forEach((v, i) => {
-          const col = v >= state.zsm.critMs ? 'rgba(239,68,68,0.28)' : (v >= state.zsm.warnMs ? 'rgba(245,158,11,0.26)' : 'rgba(82,107,245,0.14)');
+          const col = v >= state.zsm.critMs ? 'rgba(239,68,68,0.28)' : (v >= state.zsm.warnMs ? 'rgba(245,158,11,0.26)' : t1AccentRgba(0.14));
           const y = yAt(v);
           ctx.fillStyle = col;
           ctx.beginPath(); ctx.roundRect(xAt(i) - bw / 2, y, bw, pad.top + ph - y, [3, 3, 0, 0]); ctx.fill();
@@ -1834,7 +1844,7 @@
           }
           ctx.closePath();
           const cGrad = ctx.createLinearGradient(xAt(todayIdx), 0, xAt(labels.length - 1), 0);
-          cGrad.addColorStop(0, 'rgba(82, 107, 245, 0.12)');
+          cGrad.addColorStop(0, t1AccentRgba(0.12));
           cGrad.addColorStop(0.6, 'rgba(239, 68, 68, 0.14)');
           ctx.fillStyle = cGrad; ctx.fill();
         }
@@ -2027,7 +2037,7 @@
               <div class="card-title"><span>Динамика длительности и пропускной способности</span></div>
               <div class="toolbar-group">
                 <div class="chart-legend" id="wmDynLegend">
-                  <button class="legend-item ${wm.legend.volume ? '' : 'muted'}" data-leg="volume"><span class="legend-dot" style="background:rgba(82,107,245,0.45)"></span>Объём заявок</button>
+                  <button class="legend-item ${wm.legend.volume ? '' : 'muted'}" data-leg="volume"><span class="legend-dot" style="background:rgb(var(--t1-accent-rgb) / 0.45)"></span>Объём заявок</button>
                   <button class="legend-item ${wm.legend.median ? '' : 'muted'}" data-leg="median"><span class="legend-dot" style="background:var(--accent)"></span>Медиана цикла</button>
                   <button class="legend-item ${wm.legend.sla ? '' : 'muted'}" data-leg="sla"><span class="legend-dot" style="background:var(--red)"></span>Порог SLA</button>
                 </div>
@@ -2357,7 +2367,7 @@
                 <button class="legend-item ${cap.legend.fact ? '' : 'muted'}" data-leg="fact"><span class="legend-dot" style="background:var(--blue)"></span>Факт</button>
                 <button class="legend-item ${cap.legend.base ? '' : 'muted'}" data-leg="base"><span class="legend-dot" style="background:var(--accent)"></span>Автопрогноз</button>
                 <button class="legend-item ${cap.legend.stress ? '' : 'muted'}" data-leg="stress"><span class="legend-dot" style="background:var(--amber)"></span>Стресс-тест</button>
-                <button class="legend-item ${cap.legend.corridor ? '' : 'muted'}" data-leg="corridor"><span class="legend-dot" style="background:rgba(82,107,245,0.35)"></span>Коридор доверия</button>
+                <button class="legend-item ${cap.legend.corridor ? '' : 'muted'}" data-leg="corridor"><span class="legend-dot" style="background:rgb(var(--t1-accent-rgb) / 0.35)"></span>Коридор доверия</button>
               </div>
             </div>
             <div class="card-body flush">

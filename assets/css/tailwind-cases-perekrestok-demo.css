@@ -998,7 +998,7 @@ video {
 }
 .divide-pk-border > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-opacity: 1;
-  border-color: rgb(236 238 242 / var(--tw-divide-opacity, 1));
+  border-color: rgb(var(--x5-border-rgb) / var(--tw-divide-opacity, 1));
 }
 .overflow-hidden {
   overflow: hidden;
@@ -1107,17 +1107,17 @@ video {
 }
 .border-pk-border {
   --tw-border-opacity: 1;
-  border-color: rgb(236 238 242 / var(--tw-border-opacity, 1));
+  border-color: rgb(var(--x5-border-rgb) / var(--tw-border-opacity, 1));
 }
 .border-pk-border\/60 {
-  border-color: rgb(236 238 242 / 0.6);
+  border-color: rgb(var(--x5-border-rgb) / 0.6);
 }
 .border-pk-green {
   --tw-border-opacity: 1;
-  border-color: rgb(46 125 50 / var(--tw-border-opacity, 1));
+  border-color: rgb(var(--x5-green-rgb) / var(--tw-border-opacity, 1));
 }
 .border-pk-green\/30 {
-  border-color: rgb(46 125 50 / 0.3);
+  border-color: rgb(var(--x5-green-rgb) / 0.3);
 }
 .border-transparent {
   border-color: transparent;
@@ -1153,7 +1153,7 @@ video {
 }
 .bg-\[\#1D2129\] {
   --tw-bg-opacity: 1;
-  background-color: rgb(29 33 41 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-text-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-\[\#2B2F36\] {
   --tw-bg-opacity: 1;
@@ -1230,47 +1230,47 @@ video {
 }
 .bg-pk-berry {
   --tw-bg-opacity: 1;
-  background-color: rgb(194 24 91 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-berry-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-blue {
   --tw-bg-opacity: 1;
-  background-color: rgb(30 99 208 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-blue-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-canvas {
   --tw-bg-opacity: 1;
-  background-color: rgb(245 246 248 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-canvas-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-green {
   --tw-bg-opacity: 1;
-  background-color: rgb(46 125 50 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-green-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-greenSoft {
   --tw-bg-opacity: 1;
-  background-color: rgb(234 247 231 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-green-soft-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-greenSoft\/40 {
-  background-color: rgb(234 247 231 / 0.4);
+  background-color: rgb(var(--x5-green-soft-rgb) / 0.4);
 }
 .bg-pk-greenSoft\/60 {
-  background-color: rgb(234 247 231 / 0.6);
+  background-color: rgb(var(--x5-green-soft-rgb) / 0.6);
 }
 .bg-pk-muted\/60 {
-  background-color: rgb(89 98 115 / 0.6);
+  background-color: rgb(var(--x5-muted-rgb) / 0.6);
 }
 .bg-pk-purple {
   --tw-bg-opacity: 1;
-  background-color: rgb(139 108 232 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-purple-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-red {
   --tw-bg-opacity: 1;
-  background-color: rgb(229 57 53 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-red-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-pk-text\/80 {
-  background-color: rgb(29 33 41 / 0.8);
+  background-color: rgb(var(--x5-text-rgb) / 0.8);
 }
 .bg-pk-yellow {
   --tw-bg-opacity: 1;
-  background-color: rgb(255 212 59 / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--x5-yellow-rgb) / var(--tw-bg-opacity, 1));
 }
 .bg-red-500 {
   --tw-bg-opacity: 1;
@@ -1344,7 +1344,7 @@ video {
 }
 .from-\[\#267A2A\] {
   --tw-gradient-from: #267A2A var(--tw-gradient-from-position);
-  --tw-gradient-to: rgb(38 122 42 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-to: rgb(var(--x5-green-dark-rgb) / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
 .from-\[\#F1F4F8\] {
@@ -1716,30 +1716,30 @@ video {
 }
 .text-pk-green {
   --tw-text-opacity: 1;
-  color: rgb(46 125 50 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-green-rgb) / var(--tw-text-opacity, 1));
 }
 .text-pk-greenDark {
   --tw-text-opacity: 1;
-  color: rgb(38 122 42 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-green-dark-rgb) / var(--tw-text-opacity, 1));
 }
 .text-pk-greenDark\/80 {
-  color: rgb(38 122 42 / 0.8);
+  color: rgb(var(--x5-green-dark-rgb) / 0.8);
 }
 .text-pk-muted {
   --tw-text-opacity: 1;
-  color: rgb(89 98 115 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-muted-rgb) / var(--tw-text-opacity, 1));
 }
 .text-pk-purple {
   --tw-text-opacity: 1;
-  color: rgb(139 108 232 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-purple-rgb) / var(--tw-text-opacity, 1));
 }
 .text-pk-red {
   --tw-text-opacity: 1;
-  color: rgb(229 57 53 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-red-rgb) / var(--tw-text-opacity, 1));
 }
 .text-pk-text {
   --tw-text-opacity: 1;
-  color: rgb(29 33 41 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-text-rgb) / var(--tw-text-opacity, 1));
 }
 .text-snow {
   --tw-text-opacity: 1;
@@ -1887,7 +1887,7 @@ video {
 }
 .placeholder\:text-pk-muted::placeholder {
   --tw-text-opacity: 1;
-  color: rgb(89 98 115 / var(--tw-text-opacity, 1));
+  color: rgb(var(--x5-muted-rgb) / var(--tw-text-opacity, 1));
 }
 .hover\:border-white\/\[0\.14\]:hover {
   border-color: rgb(255 255 255 / 0.14);
@@ -1897,7 +1897,7 @@ video {
   background-color: rgb(37 102 40 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-pk-canvas\/50:hover {
-  background-color: rgb(245 246 248 / 0.5);
+  background-color: rgb(var(--x5-canvas-rgb) / 0.5);
 }
 .hover\:bg-white\/\[0\.03\]:hover {
   background-color: rgb(255 255 255 / 0.03);
@@ -1921,7 +1921,7 @@ video {
 }
 .focus\:border-pk-green:focus {
   --tw-border-opacity: 1;
-  border-color: rgb(46 125 50 / var(--tw-border-opacity, 1));
+  border-color: rgb(var(--x5-green-rgb) / var(--tw-border-opacity, 1));
 }
 .focus\:ring-2:focus {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
@@ -1929,7 +1929,7 @@ video {
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 .focus\:ring-pk-green\/40:focus {
-  --tw-ring-color: rgb(46 125 50 / 0.4);
+  --tw-ring-color: rgb(var(--x5-green-rgb) / 0.4);
 }
 .disabled\:cursor-not-allowed:disabled {
   cursor: not-allowed;
@@ -2043,3 +2043,7 @@ video {
     margin-bottom: calc(1rem * var(--tw-space-y-reverse));
   }
 }
+
+/* X5 compatibility utilities: used by the Perekrestok demo after the original Tailwind build. */
+.hover\:bg-\[\#256628\]:hover { background-color: var(--x5-green-hover); }
+.z-15 { z-index: 15; }

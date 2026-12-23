@@ -1,0 +1,38 @@
+/*
+  X5 Retail Group · дизайн-токены демо «Перекрёсток» (быстрая доставка).
+  Цвета перенесены из палитры pk-* скомпилированного Tailwind.
+  RGB-переменные нужны, чтобы сохранить альфа-модификаторы Tailwind.
+*/
+:root {
+  --x5-green: #2E7D32;
+  --x5-green-rgb: 46 125 50;
+  --x5-green-dark: #267A2A;
+  --x5-green-dark-rgb: 38 122 42;
+  --x5-green-hover: #256628;
+  --x5-green-soft: #EAF7E7;
+  --x5-green-soft-rgb: 234 247 231;
+  --x5-berry: #C2185B;
+  --x5-berry-rgb: 194 24 91;
+  --x5-blue: #1E63D0;
+  --x5-blue-rgb: 30 99 208;
+  --x5-yellow: #FFD43B;
+  --x5-yellow-rgb: 255 212 59;
+  --x5-purple: #8B6CE8;
+  --x5-purple-rgb: 139 108 232;
+  --x5-red: #E53935;
+  --x5-red-rgb: 229 57 53;
+
+  --x5-canvas: #F5F6F8;
+  --x5-canvas-rgb: 245 246 248;
+  --x5-border: #ECEEF2;
+  --x5-border-rgb: 236 238 242;
+  --x5-text: #1D2129;
+  --x5-text-rgb: 29 33 41;
+  --x5-muted: #596273;
+  --x5-muted-rgb: 89 98 115;
+
+  --x5-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --x5-font-display: 'Manrope', 'Inter', sans-serif;
+  --x5-radius-control: 12px;
+  --x5-radius-card: 16px;
+}

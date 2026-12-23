@@ -206,7 +206,7 @@
       justify-content: center;
       color: #FFFFFF;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(82, 107, 245, 0.25);
+      box-shadow: 0 2px 6px rgb(var(--t1-accent-rgb) / 0.25);
     }
     .brand-title {
       font-weight: 600;
@@ -3825,7 +3825,7 @@
                 <svg id="thresh-hist-svg" viewBox="0 0 560 110" style="width:100%;height:110px;display:block;" role="img" aria-label="История метрики за 24 часа и линии порогов">
                   ${minAlert != null ? `<rect x="0" y="${yFor(minAlert).toFixed(1)}" width="560" height="${Math.max(4, 100 - yFor(minAlert)).toFixed(1)}" fill="rgba(39,174,96,0.12)" rx="4"/>` : ''}
                   ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${Math.round((i / 7) * 560)}" y1="8" x2="${Math.round((i / 7) * 560)}" y2="102" stroke="var(--border)" stroke-width="1" opacity="0.5"/>`).join('')}
-                  <polyline points="${histPoints}" fill="none" stroke="#526BF5" stroke-width="2.2"/>
+                  <polyline points="${histPoints}" fill="none" stroke="var(--t1-accent)" stroke-width="2.2"/>
                   ${thresholdLinesSvg}
                   <text x="0" y="110" fill="var(--text-muted)" font-size="9.5">−23 ч</text>
                   <text x="280" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">−12 ч</text>
@@ -4206,7 +4206,7 @@
         thresholds: [{ val: 250, label: 'Пред. 250 мс', color: '#D9822B' }, { val: 350, label: 'Крит. 350 мс', color: '#E5484D' }],
         corridor: { low: 'baseLow', high: 'baseHigh', label: 'Коридор нормы ИАС' },
         series: [
-          { key: 'p99', label: 'Задержка P99', color: '#526BF5', width: 2.2 },
+          { key: 'p99', label: 'Задержка P99', color: 'var(--t1-accent)', width: 2.2 },
           { key: 'p95', label: 'Задержка P95', color: '#3B82F6', width: 1.9 },
           { key: 'p50', label: 'Медиана P50', color: '#27AE60', width: 1.8 }
         ],
@@ -4241,12 +4241,12 @@
         thresholds: [{ val: 80, label: 'Пред. 80%', color: '#D9822B' }, { val: 90, label: 'Крит. 90%', color: '#E5484D' }],
         corridor: { low: 'baseLow', high: 'baseHigh', label: 'Сезонный коридор пула' },
         series: [
-          { key: 'pool', label: 'Пул PgBouncer', color: '#526BF5', width: 2.2 },
+          { key: 'pool', label: 'Пул PgBouncer', color: 'var(--t1-accent)', width: 2.2 },
           { key: 'cpu', label: 'CPU узла БД', color: '#3B82F6', width: 1.9 },
           { key: 'wal', label: 'Заполнение WAL', color: '#27AE60', width: 1.8 }
         ],
         dots: { key: 'pool', op: '>', val: 90, color: '#E5484D' },
-        bars: { title: 'Состояния соединений пула PgBouncer (активные / свободные / ожидающие)', keys: ['connActive', 'connIdle', 'connWait'], labels: ['Активные', 'Свободные (idle)', 'Ожидают (waiting)'], colors: ['#526BF5', '#9DB0FA', '#E5484D'] },
+        bars: { title: 'Состояния соединений пула PgBouncer (активные / свободные / ожидающие)', keys: ['connActive', 'connIdle', 'connWait'], labels: ['Активные', 'Свободные (idle)', 'Ожидают (waiting)'], colors: ['var(--t1-accent)', '#9DB0FA', '#E5484D'] },
         nodesTitle: 'Узлы кластера PostgreSQL (12)',
         nodes: [
           { name: 'stpmol-pgc001', l1: 'CPU 89% · ОЗУ 92%', l2: 'Пул 92% · 480 мс', st: 'crit' },
@@ -4276,7 +4276,7 @@
         thresholds: [{ val: 40, label: 'Пред. запас 40%', color: '#D9822B' }, { val: 20, label: 'Крит. запас 20%', color: '#E5484D' }],
         corridor: null,
         series: [
-          { key: 'sbp', label: 'БС-118 Переводы СБП', color: '#526BF5', width: 2.2 },
+          { key: 'sbp', label: 'БС-118 Переводы СБП', color: 'var(--t1-accent)', width: 2.2 },
           { key: 'salary', label: 'БС-442 Выплата ЗП', color: '#3B82F6', width: 1.9 },
           { key: 'credit', label: 'БС-205 Кредитный конвейер', color: '#27AE60', width: 1.8 }
         ],
@@ -4394,7 +4394,7 @@
             ${axesMode === 'hidden' || (axesMode === 'compact' && i % 2 === 1) ? '' : `<text x="${padL - 6}" y="${y(v) + 3.5}" text-anchor="end" fill="var(--text-muted)" font-size="10">${v}</text>`}
           `).join('')}
 
-          ${cfg.corridor && isSeriesVisible('baseline') ? `<path d="${areaPath}" fill="rgba(82, 107, 245, 0.11)"/>` : ''}
+          ${cfg.corridor && isSeriesVisible('baseline') ? `<path d="${areaPath}" fill="rgb(var(--t1-accent-rgb) / 0.11)"/>` : ''}
 
           ${thresholds.map(th => `
             <line x1="${padL}" y1="${y(th.val)}" x2="${W - padR}" y2="${y(th.val)}" stroke="${th.color}" stroke-width="1.25" stroke-dasharray="4 3"/>
@@ -4548,7 +4548,7 @@
       const kpis = buildDashKpis(ctx, pts, last);
       const envNote = state.dashEnv === 'IFT' ? 'Тестовый контур IFT: нагрузка ниже PROD, инцидент почти не влияет на метрики' : state.dashDc.indexOf('ДЦ-2') === 0 ? 'Резервный ЦОД ДЦ-2: трафик переключён, деградация не наблюдается' : 'Основной ЦОД ДЦ-1, продуктивная среда — здесь развивается INC-023841';
       const legendButtons = cfg.series.map(sr => `<button class="legend-btn ${isSeriesVisible(sr.key) ? '' : 'off'}" onclick="toggleDashSeries('${sr.key}')"><span class="legend-dot" style="background:${sr.color};"></span>${sr.label}</button>`).join('')
-        + (cfg.corridor ? `<button class="legend-btn ${isSeriesVisible('baseline') ? '' : 'off'}" onclick="toggleDashSeries('baseline')"><span class="legend-dot" style="background:rgba(82,107,245,0.28);height:8px;"></span>${cfg.corridor.label}</button>` : '');
+        + (cfg.corridor ? `<button class="legend-btn ${isSeriesVisible('baseline') ? '' : 'off'}" onclick="toggleDashSeries('baseline')"><span class="legend-dot" style="background:rgb(var(--t1-accent-rgb) / 0.28);height:8px;"></span>${cfg.corridor.label}</button>` : '');
 
       return `
         <div class="page-header">
@@ -4774,7 +4774,7 @@
           </div>
           <div class="legend-row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
             ${cfg.series.map(sr => `<button class="legend-btn ${isSeriesVisible(sr.key) ? '' : 'off'}" onclick="toggleZoomSeries('${sr.key}')"><span class="legend-dot" style="background:${sr.color};"></span>${sr.label}</button>`).join('')}
-            ${cfg.corridor ? `<button class="legend-btn ${isSeriesVisible('baseline') ? '' : 'off'}" onclick="toggleZoomSeries('baseline')"><span class="legend-dot" style="background:rgba(82,107,245,0.28);height:8px;"></span>${cfg.corridor.label}</button>` : ''}
+            ${cfg.corridor ? `<button class="legend-btn ${isSeriesVisible('baseline') ? '' : 'off'}" onclick="toggleZoomSeries('baseline')"><span class="legend-dot" style="background:rgb(var(--t1-accent-rgb) / 0.28);height:8px;"></span>${cfg.corridor.label}</button>` : ''}
           </div>
         </div>
       `, true);
@@ -4864,7 +4864,7 @@
         <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" fill="var(--text-muted)" font-size="9">${Math.round(maxV)}</text>
         ${warn > 0 && warn >= minV && warn <= maxV ? `<line x1="${padL}" y1="${sc.y(warn).toFixed(1)}" x2="${W - padR}" y2="${sc.y(warn).toFixed(1)}" stroke="#D9822B" stroke-width="1.1" stroke-dasharray="4 3"/><text x="${W - padR}" y="${sc.y(warn) - 3}" text-anchor="end" fill="#D9822B" font-size="9" font-weight="600">Пред. ${warn} ${unit}</text>` : ''}
         ${crit > 0 && crit >= minV && crit <= maxV ? `<line x1="${padL}" y1="${sc.y(crit).toFixed(1)}" x2="${W - padR}" y2="${sc.y(crit).toFixed(1)}" stroke="#E5484D" stroke-width="1.1" stroke-dasharray="4 3"/><text x="${W - padR}" y="${sc.y(crit) - 3}" text-anchor="end" fill="#E5484D" font-size="9" font-weight="600">Крит. ${crit} ${unit}</text>` : ''}
-        <path d="${line}" fill="none" stroke="#526BF5" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="${line}" fill="none" stroke="var(--t1-accent)" stroke-width="2.1" stroke-linejoin="round"/>
         ${dots}
       </svg>`;
     }
@@ -4876,7 +4876,7 @@
       return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;" role="img" aria-label="Столбчатая диаграмма метрики">
         ${series.map((v, i) => {
           const hh = Math.max(2, ((v / maxV) * (H - padT - padB)));
-          const col = crit > 0 && v > crit ? '#E5484D' : warn > 0 && v > warn ? '#D9822B' : '#526BF5';
+          const col = crit > 0 && v > crit ? '#E5484D' : warn > 0 && v > warn ? '#D9822B' : 'var(--t1-accent)';
           return `<rect x="${(4 + i * (bw + 3)).toFixed(1)}" y="${(H - padB - hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${col}"/>`;
         }).join('')}
       </svg>`;

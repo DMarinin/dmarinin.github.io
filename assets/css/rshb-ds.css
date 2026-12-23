@@ -1,0 +1,43 @@
+/*
+  РСХБ Интекс · общие дизайн-токены интерактивных демо.
+  Подключается в ЕФР (светлый десктоп) и «Легком Фронте» (тёмный M3-планшет).
+  Палитра rshb-* соответствует исходной палитре ЕФР; ступени 300/400/800
+  получены интерполяцией для классов, которых не было в первой сборке Tailwind.
+*/
+:root {
+  --rshb-50: #F1F9F3;
+  --rshb-50-rgb: 241 249 243;
+  --rshb-100: #DFF2E4;
+  --rshb-100-rgb: 223 242 228;
+  --rshb-200: #BFE4C9;
+  --rshb-200-rgb: 191 228 201;
+  --rshb-300: #8CCB9E;
+  --rshb-300-rgb: 140 203 158;
+  --rshb-400: #5AB673;
+  --rshb-400-rgb: 90 182 115;
+  --rshb-500: #279B48;
+  --rshb-500-rgb: 39 155 72;
+  --rshb-600: #1E833B;
+  --rshb-600-rgb: 30 131 59;
+  --rshb-700: #17682E;
+  --rshb-700-rgb: 23 104 46;
+  --rshb-800: #135526;
+  --rshb-800-rgb: 19 85 38;
+  --rshb-900: #0E421D;
+  --rshb-900-rgb: 14 66 29;
+
+  --rshb-brand: var(--rshb-600);
+  --rshb-brand-hover: var(--rshb-700);
+  --rshb-canvas: #F4F6F5;
+  --rshb-ink: #181D1B;
+
+  /* Роли Material 3 для планшетного демо «Легкий Фронт» */
+  --rshb-tablet-primary-day: #0F6B3E;
+  --rshb-tablet-primary-day-hover: #0B5631;
+  --rshb-tablet-primary-night: #22C574;
+  --rshb-tablet-primary-night-hover: #16A35D;
+
+  --rshb-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --rshb-radius-control: 4px;
+  --rshb-radius-card: 16px;
+}

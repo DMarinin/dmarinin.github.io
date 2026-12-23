@@ -1,0 +1,48 @@
+/*
+  ИнфоТеКС · общие дизайн-токены демо ViPNet Endpoint Protection,
+  ViPNet Connect, МТСД и ViPNet Quantum Phone.
+  Продуктовые темы (iOS, Android M3, аппаратный OLED) остаются локальными;
+  компанейские цвета сведены в одну шкалу.
+*/
+:root {
+  /* Фирменные синие: от тёмного к светлому */
+  --infotecs-blue-700: #1B5EBF; /* МТСД · день */
+  --infotecs-blue-600: #0B6BCB; /* ViPNet Endpoint Protection · день */
+  --infotecs-blue-500: #1472A3; /* ViPNet Connect · светлая тема */
+  --infotecs-blue-400: #2D9CDB; /* ViPNet Connect · тёмная тема */
+  --infotecs-blue-300: #A6C8FF; /* МТСД · ночь */
+  --infotecs-blue-200: #3B9DFF; /* ViPNet Endpoint Protection · ночь */
+
+  /* Защита и успех */
+  --infotecs-green-700: #157A43;
+  --infotecs-green-600: #0C9F6E;
+  --infotecs-green-500: #14804A;
+  --infotecs-green-400: #34D399;
+  --infotecs-green-300: #3DDC84;
+
+  /* Предупреждение */
+  --infotecs-amber-700: #B7791F;
+  --infotecs-amber-600: #C77D00;
+  --infotecs-amber-500: #FBBF24;
+  --infotecs-amber-400: #F0B429;
+
+  /* Критично */
+  --infotecs-red-700: #C53030;
+  --infotecs-red-600: #C92A3E;
+  --infotecs-red-500: #FB7185;
+  --infotecs-red-400: #FF6B6B;
+
+  /* Аппаратные акценты Quantum Phone */
+  --infotecs-gold: #D4B47C;
+  --infotecs-gold-rgb: 212 180 124;
+  --infotecs-qkd: #2DD4A0;
+  --infotecs-qkd-rgb: 45 212 160;
+
+  /* Типографика и форма */
+  --infotecs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --infotecs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --infotecs-radius-sm: 8px;
+  --infotecs-radius-md: 12px;
+  --infotecs-radius-lg: 14px;
+  --infotecs-focus: var(--infotecs-blue-600);
+}
