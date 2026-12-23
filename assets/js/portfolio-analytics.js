@@ -226,6 +226,31 @@
       var sectionTimers = new Map();
       var seenSections = new Set();
       var homeTicking = false;
+      var sectionQueue = [];
+      var sectionSendTimer = null;
+      var lastSectionSentAt = 0;
+
+      // Метрика принимает одну и ту же цель не чаще раза в секунду.
+      // Разделы, ставшие видимыми почти одновременно, отправляем по очереди.
+      var flushSectionQueue = function () {
+        sectionSendTimer = null;
+        if (!sectionQueue.length) return;
+        var wait = Math.max(0, 1100 - (Date.now() - lastSectionSentAt));
+        if (wait > 0) {
+          sectionSendTimer = window.setTimeout(flushSectionQueue, wait);
+          return;
+        }
+        var sectionName = sectionQueue.shift();
+        lastSectionSentAt = Date.now();
+        sendGoal('home_section_view', { section: sectionName });
+        if (sectionQueue.length) {
+          sectionSendTimer = window.setTimeout(flushSectionQueue, 1100);
+        }
+      };
+      var queueSectionView = function (sectionName) {
+        sectionQueue.push(sectionName);
+        if (!sectionSendTimer) flushSectionQueue();
+      };
 
       var checkHomeSections = function () {
         homeTicking = false;
@@ -242,7 +267,7 @@
               var freshVisible = Math.max(0, Math.min(freshRect.bottom, viewportHeight) - Math.max(freshRect.top, 0));
               if (freshVisible >= viewportHeight * 0.35 && !seenSections.has(item.name)) {
                 seenSections.add(item.name);
-                sendGoal('home_section_view', { section: item.name });
+                queueSectionView(item.name);
               }
             }, 1000);
             sectionTimers.set(item.name, timer);
@@ -270,21 +295,50 @@
     if (pageType === 'case') {
       var currentCase = targetStem(new URL(window.location.href));
       var thresholds = [25, 50, 75, 100];
-      var nextThreshold = 0;
+      var lastDepthSent = 0;
+      var lastDepthSentAt = 0;
+      var pendingDepth = 0;
+      var depthTimer = null;
       var depthTicking = false;
+
+      // При быстром пролистывании не шлём 25/50/75/100 одним пакетом:
+      // Метрика отбросит повторы той же цели в пределах секунды. Сразу
+      // отправляем самый глубокий достигнутый порог, а следующий — по кулдауну.
+      var flushDepth = function () {
+        depthTimer = null;
+        if (pendingDepth <= lastDepthSent) return;
+        var wait = Math.max(0, 1100 - (Date.now() - lastDepthSentAt));
+        if (wait > 0) {
+          depthTimer = window.setTimeout(flushDepth, wait);
+          return;
+        }
+        lastDepthSent = pendingDepth;
+        lastDepthSentAt = Date.now();
+        sendGoal('case_read_depth', {
+          case: currentCase,
+          depth: String(lastDepthSent)
+        });
+      };
+
+      var queueDepth = function (depth) {
+        if (depth <= lastDepthSent || depth <= pendingDepth) return;
+        pendingDepth = depth;
+        if (depthTimer) return;
+        var wait = Math.max(0, 1100 - (Date.now() - lastDepthSentAt));
+        if (wait === 0) flushDepth();
+        else depthTimer = window.setTimeout(flushDepth, wait);
+      };
 
       var measureDepth = function () {
         depthTicking = false;
         var scrollHeight = Math.max(1, document.documentElement.scrollHeight);
         var bottom = (window.scrollY || window.pageYOffset || 0) + window.innerHeight;
         var percent = Math.min(100, Math.max(0, Math.round((bottom / scrollHeight) * 100)));
-        while (nextThreshold < thresholds.length && percent >= thresholds[nextThreshold]) {
-          sendGoal('case_read_depth', {
-            case: currentCase,
-            depth: String(thresholds[nextThreshold])
-          });
-          nextThreshold += 1;
-        }
+        var targetDepth = 0;
+        thresholds.forEach(function (threshold) {
+          if (percent >= threshold) targetDepth = threshold;
+        });
+        if (targetDepth) queueDepth(targetDepth);
       };
 
       var scheduleDepth = function () {
