@@ -2354,6 +2354,10 @@
     0% { opacity: 0.72; transform: scale(0.84); }
     100% { opacity: 0; transform: scale(1.28); }
   }
+  @keyframes hsNodeSoftPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.94); }
+    50% { opacity: 0.95; transform: scale(1.06); }
+  }
   @keyframes callRing {
     0% { opacity: 1; transform: scale(0.82); }
     70% { opacity: 0.35; }
@@ -2456,9 +2460,6 @@
     }
     /* Убираем перемещение и масштабирование, но оставляем мягкую пульсацию */
     .incoming .call-halo::after,
-    .hs-photon,
-    .hs-node::before,
-    .hs-progress > i,
     .qlink i,
     .qcall-prog > i::after {
       animation: none !important;
@@ -2479,8 +2480,12 @@
       animation-play-state: paused !important;
       opacity: 0.38;
     }
-    .hs-photon { transform: translateX(195%); opacity: 0.7; }
-    .hs-progress > i { opacity: 0.82; }
+    .hs-node::before {
+      opacity: 0.65;
+      animation: hsNodeSoftPulse 1.15s ease-in-out infinite !important;
+    }
+    .hs-photon { animation-duration: 1.15s !important; opacity: 0.86; }
+    .hs-progress > i { opacity: 0.9; }
     .call-wave i { animation-name: callWaveSoft !important; }
     .callwrap.is-held .call-wave i,
     .callwrap.is-muted .call-wave i {
