@@ -22,7 +22,8 @@
     'mtsd',
     'vipnet-connect',
     'vipnet-qphone',
-    'vipnet'
+    'vipnet',
+    'ai-concepts'
   ];
   var CASE_SET = new Set(CASE_SLUGS);
   var DEMO_CASE = {

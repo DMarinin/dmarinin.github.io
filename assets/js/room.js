@@ -13,7 +13,7 @@ const closePanelButton = document.querySelector('#close-panel');
 const avatarState = document.querySelector('#avatar-state');
 const srStatus = document.querySelector('#sr-status');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const companies = ['Т1', 'РСХБ Интекс', 'X5 Retail Group', 'ИнфоТеКС'];
+const companies = ['Т1', 'РСХБ Интекс', 'X5 Retail Group', 'ИнфоТеКС', 'Собственные инициативы / AI'];
 
 let scene = null;
 let activeZone = null;
@@ -51,10 +51,10 @@ function caseCards(company = 'all') {
 
 function casesTemplate() {
   return `
-    <p class="panel-lead">13 разборов с реальными ограничениями, решениями и измеримыми результатами. Внутри каждого кейса — живой интерактивный прототип.</p>
+    <p class="panel-lead">14 кейсов: 13 коммерческих проектов и собственный AI-концепт. Внутри каждого — живой интерактивный прототип; цифры концепта — демонстрационные гипотезы.</p>
     <div class="panel-section">
       <div class="case-filters" role="group" aria-label="Фильтр по компаниям">
-        <button class="case-filter" type="button" data-case-filter="all" aria-pressed="${currentCompany === 'all'}">Все · 13</button>
+        <button class="case-filter" type="button" data-case-filter="all" aria-pressed="${currentCompany === 'all'}">Все · ${CASES.length}</button>
         ${companies.map((company) => {
           const count = CASES.filter((item) => item.company === company).length;
           return `<button class="case-filter" type="button" data-case-filter="${escapeHtml(company)}" aria-pressed="${currentCompany === company}">${escapeHtml(company)} · ${count}</button>`;
@@ -62,7 +62,7 @@ function casesTemplate() {
       </div>
       <div id="case-list" class="case-list">${caseCards(currentCompany)}</div>
       <p id="case-filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
-      <p class="panel-note">Метрики Т1 приведены по внутренней оценке. Коммерческие метрики X5 Retail Group защищены NDA.</p>
+      <p class="panel-note">Метрики Т1 приведены по внутренней оценке. Коммерческие метрики X5 Retail Group защищены NDA. AI-концепт — личная инициатива, не официальный проект Битрикс24.</p>
     </div>`;
 }
 
@@ -76,7 +76,7 @@ function aboutTemplate() {
     <div class="metric-grid">
       <div><strong>9,5</strong><span>лет в UX/UI</span></div>
       <div><strong>4 года</strong><span>лидерства</span></div>
-      <div><strong>13</strong><span>кейсов с прототипами</span></div>
+      <div><strong>14</strong><span>кейсов с прототипами</span></div>
     </div>
     <div class="panel-section">
       <h3 class="panel-section-title">Чем буду полезен</h3>
@@ -133,7 +133,7 @@ function skillsTemplate() {
           <div class="tag-list">${group.tools.map((tool, toolIndex) => `<span class="tag ${groupIndex === 0 && toolIndex < 2 ? 'tag-accent' : ''}">${escapeHtml(tool)}</span>`).join('')}</div>
         </div>`).join('')}
     </div>
-    <div class="panel-actions"><button class="button button-primary" type="button" data-panel-zone="cases">13 прототипов в кейсах${icon('arrow')}</button></div>`;
+    <div class="panel-actions"><button class="button button-primary" type="button" data-panel-zone="cases">14 прототипов в кейсах${icon('arrow')}</button></div>`;
 }
 
 function experienceTemplate() {

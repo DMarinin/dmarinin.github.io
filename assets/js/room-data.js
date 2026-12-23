@@ -4,7 +4,7 @@ export const ZONE_META = {
   cases: {
     nav: 'Кейсы',
     label: 'Архив кейсов',
-    kicker: '13 проектов · 4 компании',
+    kicker: '14 проектов · 5 направлений',
     title: 'Проекты, которые можно потрогать',
   },
   about: {
@@ -130,6 +130,13 @@ export const CASES = [
     summary: 'Пересчёт статуса, матрица Firewall, группировка повторов в журнале и контроль USB.',
     cover: './assets/img/vipnet-epp-cover.webp', url: './cases/vipnet.html',
     metrics: [['46 → 68+', 'SUS'], ['975 → 1', 'Шум в журнале'], ['7 → 3', 'Шагов в USB-флоу']],
+  },
+  {
+    slug: 'ai-concepts', company: 'Собственные инициативы / AI', meta: 'AI-концепт · 2026',
+    title: 'AI-ассистент и Bento-апсейл для Битрикс24',
+    summary: 'Самостоятельный концепт промо-попапа AI-ассистента и Bento-апсейла тарифа: сценарий, 3D-графика и интерактивный прототип.',
+    cover: './assets/img/bitrix24-ai-concept-cover.webp', url: './cases/ai-concepts.html',
+    metrics: [['2 экрана', 'Попап + Bento'], ['3D-графика', '3 рендера'], ['1 прототип', 'HTML/CSS/JS']],
   },
 ];
 

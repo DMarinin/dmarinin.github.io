@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115406203', 'ym');
+
+      ym(115406203, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <!-- /Yandex.Metrika counter -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-ассистент и Bento-апсейл для Битрикс24 — собственный AI-концепт · Дмитрий Маринин</title>
+  <meta name="description" content="Самостоятельный AI-концепт для Битрикс24: промо-попап AI-ассистента и Bento-блок апсейла тарифа «Профессиональный». Сценарий, копирайтинг, 3D-иллюстрации и интерактивный HTML/CSS/JS-прототип." />
+  <link rel="canonical" href="https://dmarinin.github.io/cases/ai-concepts.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="author" content="Дмитрий Маринин" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
+  <meta property="og:title" content="AI-ассистент и Bento-апсейл для Битрикс24 · Дмитрий Маринин" />
+  <meta property="og:description" content="Независимый AI-концепт: промо-попап ассистента и Bento-апсейл тарифа в одном визуальном языке. Живой интерактивный прототип." />
+  <meta property="og:image" content="https://dmarinin.github.io/assets/img/bitrix24-ai-concept-cover.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI-ассистент и Bento-апсейл для Битрикс24 · Дмитрий Маринин" />
+  <meta name="twitter:description" content="Независимый AI-концепт: промо-попап ассистента и Bento-апсейл тарифа в одном визуальном языке. Живой интерактивный прототип." />
+  <meta name="twitter:image" content="https://dmarinin.github.io/assets/img/bitrix24-ai-concept-cover.webp" />
+
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
+  <script src="../assets/js/portfolio-analytics.js" defer></script>
+
+  <style>
+    :root {
+      --obsidian: #07080B;
+      --graphite: #0D0F14;
+      --surface: #10131A;
+      --snow: #F2F5F9;
+      --muted: #8D95A5;
+      --ice: #8AB4F8;
+      --violet: #B9A7FF;
+      --hairline: rgba(242, 245, 249, 0.085);
+      --hairline-strong: rgba(242, 245, 249, 0.2);
+      --glass: rgba(13, 15, 20, 0.72);
+      --font-display: "Manrope", Inter, system-ui, sans-serif;
+      --font-body: Inter, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      background: var(--obsidian);
+      color: var(--snow);
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--snow);
+      background:
+        radial-gradient(ellipse 64% 520px at 79% 130px, rgba(138, 180, 248, 0.105), transparent 68%),
+        radial-gradient(ellipse 38% 420px at 96% 1400px, rgba(185, 167, 255, 0.05), transparent 70%),
+        var(--obsidian);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        linear-gradient(rgba(242,245,249,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(242,245,249,.035) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: linear-gradient(to bottom, #000 0, transparent 780px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, transparent 780px);
+    }
+    ::selection { background: rgba(138, 180, 248, 0.25); color: var(--snow); }
+    a { color: inherit; }
+    button { font: inherit; }
+    img { max-width: 100%; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 100;
+      transform: translateY(-150%);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--snow);
+      color: var(--obsidian);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+    .mono { font-family: var(--font-mono); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      margin: -1px; padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: 64px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(7, 8, 11, 0.9);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      backdrop-filter: blur(16px) saturate(130%);
+    }
+    .site-header__inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+    .site-header__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+      height: 32px;
+      padding: 0 14px 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 245, 249, 0.12);
+      background: rgba(242, 245, 249, 0.03);
+      color: rgba(242, 245, 249, 0.9);
+      font: 400 11px/1 var(--font-mono);
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .back-pill:hover { background: rgba(242,245,249,.08); border-color: rgba(242,245,249,.25); }
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 12px; }
+    .breadcrumbs__slash { color: rgba(242,245,249,.25); }
+    .breadcrumbs__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .site-nav { display: flex; align-items: center; justify-content: center; gap: 25px; font-size: 12px; }
+    .site-nav a { color: var(--muted); text-decoration: none; transition: color .18s ease; }
+    .site-nav a:hover { color: var(--snow); }
+    .header-cta {
+      display: inline-flex;
+      justify-self: end;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: none;
+      height: 32px;
+      padding: 0 13px 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(138, 180, 248, 0.45);
+      background: rgba(138, 180, 248, 0.12);
+      color: var(--snow);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .header-cta:hover { background: rgba(138,180,248,.2); border-color: rgba(138,180,248,.68); }
+
+    /* Shared typography and buttons */
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      color: var(--ice);
+      font: 400 11px/1.5 var(--font-mono);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .eyebrow__sep { color: rgba(242,245,249,.26); }
+    .eyebrow__muted { color: var(--muted); }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2rem, 3.3vw, 2.875rem);
+      line-height: 1.09;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+    .section-lead {
+      margin: 0;
+      max-width: 58ch;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.72;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 21px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn--primary { background: var(--snow); color: var(--obsidian); }
+    .btn--primary:hover { background: var(--ice); }
+    .btn--ghost {
+      border-color: rgba(242, 245, 249, 0.15);
+      background: rgba(242, 245, 249, 0.03);
+      color: var(--snow);
+    }
+    .btn--ghost:hover { background: rgba(242, 245, 249, 0.08); border-color: rgba(242,245,249,.28); }
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ice);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+    .text-link:hover { color: var(--snow); }
+
+    /* Hero */
+    main { padding-top: 64px; }
+    .hero { padding-top: 74px; }
+    .hero__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.78fr);
+      align-items: center;
+      gap: clamp(24px, 4vw, 64px);
+    }
+    .hero h1 {
+      margin: 0 0 24px;
+      max-width: 14.5ch;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.45rem, 5.1vw, 4.35rem);
+      line-height: 1.03;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+    .hero h1 span { color: var(--ice); }
+    .hero__lead {
+      margin: 0 0 30px;
+      max-width: 59ch;
+      color: rgba(242, 245, 249, 0.69);
+      font-size: clamp(1rem, 1.35vw, 1.125rem);
+      font-weight: 300;
+      line-height: 1.68;
+    }
+    .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+    .hero__status {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 26px 0 0;
+      max-width: 54ch;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .hero__status-dot {
+      flex: none;
+      width: 6px; height: 6px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: var(--ice);
+      box-shadow: 0 0 0 4px rgba(138,180,248,.1);
+    }
+    .hero-art {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1 / 1;
+      justify-self: end;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 10%;
+      z-index: -2;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(138,180,248,.18) 0%, rgba(138,180,248,.07) 36%, transparent 69%);
+      filter: blur(18px);
+    }
+    .hero-art__ring {
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      border: 1px solid rgba(242, 245, 249, 0.085);
+      pointer-events: none;
+    }
+    .hero-art__ring--outer { inset: 7%; }
+    .hero-art__ring--inner { inset: 17%; border-color: rgba(138,180,248,.13); }
+    .hero-art__ring::before, .hero-art__ring::after {
+      content: "";
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--ice);
+      box-shadow: 0 0 12px rgba(138,180,248,.8);
+    }
+    .hero-art__ring--outer::before { top: 17%; right: 9%; }
+    .hero-art__ring--outer::after { bottom: 21%; left: 3%; width: 4px; height: 4px; opacity: .65; }
+    .hero-art__orb {
+      position: relative;
+      z-index: 1;
+      width: 93%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 30px 52px rgba(0, 0, 0, 0.52));
+      animation: orb-float 8s ease-in-out infinite;
+    }
+    @keyframes orb-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    .hero-tag {
+      position: absolute;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid rgba(242, 245, 249, 0.13);
+      border-radius: 999px;
+      background: rgba(13, 15, 20, 0.74);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      color: rgba(242, 245, 249, 0.83);
+      font: 400 10px/1.2 var(--font-mono);
+      letter-spacing: 0.07em;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    }
+    .hero-tag i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--ice); }
+    .hero-tag--one { left: 0; top: 23%; }
+    .hero-tag--two { right: 0; bottom: 22%; }
+    .hero-tag--two i { background: var(--violet); }
+
+    /* Hero metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 58px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .metric { min-width: 0; padding: 23px 26px 24px; border-left: 1px solid var(--hairline); }
+    .metric:first-child { padding-left: 0; border-left: 0; }
+    .metric:last-child { padding-right: 0; }
+    .metric__value {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 9px;
+      color: var(--snow);
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+    .metric:first-child .metric__value { color: var(--ice); }
+    .metric__value small { color: var(--muted); font-family: var(--font-body); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+    .metric__label { max-width: 30ch; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .metrics-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 16px 0 0;
+      color: rgba(141, 149, 165, 0.78);
+      font-size: 11px;
+      line-height: 1.62;
+    }
+    .metrics-note span { color: var(--ice); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; flex: none; margin-top: 1px; }
+
+    /* Brief */
+    .brief {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(180px, 0.6fr) minmax(0, 2.4fr);
+      gap: 32px;
+      margin-top: 50px;
+      padding: 28px 30px;
+      overflow: hidden;
+      border: 1px solid rgba(242, 245, 249, 0.1);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse 55% 180% at 2% 0%, rgba(138,180,248,.1), transparent 65%),
+        rgba(13, 15, 20, 0.6);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 24px 62px rgba(0,0,0,.17);
+    }
+    .brief__title-wrap { min-width: 0; }
+    .brief__label { color: var(--ice); font: 400 10px/1.5 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+    .brief__title { margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.25; }
+    .brief__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
+    .brief__item dt { margin-bottom: 8px; color: rgba(141,149,165,.9); font: 400 10px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .brief__item dd { margin: 0; color: rgba(242,245,249,.78); font-size: 12.5px; line-height: 1.64; }
+
+    /* Sections */
+    .section { padding-top: clamp(76px, 10vw, 132px); }
+    .section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .78fr); align-items: end; gap: 36px; margin-bottom: 40px; }
+    .section-head .section-lead { padding-bottom: 3px; }
+
+    .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+    .principle { padding-top: 20px; border-top: 1px solid var(--hairline); }
+    .principle__num { margin-bottom: 16px; color: var(--ice); font: 400 11px/1 var(--font-mono); letter-spacing: .08em; }
+    .principle h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 500; font-size: 19px; line-height: 1.32; letter-spacing: -0.02em; }
+    .principle p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.72; }
+    .principles-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      margin-top: 34px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .principles-foot__k { color: var(--ice); font: 400 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+
+    /* Two screens */
+    .screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .screen-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 410px;
+      padding: 30px 30px 27px;
+      overflow: hidden;
+      border: 1px solid rgba(242,245,249,.1);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse 70% 70% at 100% 0%, rgba(138,180,248,.11), transparent 63%),
+        linear-gradient(145deg, rgba(22,26,36,.72), rgba(12,14,21,.82));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 58px rgba(0,0,0,.17);
+    }
+    .screen-card::after {
+      content: attr(data-num);
+      position: absolute;
+      right: 19px;
+      top: 6px;
+      z-index: 0;
+      color: rgba(138,180,248,.075);
+      font-family: var(--font-display);
+      font-size: 132px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -.07em;
+      pointer-events: none;
+    }
+    .screen-card > * { position: relative; z-index: 1; }
+    .screen-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 19px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid rgba(242,245,249,.11);
+      border-radius: 999px;
+      color: rgba(242,245,249,.66);
+      background: rgba(242,245,249,.025);
+      font: 400 10px/1 var(--font-mono);
+      letter-spacing: .055em;
+    }
+    .tag--accent { color: var(--ice); border-color: rgba(138,180,248,.29); background: rgba(138,180,248,.075); }
+    .screen-card h3 { margin: 0 0 12px; max-width: 19ch; font-family: var(--font-display); font-size: clamp(1.35rem, 2.1vw, 1.75rem); font-weight: 500; line-height: 1.22; letter-spacing: -0.03em; text-wrap: balance; }
+    .screen-card__desc { margin: 0 0 22px; max-width: 52ch; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .screen-list { display: grid; gap: 12px; margin: 0 0 25px; padding: 0; list-style: none; }
+    .screen-list li { display: flex; align-items: flex-start; gap: 10px; color: rgba(242,245,249,.83); font-size: 13px; line-height: 1.58; }
+    .screen-list li::before { content: ""; flex: none; width: 5px; height: 5px; margin-top: 7px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 0 3px rgba(138,180,248,.09); }
+    .screen-list strong { color: var(--snow); font-weight: 500; }
+    .screen-card__foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--hairline); }
+    .screen-card__foot span { color: var(--muted); font: 400 10px/1.5 var(--font-mono); letter-spacing: .055em; }
+    .screen-card__foot span + span::before { content: "·"; margin-right: 8px; color: rgba(242,245,249,.28); }
+
+    /* Craft */
+    .craft-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-bottom: 22px; }
+    .craft-card {
+      min-height: 210px;
+      padding: 25px 25px 23px;
+      border: 1px solid rgba(242,245,249,.09);
+      border-radius: 18px;
+      background: rgba(242,245,249,.026);
+    }
+    .craft-card__label { margin-bottom: 28px; color: var(--ice); font: 400 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+    .craft-card h3 { margin: 0 0 11px; font-family: var(--font-display); font-size: 21px; font-weight: 500; line-height: 1.28; letter-spacing: -0.025em; }
+    .craft-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .type-sample { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+    .type-sample strong { font-family: var(--font-display); font-size: 49px; font-weight: 500; line-height: .95; letter-spacing: -0.055em; color: var(--ice); }
+    .type-sample span { color: var(--muted); font: 400 10px/1.5 var(--font-mono); letter-spacing: .07em; }
+    .palette { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; }
+    .palette i { display: block; width: 25px; height: 25px; border-radius: 50%; border: 1px solid rgba(242,245,249,.15); }
+    .palette i:nth-child(1) { background: #07080B; }
+    .palette i:nth-child(2) { background: #F2F5F9; }
+    .palette i:nth-child(3) { background: var(--ice); }
+    .palette i:nth-child(4) { background: var(--violet); }
+    .palette span { margin-left: 3px; color: var(--muted); font: 400 10px/1.4 var(--font-mono); letter-spacing: .04em; }
+
+    .asset-strip { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 15px; }
+    .asset {
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid rgba(242,245,249,.085);
+      border-radius: 17px;
+      background: #0B0E14;
+    }
+    .asset__canvas {
+      height: 190px;
+      display: grid;
+      place-items: center;
+      padding: 15px;
+      overflow: hidden;
+    }
+    .asset--orb .asset__canvas { background: radial-gradient(circle at 50% 50%, rgba(138,180,248,.15), transparent 67%); }
+    .asset--chart .asset__canvas { background: radial-gradient(circle at 57% 54%, rgba(138,180,248,.105), transparent 64%); }
+    .asset--auto .asset__canvas { background: radial-gradient(circle at 50% 50%, rgba(185,167,255,.09), transparent 66%); }
+    .asset--stars .asset__canvas { background: radial-gradient(circle at 50% 50%, rgba(138,180,248,.09), transparent 67%); }
+    .asset img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .asset--chart img { width: 89%; height: 89%; }
+    .asset--auto img { width: 83%; height: 83%; }
+    .asset--stars img { width: 73%; height: 73%; }
+    .asset figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 15px 14px; border-top: 1px solid var(--hairline); }
+    .asset figcaption span { color: rgba(242,245,249,.8); font-size: 12px; line-height: 1.4; }
+    .asset figcaption small { flex: none; color: var(--muted); font: 400 9px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+    /* Prototype */
+    .prototype-section {
+      margin-top: clamp(76px, 10vw, 132px);
+      padding-top: clamp(64px, 8vw, 96px);
+      padding-bottom: clamp(68px, 8vw, 104px);
+      border-top: 1px solid var(--hairline);
+      background:
+        radial-gradient(ellipse 62% 430px at 50% 0%, rgba(138,180,248,.065), transparent 75%),
+        rgba(13,15,20,.31);
+    }
+    .prototype-section .section-head { margin-bottom: 31px; }
+    .demo-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .demo-tabs { display: inline-flex; align-items: center; gap: 5px; padding: 4px; border: 1px solid rgba(242,245,249,.1); border-radius: 999px; background: rgba(242,245,249,.03); }
+    .demo-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+    }
+    .demo-tab span { font: 400 9px/1 var(--font-mono); letter-spacing: .04em; color: rgba(138,180,248,.8); }
+    .demo-tab:hover { color: var(--snow); }
+    .demo-tab[aria-selected="true"] { color: var(--snow); border-color: rgba(138,180,248,.32); background: rgba(138,180,248,.13); }
+    .demo-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 3px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 400 11px/1.2 var(--font-mono);
+      letter-spacing: .035em;
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+    .demo-reset:hover { color: var(--ice); }
+    .demo-frame {
+      overflow: hidden;
+      border: 1px solid rgba(242,245,249,.14);
+      border-radius: 22px;
+      background: #0A0C11;
+      box-shadow: 0 34px 95px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.065);
+    }
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(242,245,249,.022);
+      color: var(--muted);
+      font: 400 10px/1.2 var(--font-mono);
+      letter-spacing: .055em;
+    }
+    .demo-dots { display: flex; align-items: center; gap: 6px; }
+    .demo-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(242,245,249,.18); }
+    .demo-dots i:first-child { background: rgba(138,180,248,.62); }
+    .demo-bar__path { flex: 1; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+    .demo-bar__status { display: inline-flex; align-items: center; gap: 6px; flex: none; color: rgba(138,180,248,.83); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .demo-bar__status i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--ice); }
+    .demo-panel { position: relative; }
+    .demo-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      z-index: 10;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 11px 17px;
+      border: 1px solid rgba(138,180,248,.3);
+      border-radius: 999px;
+      background: rgba(13,15,20,.93);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      color: var(--snow);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0,0,0,.34);
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .demo-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Promo scene */
+    .promo-scene {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 624px;
+      padding: 43px 32px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 58% 70% at 75% 50%, rgba(138,180,248,.12), transparent 67%),
+        linear-gradient(135deg, #0A0D14 0%, #0B0F18 50%, #090B11 100%);
+    }
+    .promo-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .3;
+      background-image:
+        linear-gradient(rgba(242,245,249,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(242,245,249,.05) 1px, transparent 1px);
+      background-size: 58px 58px;
+      mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
+    }
+    .promo-context { position: absolute; inset: 0; z-index: 0; display: flex; pointer-events: none; opacity: .7; }
+    .fake-aside { width: 14%; min-width: 135px; padding: 25px 20px; border-right: 1px solid rgba(242,245,249,.065); background: rgba(7,8,11,.36); }
+    .fake-aside__logo { width: 58px; height: 7px; margin-bottom: 38px; border-radius: 5px; background: rgba(138,180,248,.48); }
+    .fake-line { height: 5px; border-radius: 4px; background: rgba(242,245,249,.12); margin-bottom: 17px; }
+    .fake-line--short { width: 61%; }
+    .fake-main { flex: 1; padding: 23px 27px; }
+    .fake-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+    .fake-top__title { width: 139px; height: 8px; border-radius: 5px; background: rgba(242,245,249,.22); }
+    .fake-top__pill { width: 86px; height: 22px; border-radius: 99px; background: rgba(138,180,248,.24); }
+    .fake-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .fake-block { height: 92px; border: 1px solid rgba(242,245,249,.075); border-radius: 13px; background: rgba(242,245,249,.032); }
+    .fake-block:nth-child(2) { background: rgba(138,180,248,.075); }
+    .fake-table { margin-top: 16px; height: 216px; border: 1px solid rgba(242,245,249,.065); border-radius: 13px; background: repeating-linear-gradient(to bottom, rgba(242,245,249,.035) 0 1px, transparent 1px 43px); }
+    .promo-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(5, 7, 11, 0.48);
+      -webkit-backdrop-filter: blur(3.5px);
+      backdrop-filter: blur(3.5px);
+    }
+    .promo-dialog {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(270px, .84fr);
+      width: min(100%, 980px);
+      overflow: hidden;
+      border: 1px solid rgba(242,245,249,.15);
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(24,28,38,.96), rgba(12,15,22,.985));
+      box-shadow: 0 34px 100px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.095);
+    }
+    .promo-dialog.is-dismissed { display: none; }
+    .promo-copy { position: relative; padding: 34px 8px 31px 35px; }
+    .promo-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid rgba(242,245,249,.11);
+      border-radius: 50%;
+      background: rgba(242,245,249,.035);
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+    }
+    .promo-close:hover { color: var(--snow); background: rgba(242,245,249,.09); border-color: rgba(242,245,249,.24); }
+    .promo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+      padding: 6px 9px;
+      border: 1px solid rgba(138,180,248,.3);
+      border-radius: 999px;
+      background: rgba(138,180,248,.085);
+      color: var(--ice);
+      font: 400 9.5px/1 var(--font-mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .promo-badge i { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 8px rgba(138,180,248,.9); }
+    .promo-copy h3 {
+      margin: 0 0 12px;
+      max-width: 17ch;
+      padding-right: 20px;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.6vw, 2.16rem);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+    .promo-lead { margin: 0 0 22px; max-width: 50ch; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .promo-features { display: grid; gap: 13px; margin: 0 0 24px; padding: 0; list-style: none; }
+    .promo-feature { display: flex; align-items: flex-start; gap: 11px; }
+    .promo-feature__icon {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(138,180,248,.25);
+      border-radius: 11px;
+      background: rgba(138,180,248,.09);
+      color: #B8D5FF;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 6px 16px rgba(0,0,0,.12);
+    }
+    .promo-feature__icon svg { width: 18px; height: 18px; display: block; overflow: visible; }
+    .promo-feature strong { display: block; margin: 0 0 3px; color: rgba(242,245,249,.94); font-size: 13px; font-weight: 500; line-height: 1.35; }
+    .promo-feature span { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+    .promo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 12px; }
+    .promo-actions .btn { min-height: 42px; padding: 0 18px; font-size: 13px; }
+    .promo-actions .btn--ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .promo-actions .btn--ghost:hover { color: var(--snow); background: rgba(242,245,249,.06); }
+    .promo-foot { margin: 0; color: rgba(141,149,165,.78); font-size: 10.5px; line-height: 1.55; }
+    .promo-foot span { margin-right: 5px; color: var(--ice); }
+    .promo-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+      padding: 28px 22px;
+      overflow: hidden;
+      border-left: 1px solid rgba(242,245,249,.085);
+      background:
+        radial-gradient(circle at 50% 46%, rgba(138,180,248,.22), transparent 48%),
+        radial-gradient(circle at 77% 27%, rgba(185,167,255,.17), transparent 39%),
+        rgba(138,180,248,.025);
+    }
+    .promo-visual::before, .promo-visual::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 76%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(138,180,248,.13);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .promo-visual::after { width: 103%; border-color: rgba(242,245,249,.06); }
+    .promo-visual__img { position: relative; z-index: 1; width: 100%; max-width: 295px; height: auto; object-fit: contain; filter: drop-shadow(0 20px 32px rgba(0,0,0,.44)); }
+    .promo-visual__caption { position: relative; z-index: 1; margin-top: 11px; color: rgba(141,149,165,.8); font: 400 9px/1.4 var(--font-mono); letter-spacing: .105em; text-transform: uppercase; }
+    .promo-closed {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: min(100%, 420px);
+      padding: 34px 28px;
+      text-align: center;
+      border: 1px solid rgba(242,245,249,.13);
+      border-radius: 22px;
+      background: rgba(13,15,20,.84);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+    .promo-closed strong { font-family: var(--font-display); font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
+    .promo-closed p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    /* Bento scene */
+    .bento-scene {
+      position: relative;
+      min-height: 624px;
+      padding: 29px 31px 31px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 44% 60% at 93% 7%, rgba(185,167,255,.105), transparent 68%),
+        radial-gradient(ellipse 44% 62% at 2% 9%, rgba(138,180,248,.13), transparent 68%),
+        #090C12;
+    }
+    .bento-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px; margin-bottom: 22px; }
+    .bento-brand { display: inline-flex; align-items: center; gap: 9px; color: rgba(242,245,249,.64); font: 400 10px/1.2 var(--font-mono); letter-spacing: .065em; text-transform: uppercase; }
+    .bento-brand i { display: block; width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(135deg, var(--ice), #6B8DE8); box-shadow: 0 0 15px rgba(138,180,248,.24); }
+    .bento-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid rgba(242,245,249,.11); border-radius: 999px; color: rgba(242,245,249,.71); font: 400 9px/1 var(--font-mono); letter-spacing: .075em; text-transform: uppercase; }
+    .bento-pill i { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--ice); }
+    .bento-head { max-width: 800px; margin-bottom: 24px; }
+    .bento-head h3 { margin: 0 0 11px; font-family: var(--font-display); font-size: clamp(1.65rem, 2.9vw, 2.35rem); font-weight: 500; line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; }
+    .bento-head p { margin: 0; max-width: 63ch; color: var(--muted); font-size: 14px; line-height: 1.66; }
+    .bento-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 15px; }
+    .bento-card {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(242,245,249,.105);
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(24,28,39,.72), rgba(12,15,23,.88));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    .bento-card--chart {
+      grid-column: span 7;
+      grid-row: span 2;
+      min-height: 474px;
+      display: flex;
+      flex-direction: column;
+      padding: 27px 27px 25px;
+      background:
+        radial-gradient(ellipse 66% 72% at 87% 80%, rgba(138,180,248,.18), transparent 68%),
+        linear-gradient(145deg, rgba(25,31,46,.9), rgba(12,15,24,.96));
+    }
+    .bento-card__copy { position: relative; z-index: 2; max-width: 56%; }
+    .bento-index { display: block; margin-bottom: 26px; color: var(--ice); font: 400 9px/1.4 var(--font-mono); letter-spacing: .095em; text-transform: uppercase; }
+    .bento-number { margin: 0 0 7px; color: var(--snow); font-family: var(--font-display); font-size: clamp(3.35rem, 6.2vw, 5.15rem); font-weight: 500; line-height: .93; letter-spacing: -.065em; }
+    .bento-card--chart h4 { margin: 0 0 13px; max-width: 13ch; font-family: var(--font-display); font-size: 23px; font-weight: 500; line-height: 1.22; letter-spacing: -.025em; }
+    .bento-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.68; }
+    .bento-card--chart p { max-width: 32ch; }
+    .bento-chart-art { position: absolute; z-index: 1; right: -2%; bottom: 3%; width: 53%; height: auto; max-height: 76%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(0,0,0,.28)); }
+    .bento-hypothesis { position: absolute; left: 27px; bottom: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; color: rgba(141,149,165,.68); font: 400 8.5px/1.3 var(--font-mono); letter-spacing: .055em; }
+    .bento-hypothesis i { display: block; width: 4px; height: 4px; border-radius: 50%; border: 1px solid rgba(138,180,248,.8); }
+    .bento-card--auto, .bento-card--ai { grid-column: span 5; min-height: 229px; }
+    .bento-card--auto {
+      display: grid;
+      grid-template-columns: minmax(94px, 36%) minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 17px 19px 18px 13px;
+      background:
+        radial-gradient(ellipse 74% 80% at 12% 52%, rgba(138,180,248,.15), transparent 67%),
+        linear-gradient(145deg, rgba(24,28,39,.76), rgba(12,15,23,.9));
+    }
+    .bento-auto-art { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,.22)); }
+    .bento-card--auto .bento-index { margin-bottom: 13px; }
+    .bento-card--auto h4, .bento-card--ai h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(1.15rem, 1.5vw, 1.38rem); font-weight: 500; line-height: 1.27; letter-spacing: -.024em; text-wrap: balance; }
+    .bento-card--ai {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 22px 21px;
+      background:
+        radial-gradient(ellipse 66% 80% at 87% 9%, rgba(185,167,255,.14), transparent 68%),
+        linear-gradient(145deg, rgba(24,28,39,.76), rgba(12,15,23,.9));
+    }
+    .bento-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 15px; padding: 5px 8px; border: 1px solid rgba(138,180,248,.22); border-radius: 99px; background: rgba(138,180,248,.07); color: var(--ice); font: 400 8.5px/1 var(--font-mono); letter-spacing: .09em; text-transform: uppercase; }
+    .bento-stars-art { position: absolute; right: 18px; top: 16px; width: 80px; height: 80px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 14px rgba(138,180,248,.19)); }
+    .bento-card--ai h4 { max-width: 16ch; padding-right: 65px; }
+    .bento-card--ai p { max-width: 35ch; }
+    .bento-card--cta {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px 26px;
+      padding: 21px 24px;
+      border-color: rgba(138,180,248,.17);
+      background:
+        radial-gradient(ellipse 48% 220% at 8% 50%, rgba(138,180,248,.12), transparent 68%),
+        linear-gradient(125deg, rgba(20,25,37,.92), rgba(12,15,23,.94));
+    }
+    .bento-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; min-width: 0; }
+    .bento-price__label { align-self: center; margin-right: 6px; color: var(--muted); font: 400 9px/1 var(--font-mono); letter-spacing: .085em; text-transform: uppercase; }
+    .bento-price__from { color: rgba(242,245,249,.61); font-size: 13px; }
+    .bento-price strong { color: var(--snow); font-family: var(--font-display); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+    .bento-price__period { color: rgba(242,245,249,.7); font-size: 12px; }
+    .bento-price small { flex-basis: 100%; color: rgba(141,149,165,.8); font-size: 10px; line-height: 1.4; }
+    .bento-cta-group { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 17px; }
+    .bento-cta-group .btn { min-height: 43px; padding: 0 19px; font-size: 12.5px; }
+    .bento-compare {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 0;
+      border: 0;
+      background: transparent;
+      color: rgba(242,245,249,.7);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: rgba(242,245,249,.28);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: color .18s ease, text-decoration-color .18s ease;
+    }
+    .bento-compare:hover { color: var(--ice); text-decoration-color: var(--ice); }
+    .demo-hint { display: flex; align-items: flex-start; gap: 8px; margin: 15px 0 0; color: var(--muted); font-size: 11px; line-height: 1.62; }
+    .demo-hint span { flex: none; color: var(--ice); font-family: var(--font-mono); font-size: 10px; margin-top: 1px; }
+
+    /* Prototype checks */
+    .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
+    .check { padding-top: 18px; border-top: 1px solid var(--hairline); }
+    .check__k { margin-bottom: 11px; color: var(--ice); font: 400 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .check h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 17px; font-weight: 500; letter-spacing: -.015em; line-height: 1.32; }
+    .check p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    /* Closing contact */
+    .closing { padding-top: clamp(62px, 8vw, 94px); }
+    .closing__card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 34px;
+      overflow: hidden;
+      padding: clamp(27px, 4.6vw, 46px);
+      border: 1px solid rgba(138,180,248,.2);
+      border-radius: 23px;
+      background:
+        radial-gradient(ellipse 55% 160% at 100% 0%, rgba(138,180,248,.17), transparent 65%),
+        linear-gradient(135deg, rgba(19,24,35,.9), rgba(12,14,21,.92));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
+    }
+    .closing__card::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -150px;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(138,180,248,.15);
+      border-radius: 50%;
+      box-shadow: 0 0 0 46px rgba(138,180,248,.035), 0 0 0 94px rgba(138,180,248,.02);
+      pointer-events: none;
+    }
+    .closing__copy { position: relative; z-index: 1; }
+    .closing h2 { margin: 0 0 13px; max-width: 20ch; font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.55rem); font-weight: 500; line-height: 1.13; letter-spacing: -.035em; text-wrap: balance; }
+    .closing p { margin: 0; max-width: 59ch; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .closing__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Footer nav */
+    .footer-nav { margin-top: 72px; border-top: 1px solid var(--hairline); background: rgba(7,8,11,.72); }
+    .footer-nav__inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-top: 22px; padding-bottom: 22px; }
+    .footer-nav__meta { margin: 0 auto 0 0; color: rgba(141,149,165,.68); font: 400 10px/1.5 var(--font-mono); letter-spacing: .055em; }
+    .footer-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 17px;
+      border: 1px solid rgba(242,245,249,.1);
+      border-radius: 999px;
+      background: rgba(242,245,249,.03);
+      color: rgba(242,245,249,.9);
+      font: 400 10px/1.2 var(--font-mono);
+      letter-spacing: .055em;
+      text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .footer-pill:hover { background: rgba(242,245,249,.08); border-color: rgba(242,245,249,.22); }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .site-header__inner { grid-template-columns: minmax(0, 1fr) auto; }
+      .site-nav { display: none; }
+      .hero__inner { grid-template-columns: minmax(0, 1.05fr) minmax(300px, .75fr); }
+      .brief { grid-template-columns: 1fr; gap: 20px; }
+      .brief__grid { gap: 22px; }
+      .bento-card__copy { max-width: 59%; }
+      .bento-card--chart { padding: 24px 23px 23px; }
+      .bento-chart-art { right: -4%; width: 55%; }
+      .bento-hypothesis { left: 23px; }
+    }
+    @media (max-width: 960px) {
+      .hero { padding-top: 54px; }
+      .hero__inner { grid-template-columns: 1fr; gap: 22px; }
+      .hero h1 { max-width: 17ch; }
+      .hero-art { max-width: 480px; justify-self: center; margin-top: -8px; }
+      .hero-tag--one { left: 4%; }
+      .hero-tag--two { right: 4%; }
+      .metrics { margin-top: 42px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric { padding: 20px 22px; }
+      .metric:nth-child(odd) { padding-left: 0; border-left: 0; }
+      .metric:nth-child(even) { padding-right: 0; }
+      .metric:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+      .section-head { grid-template-columns: 1fr; gap: 16px; }
+      .section-head .section-lead { padding-bottom: 0; }
+      .screens { gap: 16px; }
+      .screen-card { padding: 25px 23px 22px; }
+      .asset-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .asset__canvas { height: 145px; padding: 11px; }
+      .asset figcaption { padding: 10px 11px 11px; gap: 5px; flex-direction: column; }
+      .promo-scene { padding: 34px 23px; }
+      .promo-dialog { grid-template-columns: minmax(0, 1.14fr) minmax(220px, .86fr); }
+      .promo-copy { padding: 29px 4px 27px 28px; }
+      .promo-visual { padding-left: 14px; padding-right: 14px; }
+      .bento-card--auto, .bento-card--ai { grid-column: span 6; }
+      .bento-card--chart { grid-column: span 12; grid-row: auto; min-height: 390px; }
+      .bento-chart-art { width: 46%; right: 1%; bottom: 6%; }
+      .bento-card__copy { max-width: 53%; }
+      .closing__card { grid-template-columns: 1fr; gap: 23px; }
+    }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 20px; }
+      .breadcrumbs { display: none; }
+      .brief { padding: 23px 21px; }
+      .brief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 20px; }
+      .principles, .checks { grid-template-columns: 1fr; gap: 24px; }
+      .screens { grid-template-columns: 1fr; }
+      .screen-card { min-height: 0; }
+      .craft-grid { grid-template-columns: 1fr; gap: 14px; }
+      .craft-card { min-height: 0; padding: 23px; }
+      .craft-card__label { margin-bottom: 20px; }
+      .asset-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .asset__canvas { height: 175px; }
+      .asset figcaption { flex-direction: row; padding: 12px 13px 13px; gap: 8px; }
+      .demo-controls { align-items: flex-start; gap: 10px; }
+      .demo-tabs { flex-wrap: wrap; border-radius: 18px; }
+      .demo-tab { padding: 0 12px; font-size: 11px; }
+      .demo-reset { flex: none; padding-top: 13px; }
+      .demo-bar { padding: 0 13px; min-height: 41px; }
+      .demo-bar__status { font-size: 0; gap: 0; }
+      .promo-scene { min-height: 0; padding: 26px 16px 31px; }
+      .promo-dialog { grid-template-columns: 1fr; }
+      .promo-copy { padding: 27px 23px 24px; }
+      .promo-close { top: 12px; right: 12px; }
+      .promo-visual { min-height: 235px; padding: 12px 23px 14px; border-left: 0; border-top: 1px solid rgba(242,245,249,.085); flex-direction: row; gap: 12px; }
+      .promo-visual::before, .promo-visual::after { top: 50%; width: 230px; }
+      .promo-visual__img { width: 195px; max-width: 51%; }
+      .promo-visual__caption { margin-top: 0; max-width: 105px; text-align: left; line-height: 1.7; }
+      .fake-aside { display: none; }
+      .fake-cols { grid-template-columns: repeat(2, 1fr); }
+      .fake-block:nth-child(3) { display: none; }
+      .promo-features { margin-bottom: 20px; }
+      .bento-scene { padding: 22px 16px 23px; }
+      .bento-topline { margin-bottom: 18px; }
+      .bento-head { margin-bottom: 20px; }
+      .bento-card--chart, .bento-card--auto, .bento-card--ai { grid-column: 1 / -1; grid-row: auto; }
+      .bento-card--chart { min-height: 0; padding: 24px 22px 23px; display: block; }
+      .bento-card__copy { max-width: 100%; }
+      .bento-index { margin-bottom: 20px; }
+      .bento-number { font-size: 4.5rem; }
+      .bento-chart-art { position: relative; display: block; width: 74%; max-width: 330px; max-height: none; right: auto; bottom: auto; margin: -38px -9px 0 auto; }
+      .bento-hypothesis { position: static; margin-top: 10px; }
+      .bento-card--auto { min-height: 191px; grid-template-columns: minmax(88px, 32%) minmax(0, 1fr); padding: 14px 15px; }
+      .bento-card--ai { min-height: 190px; padding: 18px 19px; }
+      .bento-stars-art { width: 72px; height: 72px; right: 11px; top: 11px; }
+      .bento-card--cta { padding: 20px 18px; gap: 16px; }
+      .bento-cta-group { width: 100%; }
+      .bento-cta-group .btn { flex: 1 1 100%; }
+      .demo-hint { font-size: 10.5px; }
+      .closing__actions { align-items: stretch; }
+      .closing__actions .btn { flex: 1 1 auto; }
+      .footer-nav__meta { flex-basis: 100%; order: 3; margin: 0; }
+      .footer-nav__inner { justify-content: space-between; }
+    }
+    @media (max-width: 480px) {
+      .header-cta { padding: 0 11px; font-size: 11px; }
+      .back-pill { padding-right: 11px; font-size: 10px; }
+      .hero { padding-top: 44px; }
+      .hero h1 { font-size: clamp(2.25rem, 12vw, 3rem); }
+      .hero__lead { font-size: 15px; }
+      .hero__actions .btn { flex: 1 1 auto; font-size: 13px; padding-left: 17px; padding-right: 17px; }
+      .hero-tag { font-size: 9px; padding: 8px 10px; }
+      .metric { padding: 18px 15px; }
+      .metric:first-child, .metric:nth-child(3) { padding-left: 0; }
+      .metric:nth-child(2), .metric:last-child { padding-right: 0; }
+      .metric__value { font-size: 30px; }
+      .metric__label { font-size: 11px; }
+      .brief__grid { grid-template-columns: 1fr; gap: 18px; }
+      .brief__item { padding-top: 15px; border-top: 1px solid var(--hairline); }
+      .brief__item:first-child { padding-top: 0; border-top: 0; }
+      .section-title { font-size: 1.85rem; }
+      .asset__canvas { height: 148px; padding: 9px; }
+      .asset figcaption { flex-direction: column; gap: 3px; }
+      .demo-controls { flex-direction: column; gap: 3px; }
+      .demo-reset { padding-top: 5px; align-self: flex-end; }
+      .promo-feature span { font-size: 11px; }
+      .bento-card--auto { grid-template-columns: 93px minmax(0, 1fr); gap: 10px; }
+      .bento-card p { font-size: 12px; }
+      .bento-card--ai h4 { padding-right: 55px; }
+      .bento-stars-art { width: 64px; height: 64px; right: 8px; top: 8px; }
+      .bento-price strong { font-size: 27px; }
+      .closing__actions .btn { flex-basis: 100%; }
+      .footer-pill { padding: 0 12px; font-size: 9.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .hero-art__orb { animation: none; }
+    }
+    @media print {
+      .site-header, .footer-nav, .demo-controls, .skip-link { display: none !important; }
+      main { padding-top: 0; }
+      .hero-art__orb { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <div class="site-header__left">
+        <a href="../index.html#cases" class="back-pill">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5 3.5 8 7 11.5"/></svg>
+          <span>Все проекты</span>
+        </a>
+        <div class="breadcrumbs" aria-label="Хлебные крошки">
+          <span class="breadcrumbs__slash" aria-hidden="true">/</span>
+          <span class="breadcrumbs__current">Собственные инициативы / AI</span>
+        </div>
+      </div>
+
+      <nav class="site-nav" aria-label="Разделы кейса">
+        <a href="#context">Задача</a>
+        <a href="#work">Решение</a>
+        <a href="#system">Визуальный язык</a>
+        <a href="#prototype">Прототип</a>
+      </nav>
+
+      <a href="#prototype" class="header-cta">
+        <span>Живой концепт</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M4.5 9 8 12.5 11.5 9"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- HERO -->
+    <section class="hero wrap" aria-labelledby="case-title">
+      <div class="hero__inner">
+        <div>
+          <p class="eyebrow">
+            <span>Собственные инициативы / AI</span>
+            <span class="eyebrow__sep" aria-hidden="true">/</span>
+            <span class="eyebrow__muted">2026 · независимый концепт</span>
+          </p>
+          <h1 id="case-title">AI-ассистент и Bento-апсейл <span>для Битрикс24</span></h1>
+          <p class="hero__lead">
+            Самостоятельный концепт двух продуктовых интерфейсов: промо-попап для знакомства с AI-ассистентом и Bento-блок, который объясняет ценность тарифа «Профессиональный». От сценария и текстов до 3D-иллюстраций и живой вёрстки.
+          </p>
+          <div class="hero__actions">
+            <a href="#prototype" class="btn btn--primary">
+              <span>Смотреть прототип</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+            </a>
+            <a href="#context" class="btn btn--ghost">Что внутри</a>
+          </div>
+          <p class="hero__status">
+            <span class="hero__status-dot" aria-hidden="true"></span>
+            <span>Личная инициатива. Не официальный проект Битрикс24 и не коммерческая презентация продукта.</span>
+          </p>
+        </div>
+
+        <div class="hero-art" aria-label="3D-иллюстрация AI-ядра: стеклянная сфера с орбитами">
+          <div class="hero-art__ring hero-art__ring--outer" aria-hidden="true"></div>
+          <div class="hero-art__ring hero-art__ring--inner" aria-hidden="true"></div>
+          <img class="hero-art__orb" src="../assets/img/bitrix24-ai-orb.webp" alt="" width="1100" height="1088" fetchpriority="high" decoding="async" />
+          <span class="hero-tag hero-tag--one"><i aria-hidden="true"></i>01 · Промо-попап</span>
+          <span class="hero-tag hero-tag--two"><i aria-hidden="true"></i>02 · Bento-апсейл</span>
+        </div>
+      </div>
+
+      <div class="metrics" aria-label="Ключевые факты о концепте">
+        <div class="metric">
+          <div class="metric__value tnum">2 <small>экрана</small></div>
+          <div class="metric__label">Промо-попап и Bento-апсейл в одном визуальном языке</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value tnum">3 <small>3D-рендера</small></div>
+          <div class="metric__label">AI-ядро, график аналитики и модули автоматизации</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value tnum">1 <small>прототип</small></div>
+          <div class="metric__label">Интерактивная HTML/CSS/JS-сцена без бэкенда</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value tnum">0 <small>клиентских данных</small></div>
+          <div class="metric__label">Копирайтинг и цифры — гипотезы, а не измеренный результат</div>
+        </div>
+      </div>
+      <p class="metrics-note"><span>Важно</span> «−40%», «14 дней» и цена в макетах — часть концептуального копирайтинга для проверки иерархии. Эти значения не подтверждены исследованиями и не являются публичным обещанием продукта.</p>
+    </section>
+
+    <!-- BRIEF -->
+    <section class="wrap" aria-labelledby="brief-title">
+      <div class="brief">
+        <div class="brief__title-wrap">
+          <div class="brief__label">Коротко о концепте</div>
+          <h2 class="brief__title" id="brief-title">Что это и зачем</h2>
+        </div>
+        <dl class="brief__grid">
+          <div class="brief__item">
+            <dt>Задача</dt>
+            <dd>Показать пользу AI-ассистента и объяснить ценность тарифа «Профессиональный» без длинного списка функций.</dd>
+          </div>
+          <div class="brief__item">
+            <dt>Роль</dt>
+            <dd>Продуктовый и визуальный дизайн: сценарий, тексты, подбор 3D-графики, интерфейс и интерактивная вёрстка.</dd>
+          </div>
+          <div class="brief__item">
+            <dt>Решение</dt>
+            <dd>Два самостоятельных экрана: промо-попап для первого контакта с AI и Bento-сетка для выбора тарифа.</dd>
+          </div>
+          <div class="brief__item">
+            <dt>Результат</dt>
+            <dd>Работающий прототип с переключением сценариев, CTA, закрытием попапа и возвратом к сцене.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CONTEXT -->
+    <section class="section wrap" id="context" aria-labelledby="context-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span>01</span><span class="eyebrow__sep" aria-hidden="true">/</span><span class="eyebrow__muted">продуктовая задача</span></p>
+          <h2 class="section-title" id="context-title">Сначала объяснить ценность, потом попросить действие</h2>
+        </div>
+        <p class="section-lead">В B2B-интерфейсе AI-функция легко превращается в абстрактный «умный помощник». Концепт проверяет обратное: конкретная рутина, понятный результат и одно следующее действие на каждом экране.</p>
+      </div>
+
+      <div class="principles">
+        <article class="principle">
+          <div class="principle__num">01</div>
+          <h3>Снять страх перед AI</h3>
+          <p>Говорить не о модели, а о повторяющихся задачах: итоги звонков, черновики ответов, аналитика по запросу. Пользователь сразу видит, что именно перестанет делать вручную.</p>
+        </article>
+        <article class="principle">
+          <div class="principle__num">02</div>
+          <h3>Сделать выгоду осязаемой</h3>
+          <p>В Bento-блоке — три разных повода для перехода на тариф: скорость отчётности, автоматизация без кода и общий доступ к AI без лимитов. Один аргумент — одна карточка.</p>
+        </article>
+        <article class="principle">
+          <div class="principle__num">03</div>
+          <h3>Не превращать апсейл в прайс-лист</h3>
+          <p>Сначала ценность, затем цена и CTA. Визуальный ритм задают крупная цифра, 3D-объект и короткий заголовок, а не таблица сравнения тарифов.</p>
+        </article>
+      </div>
+      <div class="principles-foot">
+        <span class="principles-foot__k">Границы концепта</span>
+        <span>Нет реальной оплаты, авторизации, серверной логики и интеграции с продуктом. Все состояния существуют только внутри страницы.</span>
+      </div>
+    </section>
+
+    <!-- TWO SCREENS -->
+    <section class="section wrap" id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span>02</span><span class="eyebrow__sep" aria-hidden="true">/</span><span class="eyebrow__muted">решение</span></p>
+          <h2 class="section-title" id="work-title">Два экрана — два состояния пользователя</h2>
+        </div>
+        <p class="section-lead">Первый экран отвечает на вопрос «что это и можно ли попробовать». Второй — «за что я буду платить». Поэтому у них разные композиция, плотность и главный акцент.</p>
+      </div>
+
+      <div class="screens">
+        <article class="screen-card" data-num="01">
+          <div class="screen-card__top">
+            <span class="tag tag--accent"><i class="hero__status-dot" aria-hidden="true" style="width:4px;height:4px;margin-top:0"></i>Первый контакт</span>
+            <span class="tag">Промо-попап</span>
+          </div>
+          <h3>Делегируйте рутину AI-ассистенту</h3>
+          <p class="screen-card__desc">Один экран, который объясняет три сценария помощи и снижает порог входа бесплатным периодом без привязки карты.</p>
+          <ul class="screen-list">
+            <li><span><strong>Итоги звонков за секунду.</strong> Фиксирует договорённости и распределяет задачи по команде.</span></li>
+            <li><span><strong>Быстрые ответы клиентам.</strong> Готовит письма и сообщения с учётом истории сделки.</span></li>
+            <li><span><strong>Аналитика по запросу.</strong> Находит узкие места в воронке без сложных фильтров.</span></li>
+          </ul>
+          <div class="screen-card__foot">
+            <span>Иерархия: оффер → польза → CTA</span>
+            <span>3D-ядро как визуальный якорь</span>
+          </div>
+        </article>
+
+        <article class="screen-card" data-num="02">
+          <div class="screen-card__top">
+            <span class="tag tag--accent"><i class="hero__status-dot" aria-hidden="true" style="width:4px;height:4px;margin-top:0;background:#B9A7FF"></i>Выбор тарифа</span>
+            <span class="tag">Bento-апсейл</span>
+          </div>
+          <h3>Больше возможностей на тарифе «Профессиональный»</h3>
+          <p class="screen-card__desc">Модульная сетка раскладывает ценность на четыре независимых аргумента: аналитика, автоматизация, безлимитный AI и действие.</p>
+          <ul class="screen-list">
+            <li><span><strong>Крупная карточка аналитики.</strong> Цифра-гипотеза «−40%» и график роста задают главный акцент.</span></li>
+            <li><span><strong>Две компактные карточки.</strong> Умные сценарии без кода и безлимитный AI для всей команды.</span></li>
+            <li><span><strong>Нижняя полоса действия.</strong> Цена, основная кнопка перехода и вторичная ссылка на сравнение.</span></li>
+          </ul>
+          <div class="screen-card__foot">
+            <span>Bento-сетка 12 колонок</span>
+            <span>Один аргумент — одна карточка</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISUAL LANGUAGE -->
+    <section class="section wrap" id="system" aria-labelledby="system-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span>03</span><span class="eyebrow__sep" aria-hidden="true">/</span><span class="eyebrow__muted">визуальный язык</span></p>
+          <h2 class="section-title" id="system-title">Стекло, лёд и три 3D-объекта</h2>
+        </div>
+        <p class="section-lead">Визуальная система продолжает язык портфолио: обсидиан, холодное стекло, моно-метки и единственный интерфейсный акцент. 3D-графика добавляет эмоцию, но не спорит с содержанием.</p>
+      </div>
+
+      <div class="craft-grid">
+        <article class="craft-card">
+          <div class="craft-card__label">01 · Материал</div>
+          <div class="palette" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <span>obsidian · snow · ice · violet</span>
+          </div>
+          <h3>Тёмное стекло как сцена</h3>
+          <p>Полупрозрачные панели, волосяные границы и мягкие внутренние блики отделяют слои без тяжёлых рамок. Лёд остаётся сигналом, а не фоном.</p>
+        </article>
+        <article class="craft-card">
+          <div class="craft-card__label">02 · Типографика</div>
+          <div class="type-sample" aria-hidden="true">
+            <strong>−40%</strong>
+            <span>Manrope 500<br>tabular nums</span>
+          </div>
+          <h3>Крупная цифра, короткий тезис</h3>
+          <p>Manrope ведёт заголовки и числа, Inter набирает пояснения, JetBrains Mono отвечает за метки и служебные подписи. Контраст масштаба заменяет лишние декорации.</p>
+        </article>
+        <article class="craft-card">
+          <div class="craft-card__label">03 · 3D-графика</div>
+          <h3>Объект иллюстрирует мысль</h3>
+          <p>Сфера — ядро ассистента, график — рост и аналитика, модули — сборка сценариев. Разные матово-стеклянные формы объединены голубой и сиреневой палитрой.</p>
+        </article>
+      </div>
+
+      <div class="asset-strip" aria-label="3D-иллюстрации концепта">
+        <figure class="asset asset--orb">
+          <div class="asset__canvas"><img src="../assets/img/bitrix24-ai-orb.webp" alt="Стеклянная сфера AI-ассистента с голубыми и сиреневыми орбитами" width="1100" height="1088" loading="lazy" decoding="async" /></div>
+          <figcaption><span>Ядро AI-ассистента</span><small>Промо-попап</small></figcaption>
+        </figure>
+        <figure class="asset asset--chart">
+          <div class="asset__canvas"><img src="../assets/img/bitrix24-bento-chart.webp" alt="Стеклянные столбцы растущего графика со стрелкой вверх" width="735" height="760" loading="lazy" decoding="async" /></div>
+          <figcaption><span>Рост и аналитика</span><small>Bento · 01</small></figcaption>
+        </figure>
+        <figure class="asset asset--auto">
+          <div class="asset__canvas"><img src="../assets/img/bitrix24-bento-auto.webp" alt="Четыре стеклянных модуля-пазла, соединённые в сценарий" width="560" height="549" loading="lazy" decoding="async" /></div>
+          <figcaption><span>Сценарии без кода</span><small>Bento · 02</small></figcaption>
+        </figure>
+        <figure class="asset asset--stars">
+          <div class="asset__canvas"><img src="../assets/img/bitrix24-bento-stars.svg" alt="Искры AI: большая и малая четырёхлучевые звёзды" width="180" height="180" loading="lazy" decoding="async" /></div>
+          <figcaption><span>Искры безлимитного AI</span><small>Bento · 03</small></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- LIVE PROTOTYPE -->
+    <section class="prototype-section" id="prototype" aria-labelledby="prototype-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span>04</span><span class="eyebrow__sep" aria-hidden="true">/</span><span class="eyebrow__muted">живой прототип</span></p>
+            <h2 class="section-title" id="prototype-title">Проверить интерактив</h2>
+          </div>
+          <p class="section-lead">Оба экрана собраны в одном HTML-файле. Переключайте вкладки, нажимайте CTA, закрывайте и возвращайте попап — сцена работает без перезагрузки и внешних сервисов.</p>
+        </div>
+
+        <div class="demo-controls">
+          <div class="demo-tabs" role="tablist" aria-label="Экраны концепта">
+            <button class="demo-tab" id="demoTabPromo" type="button" role="tab" aria-selected="true" aria-controls="demoPanelPromo" data-demo-tab="promo"><span>01</span>Промо-попап</button>
+            <button class="demo-tab" id="demoTabBento" type="button" role="tab" aria-selected="false" aria-controls="demoPanelBento" data-demo-tab="bento" tabindex="-1"><span>02</span>Bento-апсейл</button>
+          </div>
+          <button class="demo-reset" id="demoReset" type="button" title="Вернуть исходное состояние выбранного экрана">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.3 6.2A5.3 5.3 0 1 1 2.8 10"/><path d="M3.5 2.8v3.5H7"/></svg>
+            <span>Сбросить сцену</span>
+          </button>
+        </div>
+
+        <div class="demo-frame">
+          <div class="demo-bar">
+            <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="demo-bar__path">bitrix24 · интерактивный концепт</span>
+            <span class="demo-bar__status"><i aria-hidden="true"></i>демо-данные</span>
+          </div>
+
+          <div class="demo-panel" id="demoPanelPromo" role="tabpanel" aria-labelledby="demoTabPromo" tabindex="0" data-demo-panel="promo">
+            <div class="promo-scene">
+              <div class="promo-context" aria-hidden="true">
+                <div class="fake-aside">
+                  <div class="fake-aside__logo"></div>
+                  <div class="fake-line"></div>
+                  <div class="fake-line fake-line--short"></div>
+                  <div class="fake-line"></div>
+                  <div class="fake-line fake-line--short"></div>
+                </div>
+                <div class="fake-main">
+                  <div class="fake-top"><span class="fake-top__title"></span><span class="fake-top__pill"></span></div>
+                  <div class="fake-cols"><span class="fake-block"></span><span class="fake-block"></span><span class="fake-block"></span></div>
+                  <div class="fake-table"></div>
+                </div>
+              </div>
+              <div class="promo-veil" aria-hidden="true"></div>
+
+              <div class="promo-dialog" id="promoDialog" role="group" aria-labelledby="promoTitle" aria-describedby="promoLead">
+                <button class="promo-close" type="button" data-demo-action="dismiss-promo" aria-label="Скрыть промо-попап">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+                </button>
+                <div class="promo-copy">
+                  <div class="promo-badge"><i aria-hidden="true"></i>Новое · AI-ассистент</div>
+                  <h3 id="promoTitle">Делегируйте рутину AI-ассистенту</h3>
+                  <p class="promo-lead" id="promoLead">Встроенный помощник расшифровывает звонки, пишет черновики ответов и сам ставит задачи по итогам встреч.</p>
+                  <ul class="promo-features">
+                    <li class="promo-feature">
+                      <span class="promo-feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14A2.5 2.5 0 0 1 21.5 7v7.5a2.5 2.5 0 0 1-2.5 2.5H9.7L5 20.5V17h0a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 5 4.5Z"/><path d="M7.3 8.8h9.4M7.3 12.1h6.1"/></svg></span>
+                      <div><strong>Итоги звонков за секунду</strong><span>Фиксирует договорённости и распределяет задачи по команде.</span></div>
+                    </li>
+                    <li class="promo-feature">
+                      <span class="promo-feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.7 3.6c.85 4.45 2.45 6.05 6.9 6.9-4.45.85-6.05 2.45-6.9 6.9-.85-4.45-2.45-6.05-6.9-6.9 4.45-.85 6.05-2.45 6.9-6.9Z"/><path d="M18.4 3.4v4.4M16.2 5.6h4.4"/></svg></span>
+                      <div><strong>Быстрые ответы клиентам</strong><span>Готовит письма и сообщения с учётом истории сделки.</span></div>
+                    </li>
+                    <li class="promo-feature">
+                      <span class="promo-feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18 8.8 12.3l4.1 3.2 7.4-8.4"/><path d="M15.4 7.1h4.9v4.9"/></svg></span>
+                      <div><strong>Аналитика по запросу</strong><span>Находит узкие места в воронке без сложных фильтров.</span></div>
+                    </li>
+                  </ul>
+                  <div class="promo-actions">
+                    <button class="btn btn--primary" type="button" data-demo-action="trial">Попробовать бесплатно</button>
+                    <button class="btn btn--ghost" type="button" data-demo-action="dismiss-promo">Позже</button>
+                  </div>
+                  <p class="promo-foot"><span aria-hidden="true">•</span>14 дней бесплатно · Без привязки карты</p>
+                </div>
+                <div class="promo-visual">
+                  <img class="promo-visual__img" src="../assets/img/bitrix24-ai-orb.webp" alt="Стеклянная 3D-сфера AI-ассистента" width="1100" height="1088" loading="lazy" decoding="async" />
+                  <span class="promo-visual__caption">3D-ядро ассистента</span>
+                </div>
+              </div>
+
+              <div class="promo-closed" id="promoClosed" hidden>
+                <strong>Попап скрыт</strong>
+                <p>В реальном продукте пользователь вернулся бы к работе. В концепте сцену можно открыть снова и проверить поведение.</p>
+                <button class="btn btn--primary" type="button" data-demo-action="reopen-promo">Показать попап снова</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-panel" id="demoPanelBento" role="tabpanel" aria-labelledby="demoTabBento" tabindex="0" data-demo-panel="bento" hidden>
+            <div class="bento-scene">
+              <div class="bento-topline">
+                <span class="bento-brand"><i aria-hidden="true"></i>Битрикс24 / Тарифы</span>
+                <span class="bento-pill"><i aria-hidden="true"></i>Тариф «Профессиональный»</span>
+              </div>
+              <div class="bento-head">
+                <h3 id="bentoTitle">Больше возможностей на тарифе «Профессиональный»</h3>
+                <p>Автоматизация без ограничений, сквозная аналитика и встроенный AI для роста продаж.</p>
+              </div>
+
+              <div class="bento-grid" role="group" aria-label="Bento-сетка тарифа">
+                <article class="bento-card bento-card--chart">
+                  <div class="bento-card__copy">
+                    <span class="bento-index">01 / Аналитика</span>
+                    <div class="bento-number tnum">−40%</div>
+                    <h4>Времени на сбор отчетов</h4>
+                    <p>Дашборды обновляются в реальном времени и сами подсвечивают просадки в воронке.</p>
+                  </div>
+                  <img class="bento-chart-art" src="../assets/img/bitrix24-bento-chart.webp" alt="3D-график роста: стеклянные столбцы и стрелка вверх" width="735" height="760" loading="lazy" decoding="async" />
+                  <span class="bento-hypothesis"><i aria-hidden="true"></i>Гипотеза концепта, не измеренный результат</span>
+                </article>
+
+                <article class="bento-card bento-card--auto">
+                  <img class="bento-auto-art" src="../assets/img/bitrix24-bento-auto.webp" alt="" width="560" height="549" loading="lazy" decoding="async" />
+                  <div>
+                    <span class="bento-index">02 / Автоматизация</span>
+                    <h4>Умные сценарии без кода</h4>
+                    <p>Настраивайте роботов для сделок, счетов и уведомлений в пару кликов.</p>
+                  </div>
+                </article>
+
+                <article class="bento-card bento-card--ai">
+                  <img class="bento-stars-art" src="../assets/img/bitrix24-bento-stars.svg" alt="" width="180" height="180" loading="lazy" decoding="async" />
+                  <span class="bento-badge">Включено в тариф</span>
+                  <h4>Безлимитный AI для команды</h4>
+                  <p>Общий доступ для всех сотрудников без скрытых лимитов на генерации и запросы.</p>
+                </article>
+
+                <article class="bento-card bento-card--cta">
+                  <div class="bento-price">
+                    <span class="bento-price__label">Стоимость</span>
+                    <span class="bento-price__from">от</span>
+                    <strong class="tnum">6 990 ₽</strong>
+                    <span class="bento-price__period">/ мес</span>
+                    <small>при оплате за год · демо-цена</small>
+                  </div>
+                  <div class="bento-cta-group">
+                    <button class="btn btn--primary" type="button" data-demo-action="upgrade">Перейти на «Профессиональный»</button>
+                    <button class="bento-compare" type="button" data-demo-action="compare">Сравнить все тарифы <span aria-hidden="true">→</span></button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-toast" id="demoToast" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+
+        <p class="demo-hint"><span>Подсказка</span> Вкладки переключаются клавишами ← →. В promo-сцене кнопки «Позже» и × скрывают попап, а «Показать попап снова» возвращает его. «Сбросить сцену» восстанавливает выбранный экран.</p>
+
+        <div class="checks">
+          <article class="check">
+            <div class="check__k">Что проверяет сцена 01</div>
+            <h3>Фокус на одном действии</h3>
+            <p>Заголовок, три преимущества и основная кнопка читаются сверху вниз. Вторичное действие не конкурирует с основным и легко отменяется.</p>
+          </article>
+          <article class="check">
+            <div class="check__k">Что проверяет сцена 02</div>
+            <h3>Сканируемость Bento-сетки</h3>
+            <p>Крупный якорь «−40%» захватывает внимание, две компактные карточки раскрывают другие поводы, а нижняя полоса завершает выбор тарифа.</p>
+          </article>
+          <article class="check">
+            <div class="check__k">Честные ограничения</div>
+            <h3>Прототип, не продукт</h3>
+            <p>Нет реального триала, оплаты и сравнения тарифов. Интерфейс не проходил юзабилити-тест; метрики и цена — демонстрационные.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="closing wrap" aria-labelledby="closing-title">
+      <div class="closing__card">
+        <div class="closing__copy">
+          <p class="eyebrow"><span>Собственные инициативы / AI</span></p>
+          <h2 id="closing-title">Проектирую AI-интерфейсы, в которых ценность видна до первого клика</h2>
+          <p>Этот концепт — пример подхода: разобрать пользовательскую задачу, собрать визуальную систему и проверить гипотезу в живом прототипе. Если у вас похожая задача — напишите.</p>
+        </div>
+        <div class="closing__actions">
+          <a class="btn btn--primary" href="mailto:dmarinin@gmail.com?subject=AI-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81%D1%8B">Обсудить задачу</a>
+          <a class="btn btn--ghost" href="../index.html#cases">Все кейсы</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-nav">
+      <div class="wrap footer-nav__inner">
+        <a class="footer-pill" href="../index.html#cases">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8H3.5M7 4.5 3.5 8 7 11.5"/></svg>
+          <span>Вернуться к проектам</span>
+        </a>
+        <p class="footer-nav__meta">Дмитрий Маринин · независимый AI-концепт · 2026</p>
+        <a class="footer-pill" href="#top">
+          <span>Наверх</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7"/></svg>
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-demo-tab]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[data-demo-panel]'));
+      var toast = document.getElementById('demoToast');
+      var promoDialog = document.getElementById('promoDialog');
+      var promoClosed = document.getElementById('promoClosed');
+      var resetButton = document.getElementById('demoReset');
+      var activeTab = 'promo';
+      var toastTimer = null;
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toast.classList.remove('is-visible');
+        }, 3600);
+      }
+
+      function activateTab(name, moveFocus) {
+        activeTab = name;
+        tabs.forEach(function (tab) {
+          var selected = tab.getAttribute('data-demo-tab') === name;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && moveFocus) tab.focus();
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-demo-panel') !== name;
+        });
+        hideToast();
+      }
+
+      function hideToast() {
+        if (!toast) return;
+        window.clearTimeout(toastTimer);
+        toast.classList.remove('is-visible');
+        toast.textContent = '';
+      }
+
+      function setPromoVisible(visible, moveFocus) {
+        if (!promoDialog || !promoClosed) return;
+        promoDialog.classList.toggle('is-dismissed', !visible);
+        promoClosed.hidden = visible;
+        if (moveFocus) {
+          var target = visible ? promoDialog.querySelector('[data-demo-action="trial"]') : promoClosed.querySelector('[data-demo-action="reopen-promo"]');
+          if (target) target.focus();
+        }
+      }
+
+      function resetDemo() {
+        hideToast();
+        if (activeTab === 'promo') {
+          setPromoVisible(true, false);
+          showToast('Сцена 01 восстановлена: попап снова открыт.');
+        } else {
+          showToast('Сцена 02 восстановлена: Bento-блок в исходном состоянии.');
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activateTab(tab.getAttribute('data-demo-tab'), false);
+        });
+        tab.addEventListener('keydown', function (event) {
+          var nextIndex = null;
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          if (event.key === 'Home') nextIndex = 0;
+          if (event.key === 'End') nextIndex = tabs.length - 1;
+          if (nextIndex === null) return;
+          event.preventDefault();
+          activateTab(tabs[nextIndex].getAttribute('data-demo-tab'), true);
+        });
+      });
+
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest ? event.target.closest('[data-demo-action]') : null;
+        if (!button) return;
+        var action = button.getAttribute('data-demo-action');
+        if (action === 'dismiss-promo') {
+          setPromoVisible(false, true);
+          showToast('Попап скрыт. Пользователь вернулся к работе.');
+        } else if (action === 'reopen-promo') {
+          setPromoVisible(true, true);
+          showToast('Попап открыт снова.');
+        } else if (action === 'trial') {
+          showToast('Действие выполнено: в концепте — запуск бесплатного периода.');
+        } else if (action === 'upgrade') {
+          showToast('Действие выполнено: в концепте — переход на «Профессиональный».');
+        } else if (action === 'compare') {
+          showToast('Действие выполнено: в концепте — открытие сравнения тарифов.');
+        }
+      });
+
+      if (resetButton) resetButton.addEventListener('click', resetDemo);
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && activeTab === 'promo' && promoDialog && !promoDialog.classList.contains('is-dismissed')) {
+          setPromoVisible(false, true);
+          showToast('Попап скрыт клавишей Escape.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
