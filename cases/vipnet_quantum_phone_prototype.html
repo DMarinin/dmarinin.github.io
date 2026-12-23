@@ -1431,13 +1431,15 @@
     height: 60px;
     margin-left: -30px;
     border-radius: 50%;
-    border: 1px solid rgba(45, 212, 160, 0.48);
+    border: 2px solid rgba(45, 212, 160, 0.65);
+    box-shadow: 0 0 14px rgba(45, 212, 160, 0.28);
     pointer-events: none;
-    animation: hsNodePulse 1.25s var(--ease-out) infinite;
+    animation: hsNodePulse 0.95s var(--ease-out) infinite;
   }
   .hs-node:last-child::before {
-    border-color: rgba(212, 180, 124, 0.48);
-    animation-delay: 0.28s;
+    border-color: rgba(212, 180, 124, 0.65);
+    box-shadow: 0 0 14px rgba(212, 180, 124, 0.24);
+    animation-delay: 0.22s;
   }
   .hs-node span {
     font-size: 12px;
@@ -1446,8 +1448,8 @@
   }
   .hs-line {
     flex: 1;
-    height: 3px;
-    background: linear-gradient(90deg, rgba(45, 212, 160, 0.16), rgba(45, 212, 160, 0.32), rgba(45, 212, 160, 0.16));
+    height: 4px;
+    background: linear-gradient(90deg, rgba(45, 212, 160, 0.18), rgba(45, 212, 160, 0.48), rgba(45, 212, 160, 0.18));
     border-radius: 99px;
     position: relative;
     overflow: hidden;
@@ -1458,23 +1460,26 @@
     top: 0;
     left: -38%;
     width: 36%;
-    height: 3px;
+    height: 4px;
     border-radius: 99px;
     background: linear-gradient(90deg, transparent, var(--qkd), #ffffff, var(--qkd), transparent);
-    box-shadow: 0 0 12px var(--qkd);
-    animation: photonSweep 1.05s linear infinite;
+    box-shadow: 0 0 18px var(--qkd);
+    filter: brightness(1.2);
+    animation: photonSweep 0.86s linear infinite;
   }
   .hs-photon:nth-child(2) {
-    width: 18%;
-    opacity: 0.78;
-    animation-duration: 0.95s;
-    animation-delay: 0.34s;
+    --photon-travel: 650%;
+    width: 22%;
+    opacity: 0.92;
+    animation-duration: 0.74s;
+    animation-delay: 0.26s;
   }
   .hs-photon:nth-child(3) {
-    width: 12%;
-    opacity: 0.58;
-    animation-duration: 1.2s;
-    animation-delay: 0.68s;
+    --photon-travel: 1000%;
+    width: 14%;
+    opacity: 0.78;
+    animation-duration: 0.94s;
+    animation-delay: 0.52s;
   }
   .hs-title {
     font-family: 'Manrope', sans-serif;
@@ -1487,8 +1492,8 @@
     color: var(--dim);
   }
   .hs-progress {
-    width: min(390px, 72%);
-    height: 3px;
+    width: min(420px, 76%);
+    height: 4px;
     border-radius: 99px;
     background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
@@ -1498,6 +1503,7 @@
     height: 100%;
     border-radius: 99px;
     background: linear-gradient(90deg, rgba(45, 212, 160, 0.55), var(--qkd) 70%, #E8FFF7);
+    box-shadow: 0 0 10px rgba(45, 212, 160, 0.38);
     transform-origin: left center;
     animation: hsFill 1.46s linear both;
   }
@@ -1577,26 +1583,30 @@
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 1.5px));
   }
   .callwrap .call-halo::before {
-    inset: -9px;
-    background: conic-gradient(from 20deg, transparent 0 7%, rgba(45, 212, 160, 0.9) 16%, rgba(45, 212, 160, 0.14) 28%, transparent 38% 57%, rgba(45, 212, 160, 0.55) 67%, transparent 80% 100%);
-    animation: haloOrbit 7s linear infinite;
+    inset: -10px;
+    background: conic-gradient(from 20deg, transparent 0 6%, rgba(45, 212, 160, 0.98) 15%, rgba(45, 212, 160, 0.2) 27%, transparent 38% 55%, rgba(45, 212, 160, 0.68) 66%, transparent 80% 100%);
+    filter: drop-shadow(0 0 6px rgba(45, 212, 160, 0.62));
+    animation: haloOrbit 4.6s linear infinite;
   }
   .callwrap .call-halo::after {
-    inset: -16px;
-    background: conic-gradient(from 180deg, transparent 0 39%, rgba(212, 180, 124, 0.72) 48%, transparent 56% 100%);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 0.5px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 0.5px));
-    animation: haloOrbit 11s linear infinite reverse;
+    inset: -17px;
+    background: conic-gradient(from 180deg, transparent 0 37%, rgba(212, 180, 124, 0.86) 48%, transparent 57% 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 0.8px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 0.8px));
+    filter: drop-shadow(0 0 5px rgba(212, 180, 124, 0.48));
+    animation: haloOrbit 7.8s linear infinite reverse;
   }
   .callwrap .call-halo.fallback::before {
-    background: conic-gradient(from 20deg, transparent 0 7%, rgba(245, 183, 79, 0.92) 16%, rgba(245, 183, 79, 0.14) 28%, transparent 38% 57%, rgba(245, 183, 79, 0.56) 67%, transparent 80% 100%);
+    background: conic-gradient(from 20deg, transparent 0 6%, rgba(245, 183, 79, 0.98) 15%, rgba(245, 183, 79, 0.2) 27%, transparent 38% 55%, rgba(245, 183, 79, 0.68) 66%, transparent 80% 100%);
+    filter: drop-shadow(0 0 6px rgba(245, 183, 79, 0.62));
   }
   .callwrap .call-halo.fallback::after {
-    background: conic-gradient(from 180deg, transparent 0 39%, rgba(239, 239, 239, 0.32) 48%, transparent 56% 100%);
+    background: conic-gradient(from 180deg, transparent 0 37%, rgba(239, 224, 198, 0.58) 48%, transparent 57% 100%);
+    filter: drop-shadow(0 0 5px rgba(239, 224, 198, 0.34));
   }
   .callwrap.is-held .call-halo::before,
   .callwrap.is-held .call-halo::after {
@@ -1610,12 +1620,52 @@
     margin-top: 6px;
   }
   .call-role { font-size: 13.5px; color: var(--dim); margin-top: 2px; }
+  .call-timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+    min-height: 28px;
+  }
   .call-tm {
     font-family: 'JetBrains Mono', monospace;
     font-size: 24px;
     font-weight: 500;
     color: var(--gold);
-    margin-top: 6px;
+    line-height: 1.05;
+  }
+  .call-wave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 35px;
+    height: 28px;
+  }
+  .call-wave i {
+    display: block;
+    width: 4px;
+    border-radius: 99px;
+    background: var(--qkd);
+    box-shadow: 0 0 9px rgba(45, 212, 160, 0.62);
+    transform-origin: center;
+    animation: callWave 0.9s var(--ease-in-out) infinite alternate;
+  }
+  .call-wave i:nth-child(1) { height: 12px; animation-duration: 0.8s; animation-delay: -0.3s; }
+  .call-wave i:nth-child(2) { height: 20px; animation-duration: 0.96s; animation-delay: -0.6s; }
+  .call-wave i:nth-child(3) { height: 26px; animation-duration: 0.84s; animation-delay: -0.1s; }
+  .call-wave i:nth-child(4) { height: 18px; animation-duration: 1.04s; animation-delay: -0.45s; }
+  .call-wave i:nth-child(5) { height: 11px; animation-duration: 0.9s; animation-delay: -0.75s; }
+  .callwrap.is-fallback .call-wave i {
+    background: var(--amber);
+    box-shadow: 0 0 9px rgba(245, 183, 79, 0.55);
+  }
+  .callwrap.is-held .call-wave i,
+  .callwrap.is-muted .call-wave i {
+    animation: none;
+    transform: scaleY(0.22);
+    opacity: 0.36;
   }
 
   /* Интерактивная карточка квантового шифрования на экране звонка */
@@ -1953,6 +2003,7 @@
     position: relative;
     isolation: isolate;
     margin: 12px 0 2px;
+    animation: incomingBreath 1.8s var(--ease-in-out) infinite;
   }
   .incoming .call-halo::before,
   .incoming .call-halo::after {
@@ -1960,13 +2011,17 @@
     position: absolute;
     inset: -2px;
     border-radius: 50%;
-    border: 1px solid rgba(45, 212, 160, 0.55);
+    border: 2px solid rgba(45, 212, 160, 0.86);
+    box-shadow: 0 0 16px rgba(45, 212, 160, 0.42), inset 0 0 10px rgba(45, 212, 160, 0.16);
     pointer-events: none;
-    animation: callRing 2.4s var(--ease-out) infinite;
+    animation: callRing 1.8s var(--ease-out) infinite;
   }
-  .incoming .call-halo::after { animation-delay: 1.2s; }
+  .incoming .call-halo::after { animation-delay: 0.9s; }
   .incoming .call-halo.fallback::before,
-  .incoming .call-halo.fallback::after { border-color: rgba(245, 183, 79, 0.55); }
+  .incoming .call-halo.fallback::after {
+    border-color: rgba(245, 183, 79, 0.86);
+    box-shadow: 0 0 16px rgba(245, 183, 79, 0.4), inset 0 0 10px rgba(245, 183, 79, 0.15);
+  }
   .inbtns {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2205,7 +2260,7 @@
   .content.is-entering .hs-skip { animation: uiFade 0.3s ease-out 0.28s both; }
 
   .content.is-entering .incoming > .in-channel { animation: uiEnter 0.36s var(--ease-out) both; }
-  .content.is-entering .incoming > .call-halo { animation: uiEnter 0.5s var(--ease-out) 0.06s both; }
+  .content.is-entering .incoming > .call-halo { animation: uiEnter 0.46s var(--ease-out) 0.04s both, incomingBreath 1.8s var(--ease-in-out) 0.5s infinite; }
   .content.is-entering .incoming > .call-name { animation: uiEnter 0.4s var(--ease-out) 0.13s both; }
   .content.is-entering .incoming > .call-role { animation: uiEnter 0.4s var(--ease-out) 0.18s both; }
   .content.is-entering .incoming > .inbtns { animation: uiEnter 0.42s var(--ease-out) 0.26s both; }
@@ -2232,7 +2287,7 @@
     to { transform: translateX(var(--photon-travel, 390%)); }
   }
   @keyframes uiEnter {
-    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: none; }
   }
   @keyframes uiFade {
@@ -2244,8 +2299,21 @@
     100% { opacity: 0; transform: scale(1.28); }
   }
   @keyframes callRing {
-    0% { opacity: 0.72; transform: scale(0.88); }
-    100% { opacity: 0; transform: scale(1.55); }
+    0% { opacity: 1; transform: scale(0.82); }
+    70% { opacity: 0.35; }
+    100% { opacity: 0; transform: scale(1.68); }
+  }
+  @keyframes incomingBreath {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+  @keyframes callWave {
+    from { transform: scaleY(0.22); opacity: 0.45; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+  @keyframes callWaveSoft {
+    0%, 100% { transform: scaleY(0.38); opacity: 0.38; }
+    50% { transform: scaleY(0.94); opacity: 1; }
   }
   @keyframes haloOrbit {
     to { transform: rotate(360deg); }
@@ -2276,15 +2344,15 @@
     50% { opacity: 0.16; }
   }
   @keyframes ringSoftPulse {
-    0%, 100% { opacity: 0.28; }
-    50% { opacity: 0.84; }
-  }
-  @keyframes orbitSoftPulse {
-    0%, 100% { opacity: 0.38; }
+    0%, 100% { opacity: 0.14; }
     50% { opacity: 0.96; }
   }
+  @keyframes orbitSoftPulse {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 1; }
+  }
   @keyframes keySoftPulse {
-    0%, 100% { opacity: 0.78; }
+    0%, 100% { opacity: 0.62; }
     50% { opacity: 1; }
   }
   @keyframes pulseDot {
@@ -2339,18 +2407,19 @@
     .qcall-prog > i::after {
       animation: none !important;
     }
+    .incoming .call-halo { animation: none !important; }
     .incoming .call-halo::before {
       opacity: 0.6;
       transform: scale(1.06);
-      animation: ringSoftPulse 1.9s ease-in-out infinite !important;
+      animation: ringSoftPulse 1.45s ease-in-out infinite !important;
     }
     .incoming .call-halo::after { display: none; }
     .callwrap .call-halo::before {
       opacity: 0.6;
       transform: none;
-      animation: orbitSoftPulse 2.8s ease-in-out infinite !important;
+      animation: orbitSoftPulse 1.9s ease-in-out infinite !important;
     }
-    .callwrap .call-halo::after { opacity: 0.22; }
+    .callwrap .call-halo::after { opacity: 0.26; }
     .callwrap.is-held .call-halo::before,
     .callwrap.is-held .call-halo::after {
       animation-play-state: paused !important;
@@ -2358,7 +2427,14 @@
     }
     .hs-photon { transform: translateX(195%); opacity: 0.7; }
     .hs-progress > i { opacity: 0.82; }
-    .qcall-prog > i { animation: keySoftPulse 2.2s ease-in-out infinite; transition: none; }
+    .call-wave i { animation-name: callWaveSoft !important; }
+    .callwrap.is-held .call-wave i,
+    .callwrap.is-muted .call-wave i {
+      animation: none !important;
+      transform: scaleY(0.22);
+      opacity: 0.36;
+    }
+    .qcall-prog > i { animation: keySoftPulse 1.7s ease-in-out infinite; transition: none; }
     .qcall-prog > i::after { display: none; }
     .state-pill { animation: uiFade 0.15s ease-out both; }
     #screen button:hover:not(:active),
@@ -2979,7 +3055,7 @@ const VIEWS = {
   call() {
     const c = S.call, isQkd = !c.fallback;
     const pct = Math.max(0, Math.min(100, Math.round((S.keyRotSec / 300) * 100)));
-    return '<div class="callwrap' + (S.hold ? ' is-held' : '') + '">' +
+    return '<div class="callwrap' + (S.hold ? ' is-held' : '') + (S.mute ? ' is-muted' : '') + (isQkd ? '' : ' is-fallback') + '">' +
       '<div class="call-state-banners">' +
         (S.hold ? '<span class="state-pill hold">' + I.pause + ' СОБЕСЕДНИК НА УДЕРЖАНИИ</span>' : '') +
         (S.mute ? '<span class="state-pill mute">' + I.mic + ' МИКРОФОН ВЫКЛЮЧЕН</span>' : '') +
@@ -2989,7 +3065,10 @@ const VIEWS = {
         '<div class="call-halo ' + (isQkd ? '' : 'fallback') + '">' + avatarHtml(c, 'av-lg') + '</div>' +
         '<div class="call-name">' + c.name + '</div>' +
         '<div class="call-role">' + c.role + ' · доб. ' + c.num + '</div>' +
-        '<div class="call-tm tnum" id="callTimerVal">' + fmt(S.callSec) + '</div>' +
+        '<div class="call-timer-row">' +
+          '<div class="call-tm tnum" id="callTimerVal">' + fmt(S.callSec) + '</div>' +
+          '<div class="call-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+        '</div>' +
       '</div>' +
       '<div class="qcall-card ' + (isQkd ? '' : 'fallback') + '" onclick="go(\'callSecurity\')">' +
         '<div class="qcall-top">' +
