@@ -924,17 +924,20 @@
           </div>
         </section>
 
-        <div id="companyFilters" class="flex flex-wrap gap-2 editorial-fade" role="group" aria-label="Фильтр кейсов по компаниям">
-          <button type="button" aria-pressed="true" data-company="all" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 transition-all cursor-pointer">Все кейсы (13)</button>
-          <button type="button" aria-pressed="false" data-company="Т1" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">Т1 · 6</button>
-          <button type="button" aria-pressed="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
-          <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
-          <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
-        </div>
-
-        <div class="mt-4 mb-14 sm:mb-20 editorial-fade">
-          <div class="mb-2.5 font-mono text-[12px] tracking-[0.08em] text-muted">ПО КОМПЕТЕНЦИИ</div>
-          <div id="competencyFilters" class="flex flex-wrap gap-2" role="group" aria-label="Фильтр кейсов по компетенциям"></div>
+        <div class="pe-archive-toolbar editorial-fade">
+          <div id="companyFilters" class="flex flex-wrap gap-2" role="group" aria-label="Фильтр кейсов по компаниям">
+            <button type="button" aria-pressed="true" data-company="all" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 transition-all cursor-pointer">Все кейсы (13)</button>
+            <button type="button" aria-pressed="false" data-company="Т1" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">Т1 · 6</button>
+            <button type="button" aria-pressed="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
+            <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
+            <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
+          </div>
+          <div id="competencyPicker" class="pe-competency-picker">
+            <label class="visually-hidden" for="competencyFilterSelect">Фильтр кейсов по компетенции</label>
+            <svg class="pe-competency-picker__icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12L9.3 8.1v4.4l-2.6 1.2V8.1L2 3Z"/></svg>
+            <select id="competencyFilterSelect" class="pe-competency-select"></select>
+            <svg class="pe-competency-picker__chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </div>
         </div>
 
         <div id="archiveMobileControls" class="archive-mobile-only mb-8">
@@ -1658,7 +1661,8 @@
       'quantum-phone': ['research', 'systems', 'mobile'],
       'vipnet': ['leadership', 'research']
     };
-    const competencyFiltersEl = document.getElementById('competencyFilters');
+    const competencyFilterSelect = document.getElementById('competencyFilterSelect');
+    const competencyPicker = document.getElementById('competencyPicker');
     const archiveMobileControls = document.getElementById('archiveMobileControls');
     const archiveToggleBtn = document.getElementById('archiveToggleBtn');
     const archiveToggleLabel = document.getElementById('archiveToggleLabel');
@@ -2605,25 +2609,25 @@
         });
       };
       syncGroup('.company-filter-btn[data-company]', 'company', activeCompanyFilter);
-      syncGroup('.competency-filter-btn[data-competency]', 'competency', activeCompetencyFilter);
+      if (competencyFilterSelect) {
+        competencyFilterSelect.value = activeCompetencyFilter;
+      }
+      if (competencyPicker) {
+        competencyPicker.classList.toggle('is-active', activeCompetencyFilter !== 'all');
+      }
     }
 
     function initCompetencyFilters() {
-      if (!competencyFiltersEl) return;
-      competencyFiltersEl.innerHTML = COMPETENCY_META.map(({ id, label }) => {
+      if (!competencyFilterSelect) return;
+      competencyFilterSelect.innerHTML = COMPETENCY_META.map(({ id, label }) => {
         const count = id === 'all'
           ? ARCHIVE_CASES.length
           : ARCHIVE_CASES.filter(c => (CASE_COMPETENCIES[c.slug] || []).includes(id)).length;
-        const classes = id === 'all'
-          ? 'optical-glass text-ice border-ice/50'
-          : 'optical-pill text-muted hover:text-snow';
-        return `<button type="button" data-competency="${id}" aria-pressed="${id === 'all'}" class="company-filter-btn competency-filter-btn ${classes} inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider transition-all cursor-pointer">${label} · ${count}</button>`;
+        return `<option value="${id}">${label} · ${count}</option>`;
       }).join('');
-      competencyFiltersEl.querySelectorAll('.competency-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeCompetencyFilter = btn.dataset.competency;
-          renderCompanySections(activeCompanyFilter);
-        });
+      competencyFilterSelect.addEventListener('change', () => {
+        activeCompetencyFilter = competencyFilterSelect.value;
+        renderCompanySections(activeCompanyFilter);
       });
       syncArchiveFilterUI();
     }
