@@ -1,7 +1,7 @@
 /* Portfolio 2026: shortlist, case summaries, real screenshots, mobile type */
 
 .pe-start,
-.pe-archive-toolbar,
+.pe-archive-tabs,
 .pe-case-block {
   --pe-bg: #07080b;
   --pe-surface: #0d0f14;
@@ -15,7 +15,7 @@
 }
 
 .pe-start *,
-.pe-archive-toolbar *,
+.pe-archive-tabs *,
 .pe-case-block * {
   box-sizing: border-box;
 }
@@ -196,94 +196,68 @@
   color: var(--pe-accent);
 }
 
-/* Company pills stay as the primary filter; competencies are a compact checkbox row. */
+/* Underline tabs switch the archive between company and competency filter sets. */
 
-.pe-archive-toolbar {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  margin-bottom: 3.5rem;
-}
-
-.pe-competency-filter {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.pe-competency-filter__options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0 0.9rem;
-  gap: 0 1rem;
-  border-radius: 1.4rem;
-  background-color: rgba(138, 180, 248, 0.08);
-}
-
-.pe-check {
+.pe-archive-tablist {
   display: inline-flex;
-  min-height: 2.75rem;
+  max-width: 100%;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0;
+  gap: 1.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(242, 245, 249, 0.1);
+}
+
+.pe-archive-tab {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0.45rem 0 0.7rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: #8d95a5;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: 0.035em;
+  white-space: nowrap;
   cursor: pointer;
-  user-select: none;
   transition: color 160ms ease;
 }
 
-.pe-check:hover {
+.pe-archive-tab:hover {
   color: #d5dbe6;
 }
 
-.pe-check.is-checked {
-  color: #8ab4f8;
+.pe-archive-tab.is-active {
+  color: #f2f5f9;
 }
 
-.pe-check.is-checked:hover {
-  color: #a9c8fb;
+.pe-archive-tab.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #8ab4f8;
+  content: '';
 }
 
-.pe-check input {
-  display: block;
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  border-radius: 50%;
-  background: currentColor;
-  color: inherit;
-  opacity: 0.68;
-  cursor: pointer;
-  transition: background-color 140ms ease, opacity 140ms ease;
+.pe-archive-tab:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid #8ab4f8;
+  outline-offset: 4px;
 }
 
-.pe-check:hover input,
-.pe-check input:checked {
-  opacity: 1;
-}
-
-.pe-check input:focus-visible {
-  outline: 2px solid var(--pe-accent);
-  outline-offset: 3px;
+.pe-archive-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 3.5rem;
 }
 
 @media (min-width: 640px) {
-  .pe-archive-toolbar {
+  .pe-archive-filters {
     margin-bottom: 5rem;
   }
 }
@@ -792,11 +766,12 @@ nav[aria-label="Навигация между проектами"] > div > div {
     gap: 0.45rem;
   }
 
-  .pe-competency-filter__options {
-    width: 100%;
-    padding: 0 0.65rem;
-    gap: 0 0.75rem;
-    border-radius: 1.25rem;
+  .pe-archive-tablist {
+    gap: 1.25rem;
+  }
+
+  .pe-archive-tab {
+    font-size: 0.8125rem;
   }
 
   .pe-pair {
@@ -849,11 +824,6 @@ nav[aria-label="Навигация между проектами"] > div > div {
   .hero-metric-label,
   .archive-mode-hint {
     font-size: 0.8125rem;
-  }
-
-  .pe-check {
-    font-size: 0.8125rem;
-    letter-spacing: 0.015em;
   }
 
   .hero-metric-label {
@@ -926,8 +896,7 @@ nav[aria-label="Навигация между проектами"] > div > div {
   .pe-shot__media,
   .pe-disclosure__summary,
   .pe-disclosure__label::before,
-  .pe-check,
-  .pe-check input {
+  .pe-archive-tab {
     transition: none;
   }
 }

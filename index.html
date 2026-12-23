@@ -862,10 +862,10 @@
           <div class="lg:col-span-7 space-y-3">
             <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Портфолио · 2017 — 2026</div>
             <h2 class="font-display font-light text-4xl sm:text-6xl tracking-[-0.03em] text-snow">
-              Кейсы <span class="text-ice font-normal">по компаниям</span>
+              Кейсы <span id="archiveHeadingAccent" class="text-ice font-normal">по компаниям</span>
             </h2>
           </div>
-          <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
+          <p id="archiveIntro" class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
             Все 13 кейсов сгруппированы по компаниям (Т1, РСХБ Интекс, X5 Retail Group, ИнфоТеКС), и у каждого — живой интерактивный прототип. Нажмите на карточку, чтобы перейти к разбору.
           </p>
         </div>
@@ -924,31 +924,27 @@
           </div>
         </section>
 
-        <div class="pe-archive-toolbar editorial-fade">
-          <div id="companyFilters" class="flex flex-wrap gap-2" role="group" aria-label="Фильтр кейсов по компаниям">
-            <button type="button" aria-pressed="true" data-company="all" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-ice border-ice/50 transition-all cursor-pointer">Все кейсы (13)</button>
-            <button type="button" aria-pressed="false" data-company="Т1" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">Т1 · 6</button>
-            <button type="button" aria-pressed="false" data-company="РСХБ Интекс" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">РСХБ Интекс · 2</button>
-            <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
-            <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
+        <div class="pe-archive-tabs editorial-fade">
+          <div class="pe-archive-tablist" role="tablist" aria-label="Разрез портфолио">
+            <button type="button" id="archiveTabCompanies" role="tab" aria-selected="true" aria-controls="archivePanel" tabindex="0" data-archive-mode="companies" class="pe-archive-tab is-active">Кейсы по компаниям</button>
+            <button type="button" id="archiveTabCompetencies" role="tab" aria-selected="false" aria-controls="archivePanel" tabindex="-1" data-archive-mode="competencies" class="pe-archive-tab">Кейсы по компетенциям</button>
           </div>
-          <fieldset id="competencyFilterGroup" class="pe-competency-filter">
-            <legend class="visually-hidden">Компетенции</legend>
-            <div id="competencyFilterOptions" class="pe-competency-filter__options"></div>
-          </fieldset>
         </div>
 
-        <div id="archiveMobileControls" class="archive-mobile-only mb-8">
+        <div id="archivePanel" class="editorial-fade" role="tabpanel" aria-labelledby="archiveTabCompanies" tabindex="0">
+          <div id="archiveFilters" class="pe-archive-filters" role="group" aria-label="Фильтр кейсов по компаниям"></div>
+
+          <div id="archiveMobileControls" class="archive-mobile-only mb-8">
           <button id="archiveToggleBtn" type="button" aria-expanded="false" aria-controls="companiesContainer" class="archive-toggle-btn optical-glass inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full text-xs font-sans font-medium text-snow hover:border-ice/50 hover:text-ice transition-colors cursor-pointer">
             <span id="archiveToggleLabel">Показать все 13 кейсов</span>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-ice transition-transform duration-200" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
           </button>
           <p id="archiveModeHint" class="archive-mode-hint text-xs leading-relaxed text-muted">Компактно: 4 из 13 — по одному кейсу от каждой компании.</p>
-        </div>
+          </div>
 
-        <p id="casesStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p id="casesStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
-        <div id="companiesContainer" class="space-y-24 sm:space-y-28">
+          <div id="companiesContainer" class="space-y-24 sm:space-y-28">
           <!-- Рендерится динамически из JS -->
           <noscript>
             <div class="optical-glass rounded-2xl p-4 sm:p-6 space-y-4">
@@ -972,6 +968,7 @@
               </ul>
             </div>
           </noscript>
+          </div>
         </div>
       </div>
     </section>
@@ -1658,16 +1655,31 @@
       'quantum-phone': ['research', 'systems', 'mobile'],
       'vipnet': ['leadership', 'research']
     };
-    const competencyFilterOptions = document.getElementById('competencyFilterOptions');
+    const ARCHIVE_MODE_META = {
+      companies: {
+        accent: 'по компаниям',
+        groupLabel: 'Фильтр кейсов по компаниям',
+        intro: 'Все 13 кейсов сгруппированы по компаниям (Т1, РСХБ Интекс, X5 Retail Group, ИнфоТеКС), и у каждого — живой интерактивный прототип. Нажмите на карточку, чтобы перейти к разбору.'
+      },
+      competencies: {
+        accent: 'по компетенциям',
+        groupLabel: 'Фильтр кейсов по компетенциям',
+        intro: 'Те же 13 кейсов — в разрезе компетенций: лидерство, AI/ML, исследования, дизайн-системы, mobile и hardware. Выберите компетенцию, чтобы оставить только подходящие кейсы.'
+      }
+    };
+    const archiveFiltersEl = document.getElementById('archiveFilters');
+    const archiveTabs = Array.from(document.querySelectorAll('.pe-archive-tab'));
+    const archivePanel = document.getElementById('archivePanel');
+    const archiveHeadingAccent = document.getElementById('archiveHeadingAccent');
+    const archiveIntro = document.getElementById('archiveIntro');
     const archiveMobileControls = document.getElementById('archiveMobileControls');
     const archiveToggleBtn = document.getElementById('archiveToggleBtn');
     const archiveToggleLabel = document.getElementById('archiveToggleLabel');
     const archiveModeHint = document.getElementById('archiveModeHint');
     const archiveMobileMq = window.matchMedia('(max-width: 767px)');
     let archiveExpanded = false;
-    let activeCompanyFilter = 'all';
-    let competencyFilterCompany = null;
-    let selectedCompetencies = new Set();
+    let archiveMode = 'companies';
+    let activeArchiveFilter = 'all';
 
     // =========================================================================
     // 2. СТАТИЧНЫЕ ВЕКТОРНЫЕ ОБЛОЖКИ (ФОЛБЭК, ЕСЛИ PNG-КАРТИНКИ ЕЩЁ НЕТ)
@@ -2419,23 +2431,15 @@
       }
     }
 
-    function renderCompanySections(companyFilter = 'all') {
+    function renderCompanySections() {
       if (!companiesContainer) return;
-      activeCompanyFilter = companyFilter;
-      if (competencyFilterCompany !== companyFilter) {
-        renderCompetencyFilters(companyFilter, true);
-      }
       syncArchiveFilterUI();
-      const availableCompetencies = getAvailableCompetencies(companyFilter);
-      const allCompetenciesSelected = availableCompetencies.length > 0 &&
-        availableCompetencies.every(c => selectedCompetencies.has(c.id));
-      const hasNoFilters = companyFilter === 'all' && allCompetenciesSelected;
+      const hasNoFilters = activeArchiveFilter === 'all';
       const compactView = archiveMobileMq.matches && hasNoFilters && !archiveExpanded;
       const filteredCases = ARCHIVE_CASES.filter(c => {
-        const matchesCompany = companyFilter === 'all' || c.company === companyFilter;
-        const matchesCompetency = selectedCompetencies.size > 0 &&
-          (CASE_COMPETENCIES[c.slug] || []).some(id => selectedCompetencies.has(id));
-        return matchesCompany && matchesCompetency;
+        if (hasNoFilters) return true;
+        if (archiveMode === 'companies') return c.company === activeArchiveFilter;
+        return (CASE_COMPETENCIES[c.slug] || []).includes(activeArchiveFilter);
       });
       const visibleCases = compactView
         ? filteredCases.filter(c => FEATURED_ARCHIVE_SLUGS.includes(c.slug))
@@ -2444,7 +2448,7 @@
         visibleCases.some(item => item.company === comp.name)
       );
 
-      companiesContainer.innerHTML = visibleCases.length ? visibleCompanies.map((comp, blockIdx) => {
+      companiesContainer.innerHTML = visibleCompanies.map((comp, blockIdx) => {
         const cases = visibleCases.filter(c => c.company === comp.name);
 
         return `
@@ -2544,26 +2548,18 @@
             </div>
           </div>
         `;
-      }).join('') : `
-        <div class="optical-glass rounded-2xl p-8 text-center">
-          <p class="text-base text-snow">${selectedCompetencies.size === 0 ? 'Не выбрано ни одной компетенции' : 'По выбранным фильтрам кейсов нет'}</p>
-          <p class="mt-2 text-sm text-muted">${selectedCompetencies.size === 0 ? 'Отметьте хотя бы одну компетенцию — или вернитесь ко всем 13 кейсам.' : 'Попробуйте изменить набор компетенций.'}</p>
-          <button type="button" id="resetArchiveFilters" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-5 mt-5 rounded-full text-sm font-medium text-snow hover:border-ice/50 hover:text-ice transition-colors cursor-pointer">${selectedCompetencies.size === 0 ? 'Отметить все' : 'Сбросить фильтры'}</button>
-        </div>
-      `;
+      }).join('');
 
       const visibleCaseCount = visibleCases.length;
+      const activeOption = getArchiveOptions().find(option => option.id === activeArchiveFilter);
+      const activeLabel = activeOption ? activeOption.label : '';
       const casesStatus = document.getElementById('casesStatus');
       if (casesStatus) {
         let statusText = `Показаны все кейсы: ${visibleCases.length}`;
         if (compactView) {
           statusText = `Компактный просмотр: ${visibleCaseCount} из ${ARCHIVE_CASES.length} кейсов — по одному от каждой компании.`;
-        } else if (companyFilter !== 'all' && !allCompetenciesSelected) {
-          statusText = `Показано кейсов (${companyFilter} · выбранные компетенции): ${visibleCaseCount}`;
-        } else if (companyFilter !== 'all') {
-          statusText = `Показано кейсов (${companyFilter}): ${visibleCaseCount}`;
-        } else if (!allCompetenciesSelected) {
-          statusText = `Показано кейсов (по выбранным компетенциям): ${visibleCaseCount}`;
+        } else if (!hasNoFilters) {
+          statusText = `Показано кейсов (${activeLabel}): ${visibleCaseCount}`;
         }
         casesStatus.textContent = statusText;
       }
@@ -2583,31 +2579,31 @@
         }
       }
 
-      const resetArchiveFilters = document.getElementById('resetArchiveFilters');
-      if (resetArchiveFilters) {
-        resetArchiveFilters.addEventListener('click', () => {
-          if (selectedCompetencies.size === 0) {
-            renderCompetencyFilters(activeCompanyFilter, true);
-            renderCompanySections(activeCompanyFilter);
-            const firstCheckbox = competencyFilterOptions && competencyFilterOptions.querySelector('input[type="checkbox"]');
-            if (firstCheckbox) firstCheckbox.focus({ preventScroll: true });
-          } else {
-            competencyFilterCompany = null;
-            renderCompanySections('all');
-            const allCasesBtn = document.querySelector('.company-filter-btn[data-company="all"]');
-            if (allCasesBtn) allCasesBtn.focus({ preventScroll: true });
-          }
-        });
-      }
-
       if (typeof scheduleGlobalMorph === 'function') {
         scheduleGlobalMorph();
       }
     }
 
+    function getArchiveOptions(mode = archiveMode) {
+      const allOption = { id: 'all', label: 'Все кейсы', count: ARCHIVE_CASES.length };
+      if (mode === 'companies') {
+        return [allOption, ...COMPANIES_META.map(comp => ({
+          id: comp.name,
+          label: comp.name,
+          count: ARCHIVE_CASES.filter(item => item.company === comp.name).length
+        }))];
+      }
+      return [allOption, ...COMPETENCY_META.map(comp => ({
+        id: comp.id,
+        label: comp.label,
+        count: ARCHIVE_CASES.filter(item => (CASE_COMPETENCIES[item.slug] || []).includes(comp.id)).length
+      }))];
+    }
+
     function syncArchiveFilterUI() {
-      document.querySelectorAll('.company-filter-btn[data-company]').forEach(btn => {
-        const active = btn.dataset.company === activeCompanyFilter;
+      if (!archiveFiltersEl) return;
+      archiveFiltersEl.querySelectorAll('.archive-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === activeArchiveFilter;
         btn.classList.toggle('optical-glass', active);
         btn.classList.toggle('optical-pill', !active);
         btn.classList.toggle('text-ice', active);
@@ -2617,52 +2613,74 @@
       });
     }
 
-    function getAvailableCompetencies(companyFilter = 'all') {
-      const scopedCases = companyFilter === 'all'
-        ? ARCHIVE_CASES
-        : ARCHIVE_CASES.filter(c => c.company === companyFilter);
-      return COMPETENCY_META.filter(({ id }) =>
-        scopedCases.some(c => (CASE_COMPETENCIES[c.slug] || []).includes(id))
-      );
-    }
-
-    function renderCompetencyFilters(companyFilter = 'all', resetSelection = false) {
-      const available = getAvailableCompetencies(companyFilter);
-      if (resetSelection || competencyFilterCompany !== companyFilter) {
-        selectedCompetencies = new Set(available.map(c => c.id));
-        competencyFilterCompany = companyFilter;
-      }
-      if (!competencyFilterOptions) return;
-      competencyFilterOptions.innerHTML = available.map(({ id, label }) => `
-        <label class="pe-check${selectedCompetencies.has(id) ? ' is-checked' : ''}">
-          <input type="checkbox" value="${id}"${selectedCompetencies.has(id) ? ' checked' : ''} />
-          <span class="pe-check__label">${label}</span>
-        </label>
-      `).join('');
-      competencyFilterOptions.querySelectorAll('input[type="checkbox"]').forEach(input => {
-        input.addEventListener('change', () => {
-          if (input.checked) selectedCompetencies.add(input.value);
-          else selectedCompetencies.delete(input.value);
-          input.closest('.pe-check').classList.toggle('is-checked', input.checked);
-          renderCompanySections(activeCompanyFilter);
+    function renderArchiveFilters() {
+      if (!archiveFiltersEl) return;
+      const meta = ARCHIVE_MODE_META[archiveMode];
+      archiveFiltersEl.setAttribute('aria-label', meta.groupLabel);
+      archiveFiltersEl.innerHTML = getArchiveOptions(archiveMode).map(option => {
+        const active = option.id === activeArchiveFilter;
+        const stateClasses = active
+          ? 'optical-glass text-ice border-ice/50'
+          : 'optical-pill text-muted hover:text-snow';
+        return `<button type="button" data-filter="${option.id}" aria-pressed="${active}" class="archive-filter-btn company-filter-btn ${stateClasses} inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider transition-all cursor-pointer">${option.label} · ${option.count}</button>`;
+      }).join('');
+      archiveFiltersEl.querySelectorAll('.archive-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeArchiveFilter = btn.dataset.filter;
+          renderCompanySections();
         });
       });
     }
 
-    document.querySelectorAll('.company-filter-btn[data-company]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        renderCompanySections(btn.dataset.company);
+    function syncArchiveModeTabs() {
+      const meta = ARCHIVE_MODE_META[archiveMode];
+      archiveTabs.forEach(tab => {
+        const active = tab.dataset.archiveMode === archiveMode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
       });
-    });
+      if (archivePanel) {
+        archivePanel.setAttribute('aria-labelledby', archiveMode === 'companies' ? 'archiveTabCompanies' : 'archiveTabCompetencies');
+      }
+      if (archiveHeadingAccent) archiveHeadingAccent.textContent = meta.accent;
+      if (archiveIntro) archiveIntro.textContent = meta.intro;
+    }
+
+    function initArchiveTabs() {
+      archiveTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => {
+          const nextMode = tab.dataset.archiveMode;
+          if (nextMode === archiveMode) return;
+          archiveMode = nextMode;
+          activeArchiveFilter = 'all';
+          archiveExpanded = false;
+          renderArchiveFilters();
+          syncArchiveModeTabs();
+          renderCompanySections();
+        });
+        tab.addEventListener('keydown', event => {
+          let nextIndex = index;
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % archiveTabs.length;
+          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + archiveTabs.length) % archiveTabs.length;
+          else if (event.key === 'Home') nextIndex = 0;
+          else if (event.key === 'End') nextIndex = archiveTabs.length - 1;
+          else return;
+          event.preventDefault();
+          archiveTabs[nextIndex].focus();
+          archiveTabs[nextIndex].click();
+        });
+      });
+    }
 
     if (archiveToggleBtn) {
       archiveToggleBtn.addEventListener('click', () => {
         archiveExpanded = !archiveExpanded;
-        renderCompanySections('all');
+        renderCompanySections();
         archiveToggleBtn.focus({ preventScroll: true });
       });
     }
-    const onArchiveBreakpointChange = () => renderCompanySections(activeCompanyFilter);
+    const onArchiveBreakpointChange = () => renderCompanySections();
     if (archiveMobileMq.addEventListener) archiveMobileMq.addEventListener('change', onArchiveBreakpointChange);
     else if (archiveMobileMq.addListener) archiveMobileMq.addListener(onArchiveBreakpointChange);
 
@@ -3302,7 +3320,10 @@
       revealEls.forEach(el => el.classList.add('is-visible'));
     }
 
-    renderCompanySections('all');
+    renderArchiveFilters();
+    syncArchiveModeTabs();
+    initArchiveTabs();
+    renderCompanySections();
     initDefaultVideoPortrait();
     updateGlobalMorph();
   </script>
