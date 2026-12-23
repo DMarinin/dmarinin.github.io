@@ -595,6 +595,14 @@
     .wall-sound-actions { display: flex; align-items: center; gap: 8px; }
     .wall-sound-actions .btn { width: 100%; }
     .wall-sound-note { padding-top: 9px; border-top: 1px solid var(--border); color: var(--text-sec); font-size: 11.5px; line-height: 1.5; }
+    .ev-tool-icon-btn { position: relative; width: 32px; height: 32px; padding: 0 !important; justify-content: center; color: var(--text-main); border: 1px solid var(--border); background: var(--bg-surface); }
+    .ev-tool-actions { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .ev-tool-icon-btn:hover { background: var(--bg-hover); }
+    .ev-tool-icon-btn svg { width: 16px !important; height: 16px !important; }
+    .ev-filter-btn.is-active { color: var(--bg-surface); border-color: var(--text-main); background: var(--text-main); }
+    .ev-filter-btn.is-active:hover { color: var(--bg-surface); background: var(--text-main); }
+    .ev-filter-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--bg-surface); }
+    .ev-sound-wrap .wall-sound-menu { right: -40px; }
     .wall-tone-norm { --t: var(--border-strong); --bg: var(--bg-surface); }
     .wall-tone-warn { --t: #EAB308; --bg: rgba(234, 179, 8, 0.18); }
     .wall-tone-crit { --t: #EF4444; --bg: rgba(239, 68, 68, 0.20); }
@@ -1990,6 +1998,7 @@
       evGroupNoise: false,
       evExpandedGroups: new Set(),
       evBuilderOpen: false,
+      evSoundOpen: false,
       evSortBy: 'minutesAgo',
       evSortDir: 'asc',
       evPage: 1,
@@ -2353,6 +2362,7 @@
         state.wall.soundOpen = false;
         state.wall.settingsOpen = false;
       }
+      if (route !== 'events') state.evSoundOpen = false;
       closeAllDD();
       if (!opts.fromHistory) {
         const hash = '#' + route;
@@ -2525,6 +2535,7 @@
       syncToastPosition();
       try { document.title = (ROUTE_META[state.route] || ROUTE_META.home).title + ' — Зонтичный мониторинг (ЗСМ)'; } catch (e) {}
       if (state.route === 'warroom') applyWarroomSyncDom();
+      if (state.route === 'events' && state.evSoundOpen) positionEvSoundMenu();
       renderGuide();
     }
 
@@ -2654,6 +2665,13 @@
       return 'Звук: вкл · ' + sound.volume + '%';
     }
 
+    function soundQuickStateText() {
+      const sound = state.sound;
+      if (!sound.enabled) return 'Полностью отключён';
+      const activeLevels = SOUND_LEVELS.filter(level => sound.levels[level.id].enabled).length;
+      return 'Вкл · ' + sound.volume + '% · ' + activeLevels + ' из 3 уровней';
+    }
+
     function refreshSoundSummaryUI() {
       document.querySelectorAll('[data-snd-summary]').forEach(el => {
         const long = el.dataset.sndSummary === 'long';
@@ -2669,6 +2687,7 @@
         el.innerHTML = state.sound.enabled ? ICONS.volume : ICONS.mute;
       });
       refreshWallSoundControls();
+      refreshEventSoundControls();
     }
 
     function persistSoundSettings() {
@@ -2919,6 +2938,106 @@
     function saveAndCloseSoundSettings() {
       closeDrawer();
       toast('Настройки звука сохранены');
+    }
+
+    // ---- Компактный звуковой дропдаун в тулбаре «Панели событий» ----
+    function evSoundControlHtml() {
+      const sound = state.sound;
+      return `
+        <button class="btn btn-outline btn-sm wall-icon-btn wall-sound-btn ${sound.enabled ? 'is-sound-on' : 'is-sound-off'}" type="button" data-ev-sound-btn aria-haspopup="dialog" aria-expanded="${Boolean(state.evSoundOpen)}" aria-controls="ev-sound-menu" aria-label="${h(wallSoundAria())}" title="${h(wallSoundAria())}" onclick="evSoundMenuToggle(event)"><span data-snd-icon aria-hidden="true">${sound.enabled ? ICONS.volume : ICONS.mute}</span></button>
+        ${evSoundMenuHtml()}`;
+    }
+
+    function positionEvSoundMenu() {
+      const menu = document.getElementById('ev-sound-menu');
+      const wrap = document.getElementById('evSoundWrap');
+      if (!menu || !wrap) return;
+      menu.style.left = 'auto';
+      menu.style.right = '-40px';
+      const vw = document.documentElement.clientWidth;
+      const rect = menu.getBoundingClientRect();
+      if (rect.left < 8 || rect.right > vw - 8) {
+        menu.style.right = 'auto';
+        menu.style.left = '0';
+        const next = menu.getBoundingClientRect();
+        if (next.right > vw - 8) menu.style.left = (-(next.right - (vw - 8))) + 'px';
+        if (next.left < 8) menu.style.left = (parseFloat(menu.style.left || '0') + (8 - next.left)) + 'px';
+      }
+    }
+
+    function evSoundMenuHtml() {
+      if (!state.evSoundOpen) return '';
+      const sound = state.sound;
+      return `
+        <div id="ev-sound-menu" class="wall-sound-menu ev-sound-menu" role="dialog" aria-label="Звук событий">
+          <div class="wall-sound-row">
+            <div style="min-width:0;">
+              <div class="wall-sound-title">Звук событий</div>
+              <div class="wall-sound-sub" id="evSoundStateText">${soundQuickStateText()}</div>
+            </div>
+            <label class="snd-switch" title="Включить или полностью отключить звук">
+              <input id="evSoundSwitch" type="checkbox" role="switch" aria-label="Звуковые оповещения" ${sound.enabled ? 'checked' : ''} onchange="setSoundEnabled(this.checked)">
+              <span class="snd-switch__track"></span>
+            </label>
+          </div>
+          <div class="wall-sound-actions">
+            <button class="btn btn-outline btn-sm" type="button" onclick="evSoundOpenSettings()">Настроить звук…</button>
+          </div>
+          <div class="wall-sound-note">Звук новых событий в живой ленте — общие настройки для всех разделов. Громкость и сигналы по уровням критичности открываются кнопкой «Настроить звук…».</div>
+        </div>`;
+    }
+
+    function refreshEventSoundControls() {
+      const sound = state.sound;
+      document.querySelectorAll('[data-ev-sound-btn]').forEach(btn => {
+        btn.classList.toggle('is-sound-on', sound.enabled);
+        btn.classList.toggle('is-sound-off', !sound.enabled);
+        btn.setAttribute('aria-expanded', String(Boolean(state.evSoundOpen)));
+        btn.setAttribute('aria-label', wallSoundAria());
+        btn.setAttribute('title', wallSoundAria());
+      });
+      const sw = document.getElementById('evSoundSwitch');
+      if (sw) sw.checked = sound.enabled;
+      const stateText = document.getElementById('evSoundStateText');
+      if (stateText) stateText.textContent = soundQuickStateText();
+    }
+
+    function setEvSoundMenuOpen(open, restoreFocus) {
+      const next = Boolean(open);
+      if (state.evSoundOpen === next) return;
+      state.evSoundOpen = next;
+      const wrap = document.getElementById('evSoundWrap');
+      if (!wrap) return;
+      wrap.innerHTML = evSoundControlHtml();
+      if (next) positionEvSoundMenu();
+      if (restoreFocus) {
+        requestAnimationFrame(() => {
+          const target = next
+            ? document.getElementById('evSoundSwitch')
+            : wrap.querySelector('[data-ev-sound-btn]');
+          if (target) target.focus({ preventScroll: true });
+        });
+      }
+    }
+
+    function evSoundMenuToggle(e) {
+      if (e) e.stopPropagation();
+      setEvSoundMenuOpen(!state.evSoundOpen, true);
+    }
+
+    function evSoundOpenSettings() {
+      state.evSoundOpen = false;
+      const wrap = document.getElementById('evSoundWrap');
+      if (wrap) wrap.innerHTML = evSoundControlHtml();
+      const btn = wrap && wrap.querySelector('[data-ev-sound-btn]');
+      if (btn) btn.focus({ preventScroll: true });
+      openSoundSettings();
+    }
+
+    function toggleEventFilterBuilder() {
+      state.evSoundOpen = false;
+      state.evBuilderOpen = !state.evBuilderOpen;
+      render();
     }
 
     // ---- Согласование правил фильтрации ----
@@ -3241,10 +3360,6 @@
           </div>
           <div class="flex-center flex-wrap">
             <button class="btn btn-ghost btn-sm" onclick="toast('Выгружен отчёт CSV (' + ${filtered.length} + ' событий)')">${ICONS.download} Выгрузить CSV</button>
-            <button class="btn btn-outline btn-sm" onclick="openSoundSettings()" aria-haspopup="dialog" title="Настроить звуковые оповещения">
-              <span data-snd-icon aria-hidden="true">${state.sound.enabled ? ICONS.volume : ICONS.mute}</span>
-              <span data-snd-summary="short">${soundSummary(false)}</span>
-            </button>
             <button class="btn btn-primary btn-sm" onclick="openIncident('INC-023841')">Разбор INC-023841 →</button>
           </div>
         </div>
@@ -3281,9 +3396,15 @@
                 <span class="badge badge-primary">${state.evGroupNoise ? 'Свёрнуто: ' + collapsedEffects : 'Корневые'}</span>
               </label>
 
-              <button class="btn btn-sm ${state.evBuilderOpen || state.evRulesApplied ? 'btn-primary' : 'btn-outline'}" onclick="state.evBuilderOpen=!state.evBuilderOpen; render();">
-                ${ICONS.filter} Конструктор фильтров ${state.evRulesApplied ? '· Активен' : ''}
-              </button>
+              <div class="ev-tool-actions">
+                <div id="evSoundWrap" class="wall-sound-wrap ev-sound-wrap">
+                  ${evSoundControlHtml()}
+                </div>
+                <button class="btn btn-sm ev-tool-icon-btn ev-filter-btn ${state.evBuilderOpen || state.evRulesApplied ? 'is-active' : ''}" type="button" aria-label="Конструктор фильтров${state.evRulesApplied ? ' · правила применены' : ''}" title="Конструктор фильтров${state.evRulesApplied ? ' · Активен' : ''}" aria-expanded="${state.evBuilderOpen}" aria-controls="ev-rule-builder" aria-pressed="${state.evBuilderOpen || state.evRulesApplied ? 'true' : 'false'}" onclick="toggleEventFilterBuilder()">
+                  ${ICONS.filter}
+                  ${state.evRulesApplied && !state.evBuilderOpen ? '<span class="ev-filter-dot" aria-hidden="true"></span>' : ''}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -3302,7 +3423,7 @@
 
           <!-- Конструктор правил фильтрации -->
           ${state.evBuilderOpen ? `
-            <div class="rule-builder">
+            <div id="ev-rule-builder" class="rule-builder">
               <div class="flex-between flex-wrap">
                 <div class="flex-center">
                   <strong style="font-size:13.5px;">Конструктор правил фильтрации</strong>
@@ -6320,16 +6441,12 @@
       const w = state.wall;
       if (!w.soundOpen) return '';
       const sound = state.sound;
-      const activeLevels = SOUND_LEVELS.filter(level => sound.levels[level.id].enabled).length;
-      const stateText = sound.enabled
-        ? 'Вкл · ' + sound.volume + '% · ' + activeLevels + ' из 3 уровней'
-        : 'Полностью отключён';
       return `
         <div id="wall-sound-menu" class="wall-sound-menu" role="dialog" aria-label="Звук событий">
           <div class="wall-sound-row">
             <div style="min-width:0;">
               <div class="wall-sound-title">Звук событий</div>
-              <div class="wall-sound-sub" id="wallSoundStateText">${stateText}</div>
+              <div class="wall-sound-sub" id="wallSoundStateText">${soundQuickStateText()}</div>
             </div>
             <label class="snd-switch" title="Включить или полностью отключить звук">
               <input id="wallSoundSwitch" type="checkbox" role="switch" aria-label="Звуковые оповещения" ${sound.enabled ? 'checked' : ''} onchange="setSoundEnabled(this.checked)">
@@ -6356,10 +6473,7 @@
       if (sw) sw.checked = sound.enabled;
       const stateText = document.getElementById('wallSoundStateText');
       if (stateText) {
-        const activeLevels = SOUND_LEVELS.filter(level => sound.levels[level.id].enabled).length;
-        stateText.textContent = sound.enabled
-          ? 'Вкл · ' + sound.volume + '% · ' + activeLevels + ' из 3 уровней'
-          : 'Полностью отключён';
+        stateText.textContent = soundQuickStateText();
       }
     }
 
@@ -6573,10 +6687,12 @@
     document.addEventListener('click', e => {
       if (state.wall.settingsOpen && !e.target.closest('.wall-set-wrap')) wallSet('settingsOpen', false);
       if (state.wall.soundOpen && !e.target.closest('.wall-sound-wrap')) setWallSoundMenuOpen(false);
+      if (state.evSoundOpen && !e.target.closest('.ev-sound-wrap')) setEvSoundMenuOpen(false);
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && state.wall.settingsOpen) wallSet('settingsOpen', false);
       if (e.key === 'Escape' && state.wall.soundOpen) setWallSoundMenuOpen(false, true);
+      if (e.key === 'Escape' && state.evSoundOpen) setEvSoundMenuOpen(false, true);
     });
 
     let wallLiveTimer = null;
