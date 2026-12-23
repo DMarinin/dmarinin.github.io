@@ -1,0 +1,103 @@
+/* Единая правая панель Т1: загружается после локальных стилей демо.
+   Геометрия и оболочка одинаковы для создания, добавления и редактирования. */
+
+.drawer,
+.drawer-panel {
+  width: min(var(--t1-drawer-width, 740px), 100vw) !important;
+  max-width: var(--t1-drawer-width, 740px) !important;
+  height: 100vh !important;
+  background: var(--t1-bg-canvas) !important;
+  border-left: 1px solid var(--t1-border) !important;
+  box-shadow: var(--t1-shadow-lg) !important;
+  color: var(--t1-text-primary);
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.drawer > .drawer-head,
+.drawer > .drawer-header,
+.drawer-panel > .drawer-header {
+  padding: 18px 22px 12px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-shrink: 0;
+}
+
+.drawer > .drawer-head h2,
+.drawer > .drawer-header .drawer-title,
+.drawer-panel > .drawer-header .drawer-title,
+#drawerTitle {
+  margin-top: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.drawer > .drawer-head .drawer-close,
+.drawer > .drawer-header .drawer-close,
+.drawer-panel > .drawer-header .drawer-close,
+.drawer > .drawer-header > .icon-btn {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--t1-text-secondary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+
+.drawer > .drawer-head .drawer-close:hover,
+.drawer > .drawer-header .drawer-close:hover,
+.drawer-panel > .drawer-header .drawer-close:hover,
+.drawer > .drawer-header > .icon-btn:hover {
+  background: var(--t1-bg-hover) !important;
+  color: var(--t1-text-primary) !important;
+}
+
+.drawer > .drawer-body,
+.drawer-panel > .drawer-body {
+  min-height: 0;
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 6px 22px 20px !important;
+}
+
+.drawer > .drawer-foot,
+.drawer > .drawer-footer,
+.drawer-panel > .drawer-footer {
+  padding: 14px 22px !important;
+  background: var(--t1-bg-surface) !important;
+  border-top: 1px solid var(--t1-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .drawer > .drawer-head,
+  .drawer > .drawer-header,
+  .drawer-panel > .drawer-header {
+    padding: 16px 18px 10px !important;
+  }
+
+  .drawer > .drawer-body,
+  .drawer-panel > .drawer-body {
+    padding: 4px 18px 18px !important;
+  }
+
+  .drawer > .drawer-foot,
+  .drawer > .drawer-footer,
+  .drawer-panel > .drawer-footer {
+    padding: 12px 18px !important;
+  }
+}

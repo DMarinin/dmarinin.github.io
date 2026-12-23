@@ -28,11 +28,11 @@
   --t1-border: #E4E7EE;
   --t1-border-strong: #CFD5E2;
 
-  /* --- Единый акцент (индиго #4051B5, контраст AA на светлых поверхностях) --- */
-  --t1-accent: #4051B5;
-  --t1-accent-hover: #35459A;
-  --t1-accent-soft: rgba(64, 81, 181, 0.10);
-  --t1-accent-border: rgba(64, 81, 181, 0.32);
+  /* --- Единый акцент (яркий индиго #445ADB, контраст AA на светлых поверхностях) --- */
+  --t1-accent: #445ADB;
+  --t1-accent-hover: #3A4FC7;
+  --t1-accent-soft: rgba(68, 90, 219, 0.10);
+  --t1-accent-border: rgba(68, 90, 219, 0.32);
 
   /* --- Статусы: текст/иконки, фон, рамка, сплошная заливка (точки, бары) --- */
   --t1-ok: #15803D;
@@ -90,6 +90,7 @@
   --t1-z-drawer: 90;
   --t1-z-modal: 100;
   --t1-z-toast: 120;
+  --t1-drawer-width: 740px;
 }
 
 html[data-theme="dark"],
