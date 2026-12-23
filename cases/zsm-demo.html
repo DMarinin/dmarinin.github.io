@@ -1114,7 +1114,7 @@
     .dash-widget::after { content: ""; position: absolute; z-index: 5; inset: 0; border: 1px solid var(--primary-border); border-radius: var(--radius-lg); box-shadow: none; opacity: 0; pointer-events: none; transition: opacity 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
     .dash-studio:not(.is-editing) .dash-widget:hover::after { opacity: 1; }
     .dash-widget:focus-within::after, .dash-widget.is-resizing::after, .dash-studio.is-editing .dash-widget::after { opacity: 1; border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-    .dash-widget-actions { position: absolute; z-index: 8; top: 16px; right: 8px; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
+    .dash-widget-actions { position: absolute; z-index: 8; top: 16px; right: 16px; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
     .dash-widget-action { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: 0 0 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); box-shadow: var(--shadow-sm); color: var(--text-sec); transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
     .dash-widget-action:hover, .dash-widget-action:focus-visible { color: var(--text-main); border-color: var(--border-strong); background: var(--bg-hover); }
     .dash-widget-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
