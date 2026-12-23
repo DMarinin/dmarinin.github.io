@@ -2634,7 +2634,7 @@
       }
       if (!competencyFilterOptions) return;
       competencyFilterOptions.innerHTML = available.map(({ id, label }) => `
-        <label class="pe-check">
+        <label class="pe-check${selectedCompetencies.has(id) ? ' is-checked' : ''}">
           <input type="checkbox" value="${id}"${selectedCompetencies.has(id) ? ' checked' : ''} />
           <span class="pe-check__label">${label}</span>
         </label>
@@ -2643,6 +2643,7 @@
         input.addEventListener('change', () => {
           if (input.checked) selectedCompetencies.add(input.value);
           else selectedCompetencies.delete(input.value);
+          input.closest('.pe-check').classList.toggle('is-checked', input.checked);
           renderCompanySections(activeCompanyFilter);
         });
       });
