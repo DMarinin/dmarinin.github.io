@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/umbrella.html" />
-  <meta name="description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <meta name="description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры ЗСМ. −47% MTTR, шум алертов 44% → 18%, SUS 76. В интерактивном прототипе — конструктор дашбордов с живыми данными и настраиваемыми виджетами." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
   <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
@@ -124,11 +124,11 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
   <meta property="og:title" content="Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина" />
-  <meta property="og:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <meta property="og:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры ЗСМ. −47% MTTR, шум алертов 44% → 18%, SUS 76. В интерактивном прототипе — конструктор дашбордов с живыми данными и настраиваемыми виджетами." />
   <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Зонтичная система мониторинга (ЗСМ) — Кейс Дмитрия Маринина" />
-  <meta name="twitter:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры Зонтичной системы мониторинга (ЗСМ). −47% MTTR, снижение шума алертов с 44% до 18%, рост SUS до 76." />
+  <meta name="twitter:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры ЗСМ. −47% MTTR, шум алертов 44% → 18%, SUS 76. В интерактивном прототипе — конструктор дашбордов с живыми данными и настраиваемыми виджетами." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-umbrella.css" />
 </head>
@@ -778,41 +778,60 @@
     <section id="dashboard-editor" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-10">
         <div class="lg:col-span-7 space-y-3">
-          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Расширенный прототип · конструктор дашбордов</div>
-          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Дашборд можно не только собрать, но и <span class="text-ice font-normal">перестроить под задачу</span></h2>
+          <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Расширенный прототип · конструктор дашбордов и живые данные</div>
+          <h2 class="font-display font-light text-3xl sm:text-5xl tracking-[-0.03em] text-snow">Дашборд можно не только собрать и перестроить под задачу, но и <span class="text-ice font-normal">смотреть в динамике</span></h2>
         </div>
         <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
-          Сценарий S6 отвечал на вопрос «как быстро собрать виджет по меткам». Следующий шаг — сделать дашборд рабочей областью: менять состав блоков, их ширину и оформление без конструктора заново.
+          Сценарий S6 отвечал на вопрос «как быстро собрать виджет по меткам». Следующий шаг — сделать дашборд рабочей областью: менять состав блоков, их размеры и оформление без конструктора заново и видеть, как данные меняются, пока экран открыт.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="card-surface rounded-2xl p-6 sm:p-7">
-          <div class="font-mono text-xs tracking-wider text-ice mb-3">01 · Режим редактирования</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+            <span class="font-mono text-xs tracking-wider text-ice">01 · Режим редактирования</span>
+            <span class="font-mono text-[12px] text-muted">Мышь и клавиатура</span>
+          </div>
           <h3 class="font-display font-medium text-xl text-snow mb-2">Собрать раскладку под свою задачу</h3>
           <p class="text-sm text-muted leading-relaxed">
-            Режим «Редактировать» включает рамку с ручкой перетаскивания слева, изменением ширины за правый край, высоты — за нижний, и удалением. «Готово» сохраняет раскладку, «Отменить» возвращает состояние до входа. При наведении вне режима остаются только настройка и разворот графика.
+            Режим «Редактировать» включает рамки: слева — ручка перетаскивания, справа — изменение ширины, снизу — высоты, рядом — удаление. «Готово» сохраняет раскладку, «Отменить» возвращает состояние до входа, а случайно удалённый виджет возвращает кнопка «Вернуть». Вне режима при наведении остаются только настройка виджета и разворот графика.
           </p>
         </div>
-        <div class="card-surface rounded-2xl p-6 sm:p-7">
-          <div class="font-mono text-xs tracking-wider text-ice mb-3">02 · Настройка отображения</div>
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+            <span class="font-mono text-xs tracking-wider text-ice">02 · Настройка виджета</span>
+            <span class="font-mono text-[12px] text-muted">у каждого своя</span>
+          </div>
           <h3 class="font-display font-medium text-xl text-snow mb-2">Убрать лишнее с графика</h3>
           <p class="text-sm text-muted leading-relaxed">
-            У каждого виджета своя настройка: заголовок и компактный вид. У графика отдельно — положение подсказки, подписи осей, легенда, сетка и пороги; у столбчатой диаграммы — легенда. Шестерёнка открывает общие шаблоны и сохранённые представления.
+            Заголовок, компактный вид и оформление настраиваются отдельно для каждого блока. У графика — положение подсказки, подписи осей, легенда, сетка и пороги; у столбчатой диаграммы — легенда. Конструктор нового виджета открывается в том же диалоге «Настройка виджета» с кнопками «Сохранить» и «Отменить».
           </p>
         </div>
-        <div class="card-surface rounded-2xl p-6 sm:p-7">
-          <div class="font-mono text-xs tracking-wider text-ice mb-3">03 · Шаблоны и представления</div>
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+            <span class="font-mono text-xs tracking-wider text-ice">03 · Шаблоны и представления</span>
+            <span class="font-mono text-[12px] text-muted">3 роли · до перезагрузки</span>
+          </div>
           <h3 class="font-display font-medium text-xl text-snow mb-2">Переключаться между ролями</h3>
           <p class="text-sm text-muted leading-relaxed">
-            Шаблоны «Дежурный SRE», «Руководитель» и «Разбор инцидента» меняют порядок, ширину и видимость блоков. Удачный вид вместе с фильтрами сохраняется как представление.
+            Шаблоны «Дежурный SRE», «Руководитель» и «Разбор инцидента» меняют порядок, ширину и видимость блоков. Удачный вид вместе с фильтрами, видимыми сериями, раскладкой и оформлением сохраняется как представление — оно живёт до перезагрузки демо. Сбросить раскладку или внешний вид всех виджетов можно из общих настроек.
+          </p>
+        </div>
+        <div class="card-surface rounded-2xl p-6 sm:p-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+            <span class="font-mono text-xs tracking-wider text-ice">04 · Живые данные</span>
+            <span class="font-mono text-[12px] text-muted">обновление каждые 2 с</span>
+          </div>
+          <h3 class="font-display font-medium text-xl text-snow mb-2">Видеть динамику, а не скриншот</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Демонстрационные данные обновляются каждые 2 секунды: временной ряд сдвигается, а график, KPI-лента и стековая диаграмма пересчитываются прямо на месте. «Пауза / Зафиксировать» замораживает значения для разбора, «Возобновить» продолжает тот же ряд с той же точки. Смена дашборда, среды, ЦОД или периода начинает новый ряд.
           </p>
         </div>
       </div>
 
       <div class="mt-8 pt-6 hairline-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <p class="text-xs text-muted leading-relaxed max-w-3xl">
-          Это демонстрационное расширение прототипа. Оно не изменяет замеры S6: время 15,5 → 6,2 мин, успешность 60% → 94% и Retention 52% → 74% относятся к проверенному сценарию создания виджета.
+          Редактор раскладки, оформление виджетов, представления и живое обновление — демонстрационное расширение прототипа. Оно не изменяет замеры S6: время 15,5 → 6,2 мин, успешность 60% → 94% и Retention 52% → 74% относятся к проверенному сценарию создания виджета. Живой ряд строится на демонстрационных данных, а не на телеметрии продуктивной среды.
         </p>
         <a href="./zsm-demo.html#dashboards" class="inline-flex items-center justify-center gap-2 h-10 pl-5 pr-4 rounded-full text-sm font-medium text-obsidian bg-snow hover:bg-snow/90 leading-none transition-colors shrink-0 self-start sm:self-auto">
           <span>Открыть дашборд</span>
