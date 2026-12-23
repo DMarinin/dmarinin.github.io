@@ -90,7 +90,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--t1-font-sans);
       font-size: 13px;
       line-height: 1.45;
       color: var(--text-primary);
@@ -103,7 +103,7 @@
     svg { display: block; flex-shrink: 0; }
 
     .tnum { font-variant-numeric: tabular-nums; }
-    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mono { font-family: inherit; font-variant-numeric: tabular-nums; }
 
     /* Thin hover scrollbars */
     .scroll-area {
@@ -640,6 +640,7 @@
     }
     .ai-card-row { display: flex; justify-content: space-between; font-size: 11.5px; }
     .ai-code {
+      font-family: var(--t1-font-mono);
       font-size: 11px; background: var(--bg-track); padding: 7px 9px;
       border-radius: 6px; overflow-x: auto;
     }
@@ -1340,7 +1341,7 @@
           ctx.fillText(n.id, n.cx, n.y + 22);
 
           ctx.fillStyle = isHot ? C.red : C.muted;
-          ctx.font = '500 10.5px "JetBrains Mono", monospace';
+          ctx.font = '500 10.5px Inter, sans-serif';
           ctx.fillText(`${n.count} · ${n.dur}`, n.cx, n.y + 39);
         });
 
@@ -1387,7 +1388,7 @@
           ctx.stroke();
 
           ctx.fillStyle = C.muted;
-          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.font = '10px Inter, sans-serif';
           ctx.textAlign = 'right';
           ctx.fillText(`${v}ч`, pad.left - 8, y + 3.5);
         });
@@ -1518,7 +1519,7 @@
         [0, 70, 140, 210, 280].forEach(v => {
           const y = Math.round(yAt(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
           ctx.textAlign = 'right'; ctx.fillText(`${v}мс`, pad.left - 7, y + 3.5);
         });
 
@@ -1594,7 +1595,7 @@
           ctx.fillStyle = p.p99 >= state.zsm.critMs ? C.red : (p.p99 >= state.zsm.warnMs ? C.amber : C.green);
           ctx.fillRect(x - segW / 2, stripY, segW, 3.5);
           if (i % 6 === 0) {
-            ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
             ctx.textAlign = 'center'; ctx.fillText(p.t, x, h - 6);
           }
         });
@@ -1737,7 +1738,7 @@
         [0, 60, 120, 180, 240].forEach(v => {
           const y = Math.round(yAt(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
           ctx.textAlign = 'right'; ctx.fillText(`${v}`, pad.left - 8, y + 3.5);
         });
 
@@ -1770,7 +1771,7 @@
         ctx.restore();
 
         // X Axis
-        ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
         vals.forEach((_, i) => { if (i % 3 === 0) ctx.fillText(`${String(i).padStart(2,'0')}:00`, xAt(i), h - 10); });
 
         if (mx !== null && mx >= pad.left && mx <= w - pad.right) {
@@ -1815,7 +1816,7 @@
         [0, 25, 50, 75, 100].forEach(v => {
           const y = Math.round(yAt(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-          ctx.fillStyle = C.muted; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
           ctx.textAlign = 'right'; ctx.fillText(`${v}%`, pad.left - 7, y + 3.5);
         });
 
@@ -1914,7 +1915,7 @@
           if (i === 4 || i === 8) {
             ctx.fillStyle = C.amber;
             ctx.beginPath(); ctx.arc(x, pad.top + ph + 5, 2.8, 0, Math.PI * 2); ctx.fill();
-            ctx.font = '500 9.5px "JetBrains Mono", monospace';
+            ctx.font = '500 9.5px Inter, sans-serif';
             ctx.fillText(i === 4 ? 'CHG-90412' : 'Релиз 4.18', x, h - 5);
             ctx.fillStyle = C.muted; ctx.font = '10px Inter, sans-serif';
           }

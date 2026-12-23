@@ -98,7 +98,7 @@
     * { box-sizing: border-box; }
 
     html {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--t1-font-sans);
       background-color: var(--bg);
       color: var(--text);
       scrollbar-gutter: stable;
@@ -110,12 +110,13 @@
       min-height: 100vh;
       background-color: var(--bg);
       color: var(--text);
+      font-family: var(--t1-font-sans);
       overflow-x: hidden;
       font-size: 14px;
       line-height: 1.45;
     }
     .mono { font-family: inherit; font-variant-numeric: tabular-nums; }
-    .code-font { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .code-font { font-family: var(--t1-font-mono); }
     .tnum { font-variant-numeric: tabular-nums; }
 
     /* Тонкие скроллбары только при наведении */

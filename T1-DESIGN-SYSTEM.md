@@ -96,7 +96,7 @@
 |---|---|
 | Тени | `--t1-shadow-sm` `0 1px 2px rgba(18,24,38,.04)` · `--t1-shadow-md` `0 8px 24px rgba(18,24,38,.08)` · `--t1-shadow-lg` `0 18px 48px rgba(15,18,30,.16)` (в тёмной теме — глубже, см. файл) |
 | Радиусы | `--t1-radius-sm` `6px` · `--t1-radius-md` `10px` · `--t1-radius-lg` `12px` · `--t1-radius-pill` `9999px` |
-| Шрифты | `--t1-font-sans` `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` · `--t1-font-mono` `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` |
+| Шрифты | `--t1-font-sans` `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` · `--t1-font-mono` `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` (только код) |
 | Движение | `--t1-dur-fast` `0.15s` · `--t1-dur-base` `0.22s` · `--t1-dur-slow` `0.8s` · `--t1-ease` `cubic-bezier(0.25, 0.6, 0.3, 1)` |
 | Слои | `--t1-z-drawer` `90` · `--t1-z-modal` `100` · `--t1-z-toast` `120` |
 
@@ -165,6 +165,20 @@
 колонку и не оставляет лишнюю пустую высоту, но строка остаётся читаемой.
 Для абзаца — `text-wrap: pretty`, чтобы не было висячих коротких строк вроде «обеих картах.».
 Тулбар справа выравнивается по нижнему краю колонки; на узких экранах переносится под текст.
+
+### 2.6. Один шрифт интерфейса
+
+Во всех шести демо Т1 весь интерфейс набирается **Inter** через `var(--t1-font-sans)`.
+**JetBrains Mono** (`var(--t1-font-mono)`) допустим только там, где показан код: JSONPath,
+JSON, SQL/shell-команды, консольные логи, содержимое code-блоков. Классы `.expr-box`,
+`.code-font`, `.code-box` и `.ai-code` — исключения-код; у них должен быть явный
+`font-family: var(--t1-font-mono)`.
+
+Класс `.mono` **не означает монопространство**: это только табличные цифры
+(`font-family: inherit; font-variant-numeric: tabular-nums`) для ID, времени, метрик и
+числовых колонок. Подключение: у каждого демо должен быть Google Fonts с Inter
+(400/500/600/700) и JetBrains Mono (400/500/600); не задавайте прямые стеки шрифтов
+в локальных `body`-правилах — используйте общие токены.
 
 ---
 
