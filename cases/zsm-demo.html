@@ -1111,8 +1111,9 @@
     .dash-widget { position: relative; min-width: 0; border-radius: var(--radius-lg); }
     .dash-widget.is-dragging { opacity: 0.42; }
     .dash-widget.is-drop-target { outline: 2px dashed var(--primary); outline-offset: 3px; }
-    .dash-widget::after { content: ""; position: absolute; z-index: 5; inset: 0; border: 1.5px solid var(--primary); border-radius: var(--radius-lg); box-shadow: 0 0 0 3px var(--primary-soft); opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
-    .dash-widget:hover::after, .dash-widget:focus-within::after, .dash-widget.is-resizing::after, .dash-studio.is-editing .dash-widget::after { opacity: 1; }
+    .dash-widget::after { content: ""; position: absolute; z-index: 5; inset: 0; border: 1px solid var(--primary-border); border-radius: var(--radius-lg); box-shadow: none; opacity: 0; pointer-events: none; transition: opacity 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+    .dash-studio:not(.is-editing) .dash-widget:hover::after { opacity: 1; }
+    .dash-widget:focus-within::after, .dash-widget.is-resizing::after, .dash-studio.is-editing .dash-widget::after { opacity: 1; border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
     .dash-widget-actions { position: absolute; z-index: 8; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
     .dash-widget-action { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: 0 0 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); box-shadow: var(--shadow-sm); color: var(--text-sec); transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
     .dash-widget-action:hover, .dash-widget-action:focus-visible { color: var(--text-main); border-color: var(--border-strong); background: var(--bg-hover); }
@@ -1136,8 +1137,10 @@
     .dash-widget.has-custom-height > .dash-widget-body > .grid > .card { height: 100%; }
     .dash-widget.has-custom-height #main-ts-svg { max-height: none !important; }
     .dash-widget-body > .card { margin-bottom: 0 !important; }
-    .dash-widget-body > .card > .flex-between:first-child { padding-right: 76px; }
-    .dash-widget[data-widget-id="main-chart"] .dash-widget-body > .card > .flex-between:first-child { padding-right: 104px; }
+    .dash-widget-body > .card > .flex-between:first-child { padding-right: 42px; }
+    .dash-widget[data-widget-id="main-chart"] .dash-widget-body > .card > .flex-between:first-child { padding-right: 74px; }
+    .dash-studio.is-editing .dash-widget-body > .card > .flex-between:first-child { padding-right: 74px; }
+    .dash-studio.is-editing .dash-widget[data-widget-id="main-chart"] .dash-widget-body > .card > .flex-between:first-child { padding-right: 106px; }
     .dash-undo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; padding: 9px 12px; border-radius: var(--radius-md); font-size: 12.5px; }
     .dash-undo { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
     .dash-undo-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
