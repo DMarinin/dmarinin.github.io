@@ -196,98 +196,96 @@
   color: var(--pe-accent);
 }
 
-/* Company pills stay visible; competencies use one compact native select. */
+/* Company pills stay as the primary filter; competencies are a compact checkbox row. */
 
 .pe-archive-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin-bottom: 3.5rem;
 }
 
-.pe-competency-picker {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  margin-left: auto;
+.pe-competency-filter {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.pe-competency-picker__icon,
-.pe-competency-picker__chevron {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
+.pe-competency-filter__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.15rem;
+}
+
+.pe-check {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  color: #aeb8c8;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
   transition: color 160ms ease;
 }
 
-.pe-competency-picker__icon {
-  left: 1rem;
-  color: var(--pe-accent);
+.pe-check:hover {
+  color: #f2f5f9;
 }
 
-.pe-competency-picker__chevron {
-  right: 1rem;
-  color: var(--pe-muted);
-}
-
-.pe-competency-select {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 15.5rem;
-  height: 2.75rem;
-  padding: 0 2.45rem 0 2.7rem;
-  overflow: hidden;
+.pe-check input {
+  display: inline-grid;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  place-content: center;
+  margin: 0;
+  padding: 0;
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid rgba(242, 245, 249, 0.14);
-  border-radius: 999px;
-  outline: none;
-  background-color: rgba(13, 15, 20, 0.8);
-  color: var(--pe-body);
-  color-scheme: dark;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border: 1px solid rgba(242, 245, 249, 0.38);
+  border-radius: 0.32rem;
+  background: rgba(13, 15, 20, 0.75);
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.pe-competency-select option {
-  background: #0d0f14;
-  color: #f2f5f9;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem;
+.pe-check input::after {
+  width: 0.34rem;
+  height: 0.63rem;
+  border-right: 2px solid #07080b;
+  border-bottom: 2px solid #07080b;
+  content: '';
+  transform: translateY(-0.07rem) rotate(45deg) scale(0);
+  transition: transform 140ms ease;
 }
 
-.pe-competency-picker:hover .pe-competency-select {
-  border-color: rgba(138, 180, 248, 0.55);
-  background-color: rgba(18, 24, 34, 0.9);
-  color: var(--pe-text);
+.pe-check input:checked {
+  border-color: #8ab4f8;
+  background-color: #8ab4f8;
 }
 
-.pe-competency-picker:hover .pe-competency-picker__chevron {
-  color: var(--pe-accent);
+.pe-check input:checked::after {
+  transform: translateY(-0.07rem) rotate(45deg) scale(1);
 }
 
-.pe-competency-select:focus-visible {
+.pe-check:hover input {
+  border-color: rgba(138, 180, 248, 0.8);
+}
+
+.pe-check input:focus-visible {
   outline: 2px solid var(--pe-accent);
   outline-offset: 3px;
-  border-color: rgba(138, 180, 248, 0.75);
 }
 
-.pe-competency-picker.is-active .pe-competency-select {
-  border-color: rgba(138, 180, 248, 0.55);
-  background-color: rgba(138, 180, 248, 0.1);
-  color: var(--pe-text);
-}
-
-.pe-competency-picker.is-active .pe-competency-picker__chevron {
-  color: var(--pe-accent);
+.pe-check input:checked + .pe-check__label {
+  color: #e5ebf5;
 }
 
 @media (min-width: 640px) {
@@ -707,15 +705,6 @@
     gap: 0.45rem;
   }
 
-  .pe-competency-picker {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .pe-competency-select {
-    min-width: 0;
-  }
-
   .pe-pair {
     grid-template-columns: 1fr;
     gap: 0.6rem;
@@ -838,9 +827,9 @@
   .pe-shot__media,
   .pe-disclosure__summary,
   .pe-disclosure__label::before,
-  .pe-competency-select,
-  .pe-competency-picker__icon,
-  .pe-competency-picker__chevron {
+  .pe-check,
+  .pe-check input,
+  .pe-check input::after {
     transition: none;
   }
 }

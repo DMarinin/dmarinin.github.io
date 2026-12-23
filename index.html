@@ -932,12 +932,10 @@
             <button type="button" aria-pressed="false" data-company="X5 Retail Group" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">X5 Retail Group · 1</button>
             <button type="button" aria-pressed="false" data-company="ИнфоТеКС" class="company-filter-btn optical-pill inline-flex items-center justify-center h-9 px-4 rounded-full font-mono text-[12px] leading-none tracking-wider text-muted hover:text-snow transition-all cursor-pointer">ИнфоТеКС · 4</button>
           </div>
-          <div id="competencyPicker" class="pe-competency-picker">
-            <label class="visually-hidden" for="competencyFilterSelect">Фильтр кейсов по компетенции</label>
-            <svg class="pe-competency-picker__icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12L9.3 8.1v4.4l-2.6 1.2V8.1L2 3Z"/></svg>
-            <select id="competencyFilterSelect" class="pe-competency-select"></select>
-            <svg class="pe-competency-picker__chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-          </div>
+          <fieldset id="competencyFilterGroup" class="pe-competency-filter">
+            <legend class="visually-hidden">Компетенции</legend>
+            <div id="competencyFilterOptions" class="pe-competency-filter__options"></div>
+          </fieldset>
         </div>
 
         <div id="archiveMobileControls" class="archive-mobile-only mb-8">
@@ -1639,7 +1637,6 @@
     const companiesContainer = document.getElementById('companiesContainer');
     const FEATURED_ARCHIVE_SLUGS = ['umbrella', 'efr', 'perekrestok', 'vipnet-connect'];
     const COMPETENCY_META = [
-      { id: 'all', label: 'Все компетенции' },
       { id: 'leadership', label: 'Лидерство' },
       { id: 'ai', label: 'AI/ML' },
       { id: 'research', label: 'Исследования' },
@@ -1661,8 +1658,7 @@
       'quantum-phone': ['research', 'systems', 'mobile'],
       'vipnet': ['leadership', 'research']
     };
-    const competencyFilterSelect = document.getElementById('competencyFilterSelect');
-    const competencyPicker = document.getElementById('competencyPicker');
+    const competencyFilterOptions = document.getElementById('competencyFilterOptions');
     const archiveMobileControls = document.getElementById('archiveMobileControls');
     const archiveToggleBtn = document.getElementById('archiveToggleBtn');
     const archiveToggleLabel = document.getElementById('archiveToggleLabel');
@@ -1670,7 +1666,8 @@
     const archiveMobileMq = window.matchMedia('(max-width: 767px)');
     let archiveExpanded = false;
     let activeCompanyFilter = 'all';
-    let activeCompetencyFilter = 'all';
+    let competencyFilterCompany = null;
+    let selectedCompetencies = new Set();
 
     // =========================================================================
     // 2. СТАТИЧНЫЕ ВЕКТОРНЫЕ ОБЛОЖКИ (ФОЛБЭК, ЕСЛИ PNG-КАРТИНКИ ЕЩЁ НЕТ)
@@ -2425,13 +2422,19 @@
     function renderCompanySections(companyFilter = 'all') {
       if (!companiesContainer) return;
       activeCompanyFilter = companyFilter;
+      if (competencyFilterCompany !== companyFilter) {
+        renderCompetencyFilters(companyFilter, true);
+      }
       syncArchiveFilterUI();
-      const hasNoFilters = companyFilter === 'all' && activeCompetencyFilter === 'all';
+      const availableCompetencies = getAvailableCompetencies(companyFilter);
+      const allCompetenciesSelected = availableCompetencies.length > 0 &&
+        availableCompetencies.every(c => selectedCompetencies.has(c.id));
+      const hasNoFilters = companyFilter === 'all' && allCompetenciesSelected;
       const compactView = archiveMobileMq.matches && hasNoFilters && !archiveExpanded;
       const filteredCases = ARCHIVE_CASES.filter(c => {
         const matchesCompany = companyFilter === 'all' || c.company === companyFilter;
-        const matchesCompetency = activeCompetencyFilter === 'all' ||
-          (CASE_COMPETENCIES[c.slug] || []).includes(activeCompetencyFilter);
+        const matchesCompetency = selectedCompetencies.size > 0 &&
+          (CASE_COMPETENCIES[c.slug] || []).some(id => selectedCompetencies.has(id));
         return matchesCompany && matchesCompetency;
       });
       const visibleCases = compactView
@@ -2543,25 +2546,24 @@
         `;
       }).join('') : `
         <div class="optical-glass rounded-2xl p-8 text-center">
-          <p class="text-base text-snow">В этой комбинации фильтров пока нет кейсов.</p>
-          <p class="mt-2 text-sm text-muted">Выберите другую компанию или компетенцию — или вернитесь ко всем 13 кейсам.</p>
-          <button type="button" id="resetArchiveFilters" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-5 mt-5 rounded-full text-sm font-medium text-snow hover:border-ice/50 hover:text-ice transition-colors cursor-pointer">Сбросить фильтры</button>
+          <p class="text-base text-snow">${selectedCompetencies.size === 0 ? 'Не выбрано ни одной компетенции' : 'По выбранным фильтрам кейсов нет'}</p>
+          <p class="mt-2 text-sm text-muted">${selectedCompetencies.size === 0 ? 'Отметьте хотя бы одну компетенцию — или вернитесь ко всем 13 кейсам.' : 'Попробуйте изменить набор компетенций.'}</p>
+          <button type="button" id="resetArchiveFilters" class="company-filter-btn optical-glass inline-flex items-center justify-center h-9 px-5 mt-5 rounded-full text-sm font-medium text-snow hover:border-ice/50 hover:text-ice transition-colors cursor-pointer">${selectedCompetencies.size === 0 ? 'Отметить все' : 'Сбросить фильтры'}</button>
         </div>
       `;
 
       const visibleCaseCount = visibleCases.length;
-      const activeCompetencyLabel = (COMPETENCY_META.find(c => c.id === activeCompetencyFilter) || COMPETENCY_META[0]).label;
       const casesStatus = document.getElementById('casesStatus');
       if (casesStatus) {
         let statusText = `Показаны все кейсы: ${visibleCases.length}`;
         if (compactView) {
           statusText = `Компактный просмотр: ${visibleCaseCount} из ${ARCHIVE_CASES.length} кейсов — по одному от каждой компании.`;
-        } else if (companyFilter !== 'all' && activeCompetencyFilter !== 'all') {
-          statusText = `Показано кейсов (${companyFilter} · ${activeCompetencyLabel}): ${visibleCaseCount}`;
+        } else if (companyFilter !== 'all' && !allCompetenciesSelected) {
+          statusText = `Показано кейсов (${companyFilter} · выбранные компетенции): ${visibleCaseCount}`;
         } else if (companyFilter !== 'all') {
           statusText = `Показано кейсов (${companyFilter}): ${visibleCaseCount}`;
-        } else if (activeCompetencyFilter !== 'all') {
-          statusText = `Показано кейсов (${activeCompetencyLabel}): ${visibleCaseCount}`;
+        } else if (!allCompetenciesSelected) {
+          statusText = `Показано кейсов (по выбранным компетенциям): ${visibleCaseCount}`;
         }
         casesStatus.textContent = statusText;
       }
@@ -2584,10 +2586,17 @@
       const resetArchiveFilters = document.getElementById('resetArchiveFilters');
       if (resetArchiveFilters) {
         resetArchiveFilters.addEventListener('click', () => {
-          activeCompetencyFilter = 'all';
-          renderCompanySections('all');
-          const allCasesBtn = document.querySelector('.company-filter-btn[data-company="all"]');
-          if (allCasesBtn) allCasesBtn.focus({ preventScroll: true });
+          if (selectedCompetencies.size === 0) {
+            renderCompetencyFilters(activeCompanyFilter, true);
+            renderCompanySections(activeCompanyFilter);
+            const firstCheckbox = competencyFilterOptions && competencyFilterOptions.querySelector('input[type="checkbox"]');
+            if (firstCheckbox) firstCheckbox.focus({ preventScroll: true });
+          } else {
+            competencyFilterCompany = null;
+            renderCompanySections('all');
+            const allCasesBtn = document.querySelector('.company-filter-btn[data-company="all"]');
+            if (allCasesBtn) allCasesBtn.focus({ preventScroll: true });
+          }
         });
       }
 
@@ -2597,39 +2606,46 @@
     }
 
     function syncArchiveFilterUI() {
-      const syncGroup = (selector, datasetKey, activeValue) => {
-        document.querySelectorAll(selector).forEach(btn => {
-          const active = btn.dataset[datasetKey] === activeValue;
-          btn.classList.toggle('optical-glass', active);
-          btn.classList.toggle('optical-pill', !active);
-          btn.classList.toggle('text-ice', active);
-          btn.classList.toggle('text-muted', !active);
-          btn.classList.toggle('border-ice/50', active);
-          btn.setAttribute('aria-pressed', String(active));
-        });
-      };
-      syncGroup('.company-filter-btn[data-company]', 'company', activeCompanyFilter);
-      if (competencyFilterSelect) {
-        competencyFilterSelect.value = activeCompetencyFilter;
-      }
-      if (competencyPicker) {
-        competencyPicker.classList.toggle('is-active', activeCompetencyFilter !== 'all');
-      }
+      document.querySelectorAll('.company-filter-btn[data-company]').forEach(btn => {
+        const active = btn.dataset.company === activeCompanyFilter;
+        btn.classList.toggle('optical-glass', active);
+        btn.classList.toggle('optical-pill', !active);
+        btn.classList.toggle('text-ice', active);
+        btn.classList.toggle('text-muted', !active);
+        btn.classList.toggle('border-ice/50', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
     }
 
-    function initCompetencyFilters() {
-      if (!competencyFilterSelect) return;
-      competencyFilterSelect.innerHTML = COMPETENCY_META.map(({ id, label }) => {
-        const count = id === 'all'
-          ? ARCHIVE_CASES.length
-          : ARCHIVE_CASES.filter(c => (CASE_COMPETENCIES[c.slug] || []).includes(id)).length;
-        return `<option value="${id}">${label} · ${count}</option>`;
-      }).join('');
-      competencyFilterSelect.addEventListener('change', () => {
-        activeCompetencyFilter = competencyFilterSelect.value;
-        renderCompanySections(activeCompanyFilter);
+    function getAvailableCompetencies(companyFilter = 'all') {
+      const scopedCases = companyFilter === 'all'
+        ? ARCHIVE_CASES
+        : ARCHIVE_CASES.filter(c => c.company === companyFilter);
+      return COMPETENCY_META.filter(({ id }) =>
+        scopedCases.some(c => (CASE_COMPETENCIES[c.slug] || []).includes(id))
+      );
+    }
+
+    function renderCompetencyFilters(companyFilter = 'all', resetSelection = false) {
+      const available = getAvailableCompetencies(companyFilter);
+      if (resetSelection || competencyFilterCompany !== companyFilter) {
+        selectedCompetencies = new Set(available.map(c => c.id));
+        competencyFilterCompany = companyFilter;
+      }
+      if (!competencyFilterOptions) return;
+      competencyFilterOptions.innerHTML = available.map(({ id, label }) => `
+        <label class="pe-check">
+          <input type="checkbox" value="${id}"${selectedCompetencies.has(id) ? ' checked' : ''} />
+          <span class="pe-check__label">${label}</span>
+        </label>
+      `).join('');
+      competencyFilterOptions.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        input.addEventListener('change', () => {
+          if (input.checked) selectedCompetencies.add(input.value);
+          else selectedCompetencies.delete(input.value);
+          renderCompanySections(activeCompanyFilter);
+        });
       });
-      syncArchiveFilterUI();
     }
 
     document.querySelectorAll('.company-filter-btn[data-company]').forEach(btn => {
@@ -3285,7 +3301,6 @@
       revealEls.forEach(el => el.classList.add('is-visible'));
     }
 
-    initCompetencyFilters();
     renderCompanySections('all');
     initDefaultVideoPortrait();
     updateGlobalMorph();
