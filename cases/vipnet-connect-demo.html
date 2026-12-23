@@ -92,7 +92,6 @@
       --warn-soft: #FFF4E2;
       --warn-border: #F3DFBE;
       --warn-ink: #7A4B00;
-      --secure-solid: #087A54;
 
       --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
       --shadow-md: 0 8px 24px rgba(15, 27, 45, 0.08);
@@ -135,7 +134,6 @@
       --warn-soft: #38290B;
       --warn-border: #594112;
       --warn-ink: #FBBF24;
-      --secure-solid: #157A43;
 
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -2188,7 +2186,7 @@
         ${approval.status === 'pending' ? `
           <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
             <button onclick="openReturnApprovalSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger-ink);">На доработку</button>
-            <button onclick="approveDocument()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--secure-solid);">Согласовать</button>
+            <button onclick="approveDocument()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Согласовать</button>
           </div>
         ` : approval.status === 'returned' ? `
           <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
@@ -3133,7 +3131,7 @@
             <div class="text-[14px] font-bold mt-1 font-mono tracking-wider">КВР-4417-7F2C</div>
           </div>
         </div>
-        <button onclick="confirmKeyVerification()" class="ios-tap mt-4 w-full h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--secure);">Коды совпали</button>
+        <button onclick="confirmKeyVerification()" class="ios-tap mt-4 w-full h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Коды совпали</button>
         <button onclick="closeSheet(); showToast('Ключ не подтверждён. Проверьте код на устройстве коллеги лично.');" class="ios-tap mt-1.5 w-full h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Не совпали</button>
       `);
     }
