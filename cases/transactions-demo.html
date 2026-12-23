@@ -1031,7 +1031,8 @@
       tplStatus: 'all',
 
       // Контекст открытой шторки
-      drawerMode: null
+      drawerMode: null,
+      ktDraft: null
     };
 
     // Бизнес-сервисы
@@ -1640,6 +1641,114 @@
       { ln: 40, text: '}', path: null }
     ];
 
+    const SAMPLE_EVENT = {
+      Id: '0e9e4455-f241-4f2f-a70d-90b7ce5fe190',
+      Type: 'Message',
+      PublishTime: '2026-12-15T10:19:20.077Z',
+      Object: {
+        Status: 'Executed',
+        BusinessOperationCode: {
+          Dictionary: { Id: 'EVCODEGP', System: 'OSRF' },
+          Key: '2934.0021.0001',
+          KeyName: 'RetailLoanExecution'
+        },
+        ValueDate: '2026-12-15',
+        BusinessDay: '2026-12-15',
+        Purpose: 'Возврат средств в связи с уменьшением суммы договора',
+        Instruction: { Id: { Id: '0e25514d-1f2a-4d70-9906-2d39b4ff4192', System: 'MTCS' } },
+        Operations: [{
+          OperationId: 'QR-99812044',
+          Entries: [
+            { Direction: 'Increase', Priority: 1, Amount: { Currency: 'RUB', Value: 650000.0 }, _line: 29 },
+            { Direction: 'Increase', Priority: 2, Amount: { Currency: 'RUB', Value: 349998.0 }, _line: 34 }
+          ]
+        }]
+      }
+    };
+
+    function compareJsonValue(actual, op, expected) {
+      const numeric = typeof expected === 'number';
+      const a = numeric ? Number(actual) : String(actual);
+      const b = expected;
+      if (op === '==') return a === b;
+      if (op === '!=') return a !== b;
+      if (numeric && !Number.isFinite(a)) return false;
+      if (op === '>') return a > b;
+      if (op === '>=') return a >= b;
+      if (op === '<') return a < b;
+      if (op === '<=') return a <= b;
+      return false;
+    }
+
+    function jsonPathRegex(path) {
+      const escaped = path.split('[*]')
+        .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('\\[\\d+\\]');
+      return new RegExp('^' + escaped + '$');
+    }
+
+    function evaluateConstructorExpression(expression) {
+      const source = String(expression || '').trim().replace(/\s+/g, ' ');
+      if (!source) return { error: 'Выражение пустое' };
+
+      const filterMatch = source.match(/^Object\.Operations\[\*\]\.Entries\[\?\((.+)\)\]\.Amount\.Value$/);
+      if (filterMatch) {
+        const conditions = filterMatch[1].split(' && ').map(part => {
+          const match = part.match(/^@\.([A-Za-z_][A-Za-z0-9_]*)\s*(==|!=|>=|<=|>|<)\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?))$/);
+          if (!match) return null;
+          return {
+            field: match[1],
+            op: match[2],
+            value: match[3] !== undefined ? match[3] : match[4] !== undefined ? match[4] : Number(match[5])
+          };
+        });
+        if (conditions.some(condition => !condition)) {
+          return { error: 'Поддерживаются условия @.Поле == "значение" или @.Поле != 0, объединённые через &&' };
+        }
+        const entries = SAMPLE_EVENT.Object.Operations.flatMap(operation => operation.Entries);
+        const matched = entries.filter(entry => conditions.every(condition =>
+          compareJsonValue(entry[condition.field], condition.op, condition.value)
+        ));
+        if (!matched.length) return { value: 'null (совпадений нет)', type: 'Пусто', timeMs: '0,4 мс', matchedLines: [] };
+        const total = matched.reduce((sum, entry) => sum + Number(entry.Amount.Value), 0);
+        return {
+          value: Number.isInteger(total) ? total.toFixed(1) : String(total),
+          type: 'Число (Float)',
+          timeMs: '0,4 мс',
+          matchedLines: matched.map(entry => entry._line)
+        };
+      }
+
+      if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\[\d+\]|\[\*\])*$/.test(source)) {
+        return { error: 'Неизвестный синтаксис пути. Используйте Object.Поле, [0] или [*]' };
+      }
+      const tokens = source.replace(/\[(\d+|\*)\]/g, '.$1').split('.').filter(Boolean);
+      let current = [SAMPLE_EVENT];
+      for (const token of tokens) {
+        const next = [];
+        for (const value of current) {
+          if (token === '*') {
+            if (Array.isArray(value)) next.push(...value);
+          } else if (/^\d+$/.test(token)) {
+            if (Array.isArray(value) && value[Number(token)] !== undefined) next.push(value[Number(token)]);
+          } else if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, token)) {
+            next.push(value[token]);
+          }
+        }
+        current = next;
+      }
+      const regex = jsonPathRegex(source);
+      const lines = SAMPLE_JSON_LINES.filter(line => line.path && regex.test(line.path));
+      if (!current.length) return { value: 'null (совпадений нет)', type: 'Пусто', timeMs: '0,2 мс', matchedLines: [] };
+      const values = current.map(value => value === null || value === undefined ? 'null' : String(value));
+      return {
+        value: values.length === 1 ? values[0] : values.join(', '),
+        type: lines[0]?.type || (typeof current[0] === 'number' ? 'Число' : 'Строка'),
+        timeMs: '0,2 мс',
+        matchedLines: lines.map(line => line.ln)
+      };
+    }
+
     // Шаблоны вычисляемых атрибутов (на базе 7.png + таблица порогов и Ассистент порогов в стиле ЗСМ — T5)
     const ATTRIBUTE_TEMPLATES = [
       {
@@ -1984,6 +2093,7 @@
       document.getElementById('drawerBackdrop').classList.remove('open');
       document.getElementById('drawerPanel').classList.remove('open');
       state.drawerMode = null;
+      state.ktDraft = null;
     }
 
     /* ==========================================================================
@@ -2954,6 +3064,19 @@
       const card = MONITORING_CARDS.find(c => c.id === cardId);
       const kt = card && card.kts.find(k => k.id === ktId);
       if (!kt) return;
+      if (!state.ktDraft || state.ktDraft.cardId !== cardId || state.ktDraft.ktId !== ktId) {
+        state.ktDraft = {
+          cardId,
+          ktId,
+          values: {
+            service: kt.service,
+            externalId: kt.externalId,
+            stepDesc: kt.stepDesc,
+            ktClass: kt.ktClass
+          }
+        };
+      }
+      const draft = state.ktDraft.values;
 
       const syncBadge = kt.syncStatus === 'updated'
         ? `<span class="badge badge-warn"><span class="dot dot-warn"></span>Обновлена в мастер-системе</span>`
@@ -2988,22 +3111,22 @@
             </div>
             <div>
               <label class="field-label">Класс контрольной точки</label>
-              <select class="select" ${isReadOnly() ? 'disabled' : ''}>
-                <option ${kt.ktClass === 'Транзакционная' ? 'selected' : ''}>Транзакционная</option>
-                <option ${kt.ktClass === 'Информационная' ? 'selected' : ''}>Информационная</option>
+              <select class="select" ${isReadOnly() ? 'disabled' : ''} onchange="updateKtDraft('ktClass', this.value)">
+                <option ${draft.ktClass === 'Транзакционная' ? 'selected' : ''}>Транзакционная</option>
+                <option ${draft.ktClass === 'Информационная' ? 'selected' : ''}>Информационная</option>
               </select>
             </div>
             <div>
               <label class="field-label">Сервис</label>
-              <input class="input" value="${escapeHtml(kt.service)}" ${isReadOnly() ? 'readonly' : ''} />
+              <input class="input" value="${escapeHtml(draft.service)}" ${isReadOnly() ? 'readonly' : ''} oninput="updateKtDraft('service', this.value)" />
             </div>
             <div>
               <label class="field-label">Внешний ID (из мастер-системы)</label>
-              <input class="input mono" placeholder="Не задан (ручная привязка)" value="${escapeHtml(kt.externalId)}" ${isReadOnly() ? 'readonly' : ''} />
+              <input class="input mono" placeholder="Не задан (ручная привязка)" value="${escapeHtml(draft.externalId)}" ${isReadOnly() ? 'readonly' : ''} oninput="updateKtDraft('externalId', this.value)" />
             </div>
             <div class="sm:col-span-2">
               <label class="field-label">Описание шага транзакции</label>
-              <input class="input" value="${escapeHtml(kt.stepDesc)}" ${isReadOnly() ? 'readonly' : ''} />
+              <input class="input" value="${escapeHtml(draft.stepDesc)}" ${isReadOnly() ? 'readonly' : ''} oninput="updateKtDraft('stepDesc', this.value)" />
             </div>
           </div>
         </div>
@@ -3071,8 +3194,8 @@
         subHtml: `<span class="badge badge-neutral">Черновик</span> ${syncBadge} <span class="badge badge-neutral mono">ID ${kt.numId}</span>`,
         bodyHtml,
         footerHtml: `
-          <button class="btn btn-primary btn-sm" ${isReadOnly() ? 'disabled' : ''} onclick="closeDrawer(); render(); showToast('Настройки КТ «${escapeHtml(kt.name)}» сохранены');">Сохранить</button>
-          <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">Отменить</button>
+          <button class="btn btn-primary btn-sm" ${isReadOnly() ? 'disabled' : ''} onclick="saveKtDrawer('${cardId}', '${ktId}')">Сохранить</button>
+          <button class="btn btn-ghost btn-sm" onclick="cancelKtDrawer()">Отменить</button>
         `
       });
     }
@@ -3080,6 +3203,36 @@
     function toggleKtMandatory(cardId, ktId, checked) {
       const kt = MONITORING_CARDS.find(c => c.id === cardId)?.kts.find(k => k.id === ktId);
       if (kt) { kt.mandatory = checked; render(); }
+    }
+
+    function updateKtDraft(field, value) {
+      if (!state.ktDraft) return;
+      if (!Object.prototype.hasOwnProperty.call(state.ktDraft.values, field)) return;
+      state.ktDraft.values[field] = value;
+    }
+
+    function saveKtDrawer(cardId, ktId) {
+      const card = MONITORING_CARDS.find(c => c.id === cardId);
+      const kt = card && card.kts.find(k => k.id === ktId);
+      if (!kt || !state.ktDraft) return;
+      const draft = state.ktDraft.values;
+      if (!String(draft.service || '').trim()) {
+        showToast('Укажите сервис контрольной точки', 'error');
+        return;
+      }
+      kt.service = String(draft.service).trim();
+      kt.externalId = String(draft.externalId || '').trim();
+      kt.stepDesc = String(draft.stepDesc || '').trim();
+      kt.ktClass = draft.ktClass === 'Информационная' ? 'Информационная' : 'Транзакционная';
+      closeDrawer();
+      render();
+      showToast(`Настройки КТ «${kt.name}» сохранены`);
+    }
+
+    function cancelKtDrawer() {
+      closeDrawer();
+      render();
+      showToast('Изменения контрольной точки отменены', 'info');
     }
 
     function toggleKtAttrKi(cardId, ktId, attrIdx) {
@@ -3324,10 +3477,11 @@
                 <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:9px; background:var(--surface-2); border:1px solid var(--border); flex-wrap:wrap;">
                   <div class="code-font tnum" style="font-size:20px; font-weight:700; color:var(--text);">${escapeHtml(state.constructorResult.value)}</div>
                   <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="badge badge-ok">${escapeHtml(state.constructorResult.type)}</span>
+                    <span class="badge ${state.constructorResult.type === 'Ошибка' ? 'badge-crit' : 'badge-ok'}">${escapeHtml(state.constructorResult.type)}</span>
                     <span class="badge badge-neutral tnum">${escapeHtml(state.constructorResult.timeMs)}</span>
                   </div>
                 </div>
+                ${state.constructorResult.message ? `<div style="margin-top:8px; font-size:11.5px; color:var(--crit);">${escapeHtml(state.constructorResult.message)}</div>` : ''}
               </div>
             </div>
 
@@ -3433,16 +3587,16 @@
 
     function runConstructorEval() {
       const expr = (state.constructorExpr || '').trim();
-      if (expr.includes('Operations[*]') && expr.includes('Amount.Value')) {
-        state.constructorResult = { value: '999998.0', type: 'Число (Float)', timeMs: '0,4 мс', matchedLines: [29, 34] };
-      } else {
-        const match = SAMPLE_JSON_LINES.find(l => l.path && expr.includes(l.path));
-        if (match) {
-          state.constructorResult = { value: match.val, type: match.type, timeMs: '0,2 мс', matchedLines: [match.ln] };
-        } else {
-          state.constructorResult = { value: 'null (совпадений нет)', type: 'Пусто', timeMs: '0,3 мс', matchedLines: [] };
-        }
+      const evaluated = evaluateConstructorExpression(expr);
+      if (evaluated.error) {
+        state.constructorResult = {
+          value: 'Ошибка выражения', type: 'Ошибка', timeMs: '—', matchedLines: [], message: evaluated.error
+        };
+        render();
+        showToast(`Ошибка выражения: ${evaluated.error}`, 'error');
+        return;
       }
+      state.constructorResult = evaluated;
       render();
       showToast('Выражение выполнено на примере события');
     }

@@ -2948,14 +2948,24 @@
           { stage: isReject ? 'Отказ по заявке' : 'Выдача и подписание', status: isReject ? 'Отказ' : 'Выполнено', start: `${String(baseDay + 3).padStart(2, '0')}.08 13:30`, durH: isReject ? 0.6 : 4.8, wait: '25м' },
           { stage: isReject ? 'Отказ по заявке' : 'Выдача и подписание', status: isReject ? 'Отказ' : 'Выполнено', start: `${String(baseDay + 3).padStart(2, '0')}.08 16:40`, durH: isReject ? 0.3 : 2.1, wait: '10м' }
         );
-        rows.forEach(r => {
+        // Длительности журнала — та же событийная модель, что и в разборе заявки:
+        // сумму этапов распределяем на итог инцидента (включая ожидание между этапами).
+        const rawTotal = rows.reduce((sum, row) => sum + row.durH, 0) || 1;
+        const factor = inst.durH / rawTotal;
+        let allocated = 0;
+        rows.forEach((r, index) => {
+          let durH = Math.round(r.durH * factor * 10) / 10;
+          if (index === rows.length - 1) {
+            durH = Math.round((inst.durH - allocated) * 10) / 10;
+          }
+          allocated = Math.round((allocated + durH) * 10) / 10;
           logs.push({
             id: inst.id,
             stage: r.stage,
             actor: STAGE_ACTORS[r.stage],
             status: r.status,
             start: r.start,
-            durH: r.durH,
+            durH,
             wait: r.wait
           });
         });
@@ -3888,14 +3898,7 @@
     }
 
     function getInvestigationRows(inst) {
-      const raw = EVENT_LOG.filter(r => r.id === inst.id);
-      const rawTotal = raw.reduce((sum, row) => sum + row.durH, 0) || 1;
-      const scale = inst.durH / rawTotal;
-      const rows = raw.map(row => ({ ...row, durH: Math.round(row.durH * scale * 10) / 10 }));
-      const sum = rows.reduce((total, row) => total + row.durH, 0);
-      const correction = Math.round((inst.durH - sum) * 10) / 10;
-      if (rows.length) rows[rows.length - 1].durH = Math.round((rows[rows.length - 1].durH + correction) * 10) / 10;
-      return rows;
+      return EVENT_LOG.filter(r => r.id === inst.id);
     }
 
     function renderInvestigation() {

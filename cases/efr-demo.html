@@ -235,7 +235,7 @@
               <p class="text-[11px] text-gray-500">Быстрый поиск клиента, продукты и оформление заявок в 1 клик</p>
             </div>
           </div>
-          <span class="hidden sm:inline-flex items-center justify-center h-7 px-2.5 text-xs font-bold leading-none text-rshb-700 bg-rshb-100 rounded-[2px] shrink-0">−30% шагов</span>
+          <span class="hidden sm:inline-flex items-center justify-center h-7 px-2.5 text-xs font-bold leading-none text-rshb-700 bg-rshb-100 rounded-[2px] shrink-0">−37,5% шагов</span>
         </div>
       </div>
     </div>
@@ -539,14 +539,14 @@
         <div class="py-4 border-b border-gray-200/80 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <span class="text-gray-400">Телефон 3D-SMS</span>
-            <button onclick="copyText('+7 900 536 02 27', 'Номер телефона скопирован')" class="rounded-[4px] font-semibold text-gray-800 hover:text-rshb-700 transition">
+            <button id="clientPhoneBtn" onclick="copyCurrentClientPhone()" class="rounded-[4px] font-semibold text-gray-800 hover:text-rshb-700 transition">
               +7 900 536 02 27
             </button>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-400">Паспорт РФ</span>
-            <button onclick="copyText('1917 149514', 'Серия и номер паспорта скопированы')" class="rounded-[4px] font-medium text-gray-700 hover:text-rshb-700 transition">
-              1917 149514
+            <button id="clientPassportBtn" onclick="copyCurrentClientPassport()" class="rounded-[4px] font-medium text-gray-700 hover:text-rshb-700 transition">
+              1709 965627
             </button>
           </div>
           <div class="flex items-center justify-between">
@@ -567,7 +567,7 @@
             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span>Пакет услуг «Ультра»</span>
+            <span id="clientPackageLabel">Пакет услуг «Ультра»</span>
           </button>
 
           <button onclick="selectProfileMenu('payments')" id="pmenu-payments" class="w-full h-9 px-3 flex items-center gap-2.5 leading-none rounded-[4px] text-gray-600 hover:bg-gray-50 font-medium text-xs transition">
@@ -697,7 +697,7 @@
           </section>
 
           <!-- ТЕКУЩИЕ ПРОДУКТЫ КЛИЕНТА -->
-          <section class="space-y-4">
+          <section id="pavelyevProducts" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2">
                 <h2 class="text-sm font-bold text-gray-900">Текущие продукты</h2>
@@ -889,6 +889,15 @@
               </div>
             </div>
           </section>
+
+          <div id="clientPortfolioStub" class="hidden bg-white rounded-[4px] shadow-soft border border-gray-200/80 p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-gray-900">Текущие продукты</h2>
+              <p class="text-xs text-gray-500 mt-0.5">Краткий демо-обзор по выбранному клиенту</p>
+            </div>
+            <div id="clientPortfolioList" class="space-y-2.5"></div>
+            <p class="text-[11px] text-gray-400 leading-relaxed">Полный сценарий с кредитами, платежами и историей доступен на клиенте Павельев В. В.</p>
+          </div>
         </div>
 
         <!-- ========================================================= -->
@@ -1158,8 +1167,8 @@
         <div class="bg-white rounded-[4px] p-5 shadow-soft border border-gray-200/80">
           <span class="text-xs font-medium text-gray-400">Среднее время обслуживания</span>
           <div class="flex items-baseline justify-between mt-2">
-            <span class="text-2xl font-bold text-gray-900">4 мин 18 с</span>
-            <span class="inline-flex items-center h-5 px-2 text-xs font-semibold leading-none text-rshb-700 bg-rshb-50 rounded-[2px]">−30% шагов</span>
+            <span class="text-2xl font-bold text-gray-900">1 мин 7 с</span>
+            <span class="inline-flex items-center h-5 px-2 text-xs font-semibold leading-none text-rshb-700 bg-rshb-50 rounded-[2px]">−52% времени</span>
           </div>
         </div>
 
@@ -1465,7 +1474,7 @@
         <div class="p-4 rounded-[4px] bg-gray-50 border border-gray-200/80 space-y-2">
           <h3 class="font-bold text-gray-900 text-sm">Документы</h3>
           <p class="text-gray-500">Паспорт гражданина РФ</p>
-          <p class="font-semibold text-gray-900">1917 149514 · Код 350-003</p>
+          <p class="font-semibold text-gray-900">1709 965627 · Код 350-003</p>
           <p class="text-gray-500">Выдан УМВД России по Вологодской области от 01.09.2018</p>
         </div>
 
@@ -1576,6 +1585,7 @@
     let currentProfileSub = 'products';
     let currentPaymentType = 'own';
     let currentHistoryFilter = 'all';
+    let currentClientKey = 'paveliev';
     let activeTasksCount = 3;
     let mainLoanBalance = 150000.00;
     const mainLoanInitial = 200000.00;
@@ -1591,21 +1601,44 @@
     const CLIENTS = {
       paveliev: {
         name: 'Павельев Владимир Владимирович',
+        birth: '18.05.1964',
+        passport: '1709 965627',
+        phone: '+7 900 536 02 27',
+        package: 'Ультра',
         sub: '18.05.1964 · 600023, г. Владимир,<br />ш. Судогодское, д. 27А, кв. 51',
         avatar: '../assets/img/efr-demo/avatar-pv.webp',
         badges: ['Резидент', 'Премиум', 'Надёжный']
       },
       sokolova: {
         name: 'Соколова Елена Александровна',
+        birth: '04.11.1988',
+        passport: '4012 441890',
+        phone: '+7 900 401 88 88',
+        package: 'Зарплатный',
         sub: '04.11.1988 · 197101, г. Санкт-Петербург,<br />Каменноостровский пр., д. 42, кв. 14',
         avatar: '../assets/img/efr-demo/avatar-se.webp',
-        badges: ['Резидент', 'Зарплатный клиент']
+        badges: ['Резидент', 'Зарплатный клиент'],
+        portfolio: [
+          { title: 'Зарплатная карта «Зарплатный 5+»', meta: '•• 9041 · Основная', value: '96 400.00 ₽', kind: 'Карта' },
+          { title: 'Накопительный счёт «Моя копилка»', meta: 'Открыт 12.03.2021', value: '215 300.00 ₽', kind: 'Счёт' },
+          { title: 'Потребительский кредит № 5635011/0121', meta: 'Ставка 16.50% · 48 мес.', value: '112 500.00 ₽', kind: 'Кредит' },
+          { title: 'ДБО · Анкета дистанционного обслуживания', meta: 'Мобильный и Интернет-банк', value: 'Подключен', kind: 'ДБО' }
+        ]
       },
       morozov: {
         name: 'Морозов Дмитрий Сергеевич',
+        birth: '22.02.1979',
+        passport: '4519 812044',
+        phone: '+7 900 451 90 44',
+        package: 'Стандарт',
         sub: '22.02.1979 · 125047, г. Москва,<br />ул. 1-я Тверская-Ямская, д. 11, кв. 19',
         avatar: '../assets/img/efr-demo/avatar-md.webp',
-        badges: ['Резидент', 'Стандарт']
+        badges: ['Резидент', 'Стандарт'],
+        portfolio: [
+          { title: 'Дебетовая карта «Моя карта»', meta: '•• 6021 · Основная', value: '38 750.00 ₽', kind: 'Карта' },
+          { title: 'Вклад «Копилка»', meta: 'Ставка 4.25% · 24 мес.', value: '150 000.00 ₽', kind: 'Вклад' },
+          { title: 'ДБО · Анкета дистанционного обслуживания', meta: 'Мобильный и Интернет-банк', value: 'Подключен', kind: 'ДБО' }
+        ]
       }
     };
 
@@ -1862,13 +1895,67 @@
       document.getElementById('birthInput').value = '';
     }
 
+    function onlyDigits(value) {
+      return String(value || '').replace(/\D/g, '');
+    }
+
+    function normalizeFio(value) {
+      return String(value || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    }
+
     function executeClientSearch(e) {
       e.preventDefault();
-      openClientProfile('paveliev');
+      const byDoc = !document.getElementById('searchFormDoc').classList.contains('hidden');
+      let clientKey = null;
+      if (byDoc) {
+        if (document.getElementById('docTypeSelect').value !== 'passport') {
+          showToast('В демо поиск доступен по паспорту гражданина РФ');
+          return;
+        }
+        const digits = onlyDigits(document.getElementById('docNumberInput').value);
+        clientKey = Object.keys(CLIENTS).find(key => onlyDigits(CLIENTS[key].passport) === digits);
+      } else {
+        const fio = normalizeFio(document.getElementById('fioInput').value);
+        const birth = document.getElementById('birthInput').value.trim();
+        clientKey = Object.keys(CLIENTS).find(key =>
+          normalizeFio(CLIENTS[key].name) === fio && CLIENTS[key].birth === birth
+        );
+      }
+      if (!clientKey) {
+        showToast('Клиент не найден. Проверьте введённые данные или используйте тестовый пример.');
+        return;
+      }
+      openClientProfile(clientKey);
+    }
+
+    function renderClientPortfolio(client) {
+      const list = document.getElementById('clientPortfolioList');
+      if (!list) return;
+      list.innerHTML = (client.portfolio || []).map(item => `
+        <div class="p-4 rounded-[4px] border border-gray-200/80 bg-gray-50/70 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-gray-900">${item.title}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">${item.kind} · ${item.meta}</div>
+          </div>
+          <div class="text-sm font-bold text-gray-900 shrink-0">${item.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function copyCurrentClientPhone() {
+      const c = CLIENTS[currentClientKey] || CLIENTS.paveliev;
+      copyText(c.phone, 'Номер телефона скопирован');
+    }
+
+    function copyCurrentClientPassport() {
+      const c = CLIENTS[currentClientKey] || CLIENTS.paveliev;
+      copyText(c.passport, 'Серия и номер паспорта скопированы');
     }
 
     function openClientProfile(clientKey) {
-      const c = CLIENTS[clientKey] || CLIENTS.paveliev;
+      if (!CLIENTS[clientKey]) clientKey = 'paveliev';
+      currentClientKey = clientKey;
+      const c = CLIENTS[clientKey];
       document.getElementById('clientFullName').textContent = c.name;
       document.getElementById('clientSubInfo').innerHTML = c.sub;
       document.getElementById('clientAvatar').src = c.avatar;
@@ -1878,8 +1965,16 @@
           : 'inline-flex items-center h-5 px-2 rounded-[2px] bg-gray-100 text-gray-700 text-[11px] font-medium leading-none';
         return `<span class="${cls}">${b}</span>`;
       }).join('');
-
+      document.getElementById('clientPhoneBtn').textContent = c.phone;
+      document.getElementById('clientPassportBtn').textContent = c.passport;
+      document.getElementById('clientPackageLabel').textContent = `Пакет услуг «${c.package}»`;
+      const isPrimary = clientKey === 'paveliev';
+      document.getElementById('pavelyevProducts').classList.toggle('hidden', !isPrimary);
+      document.getElementById('clientPortfolioStub').classList.toggle('hidden', isPrimary);
+      if (!isPrimary) renderClientPortfolio(c);
+      currentProfileSub = 'products';
       switchScreen('profile');
+      selectProfileMenu('products');
       showToast(`Открыт профиль: ${c.name}`);
     }
 
@@ -1903,6 +1998,10 @@
     }
 
     function selectProfileMenu(key) {
+      if (currentClientKey !== 'paveliev' && key !== 'products') {
+        showToast('Для этого клиента доступен краткий демо-обзор; полный сценарий — на Павельеве В. В.');
+        return;
+      }
       currentProfileSub = key;
       ['products', 'service', 'payments', 'history'].forEach(k => {
         const btn = document.getElementById(`pmenu-${k}`);
@@ -1932,7 +2031,7 @@
         subProducts.classList.remove('hidden');
         updateDemoPills('profile');
         if (key === 'service') {
-          showToast('Пакет услуг «Ультра» активен · Обслуживание 0 ₽/мес');
+          showToast(`Пакет услуг «${CLIENTS[currentClientKey].package}» активен · Обслуживание 0 ₽/мес`);
         }
       }
       updateTopNavHighlight('profile');
@@ -2103,6 +2202,10 @@
     }
 
     function openClientAnketaDrawer() {
+      if (currentClientKey !== 'paveliev') {
+        showToast('Анкета и документы доступны в полном демо-сценарии на Павельеве В. В.');
+        return;
+      }
       document.getElementById('anketaDrawerBackdrop').classList.remove('hidden');
       document.getElementById('anketaDrawer').classList.remove('hidden');
     }

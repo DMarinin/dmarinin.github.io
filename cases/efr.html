@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Единое фронтальное решение (ЕФР) — Кейс Дмитрия Маринина</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/efr.html" />
-  <meta name="description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −30% шагов в сценариях, −42% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
+  <meta name="description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −37,5% шагов в сценариях, −52% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
   <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
@@ -124,11 +124,11 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="Дмитрий Маринин — портфолио" />
   <meta property="og:title" content="Единое фронтальное решение (ЕФР) — Кейс Дмитрия Маринина" />
-  <meta property="og:description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −30% шагов в сценариях, −42% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
+  <meta property="og:description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −37,5% шагов в сценариях, −52% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
   <meta property="og:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Единое фронтальное решение (ЕФР) — Кейс Дмитрия Маринина" />
-  <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −30% шагов в сценариях, −42% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
+  <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −37,5% шагов в сценариях, −52% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-efr.css" />
 </head>
@@ -330,7 +330,7 @@
           <div class="text-sm sm:text-base text-snow/85 mt-2">обслуживание клиента в одном окне вместо переключения между модулями АБС</div>
         </div>
         <div class="lg:col-span-5 text-sm text-muted leading-relaxed">
-          Время приёма AHT −42%, SUS 46 → 84 из 100 по двум раундам тестов (n = 16); UI Kit — 65+ компонентов.
+          Время приёма AHT −52%: 2:19 → 1:07 в среднем по 5 сценариям (сумма 11:35 → 5:35), SUS 46 → 84 из 100 по двум раундам тестов (n = 16); UI Kit — 65+ компонентов.
         </div>
       </div>
       <p class="mt-5 text-xs font-mono text-muted leading-relaxed">
@@ -425,7 +425,7 @@
           </div>
           <h3 class="font-display font-medium text-xl text-snow">7 экранов и 2 раунда тестов</h3>
           <p class="text-sm text-muted leading-relaxed">
-            Кликабельный прототип на 7 рабочих экранов (от входа и поиска до платежей, истории и сводки смены) прошёл 2 итерации модерируемых юзабилити-тестов на 16 сотрудниках, подтвердив сокращение шагов на 30%.
+Кликабельный прототип на 7 рабочих экранов (от входа и поиска до платежей, истории и сводки смены) прошёл 2 итерации модерируемых юзабилити-тестов на 16 сотрудниках, подтвердив сокращение числа шагов на 37,5% (с 8 до 5).
           </p>
         </div>
       </div>
@@ -501,7 +501,7 @@
         <!-- Было: чистый нумерованный список с тонкими разделителями без внешней коробки -->
         <div class="lg:col-span-6 space-y-2">
           <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
-            <span class="font-mono text-xs tracking-wider text-muted tnum">Было · 8 шагов · ~9,4 мин</span>
+                <span class="font-mono text-xs tracking-wider text-muted tnum">Было · 8 шагов · ~2:19</span>
             <span class="font-mono text-[12px] text-muted tnum">4 модуля · 26 кликов</span>
           </div>
           <ol class="divide-y divide-[rgba(242,245,249,0.07)] text-xs sm:text-sm text-muted">
@@ -519,7 +519,7 @@
         <!-- Стало: 5 самостоятельных карточек .card-surface -->
         <div class="lg:col-span-6 space-y-4">
           <div class="flex items-center justify-between gap-2 pb-4 hairline-b">
-            <span class="font-mono text-xs tracking-wider text-ice tnum">Стало · 5 шагов · ~5,5 мин</span>
+                <span class="font-mono text-xs tracking-wider text-ice tnum">Стало · 5 шагов · ~1:07</span>
             <span class="font-mono text-[12px] text-muted tnum">Единое окно ЕФР · 14 кликов</span>
           </div>
           <div class="space-y-3 pt-1">
@@ -639,8 +639,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[rgba(242,245,249,0.08)]">
             <div class="sm:pr-5 space-y-1.5">
               <div class="font-mono text-[12px] tracking-wider text-muted">Среднее время AHT</div>
-              <div class="font-display tnum text-2xl text-ice">9,4 → 5,5 м</div>
-              <div class="text-[12px] text-muted leading-relaxed tnum">Сокращение на 42% по 5 сценариям</div>
+              <div class="font-display tnum text-2xl text-ice">2:19 → 1:07</div>
+              <div class="text-[12px] text-muted leading-relaxed tnum">Среднее по 5 сценариям · сумма 11:35 → 5:35 · −52%</div>
             </div>
 
             <div class="sm:px-5 space-y-1.5">

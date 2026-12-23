@@ -1024,8 +1024,7 @@
         { num: 1, code: '01', label: 'Данные',     screen: 'clients' },
         { num: 2, code: '02', label: 'Контакты',   screen: 'profile' },
         { num: 3, code: '03', label: 'Карта',      screen: 'card' },
-        { num: 4, code: '04', label: 'Фото',       screen: 'docs' },
-        { num: 5, code: '05', label: 'Подписание', screen: 'docs' }
+        { num: 4, code: '04', label: 'Фото и подпись', screen: 'docs' }
       ];
 
       return `
@@ -1440,7 +1439,7 @@
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[10.5px] font-semibold mb-1 tnum" style="color: var(--md-on-surface);">Шаг 3 из 7: Тарифный план и параметры карты</div>
+              <div class="text-[10.5px] font-semibold mb-1 tnum" style="color: var(--md-on-surface);">Шаг 3 из 4: Тарифный план и параметры карты</div>
               ${renderStepper(3)}
             </div>
           </div>
@@ -1771,7 +1770,7 @@
                 <div class="text-[11px] tnum" style="color: var(--md-on-surface-variant);">${cl.name} · ID карты ${state.cardForm.cardId}</div>
               </div>
             </div>
-            ${renderStepper(5)}
+            ${renderStepper(4)}
           </div>
 
           <div class="flex-1 app-scroll p-5">
@@ -1859,6 +1858,7 @@
                         class="w-full h-11 px-3 rounded-lg font-mono text-sm font-bold tracking-widest text-center outline-none tnum"
                         style="background-color: var(--md-surface-container-low); border: 1px solid var(--md-outline); color: var(--md-on-surface);"
                       />
+                      <div class="text-[10px]" style="color: var(--md-on-surface-variant);">Демо-режим: подойдёт любой 4-значный код.</div>
                     </div>
                   `}
                 </div>
@@ -1884,6 +1884,20 @@
     }
 
     function completeCardIssuance() {
+      const missingDocs = state.documents.filter(doc => doc.pages.length === 0);
+      if (missingDocs.length) {
+        showSnackbar(`Добавьте фото: ${missingDocs.map(doc => doc.title).join(', ')}`);
+        return;
+      }
+      const signed = state.signingMethod === 'canvas'
+        ? state.hasSignature
+        : /^\d{4}$/.test(state.smsCode.trim());
+      if (!signed) {
+        showSnackbar(state.signingMethod === 'canvas'
+          ? 'Клиент должен подписать документ на экране'
+          : 'Введите 4-значный SMS-код');
+        return;
+      }
       const cl = getActiveClient();
       cl.productsCount += 1;
       enqueueSync(`Выпуск карты МИР · ${cl.shortName}`);

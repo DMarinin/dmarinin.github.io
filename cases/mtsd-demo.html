@@ -1915,8 +1915,14 @@
     function quickBoard(id) {
       const p = state.passengers.find(x => x.id === id);
       if (!p) return;
+      if (p.benefit && !p.docVerified) {
+        state.scannerVerdict = 'benefit';
+        state.benefitChecked = false;
+        goToScreen('scanner');
+        showSnackbar('Сначала отсканируйте билет и отметьте проверку справки на льготу');
+        return;
+      }
       p.status = 'boarded';
-      if (p.benefit) p.docVerified = true;
       enqueueSync(`Посадка · Место ${String(p.seat).padStart(2,'0')} (${p.name.split(' ')[0]})`);
       showSnackbar(state.offlineMode
         ? `Место ${String(p.seat).padStart(2,'0')} · записано в оффлайн-очередь`
