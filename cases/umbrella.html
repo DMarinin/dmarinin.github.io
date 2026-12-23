@@ -129,6 +129,7 @@
   <meta name="twitter:description" content="Кейс Lead UX/UI Designer: редизайн и пересборка информационной архитектуры ЗСМ. −47% MTTR, шум алертов 44% → 18%, SUS 76. В интерактивном прототипе — конструктор дашбордов с живыми данными и настраиваемыми виджетами." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-umbrella.css" />
+  <link rel="stylesheet" href="../assets/css/portfolio-enhancements.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -338,6 +339,45 @@
         </section>
 
     <!-- ================= СЕКЦИЯ 2: КОНТЕКСТ И ДИАГНОСТИКА ================= -->
+        <!-- PE:TLDR -->
+<section id="tldr" class="pe-case-block pe-tldr" aria-labelledby="tldr-title-umbrella">
+  <div class="pe-tldr__head">
+    <div>
+      <div class="pe-kicker">Коротко о кейсе</div>
+      <h2 id="tldr-title-umbrella">Главное за 30 секунд</h2>
+    </div>
+    <a class="pe-inline-link" href="#interface">Смотреть экраны <span aria-hidden="true">↓</span></a>
+  </div>
+  <dl class="pe-tldr__grid"><div class="pe-tldr__item"><dt>Задача</dt><dd>Портал ЗСМ тонул в плоской ленте событий: дежурные вручную искали первопричину сбоя.</dd></div><div class="pe-tldr__item"><dt>Моя роль</dt><dd>Lead UX/UI Designer; команда из 3 дизайнеров; 25 разборов сбоев и 4 недели телеметрии.</dd></div><div class="pe-tldr__item"><dt>Что сделал</dt><dd>Пересобрал навигацию, сгруппировал каскады, добавил ассистент порогов и единый разбор инцидента.</dd></div><div class="pe-tldr__item"><dt>Результат</dt><dd>MTTR −47%, шум алертов 44 → 18%, SUS 76/100; эффект подтверждён в продакшене.</dd></div></dl>
+</section>
+<!-- /PE:TLDR -->
+
+<!-- PE:EVIDENCE -->
+<section id="interface" class="pe-case-block pe-evidence" aria-labelledby="interface-title-umbrella">
+  <div class="pe-eyes__head">
+    <div>
+      <div class="pe-kicker pe-eyes__kicker">Интерфейс · было → стало</div>
+      <h2 id="interface-title-umbrella">Что изменилось на экране</h2>
+    </div>
+    <p class="pe-eyes__lead">Было — экран исходного продукта. Стало — текущий интерактивный прототип. Нажмите на изображение, чтобы увеличить.</p>
+  </div>
+  <div class="pe-pair pe-pair--landscape">
+<figure class="pe-shot">
+  <figcaption class="pe-shot__bar"><span class="pe-chip">Было</span><span class="pe-shot__title">Панель событий: плоская лента</span></figcaption>
+  <a class="pe-shot__media" href="../assets/img/case-shots/umbrella-before.webp" target="_blank" rel="noopener" aria-label="Открыть скриншот «Панель событий: плоская лента» в полном размере"><img src="../assets/img/case-shots/umbrella-before.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Старая панель событий ЗСМ: плоская таблица из 117 строк с цветовой заливкой." /></a>
+  <p class="pe-shot__caption">117 событий в одной таблице. Чтобы найти первопричину, дежурный вручную сопоставляет строки, каскады и цвета.</p>
+</figure>
+<div class="pe-pair__arrow" aria-hidden="true"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></div>
+<figure class="pe-shot pe-shot--after">
+  <figcaption class="pe-shot__bar"><span class="pe-chip pe-chip--after">Стало</span><span class="pe-shot__title">Панель событий: группировка и контекст</span></figcaption>
+  <a class="pe-shot__media" href="../assets/img/case-shots/umbrella-after.webp" target="_blank" rel="noopener" aria-label="Открыть скриншот «Панель событий: группировка и контекст» в полном размере"><img src="../assets/img/case-shots/umbrella-after.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Новая панель событий ЗСМ: события с метриками, объектами и связанными инцидентами." /></a>
+  <p class="pe-shot__caption">События собраны вокруг метрики, объекта и инцидента; группировка каскадов включается одним переключателем.</p>
+</figure>
+</div>
+  <p class="pe-evidence__note">Скриншоты «Стало» сняты с текущего интерактивного прототипа. Изображения открываются в полном размере по нажатию.</p>
+</section>
+<!-- /PE:EVIDENCE -->
+
     <section id="context" class="scroll-mt-24 max-w-7xl mx-auto py-16 sm:py-24 hairline-t editorial-fade">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
         <div class="lg:col-span-7 space-y-3">
@@ -1218,5 +1258,6 @@
   </script>
   <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="case" data-demo-name="Зонтичная система мониторинга (ЗСМ)" data-demo-summary="6 сценариев S1–S6 · Панель событий · Дашборды · Мастер постановки ИС · Ассистент порогов"></script>
   <script src="../assets/js/accessibility-controls.js"></script>
+  <script src="../assets/js/portfolio-disclosures.js"></script>
 </body>
 </html>
