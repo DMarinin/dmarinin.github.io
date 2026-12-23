@@ -14,6 +14,9 @@
   let lastDefs = {};
   let dashDraggingId = null;
   let dashSizeTrigger = null;
+  const originalGenerateSeriesData = window.generateSeriesData;
+  const dashLiveCache = { key: null, series: null };
+  let dashLiveTimer = null;
 
   const DASH_ICONS = {
     grip: '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="4" r="1.1"/><circle cx="11" cy="4" r="1.1"/><circle cx="5" cy="8" r="1.1"/><circle cx="11" cy="8" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="11" cy="12" r="1.1"/></svg>',
@@ -279,6 +282,109 @@
 
   function viewDashboards() {
     return buildDashboardEditor(originalViewDashboards());
+  }
+
+  function getDashLiveKey() {
+    return [state.dashId, state.dashEnv, state.dashDc, state.dashRange].join('|');
+  }
+
+  function getLiveDashboardSeries() {
+    const key = getDashLiveKey();
+    if (!dashLiveCache.series || dashLiveCache.key !== key) {
+      dashLiveCache.series = originalGenerateSeriesData();
+      dashLiveCache.key = key;
+    }
+    return dashLiveCache.series;
+  }
+
+  function generateDashboardSeriesData() {
+    if (state.route === 'dashboards' && typeof originalGenerateSeriesData === 'function') {
+      return getLiveDashboardSeries();
+    }
+    return originalGenerateSeriesData();
+  }
+
+  function nextDashLivePoint(points, cfg, rangeMin, n) {
+    const prev = points[points.length - 1];
+    const step = rangeMin / Math.max(1, n - 1);
+    const next = Object.assign({}, prev, {
+      tMin: prev.tMin + step,
+      t: minToHHMM(prev.tMin + step)
+    });
+    const jitter = (value, amount, min, max) => Math.max(min, Math.min(max, Math.round(Number(value) + (Math.random() - 0.5) * amount)));
+    if (cfg.id === 'pay-master') {
+      next.p50 = jitter(prev.p50, 8, 50, 180);
+      next.p95 = jitter(prev.p95, 10, 100, 360);
+      next.p99 = jitter(prev.p99, 14, 140, 470);
+      next.baseLow = jitter(prev.baseLow, 5, 50, 160);
+      next.baseHigh = jitter(prev.baseHigh, 8, 140, 300);
+      next.r2xx = jitter(prev.r2xx, 36, 900, 2000);
+      next.r4xx = jitter(prev.r4xx, 4, 10, 100);
+      next.r5xx = jitter(prev.r5xx, 5, 1, 160);
+    } else if (cfg.id === 'db-cluster') {
+      next.pool = jitter(prev.pool, 4, 40, 99);
+      next.cpu = jitter(prev.cpu, 3, 30, 99);
+      next.wal = jitter(prev.wal, 3, 20, 99);
+      next.baseLow = jitter(prev.baseLow, 3, 20, 80);
+      next.baseHigh = jitter(prev.baseHigh, 4, 40, 95);
+      const wait = Math.max(0, Math.round((next.pool - 60) / 100 * 250));
+      const active = Math.round(next.pool / 100 * 500 * 0.66);
+      next.connActive = active;
+      next.connWait = wait;
+      next.connIdle = Math.max(0, 500 - active - wait);
+    } else {
+      next.sbp = jitter(prev.sbp, 4, 5, 99);
+      next.salary = jitter(prev.salary, 4, 5, 99);
+      next.credit = jitter(prev.credit, 3, 5, 99);
+      next.burnNorm = jitter(prev.burnNorm, 2, 4, 25);
+      next.burnWarn = jitter(prev.burnWarn, 2, 0, 30);
+      next.burnCrit = jitter(prev.burnCrit, 2, 0, 35);
+    }
+    return next;
+  }
+
+  function refreshDashboardLiveDom() {
+    const ctx = getDashCtx();
+    const cfg = ctx.cfg;
+    const pts = currentDashSeries;
+    if (!Array.isArray(pts) || !pts.length) return;
+    const last = pts[pts.length - 1];
+    const mainSvg = document.getElementById('main-ts-svg');
+    if (mainSvg) {
+      const parts = String(mainSvg.getAttribute('viewBox') || '0 0 1200 260').trim().split(/\s+/).map(Number);
+      const chartHeight = Number.isFinite(parts[3]) && parts[3] > 0 ? parts[3] : 260;
+      mainSvg.outerHTML = buildTimeSeriesSVG(pts, cfg, 1200, chartHeight, 'main');
+      if (typeof bindDashboardHover === 'function') bindDashboardHover();
+    }
+    const kpiGrid = document.querySelector('.dash-widget[data-widget-id="kpi"] .dash-widget-body > .grid.grid-4');
+    if (kpiGrid) {
+      kpiGrid.innerHTML = buildDashKpis(ctx, pts, last).map(k => `<div class="card card-pad">
+        <div class="text-sec" style="font-size:12px;">${k.label}</div>
+        <div class="flex-between mt-2"><strong class="tnum" style="font-size:22px;${k.valueColor ? 'color:' + k.valueColor + ';' : ''}">${k.value}</strong><span class="badge ${k.badgeClass || 'badge-primary'}">${k.badge}</span></div>
+      </div>`).join('');
+    }
+    const barSvg = document.querySelector('.dash-widget[data-widget-id="bars"] .dash-widget-body > .card > svg');
+    if (barSvg && typeof buildStackedBarSVG === 'function') barSvg.outerHTML = buildStackedBarSVG(pts, cfg);
+  }
+
+  function dashLiveTick() {
+    if (state.route !== 'dashboards' || state.dashPaused) return;
+    if (!dashLiveCache.series || !dashLiveCache.series.length) return;
+    const modal = document.getElementById('modal-overlay');
+    if (modal && modal.classList.contains('open')) return;
+    const ctx = getDashCtx();
+    const nextPoint = nextDashLivePoint(dashLiveCache.series, ctx.cfg, ctx.rangeMin, dashLiveCache.series.length);
+    dashLiveCache.series.shift();
+    dashLiveCache.series.push(nextPoint);
+    currentDashSeries = dashLiveCache.series;
+    refreshDashboardLiveDom();
+  }
+
+  function startDashLiveLoop() {
+    if (dashLiveTimer) return;
+    dashLiveTimer = setInterval(() => {
+      try { dashLiveTick(); } catch (error) { console.error('ZSM live dashboard update failed', error); }
+    }, 2000);
   }
 
   function cloneDashValue(value) {
@@ -998,6 +1104,12 @@
   window.saveDashView = saveDashView;
   window.applyDashView = applyDashView;
   window.deleteDashView = deleteDashView;
+  window.getDashLiveSeries = getLiveDashboardSeries;
+  window.dashLiveTick = dashLiveTick;
+  if (typeof originalGenerateSeriesData === 'function') {
+    window.generateSeriesData = generateDashboardSeriesData;
+  }
+  startDashLiveLoop();
 
   if (state.route === 'dashboards') {
     try { render(); } catch (error) { console.error('ZSM dashboard editor initialization failed', error); }
