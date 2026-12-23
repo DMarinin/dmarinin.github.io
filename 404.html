@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080B'/%3E%3Cpath d='M15 47V17h6.4L32 34.2 42.6 17H49v30h-6.2V28.4L32 45.2 21.2 28.4V47Z' fill='%23F2F5F9'/%3E%3Ccircle cx='49' cy='47' r='3.2' fill='%238AB4F8'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#07080B" />
+  <link rel="stylesheet" id="fontStyles" href="./assets/css/fonts.css" />
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -39,16 +40,26 @@
        локального сервера — /. */
     (function () {
       var link = document.getElementById('homeLink');
+      var fontStyles = document.getElementById('fontStyles');
       if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
       var parts = location.pathname.split('/').filter(Boolean);
       link.href = '/';
+      if (fontStyles) fontStyles.href = '/assets/css/fonts.css';
       if (parts.length > 1) {
         var candidate = '/' + parts[0] + '/';
         // Проверяем не просто существование папки с тем же именем, а признак
         // корня сборки: иначе на user pages /cases/nope увёл бы в /cases/.
+        link.href = candidate;
+        if (fontStyles) fontStyles.href = candidate + 'assets/css/fonts.css';
         fetch(candidate + 'sitemap.xml', { method: 'HEAD' }).then(function (r) {
-          if (r.ok) link.href = candidate;
-        }).catch(function () {});
+          if (!r.ok) {
+            link.href = '/';
+            if (fontStyles) fontStyles.href = '/assets/css/fonts.css';
+          }
+        }).catch(function () {
+          link.href = '/';
+          if (fontStyles) fontStyles.href = '/assets/css/fonts.css';
+        });
       }
     })();
   </script>

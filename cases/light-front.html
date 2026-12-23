@@ -8,10 +8,9 @@
   <meta name="description" content="Кейс UX/UI Designer: проектирование с нуля планшетного Android-приложения «Легкий Фронт» (Material Design 3) для выездного банковского обслуживания — выдача карты примерно за 7 минут, SUS 86/100 и оффлайн-очередь." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
 <style>
     :root {
       --bg-base: #07080B;
@@ -116,6 +115,7 @@
   <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование с нуля планшетного Android-приложения «Легкий Фронт» (Material Design 3) для выездного банковского обслуживания — выдача карты примерно за 7 минут, SUS 86/100 и оффлайн-очередь." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-light-front.css" />
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="selection:bg-ice/25 selection:text-snow">
 
@@ -696,7 +696,8 @@
             <div class="text-sm font-medium text-snow">Сводка по 5 боевым сценариям тестирования</div>
             <div class="font-mono text-[12px] text-muted tnum">n = 14 · Android 10" · Медианное время</div>
           </div>
-          <div class="overflow-x-auto">
+            <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу, чтобы увидеть все столбцы</p>
+            <div class="overflow-x-auto table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сводка по 5 боевым сценариям тестирования" data-table-scroll>
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted">

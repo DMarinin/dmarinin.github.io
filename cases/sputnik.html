@@ -7,9 +7,10 @@
   <link rel="canonical" href="https://dmarinin.github.io/cases/sputnik.html" />
   <meta name="description" content="Кейс проектирования с нуля и масштабирования контекстного ИИ-ассистента «Спутник» на три продукта экосистемы Т1 Сфера: Вочман (Process Mining), ЗСМ (мониторинг и RCA) и Сфера.Мощности (прогноз и симулятор «Что если»)." />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-sputnik.css" />
   <style>
     :root {
@@ -75,6 +76,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
   </style>
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/20 selection:text-snow">
 
@@ -756,7 +758,8 @@
           <h3 class="font-display text-base font-medium text-snow">Сценарии проверки</h3>
           <span class="font-mono text-[11px] text-muted">Вочман · ЗСМ · Мощности</span>
         </div>
-        <div class="overflow-x-auto">
+            <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу, чтобы увидеть все столбцы</p>
+            <div class="overflow-x-auto table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сценарии проверки в Вочмане, ЗСМ и Мощностях" data-table-scroll>
           <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
             <thead>
               <tr class="hairline-b text-muted font-mono text-[11px]">

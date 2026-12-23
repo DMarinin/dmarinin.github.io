@@ -7,9 +7,10 @@
   <meta name="description" content="Кейс Lead UX/UI Designer в Т1: проектирование консоли «ИИ для поддержки» с нуля — 6 ML/RAG-модулей, контроль дрейфа, безопасный выпуск и SUS 81/100." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/ai-support.html" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
 <style>
     :root {
       --hairline: rgba(255, 255, 255, 0.085);
@@ -107,6 +108,7 @@
   <meta name="twitter:description" content="ИИ для поддержки — проектирование платформы управления ИИ с нуля · Дмитрий Маринин" />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-ai-support.css" />
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="min-h-screen selection:bg-ice/25 selection:text-snow">
 
@@ -828,7 +830,8 @@
           <h3 class="font-display font-medium text-base text-snow">Сводка пилотного тестирования сценариев (S1–S5)</h3>
           <span class="font-mono text-xs text-muted tnum">n = 9 · 3 роли</span>
         </div>
-        <div class="overflow-x-auto">
+            <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу, чтобы увидеть все столбцы</p>
+            <div class="overflow-x-auto table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сводка пилотного тестирования сценариев S1–S5" data-table-scroll>
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="hairline-b text-[12px] font-mono tracking-[0.08em] text-muted">

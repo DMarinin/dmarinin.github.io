@@ -10,10 +10,10 @@
 
   <!-- Tailwind CSS -->
   <!-- Шрифты основного портфолио: Manrope, Inter, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
 <style>
     :root {
       --bg: #07080B;
@@ -150,6 +150,7 @@
   <meta name="twitter:description" content="ViPNet Connect — редизайн защищённого корпоративного мессенджера для iOS, Android и ПК: эвристический аудит 30 экранов, серия юзабилити-тестов, видимое шифрование ViPNet Client и рост SUS с 62 до 84." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet-connect.css" />
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -890,7 +891,8 @@
           <div class="font-mono tnum text-[12px] text-muted">Выборка n = 10 · 7 сотрудников + 2 техподдержка + 1 руководитель</div>
         </div>
 
-        <div class="overflow-x-auto thin-scroll">
+            <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу, чтобы увидеть все столбцы</p>
+            <div class="overflow-x-auto thin-scroll table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сводка по проблемным сценариям, до и после" data-table-scroll>
           <table class="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr class="hairline-b text-[12px] font-mono tracking-wider text-muted">

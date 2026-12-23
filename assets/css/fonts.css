@@ -1,0 +1,84 @@
+/* Self-hosted variable font subsets for the portfolio.
+   No external font requests are needed: every face below is served locally.
+   Subsets: Cyrillic + basic Latin/punctuation/currency; weights are limited
+   to the ranges actually used by the site. Sources and licenses: ../fonts/README.md. */
+
+/* Inter — cyrillic, weights 300 700 */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+/* Inter — latin, weights 300 700 */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+2013-2014, U+201C-201E, U+2022, U+2026, U+2033, U+2039-203A, U+2070, U+20BD, U+2190-2194, U+2197-2198, U+21B3, U+21BA, U+2212, U+221E, U+2248, U+2260, U+2264-2265, U+2318, U+232B, U+25B2, U+25B6, U+25BC, U+25CF, U+2605, U+2713, U+FEFF;
+}
+
+/* Manrope — cyrillic, weights 300 800 */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/manrope-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+
+/* Manrope — latin, weights 300 800 */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2070, U+20BD, U+2190-2193, U+2212, U+221E, U+2248, U+2260, U+2264-2265;
+}
+
+/* JetBrains Mono — cyrillic, weights 400 700 */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+2116;
+}
+
+/* JetBrains Mono — latin, weights 400 700 */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+201C-201E, U+2022, U+2026, U+2033, U+2039-203A, U+2070, U+20BD, U+2190-2194, U+2197-2198, U+2212, U+221E, U+2248, U+2260, U+2264-2265, U+2318, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25CF, U+2715, U+FEFF;
+}
+
+/* Roboto — cyrillic, weights 400 700 */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/roboto-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+/* Roboto — latin, weights 400 700 */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/roboto-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+201C-201E, U+2022, U+2026, U+2033, U+2039-203A, U+2070, U+20BD, U+2212, U+221E, U+2248, U+2260, U+2264-2265, U+25CF, U+FEFF;
+}

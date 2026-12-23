@@ -10,10 +10,10 @@
 
   <!-- Tailwind CSS для адаптивной сцены портфолио -->
   <!-- Шрифты: Manrope & Inter (портфолио), JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
 
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
   <link rel="stylesheet" href="../assets/css/infotecs-ds.css" />
   <style>
     /* =========================================================================
@@ -432,7 +432,7 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="toggleTheme()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileThemeBtn">Тёмная</button>
       <button onclick="toggleSecretChat()" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] font-medium text-slate-200 leading-none active:scale-95" id="mobileSecretBtn">Обычный</button>
-      <button onclick="goToScreen('call-in')" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg bg-[#2D9CDB] text-[11px] font-semibold text-white leading-none active:scale-95">Вызов</button>
+<button onclick="goToScreen('call-in')" class="inline-flex items-center justify-center h-8 px-2.5 rounded-lg text-[11px] font-semibold text-white leading-none active:scale-95" style="background-color: var(--infotecs-blue-600);">Вызов</button>
     </div>
   </div>
 

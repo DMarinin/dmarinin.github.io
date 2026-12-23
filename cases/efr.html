@@ -8,11 +8,9 @@
   <meta name="description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −37,5% шагов в сценариях, −52% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 
-  <!-- Google Fonts: Manrope, Inter, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
   <!-- Tailwind CSS -->
 <style>
     :root {
@@ -131,6 +129,7 @@
   <meta name="twitter:description" content="Кейс UX/UI Designer: проектирование АРМ сотрудника банка (ЕФР) с нуля. −37,5% шагов в сценариях, −52% времени обслуживания AHT, индекс SUS 84 и UI Kit на 65+ компонентов." />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-efr.css" />
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/25 selection:text-snow">
 
@@ -669,7 +668,8 @@
           <span class="font-mono text-[12px] text-muted">Операционисты и клиентские менеджеры отделений</span>
         </div>
 
-        <div class="overflow-x-auto">
+            <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу, чтобы увидеть все столбцы</p>
+            <div class="overflow-x-auto table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сводка 5 боевых сценариев юзабилити-теста" data-table-scroll>
           <table class="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr class="hairline-b font-mono text-[12px] tracking-wider text-muted bg-snow/[0.02]">

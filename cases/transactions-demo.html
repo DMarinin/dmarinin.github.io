@@ -7,9 +7,9 @@
   <meta name="description" content="Интерактивный MVP транзакционного мониторинга: водопад критического времени, карта склейки КИ, JSON-конструктор и пороги." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/transactions-demo.html" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
   <link rel="stylesheet" href="../assets/css/t1-ds.css" />
   <style>
     /* ==========================================================================
@@ -986,7 +986,7 @@
       </button>
 
       <!-- Кнопка UX-кейса для презентации -->
-      <button class="btn btn-secondary btn-sm" onclick="openUxCaseDrawer()">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openUxCaseDrawer()" aria-label="О кейсе · UX">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01" stroke-linecap="round"/>
         </svg>
@@ -4468,6 +4468,7 @@
       renderNotifications();
     });
   </script>
+  <script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Транзакционный мониторинг" data-demo-summary="Обзор · Карточки мониторинга · Трассировка · JSON-конструктор" data-case-url="./transactions.html"></script>
   <script src="../assets/js/t1-app-switcher.js" defer></script>
 </body>
 </html>
