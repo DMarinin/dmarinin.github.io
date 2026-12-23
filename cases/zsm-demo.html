@@ -1185,6 +1185,8 @@
     .snd-tone-select { flex: 1 1 150px; min-width: 0; }
     .snd-test-btn { flex: 0 0 auto; }
     .snd-test-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    .snd-reset-btn { margin-left: auto; }
+    html.dark .snd-save-btn { color: #0E1016; }
     .snd-note {
       margin-top: 14px;
       padding: 12px 14px;
@@ -2008,6 +2010,7 @@
       evAutoRefresh: true,
       evFeedCount: 0,
       sound: clone(DEFAULT_SOUND_SETTINGS),
+      soundDraft: null,
       evPresets: [
         { id: 'all', name: 'Все активные' },
         { id: 'crit-prod', name: 'Критические (PROD)' },
@@ -2186,13 +2189,19 @@
     function closeDrawer() {
       const overlay = document.getElementById('drawer-overlay');
       const wasOpen = overlay.classList.contains('open');
+      const closingType = state.lastDrawer && state.lastDrawer.type;
       overlay.classList.remove('open');
       const panel = document.getElementById('drawer-panel');
       panel.classList.remove('drawer-wide');
       panel.innerHTML = '';
       state.lastDrawer = null;
-      if (wasOpen && state._focusBeforeDrawer && document.contains(state._focusBeforeDrawer)) {
-        try { state._focusBeforeDrawer.focus({ preventScroll: true }); } catch (e) {}
+      if (closingType === 'sound') state.soundDraft = null;
+      let focusTarget = state._focusBeforeDrawer;
+      if (closingType === 'sound' && (!focusTarget || !document.contains(focusTarget))) {
+        focusTarget = document.querySelector('[data-ev-sound-btn], [data-wall-sound-btn]');
+      }
+      if (wasOpen && focusTarget && document.contains(focusTarget)) {
+        try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
       }
       state._focusBeforeDrawer = null;
       updateGuide();
@@ -2742,15 +2751,16 @@
       return true;
     }
 
-    function playConfiguredEventSound(levelKey, force) {
-      const cfg = state.sound.levels[levelKey];
-      if (!state.sound.enabled || !cfg) return false;
+    function playConfiguredEventSound(levelKey, force, settings) {
+      const sound = settings || state.sound;
+      const cfg = sound.levels[levelKey];
+      if (!sound.enabled || !cfg) return false;
       if (!force && !cfg.enabled) return false;
-      if (state.sound.volume <= 0) return false;
+      if (sound.volume <= 0) return false;
       const ctx = getEventAudioContext();
       if (!ctx) return false;
       const run = () => {
-        try { playSoundPreset(ctx, cfg.tone, state.sound.volume); } catch (e) {}
+        try { playSoundPreset(ctx, cfg.tone, sound.volume); } catch (e) {}
       };
       if (ctx.state === 'suspended') {
         try {
@@ -2765,17 +2775,23 @@
     }
 
     function previewEventSound(levelKey) {
-      const played = playConfiguredEventSound(levelKey, true);
+      const draft = state.soundDraft || state.sound;
+      const played = playConfiguredEventSound(levelKey, true, draft);
       if (!played) {
-        if (!state.sound.enabled) toast('Сначала включите звуковые оповещения');
-        else if (state.sound.volume <= 0) toast('Громкость 0% — увеличьте громкость, чтобы услышать сигнал');
+        if (!draft.enabled) toast('Сначала включите звуковые оповещения');
+        else if (draft.volume <= 0) toast('Громкость 0% — увеличьте громкость, чтобы услышать сигнал');
         else toast('Звук недоступен в этом браузере');
       }
       return played;
     }
 
+    function currentSoundDraft() {
+      if (!state.soundDraft) state.soundDraft = clone(state.sound);
+      return state.soundDraft;
+    }
+
     function syncSoundSettingsDrawerUI() {
-      const sound = state.sound;
+      const sound = currentSoundDraft();
       const master = document.getElementById('sndMasterSwitch');
       if (master) master.checked = sound.enabled;
       const volume = document.getElementById('sndVolume');
@@ -2802,43 +2818,47 @@
         const sel = row.querySelector('[data-snd-tone]');
         if (sel && SOUND_PRESETS.some(preset => preset.id === cfg.tone)) sel.value = cfg.tone;
       });
-      refreshSoundSummaryUI();
     }
 
     function setSoundEnabled(on) {
       state.sound.enabled = Boolean(on);
       persistSoundSettings();
-      syncSoundSettingsDrawerUI();
       if (state.sound.enabled) unlockEventAudio();
       toast(state.sound.enabled ? 'Звуковые оповещения включены' : 'Звуковые оповещения полностью отключены');
     }
 
-    function setSoundVolume(value) {
+    function setSoundDraftEnabled(on) {
+      const draft = currentSoundDraft();
+      draft.enabled = Boolean(on);
+      syncSoundSettingsDrawerUI();
+      if (draft.enabled) unlockEventAudio();
+    }
+
+    function setSoundDraftVolume(value) {
       const next = Math.max(0, Math.min(100, Number(value) || 0));
-      state.sound.volume = Math.round(next / 5) * 5;
-      persistSoundSettings();
+      currentSoundDraft().volume = Math.round(next / 5) * 5;
       syncSoundSettingsDrawerUI();
     }
 
-    function setSoundLevelEnabled(levelKey, on) {
-      const cfg = state.sound.levels[levelKey];
+    function setSoundDraftLevelEnabled(levelKey, on) {
+      const draft = currentSoundDraft();
+      const cfg = draft.levels[levelKey];
       if (!cfg) return;
       cfg.enabled = Boolean(on);
-      persistSoundSettings();
       syncSoundSettingsDrawerUI();
-      if (cfg.enabled && state.sound.enabled) {
+      if (cfg.enabled && draft.enabled) {
         unlockEventAudio();
         previewEventSound(levelKey);
       }
     }
 
-    function setSoundTone(levelKey, toneId) {
-      const cfg = state.sound.levels[levelKey];
+    function setSoundDraftTone(levelKey, toneId) {
+      const draft = currentSoundDraft();
+      const cfg = draft.levels[levelKey];
       if (!cfg || !SOUND_PRESETS.some(preset => preset.id === toneId)) return;
       cfg.tone = toneId;
-      persistSoundSettings();
       syncSoundSettingsDrawerUI();
-      if (state.sound.enabled) {
+      if (draft.enabled) {
         unlockEventAudio();
         previewEventSound(levelKey);
       }
@@ -2846,7 +2866,7 @@
 
     function renderSoundSettingsDrawer() {
       state.lastDrawer = { type: 'sound' };
-      const sound = state.sound;
+      const sound = currentSoundDraft();
       const html = `
         <div class="drawer-head">
           <div style="flex:1;min-width:0;">
@@ -2864,7 +2884,7 @@
                 <div class="text-sec" style="font-size:12px; margin-top:2px;">Общий выключатель для всех уровней событий</div>
               </div>
               <label class="snd-switch" title="Полностью включить или отключить звук">
-                <input id="sndMasterSwitch" type="checkbox" role="switch" aria-label="Звуковые оповещения" ${sound.enabled ? 'checked' : ''} onchange="setSoundEnabled(this.checked)">
+                <input id="sndMasterSwitch" type="checkbox" role="switch" aria-label="Звуковые оповещения" ${sound.enabled ? 'checked' : ''} onchange="setSoundDraftEnabled(this.checked)">
                 <span class="snd-switch__track"></span>
               </label>
             </div>
@@ -2874,7 +2894,7 @@
                 <label for="sndVolume" class="snd-volume-label">Громкость</label>
                 <output id="sndVolumeValue" class="snd-volume-value" for="sndVolume">${sound.volume}%</output>
               </div>
-              <input id="sndVolume" class="snd-range" type="range" min="0" max="100" step="5" value="${sound.volume}" style="--snd-vol:${sound.volume}%" aria-label="Громкость звуковых оповещений" aria-valuetext="${sound.volume}%" ${sound.enabled ? '' : 'disabled'} oninput="setSoundVolume(this.value)">
+              <input id="sndVolume" class="snd-range" type="range" min="0" max="100" step="5" value="${sound.volume}" style="--snd-vol:${sound.volume}%" aria-label="Громкость звуковых оповещений" aria-valuetext="${sound.volume}%" ${sound.enabled ? '' : 'disabled'} oninput="setSoundDraftVolume(this.value)">
               <div class="snd-volume-scale"><span>Тихо</span><span>Громко</span></div>
             </div>
           </div>
@@ -2895,13 +2915,13 @@
                         <span class="snd-level-desc">${level.desc}</span>
                       </div>
                       <label class="snd-switch" title="Озвучивать уровень «${level.label}»">
-                        <input type="checkbox" role="switch" aria-label="Озвучивать уровень «${level.label}»" data-snd-level-switch="${level.id}" ${cfg.enabled ? 'checked' : ''} onchange="setSoundLevelEnabled('${level.id}', this.checked)">
+                        <input type="checkbox" role="switch" aria-label="Озвучивать уровень «${level.label}»" data-snd-level-switch="${level.id}" ${cfg.enabled ? 'checked' : ''} onchange="setSoundDraftLevelEnabled('${level.id}', this.checked)">
                         <span class="snd-switch__track"></span>
                       </label>
                     </div>
                     <div class="snd-level-controls">
                       <label class="snd-tone-label" for="sndTone-${level.id}">Сигнал</label>
-                      <select id="sndTone-${level.id}" class="select select-sm snd-tone-select" data-snd-tone="${level.id}" aria-label="Звук для уровня «${level.label}»" onchange="setSoundTone('${level.id}', this.value)">
+                      <select id="sndTone-${level.id}" class="select select-sm snd-tone-select" data-snd-tone="${level.id}" aria-label="Звук для уровня «${level.label}»" onchange="setSoundDraftTone('${level.id}', this.value)">
                         ${SOUND_PRESETS.map(preset => `<option value="${preset.id}" ${cfg.tone === preset.id ? 'selected' : ''}>${escHtml(preset.name)}</option>`).join('')}
                       </select>
                       <button type="button" class="btn btn-outline btn-sm snd-test-btn" onclick="previewEventSound('${level.id}')" title="Прослушать выбранный сигнал" ${sound.enabled ? '' : 'disabled'}>${ICONS.play} Прослушать</button>
@@ -2913,29 +2933,34 @@
 
           <div class="snd-note">
             <strong>Когда звучит сигнал</strong><br>
-            При появлении нового события в живой ленте, если его уровень включён. Приглушённые события не озвучиваются. Автообновление ленты сейчас ${state.evAutoRefresh ? 'включено (раз в 15 секунд)' : 'на паузе'}. Настройки сохраняются в этом браузере; звук разрешается после первого клика или нажатия клавиши.
+            При появлении нового события в живой ленте, если его уровень включён. Приглушённые события не озвучиваются. Автообновление ленты сейчас ${state.evAutoRefresh ? 'включено (раз в 15 секунд)' : 'на паузе'}. Настройки вступают в силу после нажатия «Сохранить» и запоминаются в этом браузере; звук разрешается после первого клика или нажатия клавиши.
           </div>
         </div>
-        <div class="drawer-foot" style="justify-content:space-between; flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" onclick="resetSoundSettings()">Сбросить по умолчанию</button>
-          <button class="btn btn-outline btn-sm" onclick="saveAndCloseSoundSettings()">Готово</button>
+        <div class="drawer-foot" style="flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm snd-save-btn" onclick="saveSoundSettings()">Сохранить</button>
+          <button class="btn btn-outline btn-sm" onclick="closeDrawer()">Отменить</button>
+          <button class="btn btn-ghost btn-sm snd-reset-btn" onclick="resetSoundSettings()">Сбросить по умолчанию</button>
         </div>`;
       openDrawer(html, false, 'Звуковые оповещения');
     }
 
     function openSoundSettings() {
+      state.soundDraft = clone(state.sound);
       unlockEventAudio();
       renderSoundSettingsDrawer();
     }
 
     function resetSoundSettings() {
-      state.sound = clone(DEFAULT_SOUND_SETTINGS);
-      persistSoundSettings();
+      state.soundDraft = clone(DEFAULT_SOUND_SETTINGS);
       renderSoundSettingsDrawer();
-      toast('Настройки звука сброшены к значениям по умолчанию');
+      toast('Значения сброшены — нажмите «Сохранить»');
     }
 
-    function saveAndCloseSoundSettings() {
+    function saveSoundSettings() {
+      state.sound = normalizeSoundSettings(state.soundDraft || state.sound);
+      state.soundDraft = null;
+      persistSoundSettings();
+      if (state.sound.enabled) unlockEventAudio();
       closeDrawer();
       toast('Настройки звука сохранены');
     }
