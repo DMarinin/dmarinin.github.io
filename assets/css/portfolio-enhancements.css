@@ -1,6 +1,7 @@
 /* Portfolio 2026: shortlist, case summaries, real screenshots, mobile type */
 
 .pe-start,
+.pe-voices,
 .pe-archive-tabs,
 .pe-lightbox,
 .pe-case-block {
@@ -16,6 +17,7 @@
 }
 
 .pe-start *,
+.pe-voices *,
 .pe-archive-tabs *,
 .pe-lightbox *,
 .pe-case-block * {
@@ -859,6 +861,165 @@ html.pe-lightbox-open body {
   }
 }
 
+/* ---------- Home: customer voices ---------- */
+
+.pe-voices__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.pe-voices__item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin: 0;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--pe-line);
+}
+
+.pe-voices__item--lead {
+  grid-column: 1 / -1;
+  padding-top: 1.55rem;
+}
+
+.pe-voices__quote {
+  margin: 0;
+}
+
+.pe-voices__quote p {
+  margin: 0;
+  color: var(--pe-body);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.pe-voices__item--lead .pe-voices__quote {
+  max-width: 60rem;
+}
+
+.pe-voices__item--lead .pe-voices__quote p {
+  color: var(--pe-text);
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: clamp(1.3rem, 2.6vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.022em;
+}
+
+.pe-voices__cite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  margin-top: 1.15rem;
+}
+
+.pe-voices__who {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.pe-voices__role {
+  color: var(--pe-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.pe-voices__org {
+  color: var(--pe-accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.pe-voices__link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  border-bottom: 1px solid transparent;
+  color: var(--pe-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.pe-voices__link:hover {
+  border-color: rgba(138, 180, 248, 0.45);
+  color: var(--pe-accent);
+}
+
+.pe-voices__link:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--pe-accent);
+  outline-offset: 4px;
+}
+
+/* ---------- Case: customer voice ---------- */
+
+.pe-voice__figure {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 1.25rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  margin: 0;
+}
+
+.pe-voice__cite {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.pe-voice__cite .pe-kicker {
+  margin: 0 0 0.25rem;
+}
+
+.pe-voice__role {
+  color: var(--pe-body);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.pe-voice__org {
+  color: var(--pe-accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.pe-voice__quote {
+  min-width: 0;
+  margin: 0;
+}
+
+.pe-voice__quote p {
+  margin: 0;
+  color: var(--pe-text);
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: clamp(1.14rem, 1.9vw, 1.6rem);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1023px) {
@@ -966,6 +1127,49 @@ html.pe-lightbox-open body {
   .pe-shot__caption {
     font-size: 0.84rem;
   }
+
+  .pe-voice__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .pe-voice__cite {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.65rem;
+  }
+
+  .pe-voice__cite .pe-kicker {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .pe-voice__quote p {
+    font-size: 1.12rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 1023px) {
+  .pe-voices__grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .pe-voices__item {
+    padding-top: 1.25rem;
+    padding-bottom: 1.4rem;
+  }
+
+  .pe-voices__item--lead {
+    padding-top: 1.3rem;
+  }
+
+  .pe-voices__item--lead .pe-voices__quote p {
+    font-size: clamp(1.25rem, 4.2vw, 1.75rem);
+    line-height: 1.44;
+  }
 }
 
 @media (max-width: 639px) {
@@ -1046,7 +1250,8 @@ html.pe-lightbox-open body {
   .pe-shot__media,
   .pe-disclosure__summary,
   .pe-disclosure__label::before,
-  .pe-archive-tab {
+  .pe-archive-tab,
+  .pe-voices__link {
     transition: none;
   }
 }
