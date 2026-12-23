@@ -274,7 +274,7 @@
   <!-- =========================================================================
        МОБИЛЬНАЯ / ПЛАНШЕТНАЯ ШАПКА УПРАВЛЕНИЯ (ЭКРАНЫ < 1280px)
        ========================================================================= -->
-  <div class="xl:hidden sticky top-0 z-50 h-[54px] px-3 flex items-center justify-between gap-2 bg-[#07080B]/95 border-b border-white/[0.085] backdrop-blur-md">
+<header class="xl:hidden sticky top-0 z-50 h-[54px] px-3 flex items-center justify-between gap-2 bg-[#07080B]/95 border-b border-white/[0.085] backdrop-blur-md">
     <div class="flex items-center gap-2 min-w-0">
       <a
         href="./light-front.html"
@@ -302,9 +302,9 @@
         <option value="accounts" class="bg-[#0E1117]">06 · Счета и кредиты</option>
       </select>
       <button onclick="toggleTheme()" class="opt-btn h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] text-slate-200" id="mobileThemeBtn">Ночь</button>
-      <button onclick="toggleOfflineMode()" class="opt-btn h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] text-slate-200" id="mobileOfflineBtn">Онлайн</button>
-    </div>
-  </div>
+<button onclick="toggleOfflineMode()" class="opt-btn h-8 px-2.5 rounded-lg bg-white/[0.07] text-[11px] text-slate-200" id="mobileOfflineBtn">Онлайн</button>
+</div>
+</header>
 
   <!-- =========================================================================
        ОСНОВНАЯ ДЕМОНСТРАЦИОННАЯ СЦЕНА
@@ -939,7 +939,7 @@
       ];
 
       return `
-        <aside class="lf-sidebar w-[224px] shrink-0 hidden md:flex flex-col justify-between p-3.5 select-none">
+<div class="lf-sidebar w-[224px] shrink-0 hidden md:flex flex-col justify-between p-3.5 select-none">
           <div>
             <!-- Логотип «Легкий Фронт» -->
             <div class="flex items-center gap-2.5 px-1 pt-0.5 pb-4">
@@ -1016,8 +1016,8 @@
               </span>
             </button>
           </div>
-        </aside>
-      `;
+</div>
+`;
     }
 
     function renderStepper(activeStep) {

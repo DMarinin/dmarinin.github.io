@@ -77,9 +77,47 @@
     });
   }
 
+  // Широкие таблицы: сохраняем нативный горизонтальный скролл, но делаем
+  // регион доступным с клавиатуры, показываем подсказку и край-затемнение
+  // только когда таблица действительно не помещается в контейнер.
+  function initTableScrollRegions() {
+    document.querySelectorAll('[data-table-scroll]').forEach(function (region) {
+      if (region.dataset.tableScrollReady === 'true') return;
+      region.dataset.tableScrollReady = 'true';
+      var hint = region.previousElementSibling;
+      if (!hint || !hint.matches('[data-table-scroll-hint]')) hint = null;
+
+      function syncScrollState() {
+        var max = region.scrollWidth - region.clientWidth;
+        var canScroll = max > 2;
+        var atLeft = region.scrollLeft <= 2;
+        var atRight = region.scrollLeft >= max - 2;
+        region.dataset.canScrollLeft = String(canScroll && !atLeft);
+        region.dataset.canScrollRight = String(canScroll && !atRight);
+        if (hint) hint.hidden = !canScroll;
+      }
+
+      region.addEventListener('scroll', syncScrollState, { passive: true });
+      window.addEventListener('resize', syncScrollState);
+      if (window.ResizeObserver) {
+        var resizeObserver = new ResizeObserver(syncScrollState);
+        resizeObserver.observe(region);
+        var table = region.querySelector('table');
+        if (table) resizeObserver.observe(table);
+      }
+      syncScrollState();
+      // Пересчитываем после загрузки шрифтов: они меняют ширину колонок.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncScrollState);
+      }
+      window.addEventListener('load', syncScrollState, { once: true });
+    });
+  }
+
   function initAccessibleControls() {
     initToggleGroups();
     initTabs();
+    initTableScrollRegions();
   }
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,73 @@
+/* Horizontal data tables: keep the scroll affordance visible and the region
+   keyboard-operable. Shared by the case pages that render wide result tables. */
+
+.table-scroll-hint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.65rem 1.5rem 0.4rem;
+  color: #9ec1fa;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.035em;
+}
+
+.table-scroll-hint[hidden] {
+  display: none;
+}
+
+.table-scroll-region {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(138, 180, 248, 0.82) rgba(242, 245, 249, 0.08);
+  border-radius: 0 0 1rem 1rem;
+}
+
+.table-scroll-region::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.table-scroll-region::-webkit-scrollbar-track {
+  background: rgba(242, 245, 249, 0.07);
+  border-radius: 999px;
+}
+
+.table-scroll-region::-webkit-scrollbar-thumb {
+  background: rgba(138, 180, 248, 0.82);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.table-scroll-region:focus-visible {
+  outline: 2px solid #8ab4f8;
+  outline-offset: -2px;
+}
+
+.table-scroll-region[data-can-scroll-right="true"] {
+  box-shadow: inset -26px 0 22px -22px rgba(7, 8, 11, 0.98), inset -1px 0 0 rgba(138, 180, 248, 0.3);
+}
+
+.table-scroll-region[data-can-scroll-left="true"] {
+  box-shadow: inset 26px 0 22px -22px rgba(7, 8, 11, 0.98), inset 1px 0 0 rgba(138, 180, 248, 0.3);
+}
+
+.table-scroll-region[data-can-scroll-left="true"][data-can-scroll-right="true"] {
+  box-shadow:
+    inset 26px 0 22px -22px rgba(7, 8, 11, 0.98),
+    inset -26px 0 22px -22px rgba(7, 8, 11, 0.98),
+    inset 1px 0 0 rgba(138, 180, 248, 0.3),
+    inset -1px 0 0 rgba(138, 180, 248, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-scroll-region {
+    scroll-behavior: auto;
+  }
+}

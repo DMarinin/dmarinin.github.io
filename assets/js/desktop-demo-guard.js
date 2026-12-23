@@ -46,6 +46,7 @@
 
   let activeTargetUrl = '';
   let previousOverflow = '';
+  let previouslyFocused = null;
 
   /**
    * Проверяет, открыт ли сайт на узком экране (смартфон / компактный планшет).
@@ -175,6 +176,9 @@
         letter-spacing: -0.02em;
         color: #F5F7FA;
         margin: 0 0 8px;
+      }
+      .ddg-title:focus {
+        outline: none;
       }
       .ddg-desc {
         font-size: 13px;
@@ -307,7 +311,7 @@
         </div>
 
         <div class="ddg-eyebrow">Десктопный прототип · от 1280 px</div>
-        <h3 id="ddg-title" class="ddg-title">Прототип лучше открыть на&nbsp;компьютере</h3>
+        <h2 id="ddg-title" class="ddg-title" tabindex="-1">Прототип лучше открыть на&nbsp;компьютере</h2>
         <p class="ddg-desc">
           Интерактивное демо «${demoName}» содержит рабочие таблицы, графики и выдвижные панели — на узком экране смартфона они будут сжаты.
         </p>
@@ -357,6 +361,24 @@
     `;
 
     document.body.appendChild(overlay);
+
+    // Модальная шторка должна быть единственной доступной частью страницы.
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const focusable = Array.from(
+        overlay.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeSheet();
@@ -424,9 +446,22 @@
     }
 
     const overlay = ensureSheet();
+    previouslyFocused = document.activeElement;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => overlay.classList.add('is-open'));
+    overlay.inert = false;
+    overlay.removeAttribute('aria-hidden');
+    Array.from(document.body.children).forEach((el) => {
+      if (el === overlay || ['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE'].includes(el.tagName)) return;
+      el.setAttribute('data-ddg-prev-aria-hidden', el.getAttribute('aria-hidden') || '');
+      el.setAttribute('aria-hidden', 'true');
+      el.inert = true;
+    });
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+      const title = overlay.querySelector('#ddg-title');
+      if (title) title.focus({ preventScroll: true });
+    });
   }
 
   /**
@@ -436,7 +471,21 @@
     const overlay = document.getElementById('ddg-overlay');
     if (!overlay) return;
     overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
     document.body.style.overflow = previousOverflow || '';
+    Array.from(document.body.children).forEach((el) => {
+      if (el === overlay || !el.hasAttribute('data-ddg-prev-aria-hidden')) return;
+      const previousAriaHidden = el.getAttribute('data-ddg-prev-aria-hidden');
+      if (previousAriaHidden) el.setAttribute('aria-hidden', previousAriaHidden);
+      else el.removeAttribute('aria-hidden');
+      el.inert = false;
+      el.removeAttribute('data-ddg-prev-aria-hidden');
+    });
+    if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+      previouslyFocused.focus({ preventScroll: true });
+    }
+    previouslyFocused = null;
   }
 
   // Режим 1: перехват ссылок на десктопные прототипы внутри страниц кейсов

@@ -446,7 +446,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      height: 36px;
+      height: var(--t1-control-height, 36px);
       padding: 0 15px;
       border-radius: 8px;
       font-size: 13px;
@@ -461,7 +461,7 @@
       display: block;
     }
     .btn-sm {
-      height: 30px;
+      height: var(--t1-control-height, 36px);
       padding: 0 12px;
       font-size: 12.5px;
       border-radius: 7px;
@@ -492,7 +492,7 @@
       color: var(--text-primary);
     }
     .btn-text {
-      height: auto;
+      height: var(--t1-control-height, 36px);
       padding: 4px 6px;
       color: var(--brand);
       font-weight: 500;
@@ -1305,7 +1305,7 @@
 
   <!-- ================= ПРАВАЯ ВЫДВИЖНАЯ ПАНЕЛЬ (DRAWER) ================= -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target === this) closeDrawer()">
-    <aside class="drawer" role="dialog" aria-modal="true">
+        <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
       <div class="drawer-header">
         <div style="min-width:0;">
           <h2 id="drawerTitle" class="drawer-title">Заголовок</h2>
@@ -1320,7 +1320,7 @@
       </div>
       <div id="drawerBody" class="drawer-body hover-scroll"></div>
       <div id="drawerFooter" class="drawer-footer"></div>
-    </aside>
+        </div>
   </div>
 
   <!-- ================= ПОЛНОЭКРАННЫЙ ПРОСМОТР ГРАФИКА ================= -->
@@ -2174,7 +2174,7 @@
               </div>
             </div>
 
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2354,7 +2354,7 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2424,7 +2424,7 @@
               </button>
             </div>
 
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2475,7 +2475,7 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="STATE.selectedKeId=getSelectedPlan().keList[0].id; navigate('ke-detail'); setTimeout(()=>openKeMetricDrawer('m-cpu'), 60);">Проверить на графике CPU →</button>
             </div>
 
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2613,7 +2613,7 @@
         <div class="card">
           <div class="card-header"><h3 class="card-title">Связанные компоненты</h3></div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2651,7 +2651,7 @@
             <span style="font-size:12px; color:var(--text-secondary);">Нажмите на строку или иконку графика, чтобы открыть прогноз исчерпания и факторы влияния</span>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2715,7 +2715,7 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2880,7 +2880,7 @@
             <span style="font-size:11.5px; color:var(--text-muted);">Отключайте события для проверки «Что если»</span>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2926,7 +2926,7 @@
               <input type="range" min="-30" max="40" step="5" value="${STATE.whatIfGrowthDelta}" oninput="updateWhatIfFromDrawer(this.value, '${metric.id}')" />
             </div>
 
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -3205,7 +3205,7 @@
             </button>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -3534,7 +3534,7 @@
                 </div>
 
                 <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">Бизнес-метрики сервиса</div>
-                <div class="table-wrap hover-scroll" style="margin-bottom:18px;">
+                <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных" style="margin-bottom:18px;">
                   <table class="data-table">
                     <thead><tr><th>ID</th><th>Наименование</th><th>Текущее значение</th><th>Прогноз роста</th><th>Тип</th></tr></thead>
                     <tbody>
@@ -3630,7 +3630,7 @@
               <span style="font-size:12.5px; color:var(--text-muted);">Показано записей: ${rows.length} из ${BUSINESS_METRICS.length}</span>
             </div>
 
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -3743,7 +3743,7 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -3774,7 +3774,7 @@
             <span class="badge badge-ok">Основа для бюджетной кампании</span>
           </div>
           <div class="card-body">
-            <div class="table-wrap hover-scroll">
+            <div class="table-wrap hover-scroll" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr>

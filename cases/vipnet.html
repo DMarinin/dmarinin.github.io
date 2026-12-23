@@ -127,6 +127,7 @@
   <meta name="twitter:description" content="ViPNet Endpoint Protection — Редизайн клиента защиты рабочих станций" />
   <meta name="twitter:image" content="https://dmarinin.github.io/assets/og-cover.png" />
   <link rel="stylesheet" href="../assets/css/tailwind-cases-vipnet.css" />
+  <link rel="stylesheet" href="../assets/css/table-scroll.css" />
 </head>
 <body class="bg-obsidian text-snow selection:bg-ice/20 selection:text-snow">
 
@@ -373,7 +374,7 @@
           <div class="font-mono text-xs text-muted tracking-widest mb-2">03 / Ключевые находки аудита</div>
           <h2 class="text-2xl sm:text-3xl font-bold text-snow">Пять барьеров доверия к защите рабочей станции</h2>
         </div>
-        <div class="flex items-center gap-1.5" role="group" aria-label="Фильтр находок по критичности" id="findingFilters">
+        <div class="flex items-center gap-1.5" role="group" aria-label="Фильтр находок по критичности" id="findingFilters" style="flex-wrap:wrap;">
           <button type="button" class="tab-btn" data-filter="all" aria-pressed="true">Все (5)</button>
           <button type="button" class="tab-btn" data-filter="critical" aria-pressed="false">Критичные (3)</button>
           <button type="button" class="tab-btn" data-filter="major" aria-pressed="false">Значимые (2)</button>
@@ -399,7 +400,7 @@
       </div>
 
       <!-- TABS -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" role="tablist" data-a11y-tabs data-a11y-panel="baStage" aria-label="Направления редизайна" id="baTabs">
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" role="tablist" data-a11y-tabs data-a11y-panel="baStage" aria-label="Направления редизайна" id="baTabs" tabindex="0">
         <button type="button" role="tab" class="tab-btn" data-ba="status" aria-selected="true">Сводка и статус</button>
         <button type="button" role="tab" class="tab-btn" data-ba="firewall" aria-selected="false">Режимы Firewall</button>
         <button type="button" role="tab" class="tab-btn" data-ba="journal" aria-selected="false">Журнал событий</button>
@@ -578,7 +579,8 @@
           <h3 class="text-sm font-semibold text-snow">Сводка 9 сценариев исследования (модельная база версии 1.0.1)</h3>
           <span class="font-mono text-[12px] text-muted">n = 10 · SEQ 1 (сложно) — 7 (просто)</span>
         </div>
-        <div class="overflow-x-auto">
+              <p class="table-scroll-hint" data-table-scroll-hint hidden>→ Прокрутите таблицу по горизонтали</p>
+              <div class="overflow-x-auto table-scroll-region" tabindex="0" role="region" aria-label="Прокручиваемая таблица: сводка 9 сценариев исследования версии 1.0.1" data-table-scroll>
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="border-b border-white/10 text-[12px] font-mono tracking-wider text-muted bg-white/[0.02]">

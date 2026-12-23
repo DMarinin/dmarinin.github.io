@@ -350,7 +350,7 @@
     }
 
     .btn {
-      height: 30px;
+      height: var(--t1-control-height, 36px);
       padding: 0 11px;
       border-radius: 7px;
       font-size: 12px;
@@ -599,7 +599,7 @@
       border-radius: var(--radius-md);
       padding: 13px;
     }
-    .welcome-box h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
+      .welcome-box h2 { font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
     .welcome-box p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 
     .scenario-chip {
@@ -799,7 +799,8 @@
   <!-- ========================================================================
        HEADER
        ======================================================================== -->
-  <header class="app-header">
+<header class="app-header">
+<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">ИИ-ассистент «Спутник» — интерактивный прототип</h1>
     <div class="header-left">
       <button id="appSwitcherBtn" class="icon-btn" title="Меню экосистемы Т1 Сфера">
         <svg width="18" height="18"><use href="#icon-apps"/></svg>
@@ -2080,7 +2081,7 @@
                 <button id="wmReportBtn" class="btn btn-soft">Гибкий отчёт</button>
               </div>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead>
                   <tr><th>Заявка</th><th>Текущий этап</th><th>Ответственный</th><th>Длительность</th><th>Возвраты</th><th>SLA</th></tr>
@@ -2200,7 +2201,7 @@
                   <span>Умная группировка (F5) · Корневые</span>
                 </label>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица данных">
                 <table class="data-table">
                   <thead><tr><th>Инцидент</th><th>Уровень</th><th>Объект КЕ</th><th>Метрика / Событие</th><th>Время</th><th>Статус</th></tr></thead>
                   <tbody>
@@ -2382,7 +2383,7 @@
           <!-- Таблица «Распределение запаса по кластерам» со спарклайнами (1.2px, 100% ширины ячейки) -->
           <div class="card">
             <div class="card-header"><span class="card-title">Распределение запаса по кластерам</span></div>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица данных">
               <table class="data-table">
                 <thead><tr><th>Кластер</th><th>Бизнес-сервис</th><th>CPU / RAM</th><th>Тренд (14 дн.)</th><th>Свободно</th><th>Статус</th></tr></thead>
                 <tbody>
@@ -2462,7 +2463,7 @@
         if (msgs.length === 0) {
           c.innerHTML = `
             <div class="welcome-box">
-              <h3>Спутник · ${prod.name}</h3>
+            <h2>Спутник · ${prod.name}</h2>
               <p>${prod.welcome}</p>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;">
