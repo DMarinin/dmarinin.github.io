@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Зонтичный мониторинг (ЗСМ) — Сфера</title>
-  <meta name="description" content="Интерактивный прототип ЗСМ: мониторинг событий, группировка каскадов, разбор инцидентов и ассистент порогов." />
+  <meta name="description" content="Интерактивный прототип ЗСМ: мониторинг событий, звуковые оповещения по уровням критичности, группировка каскадов, разбор инцидентов и ассистент порогов." />
   <link rel="canonical" href="https://dmarinin.github.io/cases/zsm-demo.html" />
 
   <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
@@ -958,6 +958,246 @@
       gap: 10px;
     }
 
+    /* Звуковые оповещения: настройки в правой панели */
+    .snd-drawer-kicker {
+      margin-bottom: 4px;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .snd-drawer-lead {
+      margin-top: 6px;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .snd-master-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .snd-master-state.is-off {
+      background: var(--bg-hover);
+      color: var(--text-sec);
+    }
+    .snd-dot {
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .snd-switch {
+      position: relative;
+      display: inline-flex;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 22px;
+      cursor: pointer;
+    }
+    .snd-switch input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .snd-switch input:disabled { cursor: not-allowed; }
+    .snd-switch__track {
+      position: relative;
+      display: block;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--t1-bg-track);
+      pointer-events: none;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .snd-switch__track::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      background: var(--bg-surface);
+      transform: translateY(-50%);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .snd-switch input:checked + .snd-switch__track {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .snd-switch input:checked + .snd-switch__track::after {
+      border-color: #FFFFFF;
+      background: #FFFFFF;
+      transform: translate(16px, -50%);
+    }
+    .snd-switch input:focus-visible + .snd-switch__track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .snd-switch input:disabled + .snd-switch__track { opacity: 0.55; }
+    .snd-switch:hover .snd-switch__track { border-color: var(--primary); }
+    .snd-volume-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      transition: opacity 0.18s ease;
+    }
+    .snd-volume-wrap.is-disabled { opacity: 0.55; }
+    .snd-volume-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .snd-volume-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .snd-volume-value {
+      min-width: 42px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .snd-range {
+      display: block;
+      width: 100%;
+      height: 6px;
+      margin: 12px 0 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--primary) 0 var(--snd-vol, 60%), var(--bg-hover) var(--snd-vol, 60%) 100%);
+      -webkit-appearance: none;
+      appearance: none;
+      outline-offset: 6px;
+      cursor: pointer;
+    }
+    .snd-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .snd-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .snd-range:disabled { cursor: not-allowed; }
+    .snd-volume-scale {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .snd-levels { margin-top: 16px; }
+    .snd-levels-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 8px;
+    }
+    .snd-levels-title { font-size: 13.5px; font-weight: 700; }
+    .snd-levels-sub { color: var(--text-sec); font-size: 11.5px; }
+    .snd-level {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .snd-level:first-child { border-top: 0; padding-top: 2px; }
+    .snd-level:last-child { padding-bottom: 0; }
+    .snd-level-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .snd-level-name {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .snd-level-desc { color: var(--text-sec); font-size: 11.5px; }
+    .snd-level-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .snd-tone-label { flex: 0 0 auto; color: var(--text-sec); font-size: 11.5px; }
+    .snd-tone-select { flex: 1 1 150px; min-width: 0; }
+    .snd-test-btn { flex: 0 0 auto; }
+    .snd-test-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    .snd-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .snd-note strong { color: var(--text-main); }
+    .snd-admin-info {
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .snd-admin-icon {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .snd-admin-icon svg { width: 16px; height: 16px; }
+    @media (prefers-reduced-motion: reduce) {
+      .snd-switch__track, .snd-switch__track::after, .snd-volume-wrap { transition: none; }
+    }
+
     /* Модальное окно */
     .modal-overlay {
       position: fixed;
@@ -1388,6 +1628,7 @@
       play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
       expand: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
       mute: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+      volume: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M18.36 5.64a9 9 0 0 1 0 12.73"/></svg>',
       download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
       refresh: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
       close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
@@ -1532,6 +1773,29 @@
       { severity: 'warning', title: 'Заполнение директории журналов транзакций (WAL) достигло 84%', metric: 'fs_used_pct', value: '84.2%', normRange: '20 – 70%', ke: 'stpmol-pgc001.prod.corp', isName: '490 — Корпоративный Банк Онлайн', zone: 'PROD-DB', type: 'Порог', groupKey: 'pg-pool-exhaust', isNoisy: false, linkedEvents: 1, linkedIncidents: 0, incidentId: '—' }
     ];
 
+    // ---- Звуковые оповещения: стандартные сигналы и настройки по умолчанию ----
+    const SOUND_PRESETS = [
+      { id: 'pulse', name: 'Короткий импульс' },
+      { id: 'double', name: 'Двойной сигнал' },
+      { id: 'chime', name: 'Мягкий колокол' },
+      { id: 'alarm', name: 'Двухтональный сигнал' },
+      { id: 'gong', name: 'Низкий гонг' }
+    ];
+    const SOUND_LEVELS = [
+      { id: 'critical', label: 'Критический', desc: 'Новые критические события', badgeClass: 'badge-crit', icon: ICONS.crit },
+      { id: 'warning', label: 'Предупреждение', desc: 'Новые предупреждения', badgeClass: 'badge-warn', icon: ICONS.warn },
+      { id: 'normal', label: 'Нормальное', desc: 'Восстановление и нормальные события', badgeClass: 'badge-norm', icon: ICONS.norm }
+    ];
+    const DEFAULT_SOUND_SETTINGS = {
+      enabled: true,
+      volume: 60,
+      levels: {
+        critical: { enabled: true, tone: 'alarm' },
+        warning: { enabled: true, tone: 'double' },
+        normal: { enabled: false, tone: 'pulse' }
+      }
+    };
+
     // Подавление шума (S5)
     const SILENCE_DURATIONS = [
       { id: '30m', label: '30 минут', mins: 30 },
@@ -1643,7 +1907,7 @@
       access: { title: 'Пользователи и ролевая модель', section: 'admin', desc: 'Пользователи, роли, подразделения', kw: 'пользователи роли доступ' },
       tuz: { title: 'Технические учётные записи (ccVault)', section: 'admin', desc: 'ТУЗ, секреты, привязка коллекций', kw: 'туз ccvault секреты' },
       integrations: { title: 'Точки интеграции', section: 'admin', desc: 'Prometheus, Thanos, ELK', kw: 'интеграции prometheus thanos elk' },
-      notifications: { title: 'Нотификации и списки адресатов', section: 'admin', desc: 'Каналы уведомлений и привязка к порогам', kw: 'нотификации рассылки уведомления' }
+      notifications: { title: 'Нотификации и списки адресатов', section: 'admin', desc: 'Звуковые оповещения, каналы уведомлений и привязка к порогам', kw: 'нотификации рассылки уведомления звук громкость сигналы оповещения' }
     };
 
 
@@ -1722,6 +1986,7 @@
       evSevQuick: 'all',
       evAutoRefresh: true,
       evFeedCount: 0,
+      sound: clone(DEFAULT_SOUND_SETTINGS),
       evPresets: [
         { id: 'all', name: 'Все активные' },
         { id: 'crit-prod', name: 'Критические (PROD)' },
@@ -1881,7 +2146,7 @@
       else if (!e.shiftKey && (active === last || !container.contains(active))) { e.preventDefault(); first.focus(); }
     }
 
-    function openDrawer(html, isWide = false) {
+    function openDrawer(html, isWide = false, ariaLabel = '') {
       const overlay = document.getElementById('drawer-overlay');
       const panel = document.getElementById('drawer-panel');
       const wasOpen = overlay.classList.contains('open');
@@ -1891,6 +2156,8 @@
       panel.setAttribute('aria-modal', 'true');
       panel.setAttribute('tabindex', '-1');
       panel.innerHTML = html;
+      if (ariaLabel) panel.setAttribute('aria-label', ariaLabel);
+      else panel.removeAttribute('aria-label');
       overlay.classList.add('open');
       if (!panel.contains(document.activeElement)) focusFirstIn(panel);
       updateGuide();
@@ -2228,11 +2495,7 @@
           ], 'dashboards', 'К дашбордам →');
           break;
         case 'notifications':
-          main.innerHTML = viewSimpleTable('Нотификации и списки адресатов', ['Список / Группа', 'Канал', 'Получателей', 'Привязка к порогам', 'Действие'], [
-            ['Дежурная смена СЦ (1-я линия)', 'Почта + Мессенджер', '12', 'Используется (9 порогов)', '<span class="text-muted">Удаление защищено</span>'],
-            ['Администраторы БД PostgreSQL', 'Почта + SMS', '5', 'Используется (4 порога)', '<span class="text-muted">Удаление защищено</span>'],
-            ['Тестовая рассылка IFT', 'Почта', '2', 'Не привязана', '<button class="btn btn-sm btn-ghost" onclick="toast(\'Список удалён\')">Удалить</button>']
-          ], 'events', 'К событиям →');
+          main.innerHTML = viewNotifications();
           break;
         default:
           main.innerHTML = viewHome();
@@ -2323,9 +2586,322 @@
         _isNew: true
       }, tpl);
       state.events.unshift(newEv);
+      if (!isEventSilenced(newEv)) playConfiguredEventSound(newEv.severity, false);
       state.evPage = 1;
       render();
       toast('Новое событие в ленте: ' + newEv.title);
+    }
+
+    // ---- Звуковые оповещения: синтез сигналов, настройки и панель ----
+    let eventAudioCtx = null;
+
+    function getEventAudioContext() {
+      if (eventAudioCtx) return eventAudioCtx;
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      try { eventAudioCtx = new Ctor(); } catch (e) { eventAudioCtx = null; }
+      return eventAudioCtx;
+    }
+
+    function unlockEventAudio() {
+      const ctx = getEventAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        try {
+          const promise = ctx.resume();
+          if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function normalizeSoundSettings(raw) {
+      const result = clone(DEFAULT_SOUND_SETTINGS);
+      if (!raw || typeof raw !== 'object') return result;
+      if (typeof raw.enabled === 'boolean') result.enabled = raw.enabled;
+      const volume = Number(raw.volume);
+      if (Number.isFinite(volume)) result.volume = Math.max(0, Math.min(100, Math.round(volume / 5) * 5));
+      if (raw.levels && typeof raw.levels === 'object') {
+        SOUND_LEVELS.forEach(level => {
+          const source = raw.levels[level.id];
+          if (!source || typeof source !== 'object') return;
+          if (typeof source.enabled === 'boolean') result.levels[level.id].enabled = source.enabled;
+          if (SOUND_PRESETS.some(preset => preset.id === source.tone)) result.levels[level.id].tone = source.tone;
+        });
+      }
+      return result;
+    }
+
+    function soundSummary(long = false) {
+      const sound = state.sound;
+      if (!sound.enabled) return long ? 'Полностью отключён' : 'Звук: выкл';
+      if (long) return 'Включён · громкость ' + sound.volume + '%';
+      return 'Звук: вкл · ' + sound.volume + '%';
+    }
+
+    function refreshSoundSummaryUI() {
+      document.querySelectorAll('[data-snd-summary]').forEach(el => {
+        const long = el.dataset.sndSummary === 'long';
+        el.textContent = soundSummary(long);
+        if (el.classList.contains('badge')) {
+          el.classList.toggle('badge-neutral', !state.sound.enabled);
+          el.classList.toggle('badge-norm', state.sound.enabled);
+        }
+      });
+      const activeLevels = SOUND_LEVELS.filter(level => state.sound.levels[level.id].enabled).length;
+      document.querySelectorAll('[data-snd-level-count]').forEach(el => { el.textContent = String(activeLevels); });
+      document.querySelectorAll('[data-snd-icon]').forEach(el => {
+        el.innerHTML = state.sound.enabled ? ICONS.volume : ICONS.mute;
+      });
+    }
+
+    function persistSoundSettings() {
+      LS.set('zsm.sound', JSON.stringify(state.sound));
+      refreshSoundSummaryUI();
+    }
+
+    function playSoundTone(ctx, freq, start, duration, opts = {}) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const peak = Math.max(0.0001, Number(opts.peak == null ? 0.2 : opts.peak));
+      const attack = Math.min(Number(opts.attack == null ? 0.008 : opts.attack), duration / 3);
+      const release = Math.min(Number(opts.release == null ? 0.08 : opts.release), duration - attack);
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      if (opts.toFreq) {
+        try { osc.frequency.exponentialRampToValueAtTime(opts.toFreq, start + duration); } catch (e) {}
+      }
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(peak, start + attack);
+      gain.gain.setValueAtTime(peak, Math.max(start + attack, start + duration - release));
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.03);
+    }
+
+    function playSoundPreset(ctx, presetId, volume) {
+      const vol = Math.max(0, Math.min(1, Number(volume) / 100));
+      if (!vol) return false;
+      const t = ctx.currentTime + 0.04;
+      const pk = value => value * vol;
+      if (presetId === 'double') {
+        playSoundTone(ctx, 880, t, 0.12, { type: 'sine', peak: pk(0.22), attack: 0.005, release: 0.07 });
+        playSoundTone(ctx, 880, t + 0.19, 0.12, { type: 'sine', peak: pk(0.22), attack: 0.005, release: 0.07 });
+      } else if (presetId === 'chime') {
+        playSoundTone(ctx, 1046.5, t, 0.7, { type: 'sine', peak: pk(0.18), attack: 0.005, release: 0.56 });
+        playSoundTone(ctx, 1568, t + 0.015, 0.55, { type: 'sine', peak: pk(0.09), attack: 0.005, release: 0.44 });
+        playSoundTone(ctx, 2093, t + 0.03, 0.42, { type: 'sine', peak: pk(0.05), attack: 0.005, release: 0.33 });
+      } else if (presetId === 'alarm') {
+        [[698, 0], [932, 0.19], [698, 0.38], [932, 0.57]].forEach(item => {
+          playSoundTone(ctx, item[0], t + item[1], 0.19, { type: 'triangle', peak: pk(0.16), attack: 0.02, release: 0.08 });
+        });
+      } else if (presetId === 'gong') {
+        playSoundTone(ctx, 196, t, 1.05, { type: 'sine', peak: pk(0.25), attack: 0.008, release: 0.92 });
+        playSoundTone(ctx, 392, t, 0.75, { type: 'sine', peak: pk(0.09), attack: 0.006, release: 0.65 });
+        playSoundTone(ctx, 588, t, 0.55, { type: 'sine', peak: pk(0.045), attack: 0.005, release: 0.48 });
+      } else {
+        playSoundTone(ctx, 740, t, 0.2, { type: 'sine', peak: pk(0.23), attack: 0.005, release: 0.11, toFreq: 660 });
+      }
+      return true;
+    }
+
+    function playConfiguredEventSound(levelKey, force) {
+      const cfg = state.sound.levels[levelKey];
+      if (!state.sound.enabled || !cfg) return false;
+      if (!force && !cfg.enabled) return false;
+      if (state.sound.volume <= 0) return false;
+      const ctx = getEventAudioContext();
+      if (!ctx) return false;
+      const run = () => {
+        try { playSoundPreset(ctx, cfg.tone, state.sound.volume); } catch (e) {}
+      };
+      if (ctx.state === 'suspended') {
+        try {
+          const promise = ctx.resume();
+          if (promise && typeof promise.then === 'function') promise.then(run).catch(() => {});
+          else run();
+        } catch (e) {}
+      } else {
+        run();
+      }
+      return true;
+    }
+
+    function previewEventSound(levelKey) {
+      const played = playConfiguredEventSound(levelKey, true);
+      if (!played) {
+        if (!state.sound.enabled) toast('Сначала включите звуковые оповещения');
+        else if (state.sound.volume <= 0) toast('Громкость 0% — увеличьте громкость, чтобы услышать сигнал');
+        else toast('Звук недоступен в этом браузере');
+      }
+      return played;
+    }
+
+    function syncSoundSettingsDrawerUI() {
+      const sound = state.sound;
+      const master = document.getElementById('sndMasterSwitch');
+      if (master) master.checked = sound.enabled;
+      const volume = document.getElementById('sndVolume');
+      if (volume) {
+        volume.value = String(sound.volume);
+        volume.disabled = !sound.enabled;
+        volume.style.setProperty('--snd-vol', sound.volume + '%');
+        volume.setAttribute('aria-valuetext', sound.volume + '%');
+      }
+      const volumeValue = document.getElementById('sndVolumeValue');
+      if (volumeValue) volumeValue.textContent = sound.volume + '%';
+      const stateEl = document.getElementById('sndMasterState');
+      const stateText = document.getElementById('sndMasterStateText');
+      if (stateEl) stateEl.classList.toggle('is-off', !sound.enabled);
+      if (stateText) stateText.textContent = sound.enabled ? 'Звук включён · громкость ' + sound.volume + '%' : 'Звук полностью отключён';
+      document.querySelectorAll('.snd-volume-wrap').forEach(el => el.classList.toggle('is-disabled', !sound.enabled));
+      document.querySelectorAll('.snd-test-btn').forEach(btn => { btn.disabled = !sound.enabled; });
+      document.querySelectorAll('[data-snd-level]').forEach(row => {
+        const cfg = sound.levels[row.dataset.sndLevel];
+        if (!cfg) return;
+        row.classList.toggle('is-level-off', !cfg.enabled);
+        const sw = row.querySelector('[data-snd-level-switch]');
+        if (sw) sw.checked = cfg.enabled;
+        const sel = row.querySelector('[data-snd-tone]');
+        if (sel && SOUND_PRESETS.some(preset => preset.id === cfg.tone)) sel.value = cfg.tone;
+      });
+      refreshSoundSummaryUI();
+    }
+
+    function setSoundEnabled(on) {
+      state.sound.enabled = Boolean(on);
+      persistSoundSettings();
+      syncSoundSettingsDrawerUI();
+      if (state.sound.enabled) unlockEventAudio();
+      toast(state.sound.enabled ? 'Звуковые оповещения включены' : 'Звуковые оповещения полностью отключены');
+    }
+
+    function setSoundVolume(value) {
+      const next = Math.max(0, Math.min(100, Number(value) || 0));
+      state.sound.volume = Math.round(next / 5) * 5;
+      persistSoundSettings();
+      syncSoundSettingsDrawerUI();
+    }
+
+    function setSoundLevelEnabled(levelKey, on) {
+      const cfg = state.sound.levels[levelKey];
+      if (!cfg) return;
+      cfg.enabled = Boolean(on);
+      persistSoundSettings();
+      syncSoundSettingsDrawerUI();
+      if (cfg.enabled && state.sound.enabled) {
+        unlockEventAudio();
+        previewEventSound(levelKey);
+      }
+    }
+
+    function setSoundTone(levelKey, toneId) {
+      const cfg = state.sound.levels[levelKey];
+      if (!cfg || !SOUND_PRESETS.some(preset => preset.id === toneId)) return;
+      cfg.tone = toneId;
+      persistSoundSettings();
+      syncSoundSettingsDrawerUI();
+      if (state.sound.enabled) {
+        unlockEventAudio();
+        previewEventSound(levelKey);
+      }
+    }
+
+    function renderSoundSettingsDrawer() {
+      state.lastDrawer = { type: 'sound' };
+      const sound = state.sound;
+      const html = `
+        <div class="drawer-head">
+          <div style="flex:1;min-width:0;">
+            <div class="snd-drawer-kicker">События · Оповещения</div>
+            <h2 style="font-size:19px;font-weight:700;line-height:1.25;">Звуковые оповещения</h2>
+            <p class="snd-drawer-lead">Звук в живой ленте событий: громкость, полное отключение и отдельный сигнал для каждого уровня критичности.</p>
+          </div>
+          <button class="drawer-close" onclick="closeDrawer()" aria-label="Закрыть">${ICONS.close}</button>
+        </div>
+        <div class="drawer-body">
+          <div class="card card-pad">
+            <div class="flex-between" style="align-items:flex-start; gap:16px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:700;">Звуковые оповещения</div>
+                <div class="text-sec" style="font-size:12px; margin-top:2px;">Общий выключатель для всех уровней событий</div>
+              </div>
+              <label class="snd-switch" title="Полностью включить или отключить звук">
+                <input id="sndMasterSwitch" type="checkbox" role="switch" aria-label="Звуковые оповещения" ${sound.enabled ? 'checked' : ''} onchange="setSoundEnabled(this.checked)">
+                <span class="snd-switch__track"></span>
+              </label>
+            </div>
+            <div id="sndMasterState" class="snd-master-state ${sound.enabled ? '' : 'is-off'}" role="status"><span class="snd-dot"></span><span id="sndMasterStateText">${sound.enabled ? 'Звук включён · громкость ' + sound.volume + '%' : 'Звук полностью отключён'}</span></div>
+            <div class="snd-volume-wrap ${sound.enabled ? '' : 'is-disabled'}">
+              <div class="snd-volume-head">
+                <label for="sndVolume" class="snd-volume-label">Громкость</label>
+                <output id="sndVolumeValue" class="snd-volume-value" for="sndVolume">${sound.volume}%</output>
+              </div>
+              <input id="sndVolume" class="snd-range" type="range" min="0" max="100" step="5" value="${sound.volume}" style="--snd-vol:${sound.volume}%" aria-label="Громкость звуковых оповещений" aria-valuetext="${sound.volume}%" ${sound.enabled ? '' : 'disabled'} oninput="setSoundVolume(this.value)">
+              <div class="snd-volume-scale"><span>Тихо</span><span>Громко</span></div>
+            </div>
+          </div>
+
+          <div class="snd-levels">
+            <div class="snd-levels-head">
+              <strong class="snd-levels-title">Звук по уровню критичности</strong>
+              <span class="snd-levels-sub">Можно выбрать отдельный сигнал для каждого уровня</span>
+            </div>
+            <div class="card card-pad" style="padding-top:8px; padding-bottom:8px;">
+              ${SOUND_LEVELS.map(level => {
+                const cfg = sound.levels[level.id];
+                return `
+                  <div class="snd-level ${cfg.enabled ? '' : 'is-level-off'}" data-snd-level="${level.id}">
+                    <div class="snd-level-top">
+                      <div class="snd-level-name">
+                        <span class="badge ${level.badgeClass}">${level.icon} ${level.label}</span>
+                        <span class="snd-level-desc">${level.desc}</span>
+                      </div>
+                      <label class="snd-switch" title="Озвучивать уровень «${level.label}»">
+                        <input type="checkbox" role="switch" aria-label="Озвучивать уровень «${level.label}»" data-snd-level-switch="${level.id}" ${cfg.enabled ? 'checked' : ''} onchange="setSoundLevelEnabled('${level.id}', this.checked)">
+                        <span class="snd-switch__track"></span>
+                      </label>
+                    </div>
+                    <div class="snd-level-controls">
+                      <label class="snd-tone-label" for="sndTone-${level.id}">Сигнал</label>
+                      <select id="sndTone-${level.id}" class="select select-sm snd-tone-select" data-snd-tone="${level.id}" aria-label="Звук для уровня «${level.label}»" onchange="setSoundTone('${level.id}', this.value)">
+                        ${SOUND_PRESETS.map(preset => `<option value="${preset.id}" ${cfg.tone === preset.id ? 'selected' : ''}>${escHtml(preset.name)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-outline btn-sm snd-test-btn" onclick="previewEventSound('${level.id}')" title="Прослушать выбранный сигнал" ${sound.enabled ? '' : 'disabled'}>${ICONS.play} Прослушать</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="snd-note">
+            <strong>Когда звучит сигнал</strong><br>
+            При появлении нового события в живой ленте, если его уровень включён. Приглушённые события не озвучиваются. Автообновление ленты сейчас ${state.evAutoRefresh ? 'включено (раз в 15 секунд)' : 'на паузе'}. Настройки сохраняются в этом браузере; звук разрешается после первого клика или нажатия клавиши.
+          </div>
+        </div>
+        <div class="drawer-foot" style="justify-content:space-between; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="resetSoundSettings()">Сбросить по умолчанию</button>
+          <button class="btn btn-outline btn-sm" onclick="saveAndCloseSoundSettings()">Готово</button>
+        </div>`;
+      openDrawer(html, false, 'Звуковые оповещения');
+    }
+
+    function openSoundSettings() {
+      unlockEventAudio();
+      renderSoundSettingsDrawer();
+    }
+
+    function resetSoundSettings() {
+      state.sound = clone(DEFAULT_SOUND_SETTINGS);
+      persistSoundSettings();
+      renderSoundSettingsDrawer();
+      toast('Настройки звука сброшены к значениям по умолчанию');
+    }
+
+    function saveAndCloseSoundSettings() {
+      closeDrawer();
+      toast('Настройки звука сохранены');
     }
 
     // ---- Согласование правил фильтрации ----
@@ -2648,6 +3224,10 @@
           </div>
           <div class="flex-center flex-wrap">
             <button class="btn btn-ghost btn-sm" onclick="toast('Выгружен отчёт CSV (' + ${filtered.length} + ' событий)')">${ICONS.download} Выгрузить CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="openSoundSettings()" aria-haspopup="dialog" title="Настроить звуковые оповещения">
+              <span data-snd-icon aria-hidden="true">${state.sound.enabled ? ICONS.volume : ICONS.mute}</span>
+              <span data-snd-summary="short">${soundSummary(false)}</span>
+            </button>
             <button class="btn btn-primary btn-sm" onclick="openIncident('INC-023841')">Разбор INC-023841 →</button>
           </div>
         </div>
@@ -3348,7 +3928,7 @@
 
         <!-- Разделы быстрого перехода -->
         <div class="grid grid-3 mt-3">
-          ${card('Панель событий', '32 события, конструктор правил (И/ИЛИ и вложенные группы), группировка каскадов, подавление шума и живая лента.', 'events', '<span class="badge badge-crit">' + activeNonSil.length + '</span>')}
+          ${card('Панель событий', '32 события, конструктор правил (И/ИЛИ и вложенные группы), группировка каскадов, подавление шума, живая лента и звуковые оповещения по уровням критичности.', 'events', '<span class="badge badge-crit">' + activeNonSil.length + '</span>')}
           ${card('Дашборды и аналитика', 'Три дашборда (платёжный шлюз, кластер PostgreSQL, надёжность SLA), коридор нормы ИАС, перекрестие, пауза и конструктор виджетов по меткам.', 'dashboards', '<span class="badge badge-primary">3 дашборда</span>')}
           ${card('Объект и коллекции (' + state.collections.length + ')', 'Поиск, сортировка и фильтрация коллекций (PromQL, SQL, URL, JMX, Kafka, лог-файлы) и ассистент порогов с историей 24 ч.', 'ke-detail', '<span class="badge badge-neutral">' + state.collections.length + '</span>')}
           ${card('Разбор инцидента', 'Синхронизированный график, журнал логов ELK, инструкция дежурного, эскалация и закрытие с итогом MTTR.', 'warroom', '<span class="badge ' + (inc.closed ? 'badge-norm' : 'badge-crit') + '">' + (inc.closed ? 'ЗАКРЫТ' : 'КРИТ.') + '</span>')}
@@ -6149,6 +6729,46 @@
       `;
     }
 
+    function viewNotifications() {
+      const activeLevels = SOUND_LEVELS.filter(level => state.sound.levels[level.id].enabled).length;
+      return `
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs"><button onclick="navigate('home')">Главная</button> › <span>Администрирование</span> › <span>Нотификации и списки адресатов</span></div>
+            <h1 class="page-title">Нотификации и списки адресатов</h1>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="navigate('events')">К событиям →</button>
+        </div>
+        <div class="card card-pad mb-3">
+          <div class="flex-between flex-wrap" style="gap:14px;">
+            <div class="snd-admin-info">
+              <span class="snd-admin-icon" data-snd-icon aria-hidden="true">${state.sound.enabled ? ICONS.volume : ICONS.mute}</span>
+              <div>
+                <div class="flex-center flex-wrap">
+                  <strong style="font-size:14px;">Звуковые оповещения</strong>
+                  <span class="badge ${state.sound.enabled ? 'badge-norm' : 'badge-neutral'}" data-snd-summary="long">${soundSummary(true)}</span>
+                </div>
+                <div class="text-sec" style="font-size:12.5px; margin-top:3px;">Сигнал при появлении нового события в живой ленте · активно уровней: <strong data-snd-level-count>${activeLevels}</strong> из 3</div>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="openSoundSettings()" aria-haspopup="dialog">Настроить звук</button>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Список / Группа</th><th>Канал</th><th>Получателей</th><th>Привязка к порогам</th><th>Действие</th></tr></thead>
+              <tbody>
+                <tr><td>Дежурная смена СЦ (1-я линия)</td><td>Почта + Мессенджер</td><td>12</td><td>Используется (9 порогов)</td><td><span class="text-muted">Удаление защищено</span></td></tr>
+                <tr><td>Администраторы БД PostgreSQL</td><td>Почта + SMS</td><td>5</td><td>Используется (4 порога)</td><td><span class="text-muted">Удаление защищено</span></td></tr>
+                <tr><td>Тестовая рассылка IFT</td><td>Почта</td><td>2</td><td>Не привязана</td><td><button class="btn btn-sm btn-ghost" onclick="toast('Список удалён')">Удалить</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     // Универсальный рендер табличных разделов
     function viewSimpleTable(title, cols, rows, ctaRoute, ctaLabel, ctaOnclick) {
       const cta = ctaOnclick ? `onclick="${ctaOnclick}"` : `onclick="navigate('${ctaRoute}')"`;
@@ -6225,6 +6845,7 @@
       const items = [];
       SCENARIO_META.forEach(s => items.push({ type: 'Сценарий', title: s.id + ' · ' + s.title, sub: s.role + ' · ' + s.before + ' → ' + s.after + ' · ' + s.effect, kw: 'сценарий ' + s.id + ' ' + s.title + ' ' + s.role, action: () => startScenario(s.id) }));
       Object.keys(ROUTE_META).forEach(r => items.push({ type: 'Раздел', title: ROUTE_META[r].title, sub: ROUTE_META[r].desc, kw: ROUTE_META[r].title + ' ' + ROUTE_META[r].desc + ' ' + ROUTE_META[r].kw + ' ' + r, action: () => navigate(r) }));
+      items.push({ type: 'Настройка', title: 'Звуковые оповещения', sub: 'Громкость, полное отключение и сигналы по уровням критичности', kw: 'звук громкость оповещения уведомления сигнал критический предупреждение нормальное прослушать', action: () => { navigate('events'); openSoundSettings(); } });
       Object.values(DASH_CONFIGS).forEach(d => items.push({ type: 'Дашборд', title: d.short, sub: d.title, kw: d.short + ' ' + d.title + ' дашборд', action: () => { state.dashId = d.id; navigate('dashboards'); } }));
       state.events.forEach(ev => items.push({ type: 'Событие', title: ev.id + ' · ' + ev.title, sub: ev.isName + ' · ' + ev.metric + ' = ' + ev.value + ' · ' + ev.status, kw: [ev.id, ev.title, ev.metric, ev.ke, ev.isName, ev.incidentId, ev.zone].join(' '), action: () => openSearchEvent(ev.id) }));
       state.collections.forEach(col => {
@@ -6803,7 +7424,7 @@
     }
 
     function resetDemo() {
-      try { localStorage.removeItem('zsm.theme'); localStorage.removeItem('zsm.role'); } catch (e) {}
+      try { localStorage.removeItem('zsm.theme'); localStorage.removeItem('zsm.role'); localStorage.removeItem('zsm.sound'); } catch (e) {}
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       location.reload();
     }
@@ -6812,6 +7433,8 @@
     // 18. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ И ИНИЦИАЛИЗАЦИЯ
     // ========================================================================
     document.addEventListener('click', () => closeAllDD());
+    document.addEventListener('pointerdown', unlockEventAudio, { once: true, capture: true });
+    document.addEventListener('keydown', unlockEventAudio, { once: true, capture: true });
     document.addEventListener('keydown', (e) => {
       const ae = document.activeElement;
       const tag = ae ? ae.tagName : '';
@@ -6860,6 +7483,10 @@
       applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
       const savedRole = LS.get('zsm.role');
       if (savedRole && ROLES[savedRole]) state.role = savedRole;
+      try {
+        const savedSound = JSON.parse(LS.get('zsm.sound') || 'null');
+        if (savedSound) state.sound = normalizeSoundSettings(savedSound);
+      } catch (e) {}
       state.uxTab = 'scenarios';
       applyRoleUI();
       updateNavHighlight();
@@ -6882,7 +7509,7 @@
     })();
   </script>
   <script src="../assets/js/zsm-dashboard-editor.js"></script>
-<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Зонтичная система мониторинга (ЗСМ)" data-demo-summary="6 сценариев S1–S6 · Панель событий · Дашборды · Мастер постановки ИС · Ассистент порогов" data-case-url="./umbrella.html"></script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Зонтичная система мониторинга (ЗСМ)" data-demo-summary="6 сценариев S1–S6 · Панель событий · Звуковые оповещения · Дашборды · Мастер постановки ИС · Ассистент порогов" data-case-url="./umbrella.html"></script>
   <script src="../assets/js/t1-app-switcher.js" defer></script>
 </body>
 </html>
