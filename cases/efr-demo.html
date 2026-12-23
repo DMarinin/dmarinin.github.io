@@ -604,7 +604,7 @@
               <p class="text-xs text-gray-500 mt-0.5">Данные обновлены в реальном времени · Сессия № 84920</p>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <button onclick="showToast('Открыт кредитный калькулятор')" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-2xs transition">
+              <button onclick="openLoanCalculator()" class="h-9 pl-3 pr-3.5 inline-flex items-center justify-center gap-2 leading-none rounded-[4px] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-2xs transition">
                 <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
@@ -1578,6 +1578,86 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: КРЕДИТНЫЙ КАЛЬКУЛЯТОР                     -->
+  <!-- ========================================================= -->
+  <div id="loanCalculatorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="loanCalcTitle" onclick="if (event.target === this) closeLoanCalculator()">
+    <div class="bg-white rounded-[4px] max-w-2xl w-full p-6 shadow-card border border-gray-200/80 animate-screen" style="max-height: 90vh; overflow-y: auto;">
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center h-5 px-2 rounded-[2px] bg-rshb-100 text-rshb-800 text-[11px] font-semibold leading-none">Кредитный калькулятор</span>
+        <button type="button" onclick="closeLoanCalculator()" class="w-8 h-8 inline-flex items-center justify-center rounded-[4px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition" aria-label="Закрыть калькулятор">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <h3 id="loanCalcTitle" class="text-lg font-bold text-gray-900 mb-1">Предварительный расчёт кредита</h3>
+      <p class="text-xs text-gray-500 mb-5">Подберите сумму, срок и ставку — калькулятор рассчитает аннуитетный платёж, проценты и общую сумму выплат.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-4">
+          <div>
+            <label for="loanCalcProduct" class="block font-medium text-gray-500 mb-1.5">Продукт</label>
+            <select id="loanCalcProduct" onchange="applyLoanCalculatorProduct()" class="w-full h-10 px-3.5 text-sm font-medium text-gray-800 bg-gray-50 border border-gray-200 rounded-[4px] focus:bg-white focus:border-rshb-600 focus:outline-none">
+              <option value="consumer">Потребительский кредит</option>
+              <option value="mortgage">Ипотечный кредит 7%</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loanCalcAmount" class="font-medium text-gray-500">Сумма кредита</label>
+              <span id="loanCalcAmountLabel" class="font-mono font-semibold text-gray-900">—</span>
+            </div>
+            <input id="loanCalcAmount" type="number" min="50000" max="200000" step="5000" value="200000" oninput="updateLoanCalculator()"
+              class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-sm font-bold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+            <input id="loanCalcAmountRange" type="range" min="50000" max="200000" step="5000" value="200000" oninput="setLoanCalculatorAmount(this.value)" class="w-full mt-2" style="accent-color: #1E833B;" aria-label="Сумма кредита: ползунок" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loanCalcTerm" class="font-medium text-gray-500">Срок, месяцев</label>
+              <span id="loanCalcTermLabel" class="font-mono font-semibold text-gray-900">—</span>
+            </div>
+            <input id="loanCalcTerm" type="number" min="12" max="60" step="1" value="36" oninput="updateLoanCalculator()"
+              class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-sm font-bold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+            <input id="loanCalcTermRange" type="range" min="12" max="60" step="1" value="36" oninput="setLoanCalculatorTerm(this.value)" class="w-full mt-2" style="accent-color: #1E833B;" aria-label="Срок кредита: ползунок" />
+          </div>
+
+          <div>
+            <label for="loanCalcRate" class="block font-medium text-gray-500 mb-1.5">Ставка, % годовых</label>
+            <input id="loanCalcRate" type="number" min="0" max="60" step="0.1" value="14.9" oninput="updateLoanCalculator()"
+              class="w-full h-10 px-3.5 rounded-[4px] bg-gray-50 border border-gray-200 text-sm font-bold text-gray-900 focus:bg-white focus:border-rshb-600 focus:outline-none" />
+            <p class="text-[11px] text-gray-400 mt-1">Ставка подставляется по продукту; для сценария «что если» её можно изменить.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-[4px] bg-rshb-50 border border-rshb-200/70 flex flex-col justify-between" role="status" aria-live="polite">
+          <div>
+            <div class="text-xs font-semibold text-rshb-800 mb-1">Ежемесячный платёж</div>
+            <div id="loanCalcMonthly" class="text-2xl font-bold text-rshb-700" style="font-variant-numeric: tabular-nums;">—</div>
+            <div class="text-[11px] text-gray-500 mt-1">Аннуитетный платёж</div>
+          </div>
+          <div class="pt-4 mt-4 border-t border-rshb-200/70 space-y-2 text-xs text-gray-600">
+            <div class="flex justify-between gap-2"><span>Сумма кредита</span><strong id="loanCalcPrincipal" class="text-gray-900">—</strong></div>
+            <div class="flex justify-between gap-2"><span>Проценты за весь срок</span><strong id="loanCalcInterest" class="text-gray-900">—</strong></div>
+            <div class="flex justify-between gap-2"><span>Общая сумма выплат</span><strong id="loanCalcTotal" class="text-gray-900">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="loanCalcError" class="hidden text-xs mt-3" style="color: #B91C1C;" role="alert"></p>
+      <p class="text-[11px] text-gray-400 mt-3">Расчёт предварительный и не является офертой.</p>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 mt-4">
+        <button type="button" onclick="resetLoanCalculator()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Сбросить</button>
+        <button type="button" onclick="copyLoanCalculatorResult()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] bg-rshb-600 hover:bg-rshb-700 text-xs font-semibold text-white shadow-xs transition">Скопировать расчёт</button>
+        <button type="button" onclick="closeLoanCalculator()" class="h-9 px-4 inline-flex items-center justify-center leading-none rounded-[4px] border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- ЛОГИКА ИНТЕРАКТИВНОГО ПРОТОТИПА                           -->
   <!-- ========================================================= -->
   <script>
@@ -1589,6 +1669,23 @@
     let activeTasksCount = 3;
     let mainLoanBalance = 150000.00;
     const mainLoanInitial = 200000.00;
+
+    const LOAN_CALC_PRODUCTS = {
+      consumer: {
+        label: 'Потребительский кредит без обеспечения',
+        rate: 14.9,
+        minAmount: 50000, maxAmount: 200000, amountStep: 5000, defaultAmount: 200000,
+        minTerm: 12, maxTerm: 60, defaultTerm: 36
+      },
+      mortgage: {
+        label: 'Ипотечный кредит под 7%',
+        rate: 7,
+        minAmount: 300000, maxAmount: 2500000, amountStep: 50000, defaultAmount: 2500000,
+        minTerm: 60, maxTerm: 360, defaultTerm: 240
+      }
+    };
+    let loanCalculatorResult = null;
+    let loanCalculatorReturnFocus = null;
 
     const OPERATIONS_HISTORY = [
       { id: 'OP-94821', date: '11.06.2021 14:22', title: 'Зачисление заработной платы (АО «Владимирский Хлебокомбинат»)', product: 'Зарплатный 5+ •• 9620', type: 'in', amount: '+ 84 500.00 ₽', status: 'Исполнено' },
@@ -2260,12 +2357,159 @@
       showToast('Заявка создана и отправлена на подписание клиенту');
     }
 
+    function getLoanCalculatorProduct() {
+      const select = document.getElementById('loanCalcProduct');
+      return LOAN_CALC_PRODUCTS[select && select.value] || LOAN_CALC_PRODUCTS.consumer;
+    }
+
+    function applyLoanCalculatorProduct() {
+      const p = getLoanCalculatorProduct();
+      const amount = document.getElementById('loanCalcAmount');
+      const amountRange = document.getElementById('loanCalcAmountRange');
+      const term = document.getElementById('loanCalcTerm');
+      const termRange = document.getElementById('loanCalcTermRange');
+      const rate = document.getElementById('loanCalcRate');
+      amount.min = p.minAmount;
+      amount.max = p.maxAmount;
+      amount.step = p.amountStep;
+      amount.value = p.defaultAmount;
+      amountRange.min = p.minAmount;
+      amountRange.max = p.maxAmount;
+      amountRange.step = p.amountStep;
+      amountRange.value = p.defaultAmount;
+      term.min = p.minTerm;
+      term.max = p.maxTerm;
+      term.value = p.defaultTerm;
+      termRange.min = p.minTerm;
+      termRange.max = p.maxTerm;
+      termRange.value = p.defaultTerm;
+      rate.min = 0;
+      rate.max = 60;
+      rate.value = p.rate;
+      updateLoanCalculator();
+    }
+
+    function openLoanCalculator() {
+      loanCalculatorReturnFocus = document.activeElement;
+      document.getElementById('loanCalculatorModal').classList.remove('hidden');
+      applyLoanCalculatorProduct();
+      setTimeout(() => {
+        const amount = document.getElementById('loanCalcAmount');
+        if (amount) amount.focus();
+      }, 30);
+    }
+
+    function closeLoanCalculator() {
+      const modal = document.getElementById('loanCalculatorModal');
+      if (modal) modal.classList.add('hidden');
+      if (loanCalculatorReturnFocus && typeof loanCalculatorReturnFocus.focus === 'function') {
+        loanCalculatorReturnFocus.focus();
+      }
+      loanCalculatorReturnFocus = null;
+    }
+
+    function resetLoanCalculator() {
+      applyLoanCalculatorProduct();
+      showToast('Параметры калькулятора сброшены');
+    }
+
+    function setLoanCalculatorAmount(value) {
+      document.getElementById('loanCalcAmount').value = value;
+      updateLoanCalculator();
+    }
+
+    function setLoanCalculatorTerm(value) {
+      document.getElementById('loanCalcTerm').value = value;
+      updateLoanCalculator();
+    }
+
+    function clearLoanCalculatorResults() {
+      loanCalculatorResult = null;
+      ['loanCalcMonthly', 'loanCalcPrincipal', 'loanCalcInterest', 'loanCalcTotal'].forEach(id => {
+        document.getElementById(id).textContent = '—';
+      });
+    }
+
+    function updateLoanCalculator() {
+      const select = document.getElementById('loanCalcProduct');
+      if (!select || !LOAN_CALC_PRODUCTS[select.value]) return;
+      const p = LOAN_CALC_PRODUCTS[select.value];
+      const amountEl = document.getElementById('loanCalcAmount');
+      const amountRange = document.getElementById('loanCalcAmountRange');
+      const termEl = document.getElementById('loanCalcTerm');
+      const termRange = document.getElementById('loanCalcTermRange');
+      const rateEl = document.getElementById('loanCalcRate');
+      const errorEl = document.getElementById('loanCalcError');
+      const amountRaw = amountEl.value.trim();
+      const termRaw = termEl.value.trim();
+      const rateRaw = rateEl.value.trim();
+      const amount = Number(amountRaw);
+      const termValue = Number(termRaw);
+      const rate = Number(rateRaw);
+
+      document.getElementById('loanCalcAmountLabel').textContent = Number.isFinite(amount) ? formatRub(amount) : '—';
+      document.getElementById('loanCalcTermLabel').textContent = Number.isFinite(termValue) ? `${termRaw} мес.` : '—';
+      if (Number.isFinite(amount)) amountRange.value = Math.min(p.maxAmount, Math.max(p.minAmount, amount));
+      if (Number.isFinite(termValue)) termRange.value = Math.min(p.maxTerm, Math.max(p.minTerm, termValue));
+
+      let error = '';
+      if (!amountRaw || !Number.isFinite(amount) || amount <= 0) {
+        error = 'Укажите сумму кредита больше нуля.';
+      } else if (amount < p.minAmount || amount > p.maxAmount) {
+        error = `Сумма по продукту «${p.label}» — от ${formatRub(p.minAmount)} до ${formatRub(p.maxAmount)}.`;
+      } else if (!termRaw || !Number.isFinite(termValue) || !Number.isInteger(termValue) || termValue < p.minTerm || termValue > p.maxTerm) {
+        error = `Срок — целое число месяцев от ${p.minTerm} до ${p.maxTerm}.`;
+      } else if (!rateRaw || !Number.isFinite(rate) || rate < 0 || rate > 60) {
+        error = 'Ставка должна быть от 0 до 60% годовых.';
+      }
+
+      if (error) {
+        errorEl.textContent = error;
+        errorEl.classList.remove('hidden');
+        clearLoanCalculatorResults();
+        return;
+      }
+      errorEl.classList.add('hidden');
+      errorEl.textContent = '';
+
+      const months = Math.round(termValue);
+      const monthlyRate = rate / 100 / 12;
+      let monthly;
+      let total;
+      if (monthlyRate === 0) {
+        monthly = amount / months;
+        total = amount;
+      } else {
+        const growth = Math.pow(1 + monthlyRate, months);
+        monthly = amount * monthlyRate * growth / (growth - 1);
+        total = monthly * months;
+      }
+      const interest = total - amount;
+      loanCalculatorResult = { product: p, amount, months, rate, monthly, total, interest };
+      document.getElementById('loanCalcMonthly').textContent = formatRub(monthly);
+      document.getElementById('loanCalcPrincipal').textContent = formatRub(amount);
+      document.getElementById('loanCalcInterest').textContent = formatRub(interest);
+      document.getElementById('loanCalcTotal').textContent = formatRub(total);
+    }
+
+    function copyLoanCalculatorResult() {
+      if (!loanCalculatorResult) {
+        showToast('Сначала исправьте параметры расчёта');
+        return;
+      }
+      const r = loanCalculatorResult;
+      const rateText = String(r.rate).replace('.', ',');
+      const text = `Кредит «${r.product.label}»: ${formatRub(r.amount)} на ${r.months} мес., ставка ${rateText}% годовых. Ежемесячный платёж — ${formatRub(r.monthly)}. Проценты — ${formatRub(r.interest)}. Всего к возврату — ${formatRub(r.total)}.`;
+      copyText(text, 'Расчёт скопирован в буфер обмена');
+    }
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeCreditDrawer();
         closeClientAnketaDrawer();
         closeTopUpModal();
         closeOfferModal();
+        closeLoanCalculator();
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -2276,6 +2520,6 @@
     // Инициализация: стартуем с экрана 01 (Вход в ЕФР) с агро-сценой
     switchScreen('login');
   </script>
-<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Единое фронтальное решение (ЕФР)" data-demo-summary="7 экранов АРМ · Продуктовый профиль · Платежи и история операций" data-case-url="./efr.html"></script>
+<script id="desktop-demo-guard" src="../assets/js/desktop-demo-guard.js" data-guard-mode="demo" data-demo-name="Единое фронтальное решение (ЕФР)" data-demo-summary="7 экранов АРМ · Продуктовый профиль · Кредитный калькулятор · Платежи и история операций" data-case-url="./efr.html"></script>
 </body>
 </html>
