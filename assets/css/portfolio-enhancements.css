@@ -255,43 +255,26 @@
 }
 
 .pe-check input {
-  display: inline-grid;
-  width: 1.15rem;
-  height: 1.15rem;
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
   flex: 0 0 auto;
-  place-content: center;
   margin: 0;
   padding: 0;
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid rgba(242, 245, 249, 0.38);
-  border-radius: 0.32rem;
-  background: rgba(13, 15, 20, 0.65);
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  color: inherit;
+  opacity: 0.68;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, opacity 140ms ease;
 }
 
-.pe-check input::after {
-  width: 0.34rem;
-  height: 0.63rem;
-  border-right: 2px solid #07080b;
-  border-bottom: 2px solid #07080b;
-  content: '';
-  transform: translateY(-0.07rem) rotate(45deg) scale(0);
-  transition: transform 140ms ease;
-}
-
+.pe-check:hover input,
 .pe-check input:checked {
-  border-color: #8ab4f8;
-  background-color: #8ab4f8;
-}
-
-.pe-check input:checked::after {
-  transform: translateY(-0.07rem) rotate(45deg) scale(1);
-}
-
-.pe-check:hover input {
-  border-color: rgba(138, 180, 248, 0.8);
+  opacity: 1;
 }
 
 .pe-check input:focus-visible {
@@ -844,8 +827,7 @@
   .pe-disclosure__summary,
   .pe-disclosure__label::before,
   .pe-check,
-  .pe-check input,
-  .pe-check input::after {
+  .pe-check input {
     transition: none;
   }
 }
