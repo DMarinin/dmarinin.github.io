@@ -1646,11 +1646,12 @@
     }
     body.compact-mode .scenario-title { font-size: 18px; }
     .scenario-lead {
-      margin-top: 6px;
-      max-width: 680px;
+      margin-top: 4px;
+      max-width: clamp(680px, 60vw, 840px);
       color: var(--text-sec);
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.45;
+      text-wrap: pretty;
     }
     .scenario-toolbar {
       display: flex;
