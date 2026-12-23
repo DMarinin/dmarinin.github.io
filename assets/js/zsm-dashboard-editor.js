@@ -246,7 +246,7 @@
       actions.insertAdjacentHTML('beforeend',
         `<button type="button" class="btn btn-outline btn-sm dash-settings-icon-btn" onclick="openDashSettings()" aria-label="Общие настройки дашборда" title="Общие настройки дашборда">${gear}</button>
          ${state.dashEditMode
-           ? `<button type="button" class="btn btn-sm btn-primary" data-dash-edit-done onclick="finishDashEditMode()">Готово</button>
+           ? `<button type="button" class="btn btn-sm btn-primary" data-dash-edit-done onclick="finishDashEditMode()">Сохранить</button>
               <button type="button" class="btn btn-sm btn-outline" data-dash-edit-cancel onclick="cancelDashEditMode()">Отменить</button>`
            : `<button type="button" class="btn btn-sm btn-outline" data-dash-edit-toggle onclick="startDashEditMode()">Редактировать</button>`}`);
     }

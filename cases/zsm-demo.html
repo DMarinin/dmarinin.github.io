@@ -1118,7 +1118,7 @@
     .dash-widget::after { content: ""; position: absolute; z-index: 5; inset: 0; border: 1px solid var(--primary-border); border-radius: var(--radius-lg); box-shadow: none; opacity: 0; pointer-events: none; transition: opacity 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
     .dash-studio:not(.is-editing) .dash-widget:hover::after { opacity: 1; }
     .dash-widget:focus-within::after, .dash-widget.is-resizing::after, .dash-studio.is-editing .dash-widget::after { opacity: 1; border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-    .dash-widget-actions { position: absolute; z-index: 8; top: 16px; right: 16px; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
+    .dash-widget-actions { position: absolute; z-index: 8; top: 20px; right: 16px; display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
     .dash-widget-action { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: 0 0 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); box-shadow: var(--shadow-sm); color: var(--text-sec); transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
     .dash-widget-action:hover, .dash-widget-action:focus-visible { color: var(--text-main); border-color: var(--border-strong); background: var(--bg-hover); }
     .dash-widget-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
@@ -1176,7 +1176,7 @@
     .dash-view-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
     .dash-empty { padding: 28px 18px; text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-sec); background: var(--bg-surface); }
     .dash-empty strong { display: block; margin-bottom: 4px; color: var(--text-main); font-size: 14px; }
-    .dash-settings-icon-btn { width: 32px; height: 32px; padding: 0; flex: 0 0 32px; justify-content: center; }
+    .dash-settings-icon-btn { width: var(--t1-control-height, 36px); height: var(--t1-control-height, 36px); padding: 0; flex: 0 0 var(--t1-control-height, 36px); justify-content: center; }
     .dash-widget.is-compact .dash-widget-body > .card,
     .dash-widget.is-compact .dash-widget-body .card.card-pad { padding: 10px 12px; }
     .dash-widget.is-compact .dash-widget-body > .card > .flex-between:first-child { margin-bottom: 6px; }
@@ -1384,6 +1384,7 @@
       norm: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#27AE60" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>',
       filter: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
       pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
       play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
       expand: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
       mute: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
@@ -4567,7 +4568,7 @@
           </div>
           <div class="flex-center flex-wrap">
             <button class="btn btn-sm ${state.dashPaused ? 'btn-primary' : 'btn-outline'}" onclick="toggleDashPause()">${state.dashPaused ? ICONS.play + ' Возобновить' : ICONS.pause + ' Пауза / Зафиксировать'}</button>
-            <button class="btn btn-outline btn-sm" onclick="openWidgetBuilder()">+ Создать виджет</button>
+            <button class="btn btn-outline btn-sm" onclick="openWidgetBuilder()">${ICONS.plus} Создать виджет</button>
           </div>
         </div>
 
