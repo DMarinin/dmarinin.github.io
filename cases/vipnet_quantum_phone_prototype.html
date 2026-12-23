@@ -409,8 +409,10 @@
   }
   .led.is-green,
   .led.is-amber,
+  .led.is-blue,
   .led.is-blink-green,
   .led.is-blink-amber,
+  .led.is-blink-blue,
   .led.is-blink-red,
   .led.is-pulse-amber {
     background:
@@ -427,9 +429,12 @@
   .led.is-amber,
   .led.is-blink-amber,
   .led.is-pulse-amber { --led: #F5B74F; --led-glow: rgba(245, 183, 79, 0.88); }
+  .led.is-blue,
+  .led.is-blink-blue { --led: #5E9FF0; --led-glow: rgba(94, 159, 240, 0.92); }
   .led.is-blink-red { --led: #E65A56; --led-glow: rgba(239, 90, 90, 0.9); }
   .led.is-blink-green { animation: ledRingBlink 1.25s linear infinite; }
   .led.is-blink-amber { animation: ledRingBlink 1s linear infinite; }
+  .led.is-blink-blue { animation: ledRingBlink 1.15s linear infinite; }
   .led.is-blink-red { animation: ledSlowBlink 2.6s var(--ease-in-out) infinite; }
   .led.is-pulse-amber { animation: ledSlowBlink 2s var(--ease-in-out) infinite; }
 
@@ -1012,6 +1017,10 @@
   }
   .blf-leg-dot {
     width: 7px; height: 7px; border-radius: 50%;
+  }
+  .blf-leg-dot.off {
+    background: #282725;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   }
 
   /* ===== Экран 2: Набор номера (P3 & T9) ===== */
@@ -2287,6 +2296,7 @@
     .state-pill.rec svg,
     .led.is-blink-green,
     .led.is-blink-amber,
+    .led.is-blink-blue,
     .led.is-blink-red,
     .led.is-pulse-amber {
       animation: none !important;
@@ -2439,10 +2449,12 @@ function blfCallIndex() {
 function blfLedClass(i) {
   const active = blfCallIndex();
   if (active === i && S.call) {
-    if (S.screen === 'incoming') return S.call.fallback ? 'is-blink-amber' : 'is-blink-green';
-    if (S.screen === 'handshake') return 'is-blink-green';
+    const conf = BLF[i].st === 'conf';
+    if (S.screen === 'incoming') return conf ? 'is-blink-blue' : (S.call.fallback ? 'is-blink-amber' : 'is-blink-green');
+    if (S.screen === 'handshake') return conf ? 'is-blink-blue' : 'is-blink-green';
     if (S.screen === 'call' || S.screen === 'callSecurity') {
       if (S.hold) return 'is-pulse-amber';
+      if (conf) return 'is-blue';
       return S.call.fallback ? 'is-amber' : 'is-green';
     }
   }
@@ -2454,9 +2466,11 @@ function blfLedLabel(i) {
   const cls = blfLedClass(i);
   if (cls === 'is-green') return 'разговор по квантовому каналу';
   if (cls === 'is-amber') return 'разговор по резервному каналу';
+  if (cls === 'is-blue') return 'защищённая конференция';
   if (cls === 'is-pulse-amber') return 'разговор на удержании';
   if (cls === 'is-blink-green') return S.screen === 'handshake' ? 'установка соединения' : 'входящий вызов';
   if (cls === 'is-blink-amber') return 'входящий вызов по резервному каналу';
+  if (cls === 'is-blink-blue') return S.screen === 'handshake' ? 'установка конференции' : 'входящая конференция';
   if (cls === 'is-blink-red') return 'пропущенный вызов';
   return '';
 }
@@ -2511,7 +2525,7 @@ const S = {
   keyId: '#QKD-A47F',
   keyRotSec: 252,
   callSec: 0,
-  missedNums: new Set()
+  missedNums: new Set(historyList.filter(h => h.t === 'miss').map(h => h.num))
 };
 
 let callInt = null, hsTimer = null, flashT = null, volT = null;
@@ -2690,10 +2704,11 @@ const VIEWS = {
       '</div>' +
       '<div class="blf-legend-bar">' +
         '<span>Светодиоды BLF:</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--qkd)"></i>QKD-канал</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--qkd)"></i>QKD-вызов</span>' +
         '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--amber)"></i>Резерв / удержание</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--sapphire)"></i>Конференция</span>' +
         '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--ruby)"></i>Пропущенный</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:#4A4742"></i>Свободно</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot off"></i>Нет вызова</span>' +
       '</div>' +
     '</div>';
   },
@@ -2844,10 +2859,11 @@ const VIEWS = {
       '</div>' +
       '<div class="kcard">' +
         '<div class="t"><span>Легенда светодиодов быстрых клавиш (BLF)</span></div>' +
-        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--qkd);margin-right:8px"></i>Изумрудный</span><span style="color:var(--dim)">Ключи готовы — квантовый вызов доступен</span></div>' +
-        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--amber);margin-right:8px"></i>Янтарный</span><span style="color:var(--dim)">Выработка новых ключей — возможна задержка</span></div>' +
-        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--ruby);margin-right:8px"></i>Рубиновый</span><span style="color:var(--dim)">Нет ключей или связи — обратитесь к QSS-оператору</span></div>' +
-        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--sapphire);margin-right:8px"></i>Сапфировый</span><span style="color:var(--dim)">Защищённая конференц-комната</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--qkd);margin-right:8px"></i>Зелёный</span><span style="color:var(--dim)">Квантовый вызов: мигает при входящем, горит в разговоре</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--amber);margin-right:8px"></i>Янтарный</span><span style="color:var(--dim)">Резервный канал: мигает при входящем; при удержании — медленно пульсирует</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--sapphire);margin-right:8px"></i>Синий</span><span style="color:var(--dim)">Конференция: мигает при соединении, горит в разговоре</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot" style="display:inline-block;background:var(--ruby);margin-right:8px"></i>Красный</span><span style="color:var(--dim)">Пропущенный вызов: медленно мигает до просмотра журнала</span></div>' +
+        '<div class="kline"><span><i class="blf-leg-dot off" style="display:inline-block;margin-right:8px"></i>Погашен</span><span style="color:var(--dim)">Нет активного вызова</span></div>' +
       '</div>';
   },
 
@@ -3175,8 +3191,7 @@ function endCall() {
     key: !S.call.fallback
   });
   S.call = null; S.hold = false; S.mute = false; S.rec = false;
-  S.screen = 'history';
-  render();
+  go('history');
 }
 
 function incomingDemo(mode) {
