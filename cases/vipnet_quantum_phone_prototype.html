@@ -396,20 +396,42 @@
     top: 11px;
     right: 11px;
     z-index: 2;
-    --led: #777675;
+    --led: #77736D;
+    --led-glow: transparent;
     background:
-      radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 39%),
+      radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 50%),
+      #282725;
+    box-shadow:
+      0 0 0 2px #101010,
+      0 0 0 3px rgba(255, 248, 238, 0.065),
+      inset 0 0 2px rgba(0, 0, 0, 0.72);
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .led.is-green,
+  .led.is-amber,
+  .led.is-blink-green,
+  .led.is-blink-amber,
+  .led.is-blink-red,
+  .led.is-pulse-amber {
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.24) 24%, transparent 43%),
       var(--led);
     box-shadow:
       0 0 0 2px #101010,
-      0 0 0 3px rgba(255, 248, 238, 0.07),
-      0 0 8px var(--led),
-      inset 0 0 2px rgba(0, 0, 0, 0.45);
+      0 0 0 3px rgba(255, 248, 238, 0.085),
+      0 0 9px var(--led-glow),
+      inset 0 0 2px rgba(0, 0, 0, 0.35);
   }
-  .led.ok   { --led: #2ED3A0; }
-  .led.gen  { --led: #F5B74F; }
-  .led.off  { --led: #E65A56; }
-  .led.conf { --led: #5E9FF0; }
+  .led.is-green,
+  .led.is-blink-green { --led: #2ED3A0; --led-glow: rgba(45, 212, 160, 0.88); }
+  .led.is-amber,
+  .led.is-blink-amber,
+  .led.is-pulse-amber { --led: #F5B74F; --led-glow: rgba(245, 183, 79, 0.88); }
+  .led.is-blink-red { --led: #E65A56; --led-glow: rgba(239, 90, 90, 0.9); }
+  .led.is-blink-green { animation: ledRingBlink 1.25s linear infinite; }
+  .led.is-blink-amber { animation: ledRingBlink 1s linear infinite; }
+  .led.is-blink-red { animation: ledSlowBlink 2.6s var(--ease-in-out) infinite; }
+  .led.is-pulse-amber { animation: ledSlowBlink 2s var(--ease-in-out) infinite; }
 
   /* 12 аппаратных клавиш управления справа */
   .fngrid {
@@ -2202,6 +2224,15 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.4; }
   }
+  @keyframes ledRingBlink {
+    0%, 45% { opacity: 1; }
+    46%, 88% { opacity: 0.1; }
+    89%, 100% { opacity: 1; }
+  }
+  @keyframes ledSlowBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.16; }
+  }
   @keyframes pulseDot {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
@@ -2253,7 +2284,11 @@
     .hs-progress > i,
     .qlink i,
     .qcall-prog > i::after,
-    .state-pill.rec svg {
+    .state-pill.rec svg,
+    .led.is-blink-green,
+    .led.is-blink-amber,
+    .led.is-blink-red,
+    .led.is-pulse-amber {
       animation: none !important;
     }
     .incoming .call-halo::before { opacity: 0.34; transform: scale(1.08); }
@@ -2393,6 +2428,39 @@ const BLF = [
   { name: 'Гусарова Т. В.', num: '431', st: 'off' }
 ];
 
+function blfCallIndex() {
+  if (!S.call) return -1;
+  if (typeof S.call.blfIdx === 'number') return S.call.blfIdx;
+  const matches = [];
+  BLF.forEach((b, i) => { if (b.num === S.call.num) matches.push(i); });
+  return matches.length === 1 ? matches[0] : -1;
+}
+
+function blfLedClass(i) {
+  const active = blfCallIndex();
+  if (active === i && S.call) {
+    if (S.screen === 'incoming') return S.call.fallback ? 'is-blink-amber' : 'is-blink-green';
+    if (S.screen === 'handshake') return 'is-blink-green';
+    if (S.screen === 'call' || S.screen === 'callSecurity') {
+      if (S.hold) return 'is-pulse-amber';
+      return S.call.fallback ? 'is-amber' : 'is-green';
+    }
+  }
+  if (S.missedNums && S.missedNums.has(BLF[i].num)) return 'is-blink-red';
+  return '';
+}
+
+function blfLedLabel(i) {
+  const cls = blfLedClass(i);
+  if (cls === 'is-green') return 'разговор по квантовому каналу';
+  if (cls === 'is-amber') return 'разговор по резервному каналу';
+  if (cls === 'is-pulse-amber') return 'разговор на удержании';
+  if (cls === 'is-blink-green') return S.screen === 'handshake' ? 'установка соединения' : 'входящий вызов';
+  if (cls === 'is-blink-amber') return 'входящий вызов по резервному каналу';
+  if (cls === 'is-blink-red') return 'пропущенный вызов';
+  return '';
+}
+
 const RINGTONES = ['Классическая 2', 'Камерный тон', 'Хрусталь QSS', 'Деловой пульс'];
 
 let historyList = [
@@ -2442,7 +2510,8 @@ const S = {
   engModal: false,
   keyId: '#QKD-A47F',
   keyRotSec: 252,
-  callSec: 0
+  callSec: 0,
+  missedNums: new Set()
 };
 
 let callInt = null, hsTimer = null, flashT = null, volT = null;
@@ -2517,13 +2586,14 @@ function keyBadgeHtml(st) {
 
 /* ================= АППАРАТНЫЕ ПАНЕЛИ (BLF + УПРАВЛЕНИЕ) ================= */
 function renderHardware() {
-  document.getElementById('blfgrid').innerHTML = BLF.map((b, i) =>
-    '<button type="button" class="blf" onclick="blfCall(' + i + ')" aria-label="' + esc(b.name + ', ' + b.num) + '">' +
-      '<span class="led ' + b.st + '"></span>' +
+  document.getElementById('blfgrid').innerHTML = BLF.map((b, i) => {
+    const state = blfLedLabel(i);
+    return '<button type="button" class="blf" onclick="blfCall(' + i + ')" aria-label="' + esc(b.name + ', ' + b.num + (state ? ', ' + state : '')) + '" title="' + esc(state || 'Линия свободна') + '">' +
+      '<span class="led ' + blfLedClass(i) + '" aria-hidden="true"></span>' +
       '<span class="nm">' + b.name + '</span>' +
       '<span class="ex">' + b.num + '</span>' +
-    '</button>'
-  ).join('');
+    '</button>';
+  }).join('');
 
   const fnItems = [
     { lbl: 'Меню',       ic: I.gear,   fn: "go('settings')" },
@@ -2620,10 +2690,10 @@ const VIEWS = {
       '</div>' +
       '<div class="blf-legend-bar">' +
         '<span>Светодиоды BLF:</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--qkd)"></i>Готовы</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--amber)"></i>Выработка</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--ruby)"></i>Нет ключей</span>' +
-        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--sapphire)"></i>Конференция</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--qkd)"></i>QKD-канал</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--amber)"></i>Резерв / удержание</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:var(--ruby)"></i>Пропущенный</span>' +
+        '<span class="blf-leg-item"><i class="blf-leg-dot" style="background:#4A4742"></i>Свободно</span>' +
       '</div>' +
     '</div>';
   },
@@ -2991,7 +3061,11 @@ function tickCallInPlace() {
 }
 
 /* ================= ДЕЙСТВИЯ ================= */
-function go(s) { S.screen = s; render(); }
+function go(s) {
+  if (s === 'history') S.missedNums.clear();
+  S.screen = s;
+  render();
+}
 function backKey() {
   if (S.screen === 'callSecurity') { go('call'); return; }
   if (S.screen === 'chat') { go('messages'); return; }
@@ -3023,10 +3097,14 @@ function setQuery(v) { S.q = v; render(); }
 function setTab(t) { S.tab = t; render(); }
 function openChat(i) { S.chatIdx = i; chats[i].unread = 0; S.screen = 'chat'; render(); }
 
-function startCall(c, fallback) {
+function startCall(c, fallback, blfIdx) {
   clearInterval(callInt);
   clearTimeout(hsTimer);
-  S.call = { name: c.name, role: c.role, num: c.num, photo: c.photo, tech: c.tech, fallback: !!fallback, inc: false };
+  S.missedNums.delete(c.num);
+  S.call = {
+    name: c.name, role: c.role, num: c.num, photo: c.photo, tech: c.tech,
+    fallback: !!fallback, inc: false, blfIdx: Number.isInteger(blfIdx) ? blfIdx : null
+  };
   S.callSec = 0; S.hold = false; S.mute = false; S.rec = false;
   S.keyId = '#QKD-A47F'; S.keyRotSec = 252;
 
@@ -3080,7 +3158,7 @@ function blfCall(i) {
   const b = BLF[i];
   if (b.st === 'off') { toast('Нет квантовых ключей у ' + b.name); return; }
   const c = findContactByNum(b.num) || { name: b.name, role: b.st === 'conf' ? 'Защищённая конференция' : 'Быстрая клавиша BLF', num: b.num, tech: true };
-  startCall(c, false);
+  startCall(c, false, i);
 }
 
 function endCall() {
@@ -3104,11 +3182,16 @@ function endCall() {
 function incomingDemo(mode) {
   clearInterval(callInt); clearTimeout(hsTimer);
   const c = mode === 'qkd' ? CONTACTS[0] : CONTACTS[6];
-  S.call = { name: c.name, role: c.role, num: c.num, photo: c.photo, fallback: mode !== 'qkd', inc: true };
+  const blfIdx = BLF.findIndex(b => b.num === c.num);
+  S.call = {
+    name: c.name, role: c.role, num: c.num, photo: c.photo,
+    fallback: mode !== 'qkd', inc: true, blfIdx: blfIdx >= 0 ? blfIdx : null
+  };
   S.screen = 'incoming';
   render();
 }
 function acceptCall() {
+  if (S.call) S.missedNums.delete(S.call.num);
   S.callSec = 0; S.hold = false; S.mute = false; S.rec = false;
   S.keyId = '#QKD-A47F'; S.keyRotSec = 252;
   S.screen = 'call';
@@ -3121,6 +3204,7 @@ function rejectCall() {
       t: 'miss', num: S.call.num, name: S.call.name, role: S.call.role,
       when: 'Только что', st: 'miss', reason: 'Отклонён пользователем', key: !S.call.fallback
     });
+    S.missedNums.add(S.call.num);
   }
   S.call = null; S.screen = 'home'; render();
 }
