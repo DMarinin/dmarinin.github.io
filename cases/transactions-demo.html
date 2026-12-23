@@ -805,6 +805,36 @@
       .brand-title { display: none; }
     }
     @media (max-width: 1280px) { .back-label { display: none; } }
+
+    /* Конструктор атрибутов: компактные строки условий */
+    .constructor-filter-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.25fr) 78px minmax(110px, 1fr) 30px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .constructor-filter-row .select,
+    .constructor-filter-row .input {
+      width: 100%;
+      min-width: 0;
+    }
+    .constructor-filter-row > button {
+      width: 30px;
+      padding: 0;
+      justify-content: center;
+    }
+    @media (max-width: 760px) {
+      .constructor-filter-row {
+        grid-template-columns: minmax(0, 1fr) 74px;
+      }
+      .constructor-filter-row > .input {
+        grid-column: 1 / 2;
+      }
+      .constructor-filter-row > button {
+        grid-column: 2 / 3;
+      }
+    }
   </style>
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
   <meta name="theme-color" content="#07080B" />
@@ -1024,6 +1054,17 @@
       constructorPreset: 'amount_summ',
       constructorExpr: 'Object.Operations[*].Entries[?(@.Direction == "Increase" && @.Priority != 0)].Amount.Value',
       constructorResult: { value: '999998.0', type: 'Число (Float)', timeMs: '0,4 мс', matchedLines: [29, 34] },
+      constructorBuilder: {
+        filters: [
+          { field: 'Direction', op: '==', value: 'Increase' },
+          { field: 'Priority', op: '!=', value: '0' }
+        ],
+        logic: 'AND',
+        valueField: 'Amount.Value',
+        aggregate: 'sum',
+        precision: '1',
+        fallback: ''
+      },
       selectedJsonPath: null,
 
       // Шаблоны вычисляемых атрибутов
@@ -1687,43 +1728,9 @@
       return new RegExp('^' + escaped + '$');
     }
 
-    function evaluateConstructorExpression(expression) {
-      const source = String(expression || '').trim().replace(/\s+/g, ' ');
-      if (!source) return { error: 'Выражение пустое' };
-
-      const filterMatch = source.match(/^Object\.Operations\[\*\]\.Entries\[\?\((.+)\)\]\.Amount\.Value$/);
-      if (filterMatch) {
-        const conditions = filterMatch[1].split(' && ').map(part => {
-          const match = part.match(/^@\.([A-Za-z_][A-Za-z0-9_]*)\s*(==|!=|>=|<=|>|<)\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?))$/);
-          if (!match) return null;
-          return {
-            field: match[1],
-            op: match[2],
-            value: match[3] !== undefined ? match[3] : match[4] !== undefined ? match[4] : Number(match[5])
-          };
-        });
-        if (conditions.some(condition => !condition)) {
-          return { error: 'Поддерживаются условия @.Поле == "значение" или @.Поле != 0, объединённые через &&' };
-        }
-        const entries = SAMPLE_EVENT.Object.Operations.flatMap(operation => operation.Entries);
-        const matched = entries.filter(entry => conditions.every(condition =>
-          compareJsonValue(entry[condition.field], condition.op, condition.value)
-        ));
-        if (!matched.length) return { value: 'null (совпадений нет)', type: 'Пусто', timeMs: '0,4 мс', matchedLines: [] };
-        const total = matched.reduce((sum, entry) => sum + Number(entry.Amount.Value), 0);
-        return {
-          value: Number.isInteger(total) ? total.toFixed(1) : String(total),
-          type: 'Число (Float)',
-          timeMs: '0,4 мс',
-          matchedLines: matched.map(entry => entry._line)
-        };
-      }
-
-      if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\[\d+\]|\[\*\])*$/.test(source)) {
-        return { error: 'Неизвестный синтаксис пути. Используйте Object.Поле, [0] или [*]' };
-      }
-      const tokens = source.replace(/\[(\d+|\*)\]/g, '.$1').split('.').filter(Boolean);
-      let current = [SAMPLE_EVENT];
+    function getPathValues(root, path) {
+      const tokens = String(path || '').replace(/\[(\d+|\*)\]/g, '.$1').split('.').filter(Boolean);
+      let current = [root];
       for (const token of tokens) {
         const next = [];
         for (const value of current) {
@@ -1737,16 +1744,168 @@
         }
         current = next;
       }
-      const regex = jsonPathRegex(source);
-      const lines = SAMPLE_JSON_LINES.filter(line => line.path && regex.test(line.path));
-      if (!current.length) return { value: 'null (совпадений нет)', type: 'Пусто', timeMs: '0,2 мс', matchedLines: [] };
-      const values = current.map(value => value === null || value === undefined ? 'null' : String(value));
+      return current;
+    }
+
+    function constructorValueToString(value) {
+      if (value === null || value === undefined) return 'null';
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    }
+
+    function evaluateConstructorExpression(expression, options = {}) {
+      const source = String(expression || '').trim().replace(/\s+/g, ' ');
+      if (!source) return { error: 'Выражение пустое' };
+
+      let values = [];
+      let matchedLines = [];
+      let valueType = 'Строка';
+      let filtered = false;
+      const filterMatch = source.match(/^Object\.Operations\[\*\]\.Entries\[\?\((.+)\)\]\.(.+)$/);
+
+      if (filterMatch) {
+        filtered = true;
+        const conditionText = filterMatch[1];
+        const logic = conditionText.includes(' || ') ? 'OR' : 'AND';
+        const parts = conditionText.split(logic === 'OR' ? /\s+\|\|\s+/ : /\s+&&\s+/);
+        const conditions = parts.map(part => {
+          const match = part.match(/^@\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*(==|!=|>=|<=|>|<)\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?))$/);
+          if (!match) return null;
+          return {
+            field: match[1],
+            op: match[2],
+            value: match[3] !== undefined ? match[3] : match[4] !== undefined ? match[4] : Number(match[5])
+          };
+        });
+        if (conditions.some(condition => !condition)) {
+          return { error: 'Поддерживаются условия @.Поле == "значение" или @.Поле != 0, объединённые через && или ||' };
+        }
+        const entries = SAMPLE_EVENT.Object.Operations.flatMap(operation => operation.Entries);
+        const matched = entries.filter(entry => logic === 'OR'
+          ? conditions.some(condition => compareJsonValue(getPathValues(entry, condition.field)[0], condition.op, condition.value))
+          : conditions.every(condition => compareJsonValue(getPathValues(entry, condition.field)[0], condition.op, condition.value))
+        );
+        const tail = filterMatch[2];
+        matched.forEach(entry => {
+          values.push(...getPathValues(entry, tail));
+          const entryIndex = SAMPLE_EVENT.Object.Operations[0].Entries.indexOf(entry);
+          const line = SAMPLE_JSON_LINES.find(item => item.path === `Object.Operations[0].Entries[${entryIndex}].${tail}`);
+          if (line) matchedLines.push(line.ln);
+        });
+        valueType = SAMPLE_JSON_LINES.find(line => line.ln === matchedLines[0])?.type || 'Строка';
+      } else {
+        if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\[\d+\]|\[\*\])*$/.test(source)) {
+          return { error: 'Неизвестный синтаксис пути. Используйте Object.Поле, [0] или [*]' };
+        }
+        values = getPathValues(SAMPLE_EVENT, source);
+        const regex = jsonPathRegex(source);
+        const lines = SAMPLE_JSON_LINES.filter(line => line.path && regex.test(line.path));
+        matchedLines = lines.map(line => line.ln);
+        valueType = lines[0]?.type || (typeof values[0] === 'number' ? 'Число' : 'Строка');
+      }
+
+      if (!values.length) {
+        const fallback = String(options.fallback ?? '').trim();
+        if (fallback) {
+          return {
+            value: fallback,
+            type: /^-?\d+(?:[.,]\d+)?$/.test(fallback) ? 'Число (fallback)' : 'Строка (fallback)',
+            timeMs: filtered ? '0,4 мс' : '0,2 мс',
+            matchedLines: []
+          };
+        }
+        return { value: 'null (совпадений нет)', type: 'Пусто', timeMs: filtered ? '0,4 мс' : '0,2 мс', matchedLines: [] };
+      }
+
+      const aggregate = options.aggregate || (filtered ? 'sum' : 'first');
+      if (aggregate === 'first' || aggregate === 'last') {
+        const value = aggregate === 'first' ? values[0] : values[values.length - 1];
+        return {
+          value: constructorValueToString(value),
+          type: valueType,
+          timeMs: filtered ? '0,4 мс' : '0,2 мс',
+          matchedLines
+        };
+      }
+      if (aggregate === 'count') {
+        return { value: String(values.length), type: 'Целое', timeMs: '0,4 мс', matchedLines };
+      }
+      if (aggregate === 'distinct_count') {
+        return { value: String(new Set(values.map(value => constructorValueToString(value))).size), type: 'Целое', timeMs: '0,4 мс', matchedLines };
+      }
+
+      const numbers = values.map(value => Number(value));
+      if (numbers.some(value => !Number.isFinite(value))) {
+        return { error: `Агрегация ${aggregate} работает только с числовыми значениями. У выбранного поля тип «${valueType}».` };
+      }
+      let result;
+      if (aggregate === 'sum') result = numbers.reduce((sum, value) => sum + value, 0);
+      else if (aggregate === 'avg') result = numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
+      else if (aggregate === 'min') result = Math.min(...numbers);
+      else if (aggregate === 'max') result = Math.max(...numbers);
+      else return { error: `Неизвестная агрегация: ${aggregate}` };
+
+      const precision = options.precision === undefined || options.precision === null || options.precision === ''
+        ? null : Number(options.precision);
+      const value = precision !== null && Number.isFinite(precision)
+        ? result.toFixed(precision)
+        : String(Math.round(result * 10000) / 10000);
       return {
-        value: values.length === 1 ? values[0] : values.join(', '),
-        type: lines[0]?.type || (typeof current[0] === 'number' ? 'Число' : 'Строка'),
-        timeMs: '0,2 мс',
-        matchedLines: lines.map(line => line.ln)
+        value,
+        type: Number.isInteger(result) && precision === null ? 'Целое' : 'Число (Float)',
+        timeMs: '0,4 мс',
+        matchedLines
       };
+    }
+
+    const CONSTRUCTOR_FIELDS = [
+      { value: 'Amount.Value', label: 'Amount.Value · сумма' },
+      { value: 'Priority', label: 'Priority · приоритет' },
+      { value: 'Direction', label: 'Direction · направление' },
+      { value: 'Amount.Currency', label: 'Amount.Currency · валюта' }
+    ];
+    const CONSTRUCTOR_FILTER_OPS = ['==', '!=', '>', '>=', '<', '<='];
+    const CONSTRUCTOR_AGGREGATES = [
+      { value: 'sum', label: 'sum · сумма' },
+      { value: 'count', label: 'count · количество' },
+      { value: 'avg', label: 'avg · среднее' },
+      { value: 'min', label: 'min · минимум' },
+      { value: 'max', label: 'max · максимум' },
+      { value: 'first', label: 'first · первое' },
+      { value: 'last', label: 'last · последнее' },
+      { value: 'distinct_count', label: 'distinct_count · уникальных' }
+    ];
+    const CONSTRUCTOR_PRECISION = [
+      { value: '', label: 'Без округления' },
+      { value: '0', label: '0 знаков' },
+      { value: '1', label: '1 знак' },
+      { value: '2', label: '2 знака' },
+      { value: '3', label: '3 знака' }
+    ];
+    const CONSTRUCTOR_PRESETS = {
+      amount_summ: {
+        filters: [
+          { field: 'Direction', op: '==', value: 'Increase' },
+          { field: 'Priority', op: '!=', value: '0' }
+        ],
+        logic: 'AND', valueField: 'Amount.Value', aggregate: 'sum', precision: '1', fallback: ''
+      },
+      entry_count: {
+        filters: [{ field: 'Direction', op: '==', value: 'Increase' }],
+        logic: 'AND', valueField: 'Priority', aggregate: 'count', precision: '', fallback: ''
+      },
+      max_priority: {
+        filters: [{ field: 'Direction', op: '==', value: 'Increase' }],
+        logic: 'AND', valueField: 'Priority', aggregate: 'max', precision: '1', fallback: ''
+      },
+      first_currency: {
+        filters: [{ field: 'Direction', op: '==', value: 'Increase' }],
+        logic: 'AND', valueField: 'Amount.Currency', aggregate: 'first', precision: '', fallback: ''
+      }
+    };
+
+    function constructorOptions(items, current) {
+      return items.map(item => `<option value="${escapeHtml(item.value)}" ${item.value === current ? 'selected' : ''}>${escapeHtml(item.label)}</option>`).join('');
     }
 
     // Шаблоны вычисляемых атрибутов (на базе 7.png + таблица порогов и Ассистент порогов в стиле ЗСМ — T5)
@@ -3434,37 +3593,96 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
                   <div>
                     <div style="font-size:15px; font-weight:700;">Конструктор · <span class="mono" style="color:var(--accent);">${escapeHtml(state.constructorPreset)}</span></div>
-                    <div style="font-size:12px; color:var(--text-3);">Кликните по любому полю в JSON справа, чтобы подставить путь без ручного ввода (T4)</div>
+                    <div style="font-size:12px; color:var(--text-3);">Соберите правило из коллекции, условий, агрегации и постобработки. JSONPath можно доработать вручную.</div>
                   </div>
-                  <div style="display:flex; align-items:center; gap:6px;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <button class="btn btn-secondary btn-xs" onclick="runConstructorEval()">Проверить код</button>
-                    <button class="btn btn-ghost btn-xs" onclick="resetConstructorToAmount()">Пример amount_summ</button>
+                    <button class="btn btn-ghost btn-xs" onclick="applyConstructorPreset('amount_summ')">amount_summ</button>
+                    <button class="btn btn-ghost btn-xs" onclick="applyConstructorPreset('entry_count')">entry_count</button>
+                    <button class="btn btn-ghost btn-xs" onclick="applyConstructorPreset('max_priority')">max_priority</button>
+                    <button class="btn btn-ghost btn-xs" onclick="applyConstructorPreset('first_currency')">first_currency</button>
                   </div>
                 </div>
 
-                <!-- Внешняя функция Coalesce -->
                 <div style="border:1.5px solid var(--accent-border); border-radius:10px; padding:12px; background:var(--surface);">
-                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                      <span class="badge badge-accent mono">fx</span>
-                      <span style="font-weight:700; font-size:13.5px;">Coalesce</span>
-                      <span class="mono" style="font-size:11.5px; color:var(--text-3);">ID 777570</span>
+                      <span class="badge badge-accent mono">source</span>
+                      <span style="font-weight:700; font-size:13px;">Коллекция</span>
                     </div>
-                    <span style="font-size:11.5px; color:var(--text-3);">Возвращает первое непустое значение</span>
+                    <span class="code-font" style="font-size:11.5px; color:var(--text-3);">Object.Operations[*].Entries</span>
                   </div>
 
-                  <!-- Вложенная функция extractArray -->
-                  <div style="margin-left:14px; border:1.5px solid var(--accent-border); border-radius:10px; padding:12px; background:var(--surface-2);">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                  <div style="margin-left:12px; border:1.5px solid var(--accent-border); border-radius:10px; padding:12px; background:var(--surface-2);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                       <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-weight:700; font-size:13px;">extractArray / sum</span>
-                        <span class="badge badge-neutral mono">#Message</span>
+                        <span class="badge badge-neutral mono">filter</span>
+                        <span style="font-weight:700; font-size:13px;">Условия отбора</span>
                       </div>
-                      <span style="font-size:11.5px; color:var(--text-3);">JSONPath-выражение</span>
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <label style="font-size:11.5px; color:var(--text-3);">логика</label>
+                        <select class="select" aria-label="Логика условий" onchange="setConstructorBuilder('logic', this.value)">
+                          ${constructorOptions([{ value: 'AND', label: 'И (AND)' }, { value: 'OR', label: 'Или (OR)' }], state.constructorBuilder.logic)}
+                        </select>
+                        <button type="button" class="btn btn-xs btn-secondary" onclick="addConstructorFilter()">+ условие</button>
+                      </div>
                     </div>
-                    <textarea id="constructorInput" class="textarea code-font" style="min-height:66px; font-size:12px;" ${isReadOnly() ? 'readonly' : ''}
-                      oninput="state.constructorExpr=this.value;">${escapeHtml(state.constructorExpr)}</textarea>
+                    ${state.constructorBuilder.filters.length ? state.constructorBuilder.filters.map((f, i) => `
+                      <div class="constructor-filter-row">
+                        <select class="select" aria-label="Поле условия ${i + 1}" onchange="setConstructorFilter(${i}, 'field', this.value)">
+                          ${constructorOptions(CONSTRUCTOR_FIELDS, f.field)}
+                        </select>
+                        <select class="select" aria-label="Оператор условия ${i + 1}" onchange="setConstructorFilter(${i}, 'op', this.value)">
+                          ${constructorOptions(CONSTRUCTOR_FILTER_OPS.map(op => ({ value: op, label: op })), f.op)}
+                        </select>
+                        <input class="input mono" aria-label="Значение условия ${i + 1}" value="${escapeHtml(f.value)}" style="flex:1; min-width:90px;" onchange="setConstructorFilter(${i}, 'value', this.value)" />
+                        <button type="button" class="btn btn-ghost btn-xs" onclick="removeConstructorFilter(${i})" aria-label="Удалить условие ${i + 1}">×</button>
+                      </div>`).join('') : `<div style="font-size:12px; color:var(--text-3); margin-bottom:8px;">Условий нет — будут взяты все записи коллекции.</div>`}
                   </div>
+
+                  <div style="margin-left:12px; margin-top:10px; border:1.5px solid var(--accent-border); border-radius:10px; padding:12px; background:var(--surface-2);">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                      <span class="badge badge-neutral mono">map</span>
+                      <span style="font-weight:700; font-size:13px;">Значение и агрегация</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div>
+                        <label style="display:block; font-size:11.5px; color:var(--text-3); margin-bottom:4px;">Поле значения</label>
+                        <select class="select" aria-label="Поле значения" onchange="setConstructorBuilder('valueField', this.value)">
+                          ${constructorOptions(CONSTRUCTOR_FIELDS, state.constructorBuilder.valueField)}
+                        </select>
+                      </div>
+                      <div>
+                        <label style="display:block; font-size:11.5px; color:var(--text-3); margin-bottom:4px;">Агрегация</label>
+                        <select class="select" aria-label="Агрегация" onchange="setConstructorBuilder('aggregate', this.value)">
+                          ${constructorOptions(CONSTRUCTOR_AGGREGATES, state.constructorBuilder.aggregate)}
+                        </select>
+                      </div>
+                      <div>
+                        <label style="display:block; font-size:11.5px; color:var(--text-3); margin-bottom:4px;">Округление</label>
+                        <select class="select" aria-label="Округление" onchange="setConstructorBuilder('precision', this.value)">
+                          ${constructorOptions(CONSTRUCTOR_PRECISION, state.constructorBuilder.precision)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="margin-left:12px; margin-top:10px; border:1.5px dashed var(--border-strong); border-radius:10px; padding:12px; background:var(--surface-2);">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                      <span class="badge badge-accent mono">coalesce</span>
+                      <span style="font-weight:700; font-size:13px;">Постобработка</span>
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-3); margin-bottom:4px;">Если совпадений нет — подставить</label>
+                      <input class="input mono" aria-label="Запасное значение" placeholder="null" value="${escapeHtml(state.constructorBuilder.fallback)}" onchange="setConstructorBuilder('fallback', this.value)" />
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <label style="display:block; font-size:11.5px; color:var(--text-3); margin-bottom:4px;">Итоговое JSONPath-выражение</label>
+                  <textarea id="constructorInput" class="textarea code-font" style="min-height:66px; font-size:12px;" ${isReadOnly() ? 'readonly' : ''}
+                    oninput="state.constructorExpr=this.value;">${escapeHtml(state.constructorExpr)}</textarea>
                 </div>
               </div>
 
@@ -3570,6 +3788,72 @@
       render();
     }
 
+    function formatConstructorConditionValue(value) {
+      const text = String(value ?? '').trim();
+      if (!text) return '""';
+      if (/^-?\d+(?:[.,]\d+)?$/.test(text)) return text.replace(',', '.');
+      return JSON.stringify(text);
+    }
+
+    function buildConstructorExpression() {
+      const b = state.constructorBuilder;
+      const conditions = (b.filters || [])
+        .filter(filter => filter.field && filter.op && String(filter.value ?? '').trim() !== '')
+        .map(filter => `@.${filter.field} ${filter.op} ${formatConstructorConditionValue(filter.value)}`);
+      const logic = b.logic === 'OR' ? ' || ' : ' && ';
+      const tail = b.valueField || 'Amount.Value';
+      if (conditions.length) {
+        return `Object.Operations[*].Entries[?(${conditions.join(logic)})].${tail}`;
+      }
+      return `Object.Operations[*].Entries[*].${tail}`;
+    }
+
+    function refreshConstructorFromBuilder(presetName = 'custom') {
+      state.constructorExpr = buildConstructorExpression();
+      state.constructorPreset = presetName;
+      state.selectedJsonPath = null;
+      const evaluated = evaluateConstructorExpression(state.constructorExpr, {
+        aggregate: state.constructorBuilder.aggregate,
+        precision: state.constructorBuilder.precision,
+        fallback: state.constructorBuilder.fallback
+      });
+      state.constructorResult = evaluated.error
+        ? { value: 'Ошибка выражения', type: 'Ошибка', timeMs: '—', matchedLines: [], message: evaluated.error }
+        : evaluated;
+      render();
+    }
+
+    function setConstructorBuilder(key, value) {
+      if (!['logic', 'valueField', 'aggregate', 'precision', 'fallback'].includes(key)) return;
+      state.constructorBuilder[key] = value;
+      refreshConstructorFromBuilder('custom');
+    }
+
+    function setConstructorFilter(index, key, value) {
+      const filter = state.constructorBuilder.filters[index];
+      if (!filter || !['field', 'op', 'value'].includes(key)) return;
+      filter[key] = value;
+      refreshConstructorFromBuilder('custom');
+    }
+
+    function addConstructorFilter() {
+      state.constructorBuilder.filters.push({ field: 'Direction', op: '==', value: 'Increase' });
+      refreshConstructorFromBuilder('custom');
+    }
+
+    function removeConstructorFilter(index) {
+      state.constructorBuilder.filters.splice(index, 1);
+      refreshConstructorFromBuilder('custom');
+    }
+
+    function applyConstructorPreset(name) {
+      const preset = CONSTRUCTOR_PRESETS[name];
+      if (!preset) return;
+      state.constructorBuilder = JSON.parse(JSON.stringify(preset));
+      refreshConstructorFromBuilder(name);
+      showToast(`Пресет конструктора ${name} применён`);
+    }
+
     function applySelectedJsonPath() {
       if (!state.selectedJsonPath) return;
       const picked = state.selectedJsonPath;
@@ -3587,7 +3871,12 @@
 
     function runConstructorEval() {
       const expr = (state.constructorExpr || '').trim();
-      const evaluated = evaluateConstructorExpression(expr);
+      const generated = buildConstructorExpression();
+      const evaluated = evaluateConstructorExpression(expr, expr === generated ? {
+        aggregate: state.constructorBuilder.aggregate,
+        precision: state.constructorBuilder.precision,
+        fallback: state.constructorBuilder.fallback
+      } : {});
       if (evaluated.error) {
         state.constructorResult = {
           value: 'Ошибка выражения', type: 'Ошибка', timeMs: '—', matchedLines: [], message: evaluated.error
@@ -3602,11 +3891,7 @@
     }
 
     function resetConstructorToAmount() {
-      state.constructorPreset = 'amount_summ';
-      state.constructorExpr = 'Object.Operations[*].Entries[?(@.Direction == "Increase" && @.Priority != 0)].Amount.Value';
-      state.constructorResult = { value: '999998.0', type: 'Число (Float)', timeMs: '0,4 мс', matchedLines: [29, 34] };
-      state.selectedJsonPath = null;
-      render();
+      applyConstructorPreset('amount_summ');
     }
 
     function toggleSourceDedup(srcId) {
