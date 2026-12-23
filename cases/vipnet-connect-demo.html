@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ViPNet Connect · Интерактивный iOS-прототип · Дмитрий Маринин</title>
   <link rel="canonical" href="https://dmarinin.github.io/cases/vipnet-connect-demo.html" />
-  <meta name="description" content="Интерактивный iOS-прототип защищённого корпоративного мессенджера ViPNet Connect: 16 экранов, сценарии Т1–Т9, индикаторы шифрования ViPNet Client, различимые статусы вызовов и безопасное удаление." />
+  <meta name="description" content="Интерактивный iOS-прототип защищённого корпоративного мессенджера ViPNet Connect: 19 экранов, сценарии Т1–Т9, согласование документов, внешний участник, устройства и ключи, очередь при недоступном ViPNet Client." />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
 
   <!-- Tailwind CSS для адаптивной сцены портфолио -->
@@ -86,10 +86,13 @@
       --danger: #D92D3C;
       --danger-soft: #FDECEE;
       --danger-border: #F6D5D9;
+      --danger-ink: #B3202C;
 
       --warn: #A96A00;
       --warn-soft: #FFF4E2;
       --warn-border: #F3DFBE;
+      --warn-ink: #7A4B00;
+      --secure-solid: #087A54;
 
       --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
       --shadow-md: 0 8px 24px rgba(15, 27, 45, 0.08);
@@ -126,10 +129,13 @@
       --danger: #FB7185;
       --danger-soft: #3D1822;
       --danger-border: #5E2231;
+      --danger-ink: #FB7185;
 
       --warn: #FBBF24;
       --warn-soft: #38290B;
       --warn-border: #594112;
+      --warn-ink: #FBBF24;
+      --secure-solid: #157A43;
 
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -406,6 +412,8 @@
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
     <symbol id="i-flash" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M16 16h5v5"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></symbol>
   </svg>
 
   <!-- =========================================================================
@@ -462,7 +470,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             IOS · ENTERPRISE-CLEAN
           </span>
-          <span class="text-[11px] font-mono text-slate-400">16 экранов · Т1–Т9</span>
+          <span class="text-[11px] font-mono text-slate-400">19 экранов · Т1–Т9 + новые</span>
         </div>
         <h1 class="text-xl font-bold text-[#F4F6FA] tracking-tight leading-snug" style="font-family: 'Manrope', 'Inter', sans-serif;">
           Мессенджер ViPNet Connect
@@ -496,6 +504,16 @@
           </div>
 
           <button
+            onclick="toggleClientConnection()"
+            id="desktopClientBtn"
+            class="w-full inline-flex items-center gap-2.5 h-9 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.085] text-xs font-medium text-[#9AA3B5] hover:text-[#F4F6FA] leading-none transition cursor-pointer"
+          >
+            <span id="desktopClientDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="desktopClientLabel">ViPNet Client: подключён</span>
+            <span id="desktopClientBadge" class="ml-auto font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ГОСТ</span>
+          </button>
+
+          <button
             onclick="toggleThumbZone()"
             id="thumbZoneBtn"
             class="w-full inline-flex items-center justify-between h-9 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.085] text-xs font-medium text-[#9AA3B5] hover:text-[#F4F6FA] leading-none transition cursor-pointer"
@@ -506,7 +524,7 @@
         </div>
       </div>
 
-      <!-- Быстрый переход по 16 экранам кейса -->
+      <!-- Быстрый переход по 19 экранам кейса -->
       <div class="demo-panel-card rounded-3xl p-5">
         <div class="flex items-center justify-between mb-3">
           <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Навигация по экранам</span>
@@ -578,11 +596,23 @@
             <div class="font-mono text-[10px]">16 · P20</div>
             <div class="text-xs font-medium mt-0.5 truncate">Экран блокировки</div>
           </button>
+          <button onclick="goToScreen('approval')" data-screen="approval" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px]">17 · NEW</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Согласование документа</div>
+          </button>
+          <button onclick="goToScreen('guest')" data-screen="guest" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px]">18 · NEW</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Внешний участник</div>
+          </button>
+          <button onclick="goToScreen('security')" data-screen="security" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+            <div class="font-mono text-[10px]">19 · NEW</div>
+            <div class="text-xs font-medium mt-0.5 truncate">Устройства и ключи</div>
+          </button>
         </div>
 
         <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center gap-2.5 text-[11px] text-[#8E96A8]">
           <span class="w-2.5 h-6 rounded-sm bg-emerald-500 shrink-0"></span>
-          <span>Все сценарии внутри экрана интерактивны: поиск, фильтры, отправка и удаление файлов, звонки и 3 шага группы.</span>
+          <span>Все сценарии интерактивны: согласование документа, внешний доступ, сессии и ключи, очередь сообщений при недоступном ViPNet Client.</span>
         </div>
       </div>
     </aside>
@@ -725,6 +755,24 @@
       }
     ];
 
+    // Внешний участник живёт отдельно от корпоративной адресной книги:
+    // он виден только в конкретном чате и не попадает в поиск по организации.
+    const EXTERNAL_CONTACT = {
+      id: 'external',
+      initials: 'СА',
+      color: 'avatar--b',
+      photo: '',
+      fallbackPhoto: '',
+      shortName: 'Смирнов Артём',
+      fullName: 'Смирнов Артём Викторович',
+      role: 'Подрядчик · ООО «Вектор Безопасности»',
+      dept: 'Внешний контур',
+      ext: 'EXT-4821',
+      online: true,
+      favorite: false,
+      isExternal: true
+    };
+
     const state = {
       screen: 'chats',          // chats | search | search-empty | chat | camera | preview | delete | profile | contact | group | group-new | call-in | call-active | chat-call | share | lock
       history: ['chats'],
@@ -763,6 +811,36 @@
       shareStep: 1,             // 1 | 2 (P17)
       shareRecipientId: 'kovrova',
       shareNote: 'Направляю схему узла ViPNet на проверку.',
+      clientOffline: false,
+      approval: {
+        baseName: 'Регламент_ИБ',
+        version: 3,
+        fileMeta: 'PDF · 2,4 МБ',
+        status: 'pending',       // pending | approved | returned | revoked
+        reviewers: [
+          { id: 'kovrova', name: 'Коврова Оксана', role: 'Информационная безопасность', state: 'approved' },
+          { id: 'matveeva', name: 'Матвеева Софья', role: 'Служба техподдержки', state: 'pending' },
+          { id: 'me', name: 'Иванов Иван', role: 'Вы', state: 'pending' }
+        ],
+        history: [
+          { text: 'Винокуров Георгий отправил v3 на согласование', time: 'Сегодня, 09:48' },
+          { text: 'Коврова Оксана согласовала документ', time: 'Сегодня, 10:12' }
+        ],
+        comment: ''
+      },
+      guestAccess: {
+        status: 'active',         // active | revoked
+        vipnetId: 'EXT-4821',
+        invitedBy: 'Винокуров Георгий',
+        expires: '16.12.2026, 17:00',
+        scope: 'Только чат с Ивановым Иваном и один документ'
+      },
+      securitySessions: [
+        { id: 'iphone', name: 'iPhone 15 Pro', meta: 'iOS 18.4 · Москва', lastSeen: 'Сейчас', icon: '#i-phone', current: true, active: true },
+        { id: 'macbook', name: 'MacBook Pro 14″', meta: 'macOS 15.1 · офис', lastSeen: '12 минут назад', icon: '#i-monitor', current: false, active: true },
+        { id: 'ipad', name: 'iPad Air', meta: 'iPadOS 18.2 · домашняя сеть', lastSeen: 'вчера, 21:40', icon: '#i-tablet', current: false, active: false }
+      ],
+      keyVerified: false,
       messages: {
         kovrova: [
           { id: 'm1', dir: 'in',  type: 'text', text: 'Добрый день! Отправила акт за август, посмотрите, пожалуйста.', time: '09:12' },
@@ -785,8 +863,12 @@
           { id: 's3', dir: 'in',  type: 'call', variant: 'missed', title: 'Пропущенный вызов', sub: 'Сегодня, 08:12 · без ответа' }
         ],
         vinokurov: [
-          { id: 'v1', dir: 'in',  type: 'file', fileName: 'Регламент_ИБ_v3.pdf', fileMeta: 'PDF · 2,4 МБ', caption: 'Актуальная редакция регламента', time: '12 августа 2026' },
+          { id: 'v1', dir: 'in',  type: 'file', fileName: 'Регламент_ИБ_v3.pdf', fileMeta: 'PDF · 2,4 МБ', caption: 'Актуальная редакция регламента', time: '12 августа 2026', approval: true },
           { id: 'v2', dir: 'out', type: 'text', text: 'Спасибо, взял в работу для отдела внедрения.', time: '12 августа 2026', read: true }
+        ],
+        external: [
+          { id: 'e1', dir: 'in', type: 'text', text: 'Добрый день! Получил акт за август. Проверю до 16:00 и вернусь с замечаниями.', time: '10:05' },
+          { id: 'e2', dir: 'out', type: 'text', text: 'Спасибо, Артём. Вопросы можно задать здесь же в защищённом чате.', time: '10:07', read: true }
         ]
       }
     };
@@ -818,11 +900,38 @@
     }
 
     function getContact(id) {
+      if (id === 'external') return EXTERNAL_CONTACT;
       return CONTACTS.find(c => c.id === id) || CONTACTS[0];
     }
 
     function getContactByName(name) {
       return CONTACTS.find(c => c.shortName === name || c.fullName === name) || CONTACTS[0];
+    }
+
+    function getApprovalDocName() {
+      return `${state.approval.baseName}_v${state.approval.version}.pdf`;
+    }
+
+    function getApprovalStatusMeta(status = state.approval.status) {
+      const map = {
+        pending:  { label: 'На согласовании', short: 'на согласовании', color: 'var(--warn-ink)',   bg: 'var(--warn-soft)',   border: 'var(--warn-border)' },
+        approved: { label: 'Согласовано',     short: 'согласовано',     color: 'var(--secure-ink)', bg: 'var(--secure-soft)', border: 'var(--secure-border)' },
+        returned: { label: 'На доработке',    short: 'на доработке',    color: 'var(--danger-ink)', bg: 'var(--danger-soft)', border: 'var(--danger-border)' },
+        revoked:  { label: 'Доступ отозван',  short: 'доступ отозван',  color: 'var(--muted)',  bg: 'var(--surface-soft)', border: 'var(--line)' }
+      };
+      return map[status] || map.pending;
+    }
+
+    function getQueuedMessageCount() {
+      return Object.values(state.messages).reduce((count, list) =>
+        count + list.filter(message => message.queued).length, 0);
+    }
+
+    function getGuestStatusMeta() {
+      const active = state.guestAccess.status === 'active';
+      return active
+        ? { label: 'Доступ активен', color: 'var(--secure-ink)', bg: 'var(--secure-soft)', border: 'var(--secure-border)' }
+        : { label: 'Доступ отозван', color: 'var(--danger-ink)', bg: 'var(--danger-soft)', border: 'var(--danger-border)' };
     }
 
     function escapeHtml(str) {
@@ -1054,6 +1163,31 @@
       );
     }
 
+    function toggleClientConnection() {
+      const wasOffline = state.clientOffline;
+      let delivered = 0;
+      if (wasOffline) {
+        Object.values(state.messages).forEach(list => {
+          list.forEach(message => {
+            if (message.queued) {
+              message.queued = false;
+              delivered += 1;
+            }
+          });
+        });
+      }
+      state.clientOffline = !wasOffline;
+      updateExternalPanels();
+      renderApp();
+      if (state.clientOffline) {
+        showToast('ViPNet Client недоступен · новые сообщения ждут защищённого соединения');
+      } else {
+        showToast(delivered
+          ? `Соединение восстановлено · доставлено сообщений: ${delivered}`
+          : 'Соединение с ViPNet Client восстановлено');
+      }
+    }
+
     function toggleThumbZone() {
       state.showThumbZone = !state.showThumbZone;
       const overlay = document.getElementById('thumbZoneOverlay');
@@ -1079,6 +1213,16 @@
       if (pHint) {
         pHint.textContent = state.secretChat ? 'Секретный · 1 устр.' : 'Точка–точка · ГОСТ';
         pHint.className = state.secretChat ? 'text-[10px] font-mono text-violet-300' : 'text-[10px] font-mono text-emerald-300';
+      }
+
+      const clientDot = document.getElementById('desktopClientDot');
+      const clientLabel = document.getElementById('desktopClientLabel');
+      const clientBadge = document.getElementById('desktopClientBadge');
+      if (clientDot) clientDot.className = 'w-2 h-2 rounded-full ' + (state.clientOffline ? 'bg-amber-400' : 'bg-emerald-400');
+      if (clientLabel) clientLabel.textContent = state.clientOffline ? 'ViPNet Client: недоступен' : 'ViPNet Client: подключён';
+      if (clientBadge) {
+        clientBadge.textContent = state.clientOffline ? 'ОЧЕРЕДЬ' : 'ГОСТ';
+        clientBadge.className = 'ml-auto font-mono text-[10px] px-2 py-0.5 rounded ' + (state.clientOffline ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300');
       }
 
       const tzBadge = document.getElementById('thumbZoneBadge');
@@ -1228,6 +1372,18 @@
           missed: false
         },
         {
+          id: 'external',
+          name: 'Смирнов Артём',
+          isGroup: false,
+          unread: 0,
+          favorite: false,
+          time: '10:05',
+          preview: state.guestAccess.status === 'active'
+            ? 'Внешний контур · акт получен, проверю до 16:00'
+            : 'Доступ внешнего участника отозван',
+          isExternal: true
+        },
+        {
           id: 'alpha',
           name: 'Проект «Альфа»',
           isGroup: true,
@@ -1254,7 +1410,7 @@
           unread: 0,
           favorite: getContact('vinokurov').favorite,
           time: '12 авг',
-          preview: 'Регламент_ИБ_v3.pdf · 2,4 МБ',
+          preview: `${getApprovalDocName()} · ${getApprovalStatusMeta().short}`,
           isFile: true
         }
       ];
@@ -1273,6 +1429,8 @@
         { id: 'favorites', label: 'Избранные' }
       ];
 
+      const queuedCount = getQueuedMessageCount();
+
       return `
         <div class="px-4 pt-1 pb-2 shrink-0" style="background-color: var(--bg);">
           <div class="flex items-center justify-between mb-1.5">
@@ -1284,11 +1442,11 @@
           </div>
           <h1 class="text-[28px] font-bold tracking-tight leading-none mb-2.5">Чаты</h1>
 
-          <!-- Индикатор защищённости ViPNet Client (P2) -->
-          <div class="mb-2.5 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--secure);"></span>
-            <span>Соединение защищено</span>
-            <span class="ml-auto font-normal text-[10.5px]">ViPNet Client · ГОСТ</span>
+          <!-- Индикатор защищённости ViPNet Client (P2 + очередь при недоступном клиенте) -->
+          <div class="mb-2.5 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: ${state.clientOffline ? 'var(--warn-soft)' : 'var(--secure-soft)'}; border: 1px solid ${state.clientOffline ? 'var(--warn-border)' : 'var(--secure-border)'}; color: ${state.clientOffline ? 'var(--warn-ink)' : 'var(--secure-ink)'};">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${state.clientOffline ? 'var(--warn)' : 'var(--secure)'};"></span>
+            <span>${state.clientOffline ? 'ViPNet Client недоступен' : 'Соединение защищено'}</span>
+            <span class="ml-auto font-normal text-[10.5px]">${state.clientOffline ? (queuedCount ? `В очереди: ${queuedCount}` : 'Ожидание связи') : 'ViPNet Client · ГОСТ'}</span>
           </div>
 
           <!-- Поле перехода в поиск (Т1) -->
@@ -1326,6 +1484,7 @@
                   <div class="flex items-center gap-1.5">
                     <span class="text-[14.5px] font-semibold truncate">${t.name}</span>
                     ${t.favorite ? `<svg class="ic ic--xs text-amber-500 shrink-0" viewBox="0 0 24 24"><use href="#i-star"/></svg>` : ''}
+                    ${t.isExternal ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style="background-color: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-border);">Внешний</span>` : ''}
                   </div>
                   <div class="text-[12.5px] truncate mt-0.5 flex items-center gap-1" style="color: ${t.missed ? 'var(--danger)' : 'var(--muted)'};">
                     ${t.missed ? `<svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-phone-x"/></svg>` : ''}
@@ -1482,18 +1641,43 @@
        ========================================================================= */
     function renderChatScreen(withActiveCallPill = false) {
       const isGroup = state.activeChatId === 'alpha';
+      const isExternal = state.activeChatId === 'external';
       const contact = isGroup ? null : getContact(state.activeChatId);
       const title = isGroup ? 'Проект «Альфа»' : contact.shortName;
-      const subtitle = isGroup ? '92 участника · сервер организации' : (contact.online ? 'В сети' : 'Был(а) 15 мин назад');
+      const subtitle = isGroup
+        ? '92 участника · сервер организации'
+        : isExternal
+          ? (state.guestAccess.status === 'active' ? 'Внешний контур · доступ активен' : 'Внешний контур · доступ отозван')
+          : (contact.online ? 'В сети' : 'Был(а) 15 мин назад');
       const msgs = state.messages[state.activeChatId] || state.messages.kovrova;
 
       // Плашка защищённости канала (P2: различаем точка–точка, ConServer и Секретный чат)
       let secBarHtml = '';
-      if (isGroup) {
+      if (state.clientOffline) {
+        secBarHtml = `
+          <div class="mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold" style="background-color: var(--warn-soft); border: 1px solid var(--warn-border); color: var(--warn-ink);">
+            <svg class="ic ic--sm shrink-0" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <div class="flex-1 min-w-0" style="line-height: 1.25;">
+              <div>ViPNet Client недоступен</div>
+              <div class="text-[10px] font-normal">Отправка ждёт защищённого соединения</div>
+            </div>
+            <button type="button" onclick="toggleClientConnection()" class="ios-tap text-[11px] font-bold shrink-0 px-2.5 py-1.5 rounded-lg cursor-pointer" style="background-color: var(--surface); color: var(--warn-ink);">Повторить</button>
+          </div>
+        `;
+      } else if (isGroup) {
         secBarHtml = `
           <button onclick="openSecSheet('group')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold cursor-pointer" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
             <svg class="ic ic--sm" style="color: var(--secure);" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
             <span>Защищённый групповой чат · ConServer</span>
+            <svg class="ic ic--xs ml-auto opacity-75" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
+        `;
+      } else if (isExternal) {
+        const guestStatus = getGuestStatusMeta();
+        secBarHtml = `
+          <button onclick="goToScreen('guest')" class="ios-tap mx-4 mb-2 px-3 py-2 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold cursor-pointer" style="background-color: ${guestStatus.bg}; border: 1px solid ${guestStatus.border}; color: ${guestStatus.color};">
+            <svg class="ic ic--sm shrink-0" viewBox="0 0 24 24"><use href="#i-user"/></svg>
+            <span>${state.guestAccess.status === 'active' ? 'Внешний контур · доступ до 17:00' : 'Внешний контур · доступ отозван'}</span>
             <svg class="ic ic--xs ml-auto opacity-75" viewBox="0 0 24 24"><use href="#i-right"/></svg>
           </button>
         `;
@@ -1536,14 +1720,14 @@
           <button onclick="goToScreen('chats')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
             <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
           </button>
-          <button onclick="${isGroup ? `goToScreen('group')` : `goToScreen('contact', { contactId: '${contact.id}' })`}" class="ios-tap flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer">
+          <button onclick="${isGroup ? `goToScreen('group')` : isExternal ? `goToScreen('guest')` : `goToScreen('contact', { contactId: '${contact.id}' })`}" class="ios-tap flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer">
             ${headerAvatarHtml}
             <div class="min-w-0">
               <div class="text-[15px] font-semibold truncate">${title}</div>
               <div class="text-[11px] truncate" style="color: var(--muted);">${subtitle}</div>
             </div>
           </button>
-          ${!isGroup ? `
+          ${!isGroup && !isExternal ? `
             <button onclick="startCall('${contact.shortName}')" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Позвонить">
               <svg class="ic" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
             </button>
@@ -1602,6 +1786,15 @@
                         <span class="text-[11px] font-bold shrink-0" style="color: var(--primary);">Открыть</span>
                       </button>
                       ${m.caption ? `<div class="text-[12px] pt-2 mt-2 border-t" style="border-color: var(--line); color: var(--ink-2);">Подпись: «${escapeHtml(m.caption)}»</div>` : ''}
+                      ${m.approval ? `
+                        <div class="pt-2 mt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--line);">
+                          <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold" style="color: ${getApprovalStatusMeta().color};">
+                            <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${getApprovalStatusMeta().color};"></span>
+                            ${getApprovalStatusMeta().label}
+                          </span>
+                          <button onclick="goToScreen('approval')" class="ios-tap text-[11px] font-bold cursor-pointer" style="color: var(--primary);">Согласование</button>
+                        </div>
+                      ` : ''}
                     </div>
                     <div class="text-[10px] px-1 ${m.dir === 'out' ? 'text-right' : ''}" style="color: var(--muted);">${m.time}</div>
                   </div>
@@ -1619,7 +1812,9 @@
                   </div>
                   <div class="text-[10px] px-1 flex items-center gap-1 ${isOut ? 'justify-end' : ''}" style="color: var(--muted);">
                     <span>${m.time}</span>
-                    ${isOut ? `<svg class="ic ic--xs" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-double-check"/></svg>` : ''}
+                    ${isOut ? (m.queued
+                      ? `<span class="inline-flex items-center gap-1 font-semibold" style="color: var(--warn-ink);"><svg class="ic ic--xs" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Ждёт соединения</span>`
+                      : `<svg class="ic ic--xs" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-double-check"/></svg>`) : ''}
                   </div>
                 </div>
               </div>
@@ -1627,16 +1822,24 @@
           }).join('')}
         </div>
 
-        <!-- Поле ввода сообщения -->
-        <form onsubmit="sendChatMessage(event)" class="px-3 py-2 flex items-center gap-2 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
-          <button type="button" onclick="openAttachSheet()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary);" aria-label="Вложения">
-            <svg class="ic" viewBox="0 0 24 24"><use href="#i-clip"/></svg>
-          </button>
-          <input id="chatComposerInput" placeholder="Сообщение" class="flex-1 h-9 px-3.5 rounded-full text-[13.5px] outline-none" style="background-color: var(--surface-soft);" />
-          <button type="submit" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 cursor-pointer" style="background-color: var(--primary);" aria-label="Отправить">
-            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-send"/></svg>
-          </button>
-        </form>
+        <!-- Поле ввода сообщения: для отозванного гостя переписка закрывается -->
+        ${isExternal && state.guestAccess.status !== 'active' ? `
+          <div class="px-4 py-3 border-t flex flex-col gap-2 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <div class="text-[12.5px] font-semibold" style="color: var(--danger);">Доступ внешнего участника отозван</div>
+            <div class="text-[11px]" style="color: var(--muted);">История осталась у вас, но Смирнов Артём больше не получает сообщения.</div>
+            <button onclick="goToScreen('guest')" class="ios-tap h-9 rounded-xl text-xs font-semibold cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Управление доступом</button>
+          </div>
+        ` : `
+          <form onsubmit="sendChatMessage(event)" class="px-3 py-2 flex items-center gap-2 border-t shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button type="button" onclick="openAttachSheet()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary);" aria-label="Вложения">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-clip"/></svg>
+            </button>
+            <input id="chatComposerInput" placeholder="Сообщение" class="flex-1 h-9 px-3.5 rounded-full text-[13.5px] outline-none" style="background-color: var(--surface-soft);" />
+            <button type="submit" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 cursor-pointer" style="background-color: var(--primary);" aria-label="Отправить">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-send"/></svg>
+            </button>
+          </form>
+        `}
       `;
     }
 
@@ -1653,14 +1856,16 @@
           dir: 'out',
           type: 'text',
           text: val,
-          time: '09:42',
-          read: true
+          time: 'сейчас',
+          read: !state.clientOffline,
+          queued: state.clientOffline
         });
       }
       inp.value = '';
       renderApp();
       const box = document.getElementById('chatThreadScroll');
       if (box) box.scrollTop = box.scrollHeight;
+      if (state.clientOffline) showToast('Сообщение в очереди · ждёт защищённого соединения');
     }
 
     /* =========================================================================
@@ -1874,6 +2079,296 @@
     }
 
     /* =========================================================================
+       10A. ЭКРАН 17 · СОГЛАСОВАНИЕ ДОКУМЕНТА В ЧАТЕ
+       ========================================================================= */
+    function renderApprovalScreen() {
+      const approval = state.approval;
+      const statusMeta = getApprovalStatusMeta();
+      const docName = getApprovalDocName();
+      const pendingReviewers = approval.reviewers.filter(reviewer => reviewer.state === 'pending').length;
+      const reviewerMeta = {
+        approved: { label: 'Согласовал', color: 'var(--secure-ink)', bg: 'var(--secure-soft)', icon: '#i-check' },
+        pending:  { label: 'Ждёт решения', color: 'var(--warn-ink)', bg: 'var(--warn-soft)', icon: '#i-info' },
+        returned: { label: 'На доработке', color: 'var(--danger-ink)', bg: 'var(--danger-soft)', icon: '#i-x' }
+      };
+
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Согласование документа</h2>
+          <button onclick="goToScreen('chat', { chatId: 'vinokurov' })" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Открыть чат">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-chat"/></svg>
+          </button>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-4 space-y-3.5">
+          <div class="rounded-2xl p-3.5" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="flex items-start gap-3">
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13.5px] font-bold leading-snug" style="overflow-wrap: anywhere;">${escapeHtml(docName)}</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--muted);">${escapeHtml(approval.fileMeta)} · версия ${approval.version}</div>
+                <div class="mt-2 flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-1 rounded-full text-[10px] font-bold shrink-0" style="background-color: ${statusMeta.bg}; color: ${statusMeta.color}; border: 1px solid ${statusMeta.border};">${statusMeta.label}</span>
+                  <span class="text-[10.5px]" style="color: var(--muted);">Инициатор: Винокуров Георгий</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t flex items-center gap-2 text-[11px]" style="border-color: var(--line); color: var(--muted);">
+              <svg class="ic ic--xs shrink-0" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+              <span>Водяной знак: Иванов Иван · 16.12.2026</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2 px-0.5">
+              <div class="text-xs font-bold">Согласующие</div>
+              <div class="text-[10.5px]" style="color: var(--muted);">${pendingReviewers ? `Ждут решения: ${pendingReviewers}` : 'Все решения приняты'}</div>
+            </div>
+            <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+              ${approval.reviewers.map((reviewer, index) => {
+                const rs = reviewerMeta[reviewer.state] || reviewerMeta.pending;
+                return `
+                  <div class="p-3 flex items-center gap-2.5" ${index ? 'style="border-top: 1px solid var(--line);"' : ''}>
+                    ${reviewer.id === 'me' ? renderUserAvatar('avatar--sm') : renderAvatar(getContact(reviewer.id), 'avatar--sm')}
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[12.5px] font-semibold truncate">${escapeHtml(reviewer.name)}${reviewer.id === 'me' ? ' · вы' : ''}</div>
+                      <div class="text-[10.5px] truncate" style="color: var(--muted);">${escapeHtml(reviewer.role)}</div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                      <span class="inline-flex items-center gap-1 text-[10px] font-semibold" style="color: ${rs.color};">
+                        <svg class="ic ic--xs" viewBox="0 0 24 24"><use href="${rs.icon}"/></svg>
+                        ${rs.label}
+                      </span>
+                      ${reviewer.state === 'pending' && reviewer.id !== 'me' ? `<button onclick="remindReviewer('${reviewer.id}')" class="ios-tap text-[10px] font-semibold cursor-pointer" style="color: var(--primary);">Напомнить</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${approval.status === 'returned' && approval.comment ? `
+            <div class="rounded-2xl p-3.5" style="background-color: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-ink);">
+              <div class="text-[10px] font-bold uppercase tracking-wider">Комментарий к возврату</div>
+              <div class="text-[12px] mt-1 leading-snug">${escapeHtml(approval.comment)}</div>
+            </div>
+          ` : ''}
+
+          <div>
+            <div class="text-xs font-bold mb-2 px-0.5">История версии</div>
+            <div class="rounded-2xl p-3.5 space-y-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+              ${approval.history.slice().reverse().map(entry => `
+                <div class="flex gap-2.5">
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--surface-soft); color: var(--primary);">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--primary);"></span>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11.5px] leading-snug">${escapeHtml(entry.text)}</div>
+                    <div class="text-[10px] mt-0.5" style="color: var(--muted);">${escapeHtml(entry.time)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${approval.status === 'pending' ? `
+          <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button onclick="openReturnApprovalSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger-ink);">На доработку</button>
+            <button onclick="approveDocument()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--secure-solid);">Согласовать</button>
+          </div>
+        ` : approval.status === 'returned' ? `
+          <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button onclick="goToScreen('chat', { chatId: 'vinokurov' })" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">В чат</button>
+            <button onclick="uploadNewApprovalVersion()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Загрузить v${approval.version + 1}</button>
+          </div>
+        ` : approval.status === 'approved' ? `
+          <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button onclick="openRevokeApprovalSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отозвать доступ</button>
+            <button onclick="goToScreen('chat', { chatId: 'vinokurov' })" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Открыть чат</button>
+          </div>
+        ` : `
+          <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+            <button onclick="restoreApprovalAccess()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Вернуть доступ</button>
+            <button onclick="goToScreen('chat', { chatId: 'vinokurov' })" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Открыть чат</button>
+          </div>
+        `}
+      `;
+    }
+
+    /* =========================================================================
+       10B. ЭКРАН 18 · ВРЕМЕННЫЙ ВНЕШНИЙ УЧАСТНИК
+       ========================================================================= */
+    function renderGuestScreen() {
+      const ga = state.guestAccess;
+      const contact = EXTERNAL_CONTACT;
+      const gm = getGuestStatusMeta();
+      const active = ga.status === 'active';
+
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Внешний участник</h2>
+          <span class="w-9"></span>
+        </div>
+
+        <div tabindex="0" class="flex-1 app-scroll px-4 pb-4 space-y-3.5" aria-label="Информация о внешнем участнике">
+          <div class="rounded-2xl p-4 flex flex-col items-center text-center" style="background-color: var(--surface); border: 1px solid var(--line);">
+            ${renderAvatar(contact, 'avatar--lg', false)}
+            <div class="text-lg font-bold mt-2.5">${escapeHtml(contact.fullName)}</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">${escapeHtml(contact.role)}</div>
+            <div class="mt-2 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold" style="background-color: var(--surface-soft); color: var(--ink-2);">ViPNet ID · ${ga.vipnetId}</div>
+            <div class="mt-2.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold" style="background-color: ${gm.bg}; color: ${gm.color}; border: 1px solid ${gm.border};">${gm.label}</div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+            <div class="p-3.5 flex items-center justify-between gap-3">
+              <span class="text-[11px]" style="color: var(--muted);">Кто пригласил</span>
+              <span class="text-[11.5px] font-semibold text-right">${ga.invitedBy}</span>
+            </div>
+            <div class="p-3.5 border-t flex items-center justify-between gap-3" style="border-color: var(--line);">
+              <span class="text-[11px]" style="color: var(--muted);">Срок доступа</span>
+              <span class="text-[11.5px] font-semibold text-right">${ga.expires}</span>
+            </div>
+            <div class="p-3.5 border-t flex items-center justify-between gap-3" style="border-color: var(--line);">
+              <span class="text-[11px]" style="color: var(--muted);">Область доступа</span>
+              <span class="text-[11.5px] font-semibold text-right" style="max-width: 200px;">${ga.scope}</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-3.5" style="background-color: var(--warn-soft); border: 1px solid var(--warn-border); color: var(--warn-ink);">
+            <div class="flex items-center gap-2 text-[11.5px] font-bold">
+              <svg class="ic ic--sm shrink-0" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+              Ограничения внешнего контура
+            </div>
+            <ul class="mt-2 space-y-1.5 text-[11px] leading-snug" style="color: var(--ink-2);">
+              <li>• Только этот чат с Ивановым Иваном</li>
+              <li>• Только просмотр и комментарии к одному документу</li>
+              <li>• Пересылка и экспорт отключены</li>
+              <li>• Водяной знак с ФИО и временем на вложениях</li>
+            </ul>
+          </div>
+
+          ${active ? `
+            <div class="rounded-2xl p-3.5 flex items-start gap-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted);">Что видит гость</div>
+                <div class="text-[12.5px] font-semibold mt-1 truncate">Акт_август_2026.pdf · просмотр</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--muted);">Водяной знак: Смирнов А. · 16.12.2026</div>
+              </div>
+            </div>
+          ` : `
+            <div class="rounded-2xl p-3.5" style="background-color: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-ink);">
+              <div class="text-[12px] font-bold">Доступ отозван</div>
+              <div class="text-[11px] mt-1 leading-snug">Гость больше не видит чат и документ. История переписки осталась у вас.</div>
+            </div>
+          `}
+        </div>
+
+        <div class="p-4 border-t flex gap-2.5 shrink-0" style="background-color: var(--surface); border-color: var(--line);">
+          ${active ? `
+            <button onclick="openRevokeGuestSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger-ink);">Отозвать доступ</button>
+            <button onclick="goToScreen('chat', { chatId: 'external' })" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Открыть чат</button>
+          ` : `
+            <button onclick="restoreGuestAccess()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--primary);">Выдать доступ снова</button>
+            <button onclick="goBack()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Назад</button>
+          `}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10C. ЭКРАН 19 · УСТРОЙСТВА, СЕАНСЫ И КЛЮЧИ
+       ========================================================================= */
+    function renderSecurityScreen() {
+      const activeSessions = state.securitySessions.filter(session => session.active).length;
+      return `
+        <div class="px-3 py-1.5 flex items-center justify-between shrink-0">
+          <button onclick="goBack()" class="ios-tap w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--primary);" aria-label="Назад">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+          </button>
+          <h2 class="text-[16px] font-bold">Устройства и ключи</h2>
+          <span class="w-9"></span>
+        </div>
+
+        <div class="flex-1 app-scroll px-4 pb-4 space-y-3.5">
+          <div class="rounded-2xl p-3.5 flex items-center gap-3" style="background-color: var(--secure-soft); border: 1px solid var(--secure-border); color: var(--secure-ink);">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--surface); color: var(--secure);">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[12px] font-bold">ViPNet Client активен</div>
+              <div class="text-[10.5px] mt-0.5">ГОСТ 28147-89 · ключи 256 бит</div>
+            </div>
+            <span class="px-2 py-1 rounded-full text-[10px] font-bold shrink-0" style="background-color: var(--surface); color: var(--secure-ink);">Защищено</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2 px-0.5">
+              <div class="text-xs font-bold">Мои устройства</div>
+              <div class="text-[10.5px]" style="color: var(--muted);">${activeSessions} из ${state.securitySessions.length} сеансов активны</div>
+            </div>
+            <div class="rounded-2xl overflow-hidden" style="background-color: var(--surface); border: 1px solid var(--line);">
+              ${state.securitySessions.map((session, index) => `
+                <div class="p-3 flex items-center gap-2.5" ${index ? 'style="border-top: 1px solid var(--line);"' : ''}>
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${session.current ? 'var(--secure-soft)' : 'var(--surface-soft)'}; color: ${session.current ? 'var(--secure)' : 'var(--ink-2)'};">
+                    <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="${session.icon}"/></svg>
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[12.5px] font-semibold truncate">${session.name}</div>
+                    <div class="text-[10.5px] truncate" style="color: var(--muted);">${session.meta} · ${session.lastSeen}</div>
+                  </div>
+                  ${session.current
+                    ? `<span class="px-2 py-1 rounded-full text-[9.5px] font-bold shrink-0" style="background-color: var(--secure-soft); color: var(--secure-ink);">Это устройство</span>`
+                    : session.active
+                      ? `<button onclick="openEndSessionSheet('${session.id}')" class="ios-tap text-[10.5px] font-semibold px-2 py-1 rounded-lg shrink-0 cursor-pointer" style="background-color: var(--surface-soft); color: var(--danger-ink);">Выйти</button>`
+                      : `<span class="px-2 py-1 rounded-full text-[9.5px] font-bold shrink-0" style="background-color: var(--surface-soft); color: var(--muted);">Сеанс завершён</span>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold mb-2 px-0.5">Проверка ключей</div>
+            <div class="rounded-2xl p-3.5" style="background-color: var(--surface); border: 1px solid var(--line);">
+              <div class="flex items-center gap-3">
+                ${renderAvatar(getContact('kovrova'), 'avatar--sm', true, 'var(--surface)')}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[12.5px] font-semibold">Коврова Оксана</div>
+                  <div class="text-[10.5px]" style="color: var(--muted);">${state.keyVerified ? 'Ключ подтверждён сегодня, 09:08' : 'Ключ ещё не проверялся'}</div>
+                </div>
+                ${state.keyVerified ? `<span class="px-2 py-1 rounded-full text-[10px] font-bold shrink-0" style="background-color: var(--secure-soft); color: var(--secure-ink);">Подтверждён</span>` : ''}
+              </div>
+              <button onclick="openKeyVerifySheet()" class="ios-tap mt-3 w-full h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary);">
+                <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-keypad"/></svg>
+                ${state.keyVerified ? 'Проверить ещё раз' : 'Проверить ключ с коллегой'}
+              </button>
+              <div class="mt-2.5 text-[10.5px] leading-snug" style="color: var(--muted);">Сравните QR-код и короткий код безопасности на двух устройствах. Если коды не совпали — не подтверждайте ключ.</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-3.5 flex items-start gap-2.5" style="background-color: var(--surface-soft); border: 1px solid var(--line);">
+            <svg class="ic ic--sm shrink-0 mt-0.5" style="color: var(--primary);" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+            <div>
+              <div class="text-[11.5px] font-bold">Секретный чат — только на этом устройстве</div>
+              <div class="text-[10.5px] mt-1 leading-snug" style="color: var(--muted);">Он не синхронизируется с MacBook и iPad. При завершении сеанса история секретного чата на нём недоступна.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
        11. ЭКРАНЫ 08 И 09 · МОЙ ПРОФИЛЬ (Т5, Т9, P8, P9) И ПРОФИЛЬ КОНТАКТА
        ========================================================================= */
     function renderProfileScreen() {
@@ -1926,16 +2421,17 @@
             </button>
           </div>
 
-          <div class="rounded-2xl p-3.5 flex items-center gap-3" style="background-color: var(--surface); border: 1px solid var(--line);">
+          <button onclick="goToScreen('security')" class="ios-tap w-full rounded-2xl p-3.5 flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface); border: 1px solid var(--line);">
             <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--secure-soft); color: var(--secure);">
               <svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
             </span>
             <div class="flex-1 min-w-0">
-              <div class="text-xs font-bold">Ключи ViPNet Client</div>
-              <div class="text-[11px]" style="color: var(--muted);">Активны · плановая смена 12.03.2027</div>
+              <div class="text-xs font-bold">Устройства и ключи</div>
+              <div class="text-[11px]" style="color: var(--muted);">${state.securitySessions.filter(session => session.active).length} сеанса · ключи активны</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold" style="background-color: var(--secure-soft); color: var(--secure-ink);">Защищено</span>
-          </div>
+            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold shrink-0" style="background-color: var(--secure-soft); color: var(--secure-ink);">Защищено</span>
+            <svg class="ic ic--sm shrink-0" style="color: var(--muted);" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          </button>
         </div>
 
         ${renderTabBar('profile')}
@@ -2481,6 +2977,166 @@
       if (container) container.classList.add('hidden');
     }
 
+    /* ---------- Согласование документа ---------- */
+    function approveDocument() {
+      if (state.approval.status !== 'pending') return;
+      state.approval.status = 'approved';
+      state.approval.reviewers.forEach(reviewer => { reviewer.state = 'approved'; });
+      state.approval.history.push({ text: `Иванов Иван согласовал v${state.approval.version}`, time: 'Сегодня, 10:24' });
+      renderApp();
+      showToast('Документ согласован · все участники получили уведомление');
+    }
+
+    function openReturnApprovalSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Вернуть документ на доработку?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Винокуров Георгий получит комментарий и сможет загрузить новую версию. Текущая версия останется в истории.</p>
+        <label for="returnApprovalComment" class="block text-[10px] font-bold uppercase tracking-wider mt-3.5 mb-1" style="color: var(--muted);">Что исправить</label>
+        <textarea id="returnApprovalComment" rows="3" class="w-full text-[12.5px] p-3 rounded-xl resize-none outline-none" style="background-color: var(--surface-soft); border: 1px solid var(--line);" placeholder="Например: уточнить порядок согласования внешних подрядчиков">${escapeHtml(state.approval.comment || '')}</textarea>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="closeSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+          <button onclick="returnDocumentForRevision(document.getElementById('returnApprovalComment').value)" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Вернуть</button>
+        </div>
+      `);
+    }
+
+    function returnDocumentForRevision(comment) {
+      const text = String(comment || '').trim() || 'Нужно уточнить формулировки перед повторным согласованием.';
+      state.approval.status = 'returned';
+      state.approval.comment = text;
+      const me = state.approval.reviewers.find(reviewer => reviewer.id === 'me');
+      if (me) me.state = 'returned';
+      state.approval.history.push({ text: `Иванов Иван вернул v${state.approval.version} на доработку`, time: 'Сегодня, 10:24' });
+      closeSheet();
+      renderApp();
+      showToast('Документ возвращён на доработку');
+    }
+
+    function uploadNewApprovalVersion() {
+      if (state.approval.status !== 'returned') return;
+      state.approval.version += 1;
+      state.approval.status = 'pending';
+      state.approval.comment = '';
+      state.approval.reviewers.forEach(reviewer => { reviewer.state = reviewer.id === 'kovrova' ? 'approved' : 'pending'; });
+      state.approval.history.push({ text: `Иванов Иван загрузил v${state.approval.version} и отправил на согласование`, time: 'Сегодня, 10:31' });
+      const fileMessage = state.messages.vinokurov.find(message => message.id === 'v1');
+      if (fileMessage) fileMessage.fileName = getApprovalDocName();
+      renderApp();
+      showToast(`Версия v${state.approval.version} отправлена на согласование`);
+    }
+
+    function openRevokeApprovalSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Отозвать доступ к документу?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Документ и история согласования останутся у вас, но участники больше не смогут открыть текущую версию.</p>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="closeSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Оставить доступ</button>
+          <button onclick="revokeDocumentAccess()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Отозвать</button>
+        </div>
+      `);
+    }
+
+    function revokeDocumentAccess() {
+      state.approval.status = 'revoked';
+      state.approval.history.push({ text: 'Иванов Иван отозвал доступ к документу', time: 'Сегодня, 10:36' });
+      closeSheet();
+      renderApp();
+      showToast('Доступ к документу отозван');
+    }
+
+    function restoreApprovalAccess() {
+      state.approval.status = 'pending';
+      state.approval.comment = '';
+      state.approval.reviewers.forEach(reviewer => { reviewer.state = reviewer.id === 'kovrova' ? 'approved' : 'pending'; });
+      state.approval.history.push({ text: 'Иванов Иван вернул доступ к документу', time: 'сейчас' });
+      renderApp();
+      showToast('Доступ к документу восстановлен');
+    }
+
+    function remindReviewer(id) {
+      const reviewer = state.approval.reviewers.find(item => item.id === id);
+      if (!reviewer) return;
+      state.approval.history.push({ text: `Иванов Иван напомнил ${reviewer.name} о согласовании`, time: 'сейчас' });
+      renderApp();
+      showToast(`Напоминание отправлено: ${reviewer.name}`);
+    }
+
+    /* ---------- Временный внешний участник ---------- */
+    function openRevokeGuestSheet() {
+      openSheet(`
+        <h3 class="text-base font-bold">Отозвать доступ Смирнова Артёма?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Он сразу потеряет доступ к чату и документу. История переписки останется у вас; при следующем входе гость увидит отказ.</p>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="closeSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Оставить доступ</button>
+          <button onclick="revokeGuestAccess()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Отозвать</button>
+        </div>
+      `);
+    }
+
+    function revokeGuestAccess() {
+      state.guestAccess.status = 'revoked';
+      closeSheet();
+      renderApp();
+      showToast('Доступ Смирнова Артёма отозван');
+    }
+
+    function restoreGuestAccess() {
+      state.guestAccess.status = 'active';
+      renderApp();
+      showToast('Доступ выдан до 16.12.2026, 17:00');
+    }
+
+    /* ---------- Устройства и ключи ---------- */
+    function openEndSessionSheet(id) {
+      const session = state.securitySessions.find(item => item.id === id);
+      if (!session || session.current || !session.active) return;
+      openSheet(`
+        <h3 class="text-base font-bold">Завершить сеанс «${session.name}»?</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">На этом устройстве потребуется повторный вход. Локальная история и секретные чаты на нём станут недоступны.</p>
+        <div class="flex gap-2.5 mt-4">
+          <button onclick="closeSheet()" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Отмена</button>
+          <button onclick="confirmEndSession('${session.id}')" class="ios-tap flex-1 h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--danger);">Завершить</button>
+        </div>
+      `);
+    }
+
+    function confirmEndSession(id) {
+      const session = state.securitySessions.find(item => item.id === id);
+      if (!session || session.current || !session.active) return;
+      session.active = false;
+      session.lastSeen = 'сеанс завершён';
+      closeSheet();
+      renderApp();
+      showToast(`Сеанс «${session.name}» завершён`);
+    }
+
+    function openKeyVerifySheet() {
+      const qr = ['1110101', '1001100', '1010011', '0010110', '1111001', '0100110', '1011011'];
+      openSheet(`
+        <h3 class="text-base font-bold">Проверка ключа</h3>
+        <p class="text-xs mt-1 leading-relaxed" style="color: var(--muted);">Сравните QR-код и короткий код безопасности с экраном на устройстве Ковровой Оксаны. Открывайте проверку только после личного подтверждения.</p>
+        <div class="mt-3.5 p-4 rounded-2xl flex items-center gap-3.5" style="background-color: var(--surface-soft); border: 1px solid var(--line);">
+          <div role="img" aria-label="QR-код ключа Ковровой Оксаны" style="display:grid; grid-template-columns:repeat(7, 7px); gap:2px; padding:8px; border-radius:10px; background:#FFFFFF; border:1px solid var(--line);">
+            ${qr.flatMap(row => [...row].map(bit => `<span style="width:7px; height:7px; border-radius:1px; background:${bit === '1' ? '#0F1B2D' : 'transparent'};"></span>`)).join('')}
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold">Коврова Оксана</div>
+            <div class="text-[10.5px] mt-1" style="color: var(--muted);">Короткий код безопасности</div>
+            <div class="text-[14px] font-bold mt-1 font-mono tracking-wider">КВР-4417-7F2C</div>
+          </div>
+        </div>
+        <button onclick="confirmKeyVerification()" class="ios-tap mt-4 w-full h-11 rounded-2xl font-semibold text-xs text-white cursor-pointer" style="background-color: var(--secure);">Коды совпали</button>
+        <button onclick="closeSheet(); showToast('Ключ не подтверждён. Проверьте код на устройстве коллеги лично.');" class="ios-tap mt-1.5 w-full h-11 rounded-2xl font-semibold text-xs cursor-pointer" style="background-color: var(--surface-soft); color: var(--ink-2);">Не совпали</button>
+      `);
+    }
+
+    function confirmKeyVerification() {
+      state.keyVerified = true;
+      closeSheet();
+      renderApp();
+      showToast('Ключ Ковровой Оксаны подтверждён');
+    }
+
     function openSecSheet(mode) {
       const titles = {
         p2p:    { t: 'Защищённый канал · точка–точка', d: 'Переписка и файлы идут напрямую между вашими устройствами без промежуточных серверов.' },
@@ -2548,6 +3204,15 @@
             <svg class="ic ic--sm" style="color: var(--ink-2);" viewBox="0 0 24 24"><use href="#i-forward"/></svg>
             <span class="text-xs font-semibold">Переслать</span>
           </button>
+          ${name.includes('Регламент_ИБ') ? `
+            <button onclick="goToScreen('approval')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--primary-soft); color: var(--primary);">
+              <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-check"/></svg>
+              <div>
+                <div class="text-xs font-bold">Согласование документа</div>
+                <div class="text-[10.5px] opacity-85">Версии, согласующие и история решений</div>
+              </div>
+            </button>
+          ` : ''}
           <button onclick="goToScreen('delete')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">
             <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>
             <div>
@@ -2561,17 +3226,25 @@
 
     function openChatMenuSheet() {
       const c = getContact(state.activeChatId);
+      const isExternal = state.activeChatId === 'external';
       openSheet(`
         <h3 class="text-base font-bold">${c.fullName}</h3>
         <p class="text-xs mt-0.5 mb-3" style="color: var(--muted);">${c.role}</p>
         <div class="space-y-1.5">
-          <button onclick="goToScreen('contact', { contactId: '${c.id}' })" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
+          <button onclick="${isExternal ? `goToScreen('guest')` : `goToScreen('contact', { contactId: '${c.id}' })`}" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
             <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-user"/></svg>
-            <span class="text-xs font-semibold">Профиль контакта</span>
+            <span class="text-xs font-semibold">${isExternal ? 'Доступ внешнего участника' : 'Профиль контакта'}</span>
           </button>
           <button onclick="goToScreen('search')" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--surface-soft);">
             <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-search"/></svg>
             <span class="text-xs font-semibold">Поиск в переписке</span>
+          </button>
+          <button onclick="closeSheet(); toggleClientConnection();" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: ${state.clientOffline ? 'var(--warn-soft)' : 'var(--surface-soft)'}; color: ${state.clientOffline ? 'var(--warn-ink)' : 'var(--ink)'};">
+            <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+            <div>
+              <div class="text-xs font-bold">${state.clientOffline ? 'Восстановить связь ViPNet Client' : 'Симулировать недоступность ViPNet Client'}</div>
+              <div class="text-[10.5px] opacity-75">${state.clientOffline ? 'Доставить сообщения из очереди' : 'Проверить очередь и статусы доставки'}</div>
+            </div>
           </button>
           <button onclick="closeSheet(); showToast('История очищена только на этом устройстве');" class="ios-tap w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">
             <svg class="ic ic--sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg>
@@ -2670,6 +3343,9 @@
         case 'call-active':  root.innerHTML = renderCallActiveScreen(); break;
         case 'share':        root.innerHTML = renderShareScreen(); break;
         case 'lock':         root.innerHTML = renderLockScreen(); break;
+        case 'approval':     root.innerHTML = renderApprovalScreen(); break;
+        case 'guest':        root.innerHTML = renderGuestScreen(); break;
+        case 'security':     root.innerHTML = renderSecurityScreen(); break;
         default:             root.innerHTML = renderChatsScreen();
       }
 
