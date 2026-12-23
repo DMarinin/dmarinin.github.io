@@ -310,6 +310,9 @@ async function copyText(text, label) {
     try { copied = document.execCommand('copy'); } catch { copied = false; }
     textarea.remove();
   }
+  if (copied) {
+    document.dispatchEvent(new CustomEvent('portfolio:contact-copied', { detail: { text } }));
+  }
   showToast(copied ? `${label} скопирован` : 'Не удалось скопировать — откройте прямую ссылку');
 }
 

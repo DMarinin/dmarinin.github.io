@@ -2,6 +2,18 @@
 <html lang="ru" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115406203', 'ym');
+
+      ym(115406203, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <!-- /Yandex.Metrika counter -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Дмитрий Маринин — Lead UX/UI Designer / Design Lead</title>
   <link rel="canonical" href="https://dmarinin.github.io/" />
@@ -540,8 +552,10 @@
     </style>
   </noscript>
   <link rel="stylesheet" href="./assets/css/portfolio-enhancements.css" />
+  <script src="./assets/js/portfolio-analytics.js" defer></script>
 </head>
 <body class="selection:bg-ice/25 selection:text-snow">
+  <noscript><div><img src="https://mc.yandex.ru/watch/115406203" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
   <a href="#main-content" class="skip-link">Перейти к содержанию</a>
 
@@ -3161,27 +3175,33 @@
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
+      let copied = false;
       try {
-        const copied = document.execCommand('copy');
+        copied = document.execCommand('copy');
         if (!copied) throw new Error('execCommand copy failed');
         showToast(`Скопировано: ${text}`);
       } catch (err) {
         showToast('Не удалось скопировать. Скопируйте контакт вручную.', true);
       }
       document.body.removeChild(textarea);
+      return copied;
     }
 
     async function copyContactText(text) {
+      let copied = false;
       if (navigator.clipboard && window.isSecureContext) {
         try {
           await navigator.clipboard.writeText(text);
+          copied = true;
           showToast(`Скопировано: ${text}`);
-          return;
         } catch (err) {
           // Фолбэк на execCommand, если Clipboard API ограничен политикой браузера
         }
       }
-      copyTextFallback(text);
+      if (!copied) copied = copyTextFallback(text);
+      if (copied) {
+        document.dispatchEvent(new CustomEvent('portfolio:contact-copied', { detail: { text } }));
+      }
     }
 
     document.querySelectorAll('.copy-btn').forEach(btn => {
