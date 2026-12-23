@@ -527,92 +527,100 @@
       <!-- Быстрый переход по 19 экранам кейса -->
       <div class="demo-panel-card rounded-3xl p-5">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Навигация по экранам</span>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Основные сценарии</span>
           <span class="text-[10px] font-mono text-emerald-300" id="panelChannelHint">Точка–точка · ГОСТ</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5" id="desktopScreenNav">
-          <button onclick="goToScreen('chats')" data-screen="chats" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">01</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Список чатов</div>
-          </button>
-          <button onclick="goToScreen('search')" data-screen="search" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">02 · Т1</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Поиск контактов</div>
-          </button>
-          <button onclick="goToScreen('search-empty')" data-screen="search-empty" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">03 · P5</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Поиск: пусто</div>
-          </button>
-          <button onclick="goToScreen('chat')" data-screen="chat" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">04 · Т2</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Чат 1:1 и статусы</div>
-          </button>
-          <button onclick="goToScreen('camera')" data-screen="camera" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">05 · Т3</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Камера (Фото/Видео)</div>
-          </button>
-          <button onclick="openPreviewMode('doc')" data-screen="preview" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">06 · P10</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Отправка файла</div>
-          </button>
-          <button onclick="goToScreen('delete')" data-screen="delete" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">07 · Т4</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Удаление файла</div>
-          </button>
-          <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">08 · Т5, Т9</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Мой профиль</div>
-          </button>
-          <button onclick="goToScreen('contact')" data-screen="contact" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">09 · P18</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Профиль контакта</div>
-          </button>
-          <button onclick="goToScreen('group')" data-screen="group" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">10 · Т7</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Группа (92 уч.)</div>
-          </button>
-          <button onclick="openGroupWizard(1)" data-screen="group-new" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">11 · Т6</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Новая группа (3 шага)</div>
-          </button>
-          <button onclick="goToScreen('call-in')" data-screen="call-in" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">12</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Входящий вызов</div>
-          </button>
-          <button onclick="startCall('Коврова Оксана')" data-screen="call-active" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">13 · Т8</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Активный вызов</div>
-          </button>
-          <button onclick="goToScreen('chat-call')" data-screen="chat-call" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">14 · P15</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Чат во время звонка</div>
-          </button>
-          <button onclick="goToScreen('share')" data-screen="share" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">15 · P17</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Шаринг из iOS</div>
-          </button>
-          <button onclick="goToScreen('lock')" data-screen="lock" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">16 · P20</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Экран блокировки</div>
-          </button>
-          <button onclick="goToScreen('approval')" data-screen="approval" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">17 · NEW</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Согласование документа</div>
-          </button>
-          <button onclick="goToScreen('guest')" data-screen="guest" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">18 · NEW</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Внешний участник</div>
-          </button>
-          <button onclick="goToScreen('security')" data-screen="security" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
-            <div class="font-mono text-[10px]">19 · NEW</div>
-            <div class="text-xs font-medium mt-0.5 truncate">Устройства и ключи</div>
-          </button>
+        <div id="desktopScreenNav">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="goToScreen('chats')" data-screen="chats" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">01 · ЧАТЫ</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Список чатов</div>
+            </button>
+            <button onclick="goToScreen('chat')" data-screen="chat" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">02 · T2</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Чат 1:1 и статусы</div>
+            </button>
+            <button onclick="goToScreen('group')" data-screen="group" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">03 · T7</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Группа (92 уч.)</div>
+            </button>
+            <button onclick="startCall('Коврова Оксана')" data-screen="call-active" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">04 · T8</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Активный вызов</div>
+            </button>
+            <button onclick="goToScreen('approval')" data-screen="approval" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">05 · NEW</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Согласование документа</div>
+            </button>
+            <button onclick="goToScreen('guest')" data-screen="guest" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">06 · NEW</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Внешний участник</div>
+            </button>
+            <button onclick="goToScreen('security')" data-screen="security" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">07 · NEW</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Устройства и ключи</div>
+            </button>
+            <button onclick="goToScreen('profile')" data-screen="profile" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+              <div class="font-mono text-[10px]">08 · T5, T9</div>
+              <div class="text-xs font-medium mt-0.5 truncate">Мой профиль</div>
+            </button>
+          </div>
+
+          <details class="mt-3">
+            <summary class="text-[10px] font-mono uppercase tracking-wider text-slate-400 cursor-pointer">Ещё 11 экранов · поиск, файлы, звонки, профиль</summary>
+            <div class="grid grid-cols-2 gap-1.5 mt-2">
+              <button onclick="goToScreen('search')" data-screen="search" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">02 · T1</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Поиск контактов</div>
+              </button>
+              <button onclick="goToScreen('search-empty')" data-screen="search-empty" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">03 · P5</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Поиск: пусто</div>
+              </button>
+              <button onclick="goToScreen('camera')" data-screen="camera" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">05 · T3</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Камера (Фото/Видео)</div>
+              </button>
+              <button onclick="openPreviewMode('doc')" data-screen="preview" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">06 · P10</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Отправка файла</div>
+              </button>
+              <button onclick="goToScreen('delete')" data-screen="delete" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">07 · T4</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Удаление файла</div>
+              </button>
+              <button onclick="goToScreen('contact')" data-screen="contact" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">09 · P18</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Профиль контакта</div>
+              </button>
+              <button onclick="openGroupWizard(1)" data-screen="group-new" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">11 · T6</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Новая группа (3 шага)</div>
+              </button>
+              <button onclick="goToScreen('call-in')" data-screen="call-in" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">12</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Входящий вызов</div>
+              </button>
+              <button onclick="goToScreen('chat-call')" data-screen="chat-call" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">14 · P15</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Чат во время звонка</div>
+              </button>
+              <button onclick="goToScreen('share')" data-screen="share" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">15 · P17</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Шаринг из iOS</div>
+              </button>
+              <button onclick="goToScreen('lock')" data-screen="lock" class="demo-screen-btn rounded-xl px-2.5 py-2 text-left cursor-pointer">
+                <div class="font-mono text-[10px]">16 · P20</div>
+                <div class="text-xs font-medium mt-0.5 truncate">Экран блокировки</div>
+              </button>
+            </div>
+          </details>
         </div>
 
         <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center gap-2.5 text-[11px] text-[#8E96A8]">
           <span class="w-2.5 h-6 rounded-sm bg-emerald-500 shrink-0"></span>
-          <span>Все сценарии интерактивны: согласование документа, внешний доступ, сессии и ключи, очередь сообщений при недоступном ViPNet Client.</span>
+          <span>Основные сценарии — сверху. Вспомогательные состояния открываются по ходу или в разделе «Ещё 11 экранов».</span>
         </div>
       </div>
     </aside>
