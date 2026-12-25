@@ -1,6 +1,7 @@
 /* Portfolio 2026: case summaries, real screenshots, mobile type */
 
 .pe-voices,
+.pe-archive-tabs,
 .pe-lightbox,
 .pe-case-block {
   --pe-bg: #07080b;
@@ -15,6 +16,7 @@
 }
 
 .pe-voices *,
+.pe-archive-tabs *,
 .pe-lightbox *,
 .pe-case-block * {
   box-sizing: border-box;
@@ -62,59 +64,29 @@
   color: #b6c0d0;
 }
 
-.cases-intro__heading,
-.cases-intro__deck {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 1024px) {
-  .cases-intro__deck {
-    grid-column: 8 / span 5;
-  }
-}
-
-/* The archive switch lives inside the "Кейсы" heading; the active mode carries the accent color. */
-
-.cases-title-row {
-  color: #f2f5f9;
-  font-family: 'Manrope', 'Inter', sans-serif;
-  font-size: clamp(2rem, 4.6vw, 3.75rem);
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.cases-title-root {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  white-space: nowrap;
-}
+/* Underline tabs switch the archive between company and competency filter sets. */
 
 .pe-archive-tablist {
   display: inline-flex;
   max-width: 100%;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.28em;
-  row-gap: 0.06em;
-  vertical-align: baseline;
+  align-items: center;
+  gap: 1.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(242, 245, 249, 0.1);
 }
 
 .pe-archive-tab {
-  display: inline-block;
-  margin: 0;
-  padding: 0;
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0.45rem 0 0.7rem;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: #8d95a5;
-  font: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
   transition: color 160ms ease;
@@ -125,20 +97,24 @@
 }
 
 .pe-archive-tab.is-active {
-  color: #8ab4f8;
+  color: #f2f5f9;
+}
+
+.pe-archive-tab.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #8ab4f8;
+  content: '';
 }
 
 .pe-archive-tab:focus-visible {
-  border-radius: 0.2rem;
+  border-radius: 0.3rem;
   outline: 2px solid #8ab4f8;
   outline-offset: 4px;
-}
-
-.cases-mode-sep {
-  color: rgba(242, 245, 249, 0.28);
-  font-weight: 300;
-  pointer-events: none;
-  user-select: none;
 }
 
 .pe-archive-filters {
@@ -946,6 +922,14 @@ html.pe-lightbox-open body {
     font-size: 0.9rem;
   }
 
+  .pe-archive-tablist {
+    gap: 1.25rem;
+  }
+
+  .pe-archive-tab {
+    font-size: 0.8125rem;
+  }
+
   .pe-pair {
     grid-template-columns: 1fr;
     gap: 0.6rem;
@@ -1065,6 +1049,14 @@ html.pe-lightbox-open body {
 }
 
 @media (max-width: 360px) {
+  .pe-archive-tablist {
+    gap: 0.375rem;
+  }
+
+  .pe-archive-tab {
+    font-size: 0.75rem;
+  }
+
   .pe-tldr__grid {
     grid-template-columns: 1fr;
   }
