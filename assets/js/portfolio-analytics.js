@@ -85,7 +85,6 @@
 
   function casePlacement(anchor, pageType) {
     if (pageType === 'home') {
-      if (anchor.closest('.pe-start-card')) return 'quick_start';
       if (anchor.closest('#voices, .pe-voices')) return 'reviews';
       if (anchor.closest('#cases')) return 'archive';
       return 'home_other';
