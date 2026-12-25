@@ -872,25 +872,23 @@
     </section>
 
     <!-- ================= 3. PROJECT STORIES BY COMPANY (РАЗДЕЛ 02: INQUISITIVE) ================= -->
-    <section id="cases" class="scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8 lg:px-12 hairline-t">
+    <section id="cases" class="scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8 lg:px-12 hairline-t" aria-labelledby="cases-title">
       <div class="max-w-7xl mx-auto">
         <div class="cases-intro grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-10 sm:mb-14 editorial-fade">
           <div class="lg:col-span-7 space-y-3">
             <div class="font-mono text-[12px] tracking-[0.08em] text-ice">Портфолио · 2017 — 2026</div>
-            <h2 class="font-display font-light text-4xl sm:text-6xl tracking-[-0.03em] text-snow">
+            <h2 id="cases-title" class="font-display font-light text-4xl sm:text-6xl tracking-[-0.03em] text-snow">
               Кейсы
             </h2>
+            <div class="pe-archive-tablist" role="tablist" aria-label="Разрез портфолио">
+              <button type="button" id="archiveTabCompanies" role="tab" aria-selected="true" aria-controls="archivePanel" tabindex="0" data-archive-mode="companies" class="pe-archive-tab is-active">по компаниям</button>
+              <span class="cases-mode-sep" aria-hidden="true">/</span>
+              <button type="button" id="archiveTabCompetencies" role="tab" aria-selected="false" aria-controls="archivePanel" tabindex="-1" data-archive-mode="competencies" class="pe-archive-tab">по компетенциям</button>
+            </div>
           </div>
           <p class="lg:col-span-5 text-sm sm:text-base text-muted leading-relaxed">
             14 кейсов с живыми интерактивными прототипами. Переключайте разрез — по компаниям или по компетенциям — и выбирайте нужный фильтр.
           </p>
-        </div>
-
-        <div class="pe-archive-tabs editorial-fade">
-          <div class="pe-archive-tablist" role="tablist" aria-label="Разрез портфолио">
-            <button type="button" id="archiveTabCompanies" role="tab" aria-selected="true" aria-controls="archivePanel" tabindex="0" data-archive-mode="companies" class="pe-archive-tab is-active">Кейсы по компаниям</button>
-            <button type="button" id="archiveTabCompetencies" role="tab" aria-selected="false" aria-controls="archivePanel" tabindex="-1" data-archive-mode="competencies" class="pe-archive-tab">Кейсы по компетенциям</button>
-          </div>
         </div>
 
         <div id="archivePanel" class="editorial-fade" role="tabpanel" aria-labelledby="archiveTabCompanies" tabindex="0">
